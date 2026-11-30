@@ -1,0 +1,14 @@
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.32,<1.0
+python-multipart>=0.0.12
+pydantic>=2.9,<3
+pydantic-settings>=2.6,<3
+numpy>=1.26,<3
+opencv-python-headless>=4.10,<5
+pillow>=10.4,<13
+faster-whisper>=1.2,<2
+# PyAV 19 quitó el argumento metadata_errors que usa faster-whisper 1.2.
+# Ver: https://github.com/SYSTRAN/faster-whisper (decode_audio).
+av>=14,<19
+spacy>=3.8,<4
+prometheus-client>=0.21,<1

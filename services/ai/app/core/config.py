@@ -1,0 +1,41 @@
+"""Configuración por variables de entorno.
+
+Python 3.13 es deliberado: PaddlePaddle (comparador de OCR) aún no publica
+ruedas para 3.14. Ver docs/adr/0004.
+"""
+
+from functools import lru_cache
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(populate_by_name=True, extra="ignore")
+
+    role: str = Field("all", validation_alias="AI_ROLE")
+    internal_token: str = Field("dev-internal-token", validation_alias="AI_TOKEN")
+    max_upload_mb: int = Field(50, validation_alias="MAX_UPLOAD_MB")
+
+    tesseract_cmd: str = Field("tesseract", validation_alias="TESSERACT_CMD")
+    enable_paddle: bool = Field(False, validation_alias="AI_ENABLE_PADDLE")
+
+    whisper_model: str = Field("small", validation_alias="WHISPER_MODEL")
+    whisper_model_dir: str = Field("", validation_alias="WHISPER_MODEL_DIR")
+    whisper_compute_type: str = Field("int8", validation_alias="WHISPER_COMPUTE_TYPE")
+    whisper_cpu_threads: int = Field(2, validation_alias="WHISPER_CPU_THREADS")
+    whisper_vad: bool = Field(True, validation_alias="WHISPER_VAD")
+
+    spacy_model: str = Field("es_core_news_md", validation_alias="SPACY_MODEL")
+
+    @property
+    def max_upload_bytes(self) -> int:
+        return self.max_upload_mb * 1024 * 1024
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()

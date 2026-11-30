@@ -1,0 +1,17 @@
+[project]
+name = "clinia-ai"
+version = "0.1.0"
+description = "Servicio de IA stateless: OCR, ASR y de-identificación"
+requires-python = ">=3.13,<3.14"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
