@@ -1,0 +1,35 @@
+.env
+*.log
+.DS_Store
+
+# Go
+apps/api/bin/
+apps/api/tmp/
+coverage.out
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Modelos (se descargan con `make models`)
+infra/models/*
+!infra/models/.gitkeep
+
+# Datos generados por el benchmark
+bench/fixtures/ocr/*
+bench/fixtures/asr/*
+bench/fixtures/deid/*
+!bench/fixtures/**/.gitkeep
+bench/results/*.json
+
+# Flutter
+apps/mobile/.dart_tool/
+apps/mobile/build/
+apps/mobile/.flutter-plugins*
+apps/mobile/android/local.properties
+apps/mobile/ios/Pods/
