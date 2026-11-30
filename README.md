@@ -29,8 +29,11 @@ Flutter ──HTTP──> Go API (auth, jobs, almacenamiento) ──red interna�
 
 ```bash
 cp .env.example .env   # sustituye contraseñas, JWT_SECRET, MAPPING_KEY y AI_TOKEN por secretos aleatorios
-make models            # descarga Whisper small (~480 MB) al volumen
-make up
+make models            # descarga Whisper small (~480 MB) al volumen (si usas ASR en servidor)
+make up                # stack completo (OCR RapidOCR PP-OCRv5 + ASR Whisper)
+make up-ocr            # solo OCR (sin ai-asr; libera ~1.5 GB RAM para usar ASR local en el teléfono)
+make up-asr            # solo ASR + DeID (sin ai-ocr)
+make up-core           # solo API + Worker + Postgres + Redis + MinIO (sin IAs en servidor)
 make ps
 curl -s localhost:8080/healthz
 scripts/e2e.sh         # registro -> OCR/ASR -> anonimización -> borrado

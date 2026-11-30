@@ -8,9 +8,12 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
+import '../ai/local_asr_service.dart';
+import '../ai/local_deid.dart';
 import '../api/api_client.dart';
 import '../api/models.dart';
 import '../main.dart';
+import 'ai_settings_screen.dart';
 import 'image_review_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -22,6 +25,12 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
+
+  void _openAiSettings() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const AiSettingsScreen()),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +50,11 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           IconButton(
+            tooltip: 'Configuración de IA',
+            icon: const Icon(Icons.tune),
+            onPressed: _openAiSettings,
+          ),
+          IconButton(
             tooltip: 'Cerrar sesión',
             icon: const Icon(Icons.logout),
             onPressed: session.logout,
@@ -49,16 +63,18 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: IndexedStack(
         index: _index,
-        children: const [
+        children: [
           _UploadTab(
             kind: 'ocr',
             title: 'Imagen',
-            hint: 'Toma una foto o selecciona una captura de laboratorio.',
+            hint: 'Escanea una hoja ajustando bordes y filtros, o elige de cámara/galería.',
+            onOpenSettings: _openAiSettings,
           ),
           _UploadTab(
             kind: 'asr',
             title: 'Audio',
-            hint: 'Graba la consulta o sube un archivo de audio.',
+            hint: 'Graba la consulta o sube un archivo de audio (local o servidor).',
+            onOpenSettings: _openAiSettings,
           ),
         ],
       ),
@@ -87,11 +103,13 @@ class _UploadTab extends StatefulWidget {
     required this.kind,
     required this.title,
     required this.hint,
+    required this.onOpenSettings,
   });
 
   final String kind;
   final String title;
   final String hint;
+  final VoidCallback onOpenSettings;
 
   @override
   State<_UploadTab> createState() => _UploadTabState();
@@ -115,10 +133,13 @@ class _UploadTabState extends State<_UploadTab> {
   final _recorder = AudioRecorder();
 
   bool _busy = false;
+  bool _checkingServerDeid = false;
   String? _stage;
   String? _error;
   Job? _job;
-  bool _showOriginals = false;
+  bool _isLocalResult = false;
+  bool _showOriginals = true;
+  bool _initializedShowOriginals = false;
 
   bool _recording = false;
   String? _audioPath;
@@ -127,6 +148,15 @@ class _UploadTabState extends State<_UploadTab> {
   Timer? _ticker;
 
   bool get _isAudio => widget.kind == 'asr';
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initializedShowOriginals) {
+      _showOriginals = AiSettingsScope.of(context).showOriginalsByDefault;
+      _initializedShowOriginals = true;
+    }
+  }
 
   @override
   void dispose() {
@@ -145,7 +175,7 @@ class _UploadTabState extends State<_UploadTab> {
       ),
     );
     if (review == null || !mounted) return;
-    await _submit(
+    await _submitRemote(
       review.file,
       review.filename,
       options: {
@@ -234,7 +264,11 @@ class _UploadTabState extends State<_UploadTab> {
     final path =
         '${dir.path}/mednexo-${DateTime.now().millisecondsSinceEpoch}.wav';
     await _recorder.start(
-      const RecordConfig(encoder: AudioEncoder.wav, sampleRate: 16000),
+      const RecordConfig(
+        encoder: AudioEncoder.wav,
+        sampleRate: 16000,
+        numChannels: 1,
+      ),
       path: path,
     );
     setState(() {
@@ -251,15 +285,18 @@ class _UploadTabState extends State<_UploadTab> {
     });
   }
 
-  Future<void> _submit(
+  Future<void> _submitRemote(
     File file,
     String filename, {
     Map<String, dynamic>? options,
   }) async {
+    final defaultOriginals = AiSettingsScope.of(context).showOriginalsByDefault;
     setState(() {
       _busy = true;
       _error = null;
       _job = null;
+      _isLocalResult = false;
+      _showOriginals = defaultOriginals;
       _stage = 'Subiendo…';
     });
 
@@ -273,7 +310,7 @@ class _UploadTabState extends State<_UploadTab> {
       );
       setState(() {
         _job = created;
-        _stage = 'Procesando…';
+        _stage = 'Procesando en servidor…';
       });
 
       final done = await api.waitForJob(created.id, onUpdate: (job) {
@@ -300,11 +337,134 @@ class _UploadTabState extends State<_UploadTab> {
     }
   }
 
+  Future<void> _submitAudioLocal(String path) async {
+    final ai = AiSettingsScope.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+      _job = null;
+      _isLocalResult = true;
+      _showOriginals = ai.showOriginalsByDefault;
+      _stage = 'Transcribiendo localmente (${ai.localModel.label})…';
+    });
+
+    try {
+      final tr = await LocalAsrService.transcribeFile(
+        path,
+        model: ai.localModel,
+        language: 'es',
+      );
+      final deid = LocalDeid.scan(tr.text);
+      final segments = tr.segments
+          .map(
+            (s) => JobSegment(
+              start: s.start,
+              end: s.end,
+              text: _applyMapping(deid.mapping, s.text),
+            ),
+          )
+          .toList();
+
+      if (!mounted) return;
+      setState(() {
+        _job = Job(
+          id: 'local-${DateTime.now().millisecondsSinceEpoch}',
+          kind: 'asr',
+          status: JobStatus.done,
+          createdAt: DateTime.now(),
+          modelName: tr.modelName,
+          modelVersion: 'on-device + deid-local',
+          latencyMs: tr.latencyMs,
+          mapping: deid.mapping,
+          result: JobResult(
+            text: deid.text,
+            entities: deid.entities,
+            segments: segments,
+            durationSeconds: tr.durationSeconds,
+            language: 'es',
+          ),
+        );
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = '$e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _stage = null;
+        });
+      }
+    }
+  }
+
+  /// Permite validar el texto transcrito localmente contra el DeID completo del servidor
+  /// (spaCy + números dictados) sin guardar el texto ni el audio en el servidor.
+  Future<void> _validateWithServerDeid() async {
+    final current = _job;
+    if (current == null || current.result == null) return;
+    final originalText = _restoreText(current.result!.text, current.mapping);
+    if (originalText.trim().isEmpty) return;
+
+    setState(() {
+      _checkingServerDeid = true;
+      _error = null;
+    });
+
+    final api = SessionScope.of(context).api;
+    try {
+      final deid = await api.deidScan(originalText, mode: 'display');
+      final origSegments = current.result!.segments
+          .map(
+            (s) => JobSegment(
+              start: s.start,
+              end: s.end,
+              text: _applyMapping(
+                deid.mapping,
+                _restoreText(s.text, current.mapping),
+              ),
+            ),
+          )
+          .toList();
+
+      if (!mounted) return;
+      setState(() {
+        _job = Job(
+          id: current.id,
+          kind: current.kind,
+          status: current.status,
+          createdAt: current.createdAt,
+          modelName: current.modelName,
+          modelVersion: 'on-device + deid-servidor',
+          latencyMs: current.latencyMs,
+          mapping: deid.mapping,
+          result: JobResult(
+            text: deid.text,
+            entities: deid.entities,
+            segments: origSegments,
+            durationSeconds: current.result!.durationSeconds,
+            language: current.result!.language,
+          ),
+        );
+      });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Error al validar DeID: $e');
+    } finally {
+      if (mounted) setState(() => _checkingServerDeid = false);
+    }
+  }
+
   Future<void> _submitAudio() async {
     final path = _audioPath;
     if (path == null) return;
     final filename = _audioFilename ?? 'consulta.wav';
-    await _submit(File(path), filename);
+    final useLocal = AiSettingsScope.of(context).useLocalAsr;
+    if (useLocal) {
+      await _submitAudioLocal(path);
+    } else {
+      await _submitRemote(File(path), filename);
+    }
     if (mounted) {
       setState(() {
         _audioPath = null;
@@ -313,14 +473,51 @@ class _UploadTabState extends State<_UploadTab> {
     }
   }
 
+  static String _applyMapping(Map<String, String> mapping, String text) {
+    var out = text;
+    for (final e in mapping.entries) {
+      if (e.value.isNotEmpty) {
+        out = out.replaceAll(e.value, e.key);
+      }
+    }
+    return out;
+  }
+
+  static String _restoreText(String text, Map<String, String> mapping) {
+    var out = text;
+    for (final e in mapping.entries) {
+      out = out.replaceAll(e.key, e.value);
+    }
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final ai = AiSettingsScope.of(context);
 
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text(widget.title, style: theme.textTheme.titleLarge),
+        Row(
+          children: [
+            Expanded(child: Text(widget.title, style: theme.textTheme.titleLarge)),
+            if (_isAudio)
+              ActionChip(
+                avatar: Icon(
+                  ai.useLocalAsr ? Icons.smartphone : Icons.cloud_outlined,
+                  size: 16,
+                ),
+                label: Text(
+                  ai.useLocalAsr
+                      ? 'Local (${ai.localModel.id})'
+                      : 'Servidor',
+                  style: const TextStyle(fontSize: 12),
+                ),
+                onPressed: widget.onOpenSettings,
+              ),
+          ],
+        ),
         const SizedBox(height: 4),
         Text(
           widget.hint,
@@ -339,7 +536,7 @@ class _UploadTabState extends State<_UploadTab> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
               const SizedBox(width: 12),
-              Text(_stage!),
+              Expanded(child: Text(_stage!)),
             ],
           ),
         ],
@@ -357,6 +554,10 @@ class _UploadTabState extends State<_UploadTab> {
           _ResultCard(
             job: _job!,
             showOriginals: _showOriginals,
+            isLocalResult: _isLocalResult,
+            checkingServerDeid: _checkingServerDeid,
+            onValidateServerDeid:
+                _isLocalResult ? _validateWithServerDeid : null,
             onToggleOriginals: _job!.hasMapping
                 ? (value) => setState(() => _showOriginals = value)
                 : null,
@@ -464,8 +665,12 @@ class _UploadTabState extends State<_UploadTab> {
           ),
           FilledButton.tonalIcon(
             onPressed: _busy ? null : _submitAudio,
-            icon: const Icon(Icons.cloud_upload_outlined),
-            label: const Text('Transcribir'),
+            icon: const Icon(Icons.transcribe_outlined),
+            label: Text(
+              AiSettingsScope.of(context).useLocalAsr
+                  ? 'Transcribir localmente'
+                  : 'Transcribir en servidor',
+            ),
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(44),
             ),
@@ -480,11 +685,17 @@ class _ResultCard extends StatelessWidget {
   const _ResultCard({
     required this.job,
     required this.showOriginals,
+    required this.isLocalResult,
+    required this.checkingServerDeid,
+    required this.onValidateServerDeid,
     required this.onToggleOriginals,
   });
 
   final Job job;
   final bool showOriginals;
+  final bool isLocalResult;
+  final bool checkingServerDeid;
+  final VoidCallback? onValidateServerDeid;
   final ValueChanged<bool>? onToggleOriginals;
 
   @override
@@ -508,8 +719,14 @@ class _ResultCard extends StatelessWidget {
                   color: theme.colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
-                Text('Texto anonimizado', style: theme.textTheme.titleMedium),
-                const Spacer(),
+                Expanded(
+                  child: Text(
+                    showOriginals
+                        ? 'Texto íntegro (local)'
+                        : 'Vista anonimizada (prueba DeID)',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
                 if (job.latencyMs != null)
                   Text(
                     '${(job.latencyMs! / 1000).toStringAsFixed(1)} s',
@@ -546,12 +763,28 @@ class _ResultCard extends StatelessWidget {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 dense: true,
-                value: showOriginals,
-                onChanged: onToggleOriginals,
-                title: const Text('Mostrar datos originales'),
-                subtitle: const Text(
-                  'Disponible durante una hora; luego el mapeo se borra.',
+                value: !showOriginals,
+                onChanged: (anonymize) => onToggleOriginals!(!anonymize),
+                title: const Text('Vista anonimizada (validar DeID)'),
+                subtitle: Text(
+                  isLocalResult
+                      ? 'Muestra qué campos se ocultarían antes de enviar al servidor.'
+                      : 'El mapeo reversible del servidor expira en una hora.',
                 ),
+              ),
+            ],
+            if (onValidateServerDeid != null) ...[
+              const SizedBox(height: 4),
+              OutlinedButton.icon(
+                onPressed: checkingServerDeid ? null : onValidateServerDeid,
+                icon: checkingServerDeid
+                    ? const SizedBox(
+                        height: 16,
+                        width: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.verified_user_outlined, size: 18),
+                label: const Text('Validar también con DeID del servidor (spaCy)'),
               ),
             ],
             if (result.segments.isNotEmpty) ...[
