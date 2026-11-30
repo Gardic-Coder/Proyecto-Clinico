@@ -38,17 +38,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('MedNexo'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: Center(
-              child: Text(
-                session.email ?? '',
-                style: Theme.of(context).textTheme.bodySmall,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('MedNexo'),
+            if ((session.email ?? '').isNotEmpty)
+              Text(
+                session.email!,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                overflow: TextOverflow.ellipsis,
               ),
-            ),
-          ),
+          ],
+        ),
+        actions: [
           IconButton(
             tooltip: 'Configuración de IA',
             icon: const Icon(Icons.tune),
@@ -201,7 +206,18 @@ class _UploadTabState extends State<_UploadTab> {
       final path = images.first;
       await _openImageReview(File(path), 'escaneo.jpg');
     } catch (e) {
-      if (mounted) setState(() => _error = 'No se pudo escanear el documento: $e');
+      final msg = '$e';
+      // Cancelación normal por el usuario al presionar atrás en el escáner.
+      if (msg.toLowerCase().contains('cancelled') ||
+          msg.toLowerCase().contains('canceled')) {
+        return;
+      }
+      if (mounted) {
+        setState(
+          () => _error =
+              'No se pudo abrir el escáner de documentos. Puedes usar Cámara o Galería mientras tanto.\n(${msg.split('\n').first})',
+        );
+      }
     } finally {
       await scanner.close();
     }
