@@ -110,3 +110,27 @@ def test_common_spoken_verbs_not_redacted_as_location() -> None:
     assert "Hoy" in redacted
     assert "250000" in redacted
     assert spans == []
+
+
+def test_ocr_lab_table_and_headers_not_redacted() -> None:
+    text = (
+        "HEMATOLOGÍA COMPLETA\n"
+        "Hemoglobina  12.5  g/dL  12.0 - 16.0\n"
+        "Hematíes  4.500.000  /mm3  4.200.000 - 5.400.000\n"
+        "Leucocitos  7.800  4.000 - 11.000\n"
+        "PERFIL LIPÍDICO\n"
+        "Evaluación de piso pélvico y sector inferior normal."
+    )
+    redacted, spans, _ = deid.redact(text, "display")
+    assert redacted == text, f"Falsos positivos en tabla OCR: {redacted!r} ({spans})"
+
+
+def test_yo_soy_and_phone_closer_context() -> None:
+    text = "Hola, yo soy Juan Marcos. Mi cédula es 25.340.128 y mi teléfono es 234 56 78."
+    redacted, spans, _ = deid.redact(text, "display")
+    assert "Juan Marcos" not in redacted
+    assert "25.340.128" not in redacted
+    assert "234 56 78" not in redacted
+    by_val = {s.value: s.type for s in spans}
+    assert by_val.get("234 56 78") == "TELEFONO"
+    assert by_val.get("25.340.128") == "CEDULA"

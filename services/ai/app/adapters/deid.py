@@ -90,8 +90,9 @@ PATTERNS: list[tuple[str, str, int]] = [
     ),
     (
         "DIRECCION",
-        r"(?i)\b(?:urb\.|urbanizaci[oó]n|av\.|avenida|calle|carrera|res\.|residencia|"
-        r"sector|edificio|piso|apto\.|c\.c\.|quinta)\s+[^\n,;]{1,60}",
+        r"(?i)\b(?:(?:urb\.|urbanizaci[oó]n|av\.|avenida|calle|carrera|res\.|residencia|"
+        r"sector|edificio|apto\.|c\.c\.|quinta)\s+(?=(?-i:[A-ZÁÉÍÓÚÑÜ0-9]))[^\n,;]{1,60}|"
+        r"piso\s+\d{1,2}\b[^\n,;]{0,20})",
         0,
     ),
 ]
@@ -112,10 +113,11 @@ LABELED_NAME = re.compile(
     r"[ \t]*[:\-][ \t]*([^\n,;]{3,80}?)(?=[.;]|$)"
 )
 
-# "Paciente María Rodríguez Silva, de 43 años" (sin dos puntos ni salto de línea).
+# "Paciente María Rodríguez Silva, de 43 años" o "yo soy Juan Marcos" (sin dos puntos ni salto de línea).
 INLINE_NAME = re.compile(
     rf"(?i:\b(?:paciente|familiar(?:\s+de\s+contacto)?|acompa[ñn]ante|representante|"
-    rf"madre|padre|tutor(?:a)?|c[oó]nyuge|hijo|hija)\s*[:\\-]?\s+)({NAME_RUN})"
+    rf"madre|padre|tutor(?:a)?|c[oó]nyuge|hijo|hija|"
+    rf"me\s+llamo|mi\s+nombre\s+es|yo\s+soy)\s*[:\-]?\s+)({NAME_RUN})"
 )
 
 DOCTOR = re.compile(
@@ -176,6 +178,27 @@ STOPWORDS = {
     "quinta", "apto", "oficina", "local",
     "cédula", "cedula", "identidad", "historia", "expediente", "mrn", "hcl",
     "whatsapp", "telegram", "correo", "llamada",
+    # Encabezados y términos de reportes de laboratorio (evita falsos ORG/LOC en OCR).
+    "hematología", "hematologia", "química", "quimica", "sanguínea", "sanguinea",
+    "perfil", "lipídico", "lipidico", "hepático", "hepatico", "renal", "tiroideo",
+    "coagulación", "coagulacion", "orina", "heces", "uroanálisis", "uroanalisis",
+    "coproanálisis", "coproanalisis", "serología", "serologia", "bacteriología",
+    "bacteriologia", "inmunología", "inmunologia", "parámetro", "parametro",
+    "parámetros", "parametros", "método", "metodo", "técnica", "tecnica", "analito",
+    "rango", "rangos", "normal", "normales", "alto", "bajo", "negativo", "positivo",
+    "reactivo", "ausente", "presente", "escaso", "moderado", "abundante", "amarillo",
+    "ligeramente", "turbio", "transparente", "ácido", "acido", "neutro", "densidad",
+    "proteínas", "proteinas", "cetonas", "nitritos", "urobilinógeno", "urobilinogeno",
+    "eritrocitos", "hematíes", "hematies", "glóbulos", "globulos", "rojos", "blancos",
+    "neutrófilos", "neutrofilos", "linfocitos", "monocitos", "eosinófilos", "eosinofilos",
+    "basófilos", "basofilos", "vcm", "hcm", "chcm", "rdw", "vsg", "tp", "tpt", "inr",
+    "vdrl", "elisa", "t3", "t4", "ft4", "psa", "úrico", "urico", "fosfatasa", "alcalina",
+    "amilasa", "lipasa", "calcio", "magnesio", "fósforo", "fosforo", "hierro", "ferritina",
+    "albúmina", "albumina", "globulinas", "directa", "indirecta", "total", "libre",
+    "ayunas", "postprandial", "suero", "plasma", "sangre", "completa", "general",
+    "especial", "rutina", "bioanálisis", "bioanalisis", "reporte", "informe", "hora",
+    "página", "pagina", "orden", "código", "codigo", "masculino", "femenino", "unidad",
+    "unidades", "valor", "mínimo", "minimo", "máximo", "maximo", "hombre", "mujer",
     # Verbos y palabras comunes de habla espontánea que spaCy suele confundir con LOC/PER.
     "voy", "vas", "va", "vamos", "van", "iba", "fui", "fue",
     "soy", "eres", "es", "somos", "son", "era", "estoy", "está", "esta", "están", "estan",
@@ -311,7 +334,8 @@ def _ner_spans(text: str) -> list[Span]:
         key = value.lower().strip(" .,;:-")
         if (
             len(value) < 3
-            or (typ == "LOC" and len(value) < 4)
+            or (typ in ("LOC", "ORG") and len(value) < 4)
+            or (typ == "ORG" and value.islower())
             or "\n" in value
             or key in STOPWORDS
             or _is_token(value)

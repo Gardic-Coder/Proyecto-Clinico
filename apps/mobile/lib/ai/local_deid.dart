@@ -5,7 +5,7 @@ import '../api/models.dart';
 /// Replica la lógica de `spoken_numbers.py` + patrones de `deid.py` para
 /// detectar cédulas y teléfonos dictados (dígito a dígito, en pares, en tríos
 /// o en cifra completa hablada), correos, RIF, historias clínicas y nombres
-/// etiquetados, sin enviar datos sensibles al servidor.
+/// introducidos por frases ("mi nombre es", "me llamo", "yo soy", "paciente:", "Dr.").
 class LocalDeid {
   const LocalDeid._();
 
@@ -106,17 +106,40 @@ class LocalDeid {
     'PERSON': 80,
   };
 
+  /// Palabras que nunca son nombres propios tras "yo soy", "mi nombre es", etc.
+  static const Set<String> _nonNameWords = {
+    'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'de', 'del',
+    'y', 'e', 'o', 'u', 'en', 'con', 'por', 'para', 'sin', 'que', 'es',
+    'paciente', 'medico', 'medica', 'doctor', 'doctora', 'hombre', 'mujer',
+    'nino', 'nina', 'adulto', 'mayor', 'joven', 'persona', 'familiar',
+    'hipertenso', 'hipertensa', 'diabetico', 'diabetica', 'alergico', 'alergica',
+    'asmatico', 'asmatica', 'venezolano', 'venezolana', 'colombiano', 'colombiana',
+    'muy', 'mas', 'menos', 'tan', 'algo', 'todo', 'nada', 'aqui', 'voy', 'tengo',
+    'vengo', 'estoy', 'siento', 'creo', 'quien', 'como', 'cuando', 'donde',
+    'bueno', 'buena', 'malo', 'mala', 'nuevo', 'nueva', 'control', 'consulta',
+  };
+
   static final RegExp _tokenRe = RegExp(
     r'\+?\d+(?:[.\-]\d+)*|[A-Za-zÁÉÍÓÚÑÜáéíóúñü]+',
   );
-  static final RegExp _sepRe = RegExp(r'^[\s,.\-–—/]*$');
+  // Solo separador simple: evita unir columnas de tabla ("  "), saltos o fechas ("/").
+  static final RegExp _sepRe = RegExp(r'^(?: |, ?|\. ?|\-|\–|\—)$');
   static final RegExp _breakSepRe = RegExp(r'[,;\-–—\n]');
+  static final RegExp _decimalMeasureRe = RegExp(r'^\d{1,3}\.\d{1,2}$');
   static final RegExp _dateRe =
       RegExp(r'^\d{1,2}[/\-]\d{1,2}[/\-]\d{2,4}$|^\d{4}-\d{2}-\d{2}$');
   static final RegExp _clinicalUnitRe = RegExp(
     r'^\s*(?:mg|g|kg|mcg|ug|µg|ml|dl|l|cc|mmhg|mm\s*hg|ui|u/l|iu|meq|mmol|'
-    r'lpm|rpm|bpm|cm|mm|m|%|grados|°c|a[ñn]os?|d[ií]as?|horas?|minutos?|meses?|semanas?|'
+    r'lpm|rpm|bpm|cm|mm|m|%|/mm3|/mm\^3|/ul|/µl|x10|cel|c[eé]lulas|'
+    r'grados|°c|a[ñn]os?|d[ií]as?|horas?|minutos?|meses?|semanas?|'
     r'tabletas?|comprimidos?|c[aá]psulas?|gotas?|dosis)\b',
+    caseSensitive: false,
+  );
+  static final RegExp _labCtxRe = RegExp(
+    r'\b(?:hemat[ií]es|eritrocitos|gl[oó]bulos|plaquetas|leucocitos|'
+    r'hemoglobina|hematocrito|glicemia|glucemia|creatinina|colesterol|'
+    r'triglic[eé]ridos|urea|sodio|potasio|cloro|bilirrubina|referencia|'
+    r'resultado|examen|rango|unidad|vcm|hcm|chcm|rdw|vsg|hba1c|tsh|pcr)\b',
     caseSensitive: false,
   );
   static final RegExp _phoneCtxRe = RegExp(
@@ -139,6 +162,17 @@ class LocalDeid {
       RegExp(r'^(?:412|414|416|424|426|2[1-9]\d)\d{7}$');
   static final RegExp _vePhone12Re =
       RegExp(r'^58(?:412|414|416|424|426|2[1-9]\d)\d{7}$');
+
+  // Nombres propios tras frase introductoria:
+  // El prefijo es insensible a mayúsculas, pero el nombre EXIGE mayúscula inicial
+  // real (evita comerse palabras comunes en minúsculas tras "mi nombre es ...").
+  static final RegExp _personIntroRe = RegExp(
+    r'\b(?:(?:[Mm]e|[Mm][Ee])\s+[Ll]lamo|'
+    r'(?:[Mm]i|[Mm][Ii])\s+[Nn]ombre\s+[Ee]s|'
+    r'(?:[Yy]o|[Yy][Oo])\s+[Ss]oy|'
+    r'(?:[Pp]aciente|[Dd]r\.?|[Dd]ra\.?|[Dd]octor|[Dd]octora))\s*[:\-]?\s+'
+    r'([A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]{2,}(?:\s+(?:(?:de|del|la|las|los|y)\s+)?[A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]{2,}){0,3})',
+  );
 
   static final List<(String, RegExp, int)> _regexPatterns = [
     (
@@ -164,19 +198,10 @@ class LocalDeid {
       'DIRECCION',
       RegExp(
         r'\b(?:urb\.|urbanizaci[oó]n|av\.|avenida|calle|carrera|res\.|residencia|'
-        r'sector|edificio|piso|apto\.|c\.c\.|quinta)\s+[^\n,;]{1,60}',
+        r'sector|edificio|apto\.|c\.c\.|quinta)\s+[^\n,;]{1,60}',
         caseSensitive: false,
       ),
       0,
-    ),
-    (
-      'PERSON',
-      RegExp(
-        r'\b(?:(?:me\s+llamo|mi\s+nombre\s+es|soy\s+el\s+paciente|paciente|dr\.?|dra\.?|doctor|doctora)\s*[:\-]?\s+)'
-        r'([A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]+(?:\s+(?:(?:de|del|la|las|los|y)\s+)?[A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]+){1,3})',
-        caseSensitive: false,
-      ),
-      1,
     ),
   ];
 
@@ -199,12 +224,32 @@ class LocalDeid {
     return buf.toString();
   }
 
+  static int _lastMatchEnd(RegExp re, String s) {
+    var last = -1;
+    for (final m in re.allMatches(s)) {
+      last = m.end;
+    }
+    return last;
+  }
+
   static bool _isNumWord(String norm) =>
       _units.containsKey(norm) ||
       _teensTwenties.containsKey(norm) ||
       _tens.containsKey(norm) ||
       _hundreds.containsKey(norm) ||
       _multipliers.containsKey(norm);
+
+  static bool _isNonNamePhrase(String value) {
+    final words = RegExp(r'[A-Za-zÁÉÍÓÚÑÜáéíóúñü]+')
+        .allMatches(value)
+        .map((m) => _stripAccents(m.group(0)!))
+        .toList();
+    if (words.isEmpty) return true;
+    // Si la primera palabra del presunto nombre es una stopword (ej. "Paciente", "Hipertenso"),
+    // descartamos el match.
+    if (_nonNameWords.contains(words.first)) return true;
+    return words.every(_nonNameWords.contains);
+  }
 
   static List<List<_Tok>> _tokenizeRuns(String text) {
     final all = <_Tok>[];
@@ -214,6 +259,7 @@ class LocalDeid {
       final isDigit = (first >= 48 && first <= 57) ||
           (raw.startsWith('+') && raw.length > 1);
       if (isDigit) {
+        if (_decimalMeasureRe.hasMatch(raw)) continue;
         all.add(_Tok(raw, raw, m.start, m.end, 'digits'));
       } else {
         final norm = _stripAccents(raw);
@@ -395,50 +441,79 @@ class LocalDeid {
       final n = digits.length;
       if (n < 6 || n > 14) continue;
 
-      final prevStart = start > 50 ? start - 50 : 0;
+      final prevStart = start > 75 ? start - 75 : 0;
       final prevWindow = text.substring(prevStart, start);
-      final afterEnd = end + 25 < text.length ? end + 25 : text.length;
+      final afterEnd = end + 30 < text.length ? end + 30 : text.length;
       final afterWindow = text.substring(end, afterEnd);
+      final aroundStart = start > 50 ? start - 50 : 0;
+      final aroundWindow = text.substring(aroundStart, afterEnd);
 
-      final hasPhoneCtx = _phoneCtxRe.hasMatch(prevWindow);
-      final hasCedulaCtx = _cedulaCtxRe.hasMatch(prevWindow);
+      final phonePos = _lastMatchEnd(_phoneCtxRe, prevWindow);
+      final cedulaPos = _lastMatchEnd(_cedulaCtxRe, prevWindow);
+      final hasPhoneCtx = phonePos >= 0;
+      final hasCedulaCtx = cedulaPos >= 0;
+      final phoneCloser =
+          hasPhoneCtx && (!hasCedulaCtx || phonePos > cedulaPos);
+      final cedulaCloser =
+          hasCedulaCtx && (!hasPhoneCtx || cedulaPos > phonePos);
+
       final hasClinicalUnit = _clinicalUnitRe.hasMatch(afterWindow);
+      final hasLabCtx = _labCtxRe.hasMatch(aroundWindow);
+      final hasSpokenWords = run.any((t) => t.kind == 'word');
+      final isMultiDigitBlocks = run.length > 1 && !hasSpokenWords;
 
       var adjStart = start;
       var hasLetterPrefix = false;
       final pMatch = _idPrefixRe.firstMatch(prevWindow);
-      if (pMatch != null) {
+      if (pMatch != null && !phoneCloser) {
         final letter = pMatch.group(1)!.toUpperCase();
         if (letter == 'V' ||
             letter == 'J' ||
             letter == 'P' ||
-            hasCedulaCtx ||
+            cedulaCloser ||
             pMatch.group(0)!.contains('-')) {
           hasLetterPrefix = true;
-          adjStart = prevStart + pMatch.start + pMatch.group(0)!.indexOf(pMatch.group(1)!);
+          adjStart = prevStart +
+              pMatch.start +
+              pMatch.group(0)!.indexOf(pMatch.group(1)!);
         }
       }
 
       if ((n == 11 && _vePhone11Re.hasMatch(digits)) ||
-          (n == 10 && _vePhone10Re.hasMatch(digits) && !hasCedulaCtx) ||
+          (n == 10 && _vePhone10Re.hasMatch(digits) && !cedulaCloser) ||
           (n == 12 && _vePhone12Re.hasMatch(digits)) ||
           (hasPlus && n >= 10 && n <= 13) ||
-          (hasPhoneCtx && n >= 7 && n <= 13 && !hasClinicalUnit)) {
-        spans.add(_Span(start, end, 'TELEFONO', text.substring(start, end).trim()));
+          (phoneCloser && n >= 7 && n <= 13 && !hasClinicalUnit)) {
+        spans.add(
+          _Span(start, end, 'TELEFONO', text.substring(start, end).trim()),
+        );
         continue;
       }
 
-      if (hasClinicalUnit && !hasCedulaCtx && !hasLetterPrefix) continue;
-
-      if ((hasCedulaCtx || hasLetterPrefix) && n >= 6 && n <= 9) {
-        spans.add(_Span(adjStart, end, 'CEDULA', text.substring(adjStart, end).trim()));
+      if ((hasClinicalUnit || hasLabCtx) &&
+          !cedulaCloser &&
+          !hasLetterPrefix) {
         continue;
       }
 
-      if ((n == 7 || n == 8) && !digits.startsWith('0') && !hasClinicalUnit) {
+      if ((cedulaCloser || hasLetterPrefix) && n >= 6 && n <= 9) {
+        spans.add(
+          _Span(adjStart, end, 'CEDULA', text.substring(adjStart, end).trim()),
+        );
+        continue;
+      }
+
+      if (isMultiDigitBlocks) continue;
+
+      if ((n == 7 || n == 8) &&
+          !digits.startsWith('0') &&
+          !hasClinicalUnit &&
+          !hasLabCtx) {
         final val = int.tryParse(digits) ?? 0;
         if (val >= 1000000 && val <= 45000000) {
-          spans.add(_Span(start, end, 'CEDULA', text.substring(start, end).trim()));
+          spans.add(
+            _Span(start, end, 'CEDULA', text.substring(start, end).trim()),
+          );
         }
       }
     }
@@ -447,6 +522,7 @@ class LocalDeid {
 
   static DeidScanResult scan(String text) {
     final spans = <_Span>[..._spokenSpans(text)];
+
     for (final (type, re, group) in _regexPatterns) {
       for (final m in re.allMatches(text)) {
         final val = m.group(group)?.trim() ?? '';
@@ -455,6 +531,15 @@ class LocalDeid {
         if (s >= 0) {
           spans.add(_Span(s, s + val.length, type, val));
         }
+      }
+    }
+
+    for (final m in _personIntroRe.allMatches(text)) {
+      final val = m.group(1)?.trim() ?? '';
+      if (val.length < 3 || _isNonNamePhrase(val)) continue;
+      final s = text.indexOf(val, m.start);
+      if (s >= 0) {
+        spans.add(_Span(s, s + val.length, 'PERSON', val));
       }
     }
 
@@ -528,4 +613,3 @@ class _Span {
   final String type;
   final String value;
 }
-

@@ -3,7 +3,8 @@
 Soporta dictado dígito a dígito ("2 5 3 4 0 1 2 8", "dos cinco tres..."),
 en pares ("25, 34, 01, 28"), en tríos ("25 340 128"), en cifra completa hablada
 ("veinticinco millones trescientos cuarenta mil ciento veintiocho") y formas
-mixtas producidas por ASR (Whisper).
+mixtas producidas por ASR (Whisper), evitando falsos positivos sobre tablas
+y mediciones de laboratorio OCR.
 """
 
 from __future__ import annotations
@@ -91,15 +92,20 @@ MULTIPLIERS: dict[str, int] = {
 
 ALL_NUM_WORDS = set(UNITS) | set(TEENS_TWENTIES) | set(TENS) | set(HUNDREDS) | set(MULTIPLIERS)
 
-# Tokens de interés: cifras (con posibles puntos/comas/guiones internos) o palabras.
+# Tokens de interés: cifras (con posibles puntos/guiones internos) o palabras.
 _TOKEN_RE = re.compile(
     r"\+?\d+(?:[.\-]\d+)*|[A-Za-zÁÉÍÓÚÑÜáéíóúñü]+"
 )
 
-# Separadores permitidos entre bloques de una misma cifra dictada.
-_SEP_RE = re.compile(r"^[\s,.\-–—/]*$")
-# Separador que fuerza corte entre bloques independientes (coma, salto o guión).
+# Separadores permitidos entre bloques de una misma cifra dictada:
+# NO permite saltos de línea, ni '/', ni doble espacio (separador de columnas OCR),
+# ni guión rodeado de espacios ("4.0 - 5.7", rango de laboratorio).
+_SEP_RE = re.compile(r"^(?: |, ?|\. ?|\-|\–|\—)$")
 _BREAK_SEP_RE = re.compile(r"[,;\-–—\n]")
+
+# Un número con 1 ó 2 dígitos tras un único punto (ej. 12.5, 38.2, 4.0) es un decimal
+# clínico, nunca parte de una cédula o teléfono (que usan grupos de 3 tras el punto).
+_DECIMAL_MEASURE_RE = re.compile(r"^\d{1,3}\.\d{1,2}$")
 
 # Fechas que no deben confundirse con cédulas o teléfonos.
 _DATE_RE = re.compile(r"^\d{1,2}[/\-]\d{1,2}[/\-]\d{2,4}$|^\d{4}-\d{2}-\d{2}$")
@@ -107,12 +113,21 @@ _DATE_RE = re.compile(r"^\d{1,2}[/\-]\d{1,2}[/\-]\d{2,4}$|^\d{4}-\d{2}-\d{2}$")
 # Unidades clínicas tras un número que descartan que sea una cédula suelta.
 _CLINICAL_UNIT_RE = re.compile(
     r"^\s*(?:mg|g|kg|mcg|ug|µg|ml|dl|l|cc|mmhg|mm\s*hg|ui|u/l|iu|meq|mmol|"
-    r"lpm|rpm|bpm|cm|mm|m|%|grados|°c|a[ñn]os?|d[ií]as?|horas?|minutos?|meses?|semanas?|"
+    r"lpm|rpm|bpm|cm|mm|m|%|/mm3|/mm\^3|/ul|/µl|x10|cel|c[eé]lulas|"
+    r"grados|°c|a[ñn]os?|d[ií]as?|horas?|minutos?|meses?|semanas?|"
     r"tabletas?|comprimidos?|c[aá]psulas?|gotas?|dosis)\b",
     re.IGNORECASE,
 )
 
-# Contextos antes del número (ventana previa).
+# Palabras de laboratorio alrededor de un número que indican resultado de examen (ej. hematíes 4.500.000).
+_LAB_CTX_RE = re.compile(
+    r"(?i)\b(?:hemat[ií]es|eritrocitos|gl[oó]bulos|plaquetas|leucocitos|"
+    r"hemoglobina|hematocrito|glicemia|glucemia|creatinina|colesterol|"
+    r"triglic[eé]ridos|urea|sodio|potasio|cloro|bilirrubina|referencia|"
+    r"resultado|examen|rango|unidad|vcm|hcm|chcm|rdw|vsg|hba1c|tsh|pcr)\b"
+)
+
+# Contextos antes del número (ventana previa de 75 caracteres).
 _PHONE_CTX_RE = re.compile(
     r"(?i)\b(?:tel[eé]fono|tel\.?|celular|m[oó]vil|whatsapp|contacto|llamar|"
     r"n[uú]mero\s+de\s+(?:tel[eé]fono|contacto|celular)|mi\s+n[uú]mero)\b"
@@ -155,12 +170,22 @@ def _strip_accents(s: str) -> str:
     )
 
 
+def _last_match_end(pattern: re.Pattern[str], text: str) -> int:
+    last = -1
+    for m in pattern.finditer(text):
+        last = m.end()
+    return last
+
+
 def _tokenize_numeric_runs(text: str) -> list[list[_Tok]]:
     """Extrae secuencias contiguas de tokens numéricos (palabras y/o cifras)."""
     all_toks: list[_Tok] = []
     for m in _TOKEN_RE.finditer(text):
         raw = m.group(0)
         if raw[0].isdigit() or (raw[0] == "+" and len(raw) > 1 and raw[1].isdigit()):
+            # Descarta mediciones decimales como 12.5 o 4.0 (nunca son parte de cédula/teléfono).
+            if _DECIMAL_MEASURE_RE.match(raw):
+                continue
             all_toks.append(_Tok(raw, raw, m.start(), m.end(), "digits"))
         else:
             norm = _strip_accents(raw)
@@ -187,14 +212,12 @@ def _tokenize_numeric_runs(text: str) -> list[list[_Tok]]:
     if cur:
         runs.append(cur)
 
-    # Limpia conectores 'y' sueltos o artículos 'un'/'una' aislados al inicio/fin.
     cleaned: list[list[_Tok]] = []
     for run in runs:
         while run and run[0].kind == "y":
             run = run[1:]
         while run and run[-1].kind == "y":
             run = run[:-1]
-        # No empezar una racha con el artículo "un"/"una" salvo que siga "mil"/"millón".
         while len(run) >= 1 and run[0].kind == "word" and run[0].norm in ("un", "una"):
             if len(run) >= 2 and run[1].norm in MULTIPLIERS:
                 break
@@ -207,21 +230,13 @@ def _tokenize_numeric_runs(text: str) -> list[list[_Tok]]:
 
 
 def _compose_run(text: str, run: list[_Tok]) -> tuple[str, bool]:
-    """Convierte una racha de tokens numéricos a una cadena de dígitos limpia.
-
-    Maneja composición aditiva/multiplicativa en español ("veinticinco millones
-    trescientos cuarenta mil ciento veintiocho" -> "25340128") y concatenación de
-    grupos dictados ("0414, 23, 45, 678" o "dos cinco tres cuatro" -> "2534").
-    """
+    """Convierte una racha de tokens numéricos a una cadena de dígitos limpia."""
     has_plus = run[0].raw.startswith("+")
 
     out_parts: list[str] = []
-    # Acumulador para un número compuesto en español (ej. 25 millones 340 mil 128).
     total_acc = 0
     group_acc = 0
     has_acc = False
-    # Escala del último elemento dentro de group_acc para saber si suma o inicia nuevo bloque:
-    # 3 = centena (100..900), 2 = decena (30..90), 1 = unidad/teen (0..29), 4 = multiplicador.
     last_scale = 0
     saw_y = False
 
@@ -238,8 +253,6 @@ def _compose_run(text: str, run: list[_Tok]) -> tuple[str, bool]:
     for idx, tok in enumerate(run):
         if idx > 0:
             gap = text[run[idx - 1].end : tok.start]
-            # Coma/guión fuerte entre bloques separa dígitos dictados en pares/tríos,
-            # excepto justo antes de un multiplicador ("25, millones" es raro).
             if _BREAK_SEP_RE.search(gap) and tok.norm not in MULTIPLIERS:
                 flush_acc()
 
@@ -251,9 +264,14 @@ def _compose_run(text: str, run: list[_Tok]) -> tuple[str, bool]:
             raw_digits = re.sub(r"\D", "", tok.raw)
             if not raw_digits:
                 continue
-            # Si viene seguido de "mil" o "millones" (ej. "25 millones 340 mil 128")
             next_is_mult = idx + 1 < len(run) and run[idx + 1].norm in MULTIPLIERS
-            if next_is_mult or (has_acc and total_acc > 0 and group_acc == 0 and len(raw_digits) <= 3 and not raw_digits.startswith("0")):
+            if next_is_mult or (
+                has_acc
+                and total_acc > 0
+                and group_acc == 0
+                and len(raw_digits) <= 3
+                and not raw_digits.startswith("0")
+            ):
                 val = int(raw_digits)
                 group_acc += val
                 has_acc = True
@@ -266,7 +284,6 @@ def _compose_run(text: str, run: list[_Tok]) -> tuple[str, bool]:
 
         word = tok.norm
         if word == "cero":
-            # "cero" siempre representa el dígito literal "0" (ej. "cero cuatro catorce", "cero uno").
             flush_acc()
             out_parts.append("0")
             continue
@@ -274,15 +291,10 @@ def _compose_run(text: str, run: list[_Tok]) -> tuple[str, bool]:
         if word in MULTIPLIERS:
             mult = MULTIPLIERS[word]
             if not has_acc:
-                # "mil" solo = 1000
                 group_acc = 1
                 has_acc = True
-            if mult == 1_000_000:
-                total_acc += (group_acc or 1) * mult
-                group_acc = 0
-            else:  # mil
-                total_acc += (group_acc or 1) * mult
-                group_acc = 0
+            total_acc += (group_acc or 1) * mult
+            group_acc = 0
             last_scale = 4
             saw_y = False
             continue
@@ -290,7 +302,6 @@ def _compose_run(text: str, run: list[_Tok]) -> tuple[str, bool]:
         if word in HUNDREDS:
             val = HUNDREDS[word]
             if has_acc and (last_scale in (1, 2, 3)):
-                # Dos centenas seguidas o centena tras unidad -> nuevo bloque dictado.
                 flush_acc()
             group_acc += val
             has_acc = True
@@ -301,7 +312,6 @@ def _compose_run(text: str, run: list[_Tok]) -> tuple[str, bool]:
         if word in TENS:
             val = TENS[word]
             if has_acc and last_scale in (1, 2):
-                # Ej. "treinta cuarenta" -> pares dictados: "30" + "40"
                 flush_acc()
             group_acc += val
             has_acc = True
@@ -312,7 +322,6 @@ def _compose_run(text: str, run: list[_Tok]) -> tuple[str, bool]:
         if word in TEENS_TWENTIES:
             val = TEENS_TWENTIES[word]
             if has_acc and last_scale in (1, 2):
-                # Ej. "catorce veinticinco" -> "14" + "25"
                 flush_acc()
             group_acc += val
             has_acc = True
@@ -322,17 +331,7 @@ def _compose_run(text: str, run: list[_Tok]) -> tuple[str, bool]:
 
         if word in UNITS:
             val = UNITS[word]
-            # En español una unidad solo se suma a:
-            # - una decena >= 30 con "y" ("treinta y cuatro"), o
-            # - una centena ("ciento cinco"), o
-            # - tras "mil"/"millones" ("mil cinco").
-            can_add = (
-                has_acc
-                and (
-                    (last_scale == 2 and saw_y)
-                    or last_scale in (3, 4)
-                )
-            )
+            can_add = has_acc and ((last_scale == 2 and saw_y) or last_scale in (3, 4))
             if not can_add:
                 flush_acc()
             group_acc += val
@@ -346,17 +345,17 @@ def _compose_run(text: str, run: list[_Tok]) -> tuple[str, bool]:
 
 def _classify(
     text: str,
-    start: int,
-    end: int,
+    run: list[_Tok],
     digits: str,
     has_plus: bool,
 ) -> tuple[str | None, int]:
     """Segunda pasada: valida si la cifra normalizada corresponde a TELEFONO o CEDULA."""
+    start = run[0].start
+    end = run[-1].end
     raw = text[start:end].strip()
     if _DATE_RE.match(raw):
         return None, start
 
-    # No tocar números que estén dentro de un token ya redactado como [CEDULA_1].
     if start > 0 and text[start - 1] == "_" and end < len(text) and text[end] == "]":
         return None, start
 
@@ -364,47 +363,61 @@ def _classify(
     if n < 6 or n > 14:
         return None, start
 
-    prev_window = text[max(0, start - 50) : start]
-    after_window = text[end : min(len(text), end + 25)]
+    prev_start = max(0, start - 75)
+    prev_window = text[prev_start:start]
+    after_window = text[end : min(len(text), end + 30)]
+    around_window = text[max(0, start - 50) : min(len(text), end + 35)]
 
-    has_phone_ctx = bool(_PHONE_CTX_RE.search(prev_window))
-    has_cedula_ctx = bool(_CEDULA_CTX_RE.search(prev_window))
+    phone_pos = _last_match_end(_PHONE_CTX_RE, prev_window)
+    cedula_pos = _last_match_end(_CEDULA_CTX_RE, prev_window)
+    has_phone_ctx = phone_pos >= 0
+    has_cedula_ctx = cedula_pos >= 0
+    phone_closer = has_phone_ctx and (not has_cedula_ctx or phone_pos > cedula_pos)
+    cedula_closer = has_cedula_ctx and (not has_phone_ctx or cedula_pos > phone_pos)
+
     has_clinical_unit = bool(_CLINICAL_UNIT_RE.match(after_window))
+    has_lab_ctx = bool(_LAB_CTX_RE.search(around_window))
+    has_spoken_words = any(t.kind == "word" for t in run)
+    is_multi_digit_blocks = len(run) > 1 and not has_spoken_words
 
     # Detectar prefijo de cédula justo antes del número (ej. "V- ", "V ", "ve ").
     prefix_match = _ID_PREFIX_RE.search(prev_window)
-    spoken_v_match = _SPOKEN_V_PREFIX_RE.search(prev_window) if has_cedula_ctx else None
+    spoken_v_match = _SPOKEN_V_PREFIX_RE.search(prev_window) if cedula_closer else None
     adjusted_start = start
     has_letter_prefix = False
-    if prefix_match:
-        # Asegurarse de que la letra no sea parte de un verbo/palabra (ej. "e" conjunción salvo con contexto).
+    if prefix_match and not phone_closer:
         letter = prefix_match.group(1).upper()
-        if letter in ("V", "J", "P") or has_cedula_ctx or "-" in prefix_match.group(0):
+        if letter in ("V", "J", "P") or cedula_closer or "-" in prefix_match.group(0):
             has_letter_prefix = True
-            adjusted_start = max(0, start - 50) + prefix_match.start(1)
+            adjusted_start = prev_start + prefix_match.start(1)
     elif spoken_v_match:
         has_letter_prefix = True
-        adjusted_start = max(0, start - 50) + spoken_v_match.start(1)
+        adjusted_start = prev_start + spoken_v_match.start(1)
 
-    # 1. Evaluación de TELEFONO (prioritaria cuando coincide formato o contexto telefónico).
+    # 1. Evaluación de TELEFONO (prioritaria si coincide formato venezolano o contexto telefónico más cercano).
     if (
         (n == 11 and _VE_PHONE_11_RE.match(digits))
-        or (n == 10 and _VE_PHONE_10_RE.match(digits) and not has_cedula_ctx)
+        or (n == 10 and _VE_PHONE_10_RE.match(digits) and not cedula_closer)
         or (n == 12 and _VE_PHONE_12_RE.match(digits))
         or (has_plus and 10 <= n <= 13)
-        or (has_phone_ctx and 7 <= n <= 13 and not has_clinical_unit)
+        or (phone_closer and 7 <= n <= 13 and not has_clinical_unit)
     ):
         return "TELEFONO", start
 
     # 2. Evaluación de CEDULA.
-    if has_clinical_unit and not has_cedula_ctx and not has_letter_prefix:
+    if (has_clinical_unit or has_lab_ctx) and not cedula_closer and not has_letter_prefix:
         return None, start
 
-    if (has_cedula_ctx or has_letter_prefix) and 6 <= n <= 9:
+    if (cedula_closer or has_letter_prefix) and 6 <= n <= 9:
         return "CEDULA", adjusted_start
 
-    # Cédula venezolana sin contexto explícito (7 u 8 dígitos en rango real 1M–45M, sin 0 inicial).
-    if 7 <= n <= 8 and not digits.startswith("0") and not has_clinical_unit:
+    # Sin contexto explícito de cédula:
+    # - Si son múltiples bloques numéricos sin palabras habladas (ej. columnas OCR "7.800 4.000"),
+    #   NO los asumimos como cédula para evitar falsos positivos en exámenes médicos.
+    if is_multi_digit_blocks:
+        return None, start
+
+    if 7 <= n <= 8 and not digits.startswith("0") and not has_clinical_unit and not has_lab_ctx:
         val = int(digits)
         if 1_000_000 <= val <= 45_000_000:
             return "CEDULA", start
@@ -419,9 +432,8 @@ def find_spoken_id_spans(text: str) -> list[SpokenMatch]:
         digits, has_plus = _compose_run(text, run)
         if not digits:
             continue
-        start = run[0].start
         end = run[-1].end
-        kind, adj_start = _classify(text, start, end, digits, has_plus)
+        kind, adj_start = _classify(text, run, digits, has_plus)
         if kind is not None:
             matches.append(
                 SpokenMatch(
@@ -433,4 +445,3 @@ def find_spoken_id_spans(text: str) -> list[SpokenMatch]:
                 )
             )
     return matches
-
