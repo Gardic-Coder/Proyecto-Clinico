@@ -1,0 +1,13 @@
+{
+ "id": "telefono-internacional",
+ "kind": "narrative",
+ "text": "WhatsApp +58 414 555 1234.",
+ "spans": [
+  {
+   "type": "TELEFONO",
+   "start": 9,
+   "end": 25,
+   "value": "+58 414 555 1234"
+  }
+ ]
+}

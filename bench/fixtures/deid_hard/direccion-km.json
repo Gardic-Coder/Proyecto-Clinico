@@ -1,0 +1,13 @@
+{
+ "id": "direccion-km",
+ "kind": "narrative",
+ "text": "Domicilio: Km 5 vía El Junquito, sector El café.",
+ "spans": [
+  {
+   "type": "DIRECCION",
+   "start": 11,
+   "end": 47,
+   "value": "Km 5 vía El Junquito, sector El café"
+  }
+ ]
+}

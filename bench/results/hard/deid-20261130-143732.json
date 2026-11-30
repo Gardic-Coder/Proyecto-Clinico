@@ -1,0 +1,125 @@
+{
+  "cases": 29,
+  "requests": 58,
+  "ground_truth_spans": 85,
+  "leaks": 10,
+  "recall": 0.8824,
+  "clinical_preservation": 1.0,
+  "latency_ms": {
+    "p50": 12,
+    "p95": 21
+  },
+  "by_type": {
+    "CEDULA": {
+      "gt": 14,
+      "leaks": 4,
+      "detected": 10,
+      "fp": 0
+    },
+    "DIRECCION": {
+      "gt": 8,
+      "leaks": 0,
+      "detected": 8,
+      "fp": 0
+    },
+    "EMAIL": {
+      "gt": 6,
+      "leaks": 0,
+      "detected": 6,
+      "fp": 0
+    },
+    "FECHA": {
+      "gt": 1,
+      "leaks": 0,
+      "detected": 1,
+      "fp": 0
+    },
+    "ID": {
+      "gt": 8,
+      "leaks": 4,
+      "detected": 4,
+      "fp": 0
+    },
+    "ORG": {
+      "gt": 8,
+      "leaks": 0,
+      "detected": 8,
+      "fp": 6
+    },
+    "PERSON": {
+      "gt": 30,
+      "leaks": 2,
+      "detected": 28,
+      "fp": 0
+    },
+    "TELEFONO": {
+      "gt": 10,
+      "leaks": 0,
+      "detected": 10,
+      "fp": 0
+    }
+  },
+  "leak_samples": [
+    {
+      "case": "cedula-ocr",
+      "mode": "display",
+      "type": "CEDULA",
+      "value": "V-12.345.67B"
+    },
+    {
+      "case": "cedula-ocr",
+      "mode": "egress",
+      "type": "CEDULA",
+      "value": "V-12.345.67B"
+    },
+    {
+      "case": "cedula-sin-letra",
+      "mode": "display",
+      "type": "CEDULA",
+      "value": "12.345.678"
+    },
+    {
+      "case": "cedula-sin-letra",
+      "mode": "egress",
+      "type": "CEDULA",
+      "value": "12.345.678"
+    },
+    {
+      "case": "historia-hc",
+      "mode": "display",
+      "type": "ID",
+      "value": "45-6789"
+    },
+    {
+      "case": "historia-hc",
+      "mode": "egress",
+      "type": "ID",
+      "value": "45-6789"
+    },
+    {
+      "case": "historia-n",
+      "mode": "display",
+      "type": "ID",
+      "value": "123456"
+    },
+    {
+      "case": "historia-n",
+      "mode": "egress",
+      "type": "ID",
+      "value": "123456"
+    },
+    {
+      "case": "nombre-apellido-solo",
+      "mode": "display",
+      "type": "PERSON",
+      "value": "Pérez"
+    },
+    {
+      "case": "nombre-apellido-solo",
+      "mode": "egress",
+      "type": "PERSON",
+      "value": "Pérez"
+    }
+  ],
+  "elapsed_s": 1.0
+}

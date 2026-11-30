@@ -1,0 +1,13 @@
+{
+ "id": "nombre-apellido-solo",
+ "kind": "narrative",
+ "text": "Firma: Dr. Pérez\\nMédico tratante",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 11,
+   "end": 16,
+   "value": "Pérez"
+  }
+ ]
+}

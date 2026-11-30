@@ -1,0 +1,13 @@
+{
+ "id": "historia-n",
+ "kind": "narrative",
+ "text": "Historia N° 123456 del servicio de medicina.",
+ "spans": [
+  {
+   "type": "ID",
+   "start": 12,
+   "end": 18,
+   "value": "123456"
+  }
+ ]
+}

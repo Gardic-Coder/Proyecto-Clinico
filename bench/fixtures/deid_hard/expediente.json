@@ -1,0 +1,13 @@
+{
+ "id": "expediente",
+ "kind": "narrative",
+ "text": "Expediente 998877 abierto en emergencia.",
+ "spans": [
+  {
+   "type": "ID",
+   "start": 11,
+   "end": 17,
+   "value": "998877"
+  }
+ ]
+}

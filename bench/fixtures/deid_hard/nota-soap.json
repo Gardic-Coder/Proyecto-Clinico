@@ -1,0 +1,49 @@
+{
+ "id": "nota-soap",
+ "kind": "narrative",
+ "text": "NOTA DE EVOLUCIÓN\nPaciente Luis Alberto Salazar Mendoza, de 67 años, C.I. V-4.567.890.\nTeléfono de contacto: 0414-123.45.67; correo luis.salazar@correo.com.\nDomicilio: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nRefiere mejoría de la disnea. TA 120/80 mmHg, FC 76 lpm.\nSe ajusta losartán a 100 mg cada 12 horas. Control en 30 días.\nMédico: Dr. José Antonio Fernández, Hospital Universitario de Caracas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 27,
+   "end": 55,
+   "value": "Luis Alberto Salazar Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 74,
+   "end": 85,
+   "value": "V-4.567.890"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 109,
+   "end": 123,
+   "value": "0414-123.45.67"
+  },
+  {
+   "type": "EMAIL",
+   "start": 132,
+   "end": 155,
+   "value": "luis.salazar@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 168,
+   "end": 221,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 355,
+   "end": 377,
+   "value": "José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 379,
+   "end": 412,
+   "value": "Hospital Universitario de Caracas"
+  }
+ ]
+}

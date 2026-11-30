@@ -1,0 +1,13 @@
+{
+ "id": "cedula-sin-puntos",
+ "kind": "narrative",
+ "text": "C.I. V12345678.",
+ "spans": [
+  {
+   "type": "CEDULA",
+   "start": 5,
+   "end": 14,
+   "value": "V12345678"
+  }
+ ]
+}

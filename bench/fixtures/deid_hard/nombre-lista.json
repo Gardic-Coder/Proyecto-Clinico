@@ -1,0 +1,19 @@
+{
+ "id": "nombre-lista",
+ "kind": "narrative",
+ "text": "Hijos: Ana Pérez y Luis Pérez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 7,
+   "end": 16,
+   "value": "Ana Pérez"
+  },
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 29,
+   "value": "Luis Pérez"
+  }
+ ]
+}

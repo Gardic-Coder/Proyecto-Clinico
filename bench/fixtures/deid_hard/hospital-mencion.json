@@ -1,0 +1,13 @@
+{
+ "id": "hospital-mencion",
+ "kind": "narrative",
+ "text": "Referido del Hospital Universitario de Caracas.",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 13,
+   "end": 46,
+   "value": "Hospital Universitario de Caracas"
+  }
+ ]
+}

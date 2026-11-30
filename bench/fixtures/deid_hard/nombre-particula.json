@@ -1,0 +1,13 @@
+{
+ "id": "nombre-particula",
+ "kind": "narrative",
+ "text": "Paciente Juan de la Cruz Pérez, 54 años.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 9,
+   "end": 30,
+   "value": "Juan de la Cruz Pérez"
+  }
+ ]
+}

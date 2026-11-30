@@ -1,0 +1,13 @@
+{
+ "id": "aseguradora",
+ "kind": "narrative",
+ "text": "Paciente afiliado a Seguros La Previsora, póliza 112233.",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 20,
+   "end": 40,
+   "value": "Seguros La Previsora"
+  }
+ ]
+}

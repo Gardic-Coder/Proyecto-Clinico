@@ -1,0 +1,13 @@
+{
+ "id": "cedula-con-etiqueta",
+ "kind": "narrative",
+ "text": "C.I. N° V-8.123.456 expedida en Caracas.",
+ "spans": [
+  {
+   "type": "CEDULA",
+   "start": 8,
+   "end": 19,
+   "value": "V-8.123.456"
+  }
+ ]
+}

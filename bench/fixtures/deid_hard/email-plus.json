@@ -1,0 +1,13 @@
+{
+ "id": "email-plus",
+ "kind": "narrative",
+ "text": "Correo: ana.perez+clinica@correo.com.",
+ "spans": [
+  {
+   "type": "EMAIL",
+   "start": 8,
+   "end": 36,
+   "value": "ana.perez+clinica@correo.com"
+  }
+ ]
+}

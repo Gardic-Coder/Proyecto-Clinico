@@ -1,0 +1,13 @@
+{
+ "id": "nombre-sin-etiqueta",
+ "kind": "narrative",
+ "text": "El familiar Pedro Pérez solicita información del estado de salud.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 12,
+   "end": 23,
+   "value": "Pedro Pérez"
+  }
+ ]
+}

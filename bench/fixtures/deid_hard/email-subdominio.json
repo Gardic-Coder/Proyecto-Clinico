@@ -1,0 +1,13 @@
+{
+ "id": "email-subdominio",
+ "kind": "narrative",
+ "text": "Enviar a lab.resultados@salud.example.org.",
+ "spans": [
+  {
+   "type": "EMAIL",
+   "start": 9,
+   "end": 41,
+   "value": "lab.resultados@salud.example.org"
+  }
+ ]
+}

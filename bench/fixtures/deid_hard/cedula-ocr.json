@@ -1,0 +1,13 @@
+{
+ "id": "cedula-ocr",
+ "kind": "narrative",
+ "text": "Cédula V-12.345.67B (dígito final ilegible).",
+ "spans": [
+  {
+   "type": "CEDULA",
+   "start": 7,
+   "end": 19,
+   "value": "V-12.345.67B"
+  }
+ ]
+}

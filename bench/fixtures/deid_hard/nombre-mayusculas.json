@@ -1,0 +1,13 @@
+{
+ "id": "nombre-mayusculas",
+ "kind": "narrative",
+ "text": "PACIENTE: ANA GONZÁLEZ PÉREZ\\nEDAD: 40 AÑOS",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 10,
+   "end": 28,
+   "value": "ANA GONZÁLEZ PÉREZ"
+  }
+ ]
+}

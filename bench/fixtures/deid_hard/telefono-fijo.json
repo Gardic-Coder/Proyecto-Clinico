@@ -1,0 +1,13 @@
+{
+ "id": "telefono-fijo",
+ "kind": "narrative",
+ "text": "Teléfono fijo 0212-555.44.33 extensión 12.",
+ "spans": [
+  {
+   "type": "TELEFONO",
+   "start": 14,
+   "end": 28,
+   "value": "0212-555.44.33"
+  }
+ ]
+}

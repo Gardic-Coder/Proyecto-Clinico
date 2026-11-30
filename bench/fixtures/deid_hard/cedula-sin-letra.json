@@ -1,0 +1,13 @@
+{
+ "id": "cedula-sin-letra",
+ "kind": "narrative",
+ "text": "Titular de la cédula 12.345.678, acude a consulta.",
+ "spans": [
+  {
+   "type": "CEDULA",
+   "start": 21,
+   "end": 31,
+   "value": "12.345.678"
+  }
+ ]
+}

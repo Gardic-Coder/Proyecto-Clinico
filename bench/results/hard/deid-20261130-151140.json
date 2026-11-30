@@ -1,0 +1,64 @@
+{
+  "cases": 29,
+  "requests": 58,
+  "ground_truth_spans": 85,
+  "leaks": 0,
+  "recall": 1.0,
+  "clinical_preservation": 1.0,
+  "latency_ms": {
+    "p50": 13,
+    "p95": 29
+  },
+  "by_type": {
+    "CEDULA": {
+      "gt": 14,
+      "leaks": 0,
+      "detected": 14,
+      "fp": 0
+    },
+    "DIRECCION": {
+      "gt": 8,
+      "leaks": 0,
+      "detected": 8,
+      "fp": 0
+    },
+    "EMAIL": {
+      "gt": 6,
+      "leaks": 0,
+      "detected": 6,
+      "fp": 0
+    },
+    "FECHA": {
+      "gt": 1,
+      "leaks": 0,
+      "detected": 1,
+      "fp": 0
+    },
+    "ID": {
+      "gt": 8,
+      "leaks": 0,
+      "detected": 8,
+      "fp": 0
+    },
+    "ORG": {
+      "gt": 8,
+      "leaks": 0,
+      "detected": 8,
+      "fp": 2
+    },
+    "PERSON": {
+      "gt": 30,
+      "leaks": 0,
+      "detected": 30,
+      "fp": 0
+    },
+    "TELEFONO": {
+      "gt": 10,
+      "leaks": 0,
+      "detected": 10,
+      "fp": 0
+    }
+  },
+  "leak_samples": [],
+  "elapsed_s": 1.2
+}

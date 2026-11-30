@@ -1,0 +1,19 @@
+{
+ "id": "nombre-sin-tilde",
+ "kind": "narrative",
+ "text": "Paciente Jose Perez, cédula V-12345678.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 9,
+   "end": 19,
+   "value": "Jose Perez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 28,
+   "end": 38,
+   "value": "V-12345678"
+  }
+ ]
+}

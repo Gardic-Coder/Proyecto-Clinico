@@ -1,0 +1,13 @@
+{
+ "id": "direccion-con-clave",
+ "kind": "narrative",
+ "text": "Dirección: Av. Libertador, Edificio Centro Plaza, piso 12.",
+ "spans": [
+  {
+   "type": "DIRECCION",
+   "start": 11,
+   "end": 57,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12"
+  }
+ ]
+}

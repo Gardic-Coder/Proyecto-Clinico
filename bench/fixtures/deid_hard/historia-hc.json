@@ -1,0 +1,13 @@
+{
+ "id": "historia-hc",
+ "kind": "narrative",
+ "text": "H.C. 45-6789.",
+ "spans": [
+  {
+   "type": "ID",
+   "start": 5,
+   "end": 12,
+   "value": "45-6789"
+  }
+ ]
+}

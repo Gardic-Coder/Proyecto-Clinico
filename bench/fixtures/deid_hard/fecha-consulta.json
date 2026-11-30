@@ -1,0 +1,13 @@
+{
+ "id": "fecha-consulta",
+ "kind": "narrative",
+ "text": "Consulta del 12/03/2026 con evolución favorable.",
+ "spans": [
+  {
+   "type": "FECHA",
+   "start": 13,
+   "end": 23,
+   "value": "12/03/2026"
+  }
+ ]
+}

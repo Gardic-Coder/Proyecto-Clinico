@@ -1,0 +1,13 @@
+{
+ "id": "direccion-sin-clave",
+ "kind": "narrative",
+ "text": "Reside en Villa Clara, casa 12, Los Teques.",
+ "spans": [
+  {
+   "type": "DIRECCION",
+   "start": 10,
+   "end": 42,
+   "value": "Villa Clara, casa 12, Los Teques"
+  }
+ ]
+}

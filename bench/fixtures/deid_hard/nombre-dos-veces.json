@@ -1,0 +1,19 @@
+{
+ "id": "nombre-dos-veces",
+ "kind": "narrative",
+ "text": "Paciente: Carmen Dolores Silva. Carmen Dolores Silva refiere mejoría.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 10,
+   "end": 30,
+   "value": "Carmen Dolores Silva"
+  },
+  {
+   "type": "PERSON",
+   "start": 32,
+   "end": 52,
+   "value": "Carmen Dolores Silva"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "id": "nombre-particula-2",
+ "kind": "narrative",
+ "text": "Se recibe a la paciente María José Peña de Rodríguez por dolor torácico.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 24,
+   "end": 52,
+   "value": "María José Peña de Rodríguez"
+  }
+ ]
+}

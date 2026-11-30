@@ -1,0 +1,13 @@
+{
+ "id": "telefono-sin-separadores",
+ "kind": "narrative",
+ "text": "Contacto: 04121234567.",
+ "spans": [
+  {
+   "type": "TELEFONO",
+   "start": 10,
+   "end": 21,
+   "value": "04121234567"
+  }
+ ]
+}

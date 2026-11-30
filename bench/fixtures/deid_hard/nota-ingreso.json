@@ -1,0 +1,43 @@
+{
+ "id": "nota-ingreso",
+ "kind": "narrative",
+ "text": "INGRESO A EMERGENCIA\nSe recibe paciente Daniela Ramos Torres, 29 años, procedente de Los Teques.\nC.I. E-82.879.21. Historia 778899.\nAcompañante: Jorge Ramos, tel. 0416-555.11.22.\nAlergia a penicilina. Se indica acetaminofén 500 mg.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 60,
+   "value": "Daniela Ramos Torres"
+  },
+  {
+   "type": "LOC",
+   "start": 85,
+   "end": 95,
+   "value": "Los Teques"
+  },
+  {
+   "type": "CEDULA",
+   "start": 102,
+   "end": 113,
+   "value": "E-82.879.21"
+  },
+  {
+   "type": "ID",
+   "start": 124,
+   "end": 130,
+   "value": "778899"
+  },
+  {
+   "type": "PERSON",
+   "start": 145,
+   "end": 156,
+   "value": "Jorge Ramos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 163,
+   "end": 177,
+   "value": "0416-555.11.22"
+  }
+ ]
+}

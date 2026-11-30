@@ -1,0 +1,13 @@
+{
+ "id": "nombre-conyuge",
+ "kind": "narrative",
+ "text": "Acompaña su cónyuge Rosa Elena Ochoa, quien refiere buen ánimo.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 20,
+   "end": 36,
+   "value": "Rosa Elena Ochoa"
+  }
+ ]
+}
