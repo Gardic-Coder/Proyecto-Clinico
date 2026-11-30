@@ -1,0 +1,57 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"os"
+	"os/signal"
+	"syscall"
+
+	"github.com/proyectoclinico/clinia/apps/api/internal/aiclient"
+	"github.com/proyectoclinico/clinia/apps/api/internal/config"
+	"github.com/proyectoclinico/clinia/apps/api/internal/platform/blob"
+	"github.com/proyectoclinico/clinia/apps/api/internal/platform/db"
+	"github.com/proyectoclinico/clinia/apps/api/internal/platform/logx"
+	"github.com/proyectoclinico/clinia/apps/api/internal/store"
+	"github.com/proyectoclinico/clinia/apps/api/internal/worker"
+)
+
+func main() {
+	if err := run(); err != nil {
+		slog.Error("fatal", "error", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+	log := logx.New("worker")
+
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	pool, err := db.Open(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+
+	bl, err := blob.New(cfg.MinIO.Endpoint, cfg.MinIO.AccessKey, cfg.MinIO.SecretKey, cfg.MinIO.Bucket, cfg.MinIO.UseSSL)
+	if err != nil {
+		return err
+	}
+	if err := bl.Ensure(ctx); err != nil {
+		return err
+	}
+
+	ai := aiclient.New(cfg.AI.OCRURL, cfg.AI.ASRURL, cfg.AI.Token)
+	log.Info("worker iniciado", "redis", cfg.RedisAddr)
+	if err := worker.Run(ctx, cfg.RedisAddr, store.New(pool), bl, ai, log, cfg.MappingKey); err != nil {
+		return fmt.Errorf("worker: %w", err)
+	}
+	return nil
+}

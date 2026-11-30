@@ -1,0 +1,268 @@
+package store
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/proyectoclinico/clinia/apps/api/internal/domain"
+)
+
+var (
+	ErrNotFound     = errors.New("no encontrado")
+	ErrTokenInvalid = errors.New("refresh token inválido o expirado")
+)
+
+type Store struct {
+	pool *pgxpool.Pool
+}
+
+func New(pool *pgxpool.Pool) *Store { return &Store{pool: pool} }
+
+func (s *Store) Pool() *pgxpool.Pool { return s.pool }
+
+// ---------- usuarios ----------
+
+func (s *Store) CreateUser(ctx context.Context, email, passwordHash string) (domain.User, error) {
+	var u domain.User
+	err := s.pool.QueryRow(ctx,
+		`insert into users(email, password_hash) values (lower($1), $2)
+		 returning id::text, email, password_hash, created_at`,
+		email, passwordHash,
+	).Scan(&u.ID, &u.Email, &u.PasswordHash, &u.CreatedAt)
+	return u, err
+}
+
+func (s *Store) UserByEmail(ctx context.Context, email string) (domain.User, error) {
+	var u domain.User
+	err := s.pool.QueryRow(ctx,
+		`select id::text, email, password_hash, created_at from users
+		 where email = lower($1) and disabled_at is null`, email,
+	).Scan(&u.ID, &u.Email, &u.PasswordHash, &u.CreatedAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return u, ErrNotFound
+	}
+	return u, err
+}
+
+func (s *Store) UserByID(ctx context.Context, id string) (domain.User, error) {
+	var u domain.User
+	err := s.pool.QueryRow(ctx,
+		`select id::text, email, password_hash, created_at from users
+		 where id = $1::uuid and disabled_at is null`, id,
+	).Scan(&u.ID, &u.Email, &u.PasswordHash, &u.CreatedAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return u, ErrNotFound
+	}
+	return u, err
+}
+
+// ---------- refresh tokens ----------
+
+func (s *Store) CreateRefresh(ctx context.Context, userID, tokenHash string, expires time.Time) error {
+	_, err := s.pool.Exec(ctx,
+		`insert into refresh_tokens(user_id, token_hash, expires_at) values ($1::uuid, $2, $3)`,
+		userID, tokenHash, expires,
+	)
+	return err
+}
+
+// RotateRefresh valida el token anterior, lo revoca y crea el nuevo en una transacción.
+func (s *Store) RotateRefresh(ctx context.Context, oldHash, newHash string, expires time.Time) (string, error) {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return "", err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	var userID string
+	var exp time.Time
+	var revoked *time.Time
+	err = tx.QueryRow(ctx,
+		`select user_id::text, expires_at, revoked_at from refresh_tokens
+		 where token_hash = $1 for update`, oldHash,
+	).Scan(&userID, &exp, &revoked)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", ErrTokenInvalid
+	}
+	if err != nil {
+		return "", err
+	}
+	if revoked != nil || time.Now().After(exp) {
+		return "", ErrTokenInvalid
+	}
+
+	if _, err := tx.Exec(ctx,
+		`update refresh_tokens set revoked_at = now() where token_hash = $1`, oldHash); err != nil {
+		return "", err
+	}
+	if _, err := tx.Exec(ctx,
+		`insert into refresh_tokens(user_id, token_hash, expires_at) values ($1::uuid, $2, $3)`,
+		userID, newHash, expires); err != nil {
+		return "", err
+	}
+	return userID, tx.Commit(ctx)
+}
+
+func (s *Store) RevokeRefresh(ctx context.Context, hash string) error {
+	_, err := s.pool.Exec(ctx,
+		`update refresh_tokens set revoked_at = now() where token_hash = $1 and revoked_at is null`, hash)
+	return err
+}
+
+func (s *Store) RevokeAllForUser(ctx context.Context, userID string) error {
+	_, err := s.pool.Exec(ctx,
+		`update refresh_tokens set revoked_at = now() where user_id = $1::uuid and revoked_at is null`, userID)
+	return err
+}
+
+// ---------- jobs ----------
+
+const jobColumns = `id::text, user_id::text, kind, status, ext, content_type,
+	size_bytes, object_key, options, result, coalesce(error, ''), coalesce(model_name, ''),
+	coalesce(model_version, ''), coalesce(latency_ms, 0), created_at, updated_at, expires_at`
+
+func scanJob(row pgx.Row) (domain.Job, error) {
+	var (
+		j          domain.Job
+		kind       string
+		status     string
+		options    []byte
+		result     []byte
+		modelName  string
+		modelVer   string
+		latency    int
+	)
+	err := row.Scan(
+		&j.ID, &j.UserID, &kind, &status, &j.Ext, &j.ContentType,
+		&j.SizeBytes, &j.ObjectKey, &options, &result, &j.Error, &modelName,
+		&modelVer, &latency, &j.CreatedAt, &j.UpdatedAt, &j.ExpiresAt,
+	)
+	if err != nil {
+		return j, err
+	}
+	j.Kind = domain.JobKind(kind)
+	j.Status = domain.JobStatus(status)
+	j.Options = json.RawMessage(options)
+	j.Result = json.RawMessage(result)
+	j.ModelName = modelName
+	j.ModelVersion = modelVer
+	j.LatencyMS = latency
+	return j, nil
+}
+
+func (s *Store) CreateJob(ctx context.Context, j domain.Job) error {
+	options := j.Options
+	if len(options) == 0 {
+		options = []byte("{}")
+	}
+	_, err := s.pool.Exec(ctx,
+		`insert into jobs(id, user_id, kind, status, ext, content_type, size_bytes, object_key, options, expires_at)
+		 values ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9::jsonb, $10)`,
+		j.ID, j.UserID, string(j.Kind), string(j.Status), j.Ext,
+		j.ContentType, j.SizeBytes, j.ObjectKey, string(options), j.ExpiresAt,
+	)
+	return err
+}
+
+func (s *Store) JobByID(ctx context.Context, id string) (domain.Job, error) {
+	j, err := scanJob(s.pool.QueryRow(ctx,
+		`select `+jobColumns+` from jobs where id = $1::uuid`, id))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return j, ErrNotFound
+	}
+	return j, err
+}
+
+func (s *Store) JobByIDForUser(ctx context.Context, id, userID string) (domain.Job, error) {
+	j, err := scanJob(s.pool.QueryRow(ctx,
+		`select `+jobColumns+` from jobs where id = $1::uuid and user_id = $2::uuid`, id, userID))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return j, ErrNotFound
+	}
+	return j, err
+}
+
+func (s *Store) SetJobStatus(ctx context.Context, id string, status domain.JobStatus, errMsg string) error {
+	_, err := s.pool.Exec(ctx,
+		`update jobs set status = $2, error = nullif($3, ''), updated_at = now() where id = $1::uuid`,
+		id, string(status), errMsg)
+	return err
+}
+
+func (s *Store) FinishJob(ctx context.Context, id string, result []byte, modelName, modelVersion string, latencyMS int) error {
+	_, err := s.pool.Exec(ctx,
+		`update jobs set status = 'done', result = $2::jsonb, error = null,
+		 model_name = $3, model_version = $4, latency_ms = $5, updated_at = now()
+		 where id = $1::uuid`,
+		id, string(result), modelName, modelVersion, latencyMS)
+	return err
+}
+
+func (s *Store) DeleteJob(ctx context.Context, id, userID string) (string, error) {
+	var key string
+	err := s.pool.QueryRow(ctx,
+		`delete from jobs where id = $1::uuid and user_id = $2::uuid returning object_key`,
+		id, userID).Scan(&key)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", ErrNotFound
+	}
+	return key, err
+}
+
+func (s *Store) SaveMapping(ctx context.Context, jobID string, ciphertext []byte, expires time.Time) error {
+	_, err := s.pool.Exec(ctx,
+		`insert into job_mappings(job_id, ciphertext, expires_at) values ($1::uuid, $2, $3)
+		 on conflict (job_id) do update set ciphertext = excluded.ciphertext, expires_at = excluded.expires_at`,
+		jobID, ciphertext, expires)
+	return err
+}
+
+func (s *Store) Mapping(ctx context.Context, jobID string) ([]byte, error) {
+	var ct []byte
+	err := s.pool.QueryRow(ctx,
+		`select ciphertext from job_mappings where job_id = $1::uuid and expires_at > now()`,
+		jobID).Scan(&ct)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	return ct, err
+}
+
+func (s *Store) InsertDeidEvent(ctx context.Context, jobID, mode string, entities []byte, total, latencyMS int) error {
+	if len(entities) == 0 {
+		entities = []byte("[]")
+	}
+	_, err := s.pool.Exec(ctx,
+		`insert into deid_events(job_id, mode, entities, total, latency_ms) values ($1::uuid, $2, $3::jsonb, $4, $5)`,
+		jobID, mode, string(entities), total, latencyMS)
+	return err
+}
+
+// PurgeExpired elimina jobs vencidos y devuelve las claves de objeto a borrar.
+func (s *Store) PurgeExpired(ctx context.Context) ([]string, error) {
+	rows, err := s.pool.Query(ctx, `delete from jobs where expires_at < now() returning object_key`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var keys []string
+	for rows.Next() {
+		var k string
+		if err := rows.Scan(&k); err != nil {
+			return nil, err
+		}
+		keys = append(keys, k)
+	}
+	return keys, rows.Err()
+}
+
+func (s *Store) Audit(ctx context.Context, actorID, action, resource, ipHash string) {
+	_, _ = s.pool.Exec(ctx,
+		`insert into audit_log(actor_id, action, resource, ip_hash) values (nullif($1,'')::uuid, $2, $3, $4)`,
+		actorID, action, resource, ipHash)
+}
