@@ -21,6 +21,7 @@ from collections import Counter
 from dataclasses import dataclass
 
 from ..core.config import settings
+from . import spoken_numbers
 
 LABELS = {
     "PERSON": "PACIENTE",
@@ -68,11 +69,12 @@ PATTERNS: list[tuple[str, str, int]] = [
     ("CEDULA", r"\b[VEJPvejp][-.\s]?\d{1,2}\.?\d{3}\.?\d{2,3}\b", 0),
     # Variante tolerante a confusiones típicas de OCR (O/0, l/1, S/5, B/8).
     ("CEDULA", r"\b[VEJPvejp][-.\s]?[0-9OoIl]{1,2}\.?[0-9OoIl]{3}\.?[0-9OoIlSsBb]{2,3}\b", 0),
-    # "cédula 12.345.678" sin la letra delante: se redacta solo el número.
+    # "cédula (es) 12.345.678" sin la letra delante: se redacta solo el número.
     (
         "CEDULA",
-        r"(?i)\b(?:c[eé]dula(?:\s+de\s+identidad)?|c\.?i\.?)\s*(?:n[°º.]?|[:#\-])?\s*"
-        r"([VEJP]?[-.\s]?\d{1,2}\.?\d{3}\.?\d{2,3})\b",
+        r"(?i)\b(?:c[eé]dula(?:\s+de\s+identidad)?|c\.?i\.?)\s*"
+        r"(?:(?:es(?:\s+la)?|n[uú]mero|n[°º.]?|[:#\-])\s*)*"
+        r"([VEJP]?[-.\s]?\d{1,2}[\s.]?\d{3}[\s.]?\d{2,3})\b",
         1,
     ),
     (
@@ -88,8 +90,8 @@ PATTERNS: list[tuple[str, str, int]] = [
     ),
     (
         "DIRECCION",
-        r"(?i)\b(?:urb\.?|urbanizaci[oó]n|av\.?|avenida|calle|carrera|res\.?|residencia|"
-        r"sector|edificio|piso|apto\.?|c\.c\.|quinta)\s+[^\n,;]{1,60}",
+        r"(?i)\b(?:urb\.|urbanizaci[oó]n|av\.|avenida|calle|carrera|res\.|residencia|"
+        r"sector|edificio|piso|apto\.|c\.c\.|quinta)\s+[^\n,;]{1,60}",
         0,
     ),
 ]
@@ -174,6 +176,18 @@ STOPWORDS = {
     "quinta", "apto", "oficina", "local",
     "cédula", "cedula", "identidad", "historia", "expediente", "mrn", "hcl",
     "whatsapp", "telegram", "correo", "llamada",
+    # Verbos y palabras comunes de habla espontánea que spaCy suele confundir con LOC/PER.
+    "voy", "vas", "va", "vamos", "van", "iba", "fui", "fue",
+    "soy", "eres", "es", "somos", "son", "era", "estoy", "está", "esta", "están", "estan",
+    "tengo", "tienes", "tiene", "tenemos", "tienen", "tuvo", "tuve",
+    "hago", "hace", "hacen", "hizo", "dijo", "dice", "dicen", "creo", "pienso",
+    "quiero", "quiere", "puedo", "puede", "debo", "debe", "siento", "siente",
+    "bueno", "buena", "buenos", "buenas", "hola", "gracias", "ok", "vale",
+    "aquí", "aqui", "allí", "alli", "ahí", "ahi", "hoy", "ayer", "mañana", "manana",
+    "ahora", "luego", "después", "despues", "antes", "siempre", "nunca",
+    "todo", "todos", "nada", "algo", "bien", "mal", "muy", "más", "mas", "menos",
+    "entonces", "porque", "pero", "también", "tambien", "donde", "cuando", "como",
+    "esto", "esta", "este", "eso", "esa", "ese", "mi", "mis", "tu", "tus",
 }
 
 # Entidades de una sola palabra en mayúsculas y cortas (ALT, TGP, PCR, TSH,
@@ -297,6 +311,7 @@ def _ner_spans(text: str) -> list[Span]:
         key = value.lower().strip(" .,;:-")
         if (
             len(value) < 3
+            or (typ == "LOC" and len(value) < 4)
             or "\n" in value
             or key in STOPWORDS
             or _is_token(value)
@@ -315,8 +330,15 @@ def _ner_spans(text: str) -> list[Span]:
     return spans
 
 
+def _spoken_spans(text: str) -> list[Span]:
+    return [
+        Span(m.start, m.end, m.type, m.value, "regex")
+        for m in spoken_numbers.find_spoken_id_spans(text)
+    ]
+
+
 def scan(text: str, mode: str = "display") -> list[Span]:
-    spans = _regex_spans(text, mode) + _ner_spans(text)
+    spans = _regex_spans(text, mode) + _spoken_spans(text) + _ner_spans(text)
     return _merge(spans)
 
 

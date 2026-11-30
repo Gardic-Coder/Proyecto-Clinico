@@ -63,3 +63,50 @@ def test_same_value_gets_same_token() -> None:
     redacted, _, _ = deid.redact(text, "display")
     assert redacted.count("[PACIENTE_1]") == 2
     assert "[PACIENTE_2]" not in redacted
+
+
+@pytest.mark.parametrize(
+    "text,expected_type,fragment",
+    [
+        ("Mi cédula es 2 5 3 4 0 1 2 8 y tengo dolor de cabeza.", "CEDULA", "2 5 3 4 0 1 2 8"),
+        ("Mi cédula es 25 34 01 28.", "CEDULA", "25 34 01 28"),
+        ("Cédula 25, 340, 128.", "CEDULA", "25, 340, 128"),
+        (
+            "Mi cédula es veinticinco millones trescientos cuarenta mil ciento veintiocho.",
+            "CEDULA",
+            "veinticinco millones trescientos cuarenta mil ciento veintiocho",
+        ),
+        (
+            "Documento dos cinco tres cuatro cero uno dos ocho.",
+            "CEDULA",
+            "dos cinco tres cuatro cero uno dos ocho",
+        ),
+        (
+            "Mi cédula es 25 millones 340 mil 128.",
+            "CEDULA",
+            "25 millones 340 mil 128",
+        ),
+        ("Mi teléfono es 0 4 1 4 2 3 4 5 6 7 8.", "TELEFONO", "0 4 1 4 2 3 4 5 6 7 8"),
+        ("Contacto 0414 23 45 678 por favor.", "TELEFONO", "0414 23 45 678"),
+        ("Llámame al 0424, 12, 34, 567.", "TELEFONO", "0424, 12, 34, 567"),
+        (
+            "Teléfono cero cuatro catorce dos tres cuatro cinco seis siete ocho.",
+            "TELEFONO",
+            "cero cuatro catorce dos tres cuatro cinco seis siete ocho",
+        ),
+    ],
+)
+def test_spoken_cedula_and_phone_redaction(text: str, expected_type: str, fragment: str) -> None:
+    redacted, spans, mapping = deid.redact(text, "display")
+    assert fragment not in redacted, f"no se ocultó {fragment!r} en {redacted!r}"
+    assert any(s.type == expected_type for s in spans), f"esperaba {expected_type}, obtuve {spans}"
+    assert mapping
+
+
+def test_common_spoken_verbs_not_redacted_as_location() -> None:
+    text = "Voy a iniciar losartán 50 mg cada 12 horas. Hoy tengo presión 120/80 y plaquetas 250000."
+    redacted, spans, _ = deid.redact(text, "display")
+    assert "Voy" in redacted
+    assert "Hoy" in redacted
+    assert "250000" in redacted
+    assert spans == []
