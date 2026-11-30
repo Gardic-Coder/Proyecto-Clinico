@@ -11,11 +11,11 @@ import (
 
 	"github.com/hibiken/asynq"
 
-	"github.com/proyectoclinico/clinia/apps/api/internal/aiclient"
-	"github.com/proyectoclinico/clinia/apps/api/internal/domain"
-	"github.com/proyectoclinico/clinia/apps/api/internal/platform/blob"
-	"github.com/proyectoclinico/clinia/apps/api/internal/platform/cryptox"
-	"github.com/proyectoclinico/clinia/apps/api/internal/store"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/aiclient"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/blob"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/cryptox"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
 type Handler struct {

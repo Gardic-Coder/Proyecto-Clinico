@@ -3,7 +3,7 @@ COMPOSE := docker compose --project-directory . -f infra/compose/compose.yaml
 GO ?= go1.27.4
 
 .PHONY: help up down ps logs build models test test-go test-ai test-flutter e2e \
-        bench-deid bench-deid-hard bench-ocr bench-audio bench-dataset fmt lint clean
+        bench-deid bench-deid-hard bench-ocr bench-audio bench-dataset fmt lint clean apk-arm64
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -68,3 +68,7 @@ lint:
 
 clean:
 	$(COMPOSE) down -v
+
+apk-arm64: ## Compila APK release solo para android-arm64 (uso reducido de RAM)
+	JAVA_HOME=/home/gardic/Android/jdk-17 ANDROID_HOME=/home/gardic/Android/Sdk \
+	  bash -c 'cd apps/mobile && /home/gardic/development/flutter/bin/flutter build apk --release --target-platform android-arm64 --dart-define=API_BASE_URL=$${API_URL:-http://192.168.0.227:8080}'

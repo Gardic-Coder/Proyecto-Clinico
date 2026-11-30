@@ -43,14 +43,128 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Error inesperado: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
+  Future<void> _openServerDialog() async {
+    final session = SessionScope.of(context);
+    final controller = TextEditingController(text: session.serverUrl);
+    String? statusMsg;
+    bool statusOk = false;
+    bool testing = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            Future<void> testConnection() async {
+              final candidate = ApiClient.normalizeBaseUrl(controller.text);
+              if (candidate.isEmpty) {
+                setDialogState(() {
+                  statusOk = false;
+                  statusMsg = 'Ingresa una URL válida';
+                });
+                return;
+              }
+              setDialogState(() {
+                testing = true;
+                statusMsg = null;
+              });
+              final probe = ApiClient(baseUrl: candidate);
+              try {
+                await probe.healthCheck();
+                setDialogState(() {
+                  statusOk = true;
+                  statusMsg = 'Conexión exitosa';
+                });
+              } on ApiException catch (e) {
+                setDialogState(() {
+                  statusOk = false;
+                  statusMsg = e.message;
+                });
+              } catch (e) {
+                setDialogState(() {
+                  statusOk = false;
+                  statusMsg = 'Error: $e';
+                });
+              } finally {
+                probe.close();
+                setDialogState(() => testing = false);
+              }
+            }
+
+            return AlertDialog(
+              title: const Text('Configurar servidor'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextField(
+                    controller: controller,
+                    keyboardType: TextInputType.url,
+                    decoration: const InputDecoration(
+                      labelText: 'URL de la API',
+                      hintText: 'http://192.168.1.10:8080',
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: testing ? null : testConnection,
+                    icon: testing
+                        ? const SizedBox(
+                            height: 16,
+                            width: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.wifi_tethering),
+                    label: const Text('Probar conexión'),
+                  ),
+                  if (statusMsg != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      statusMsg!,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: statusOk
+                            ? Colors.green.shade700
+                            : Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Cancelar'),
+                ),
+                FilledButton(
+                  onPressed: () async {
+                    await session.updateServerUrl(controller.text);
+                    if (dialogContext.mounted) {
+                      Navigator.of(dialogContext).pop();
+                    }
+                  },
+                  child: const Text('Guardar'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    controller.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final session = SessionScope.of(context);
 
     return Scaffold(
       body: SafeArea(
@@ -71,7 +185,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'ClinIA',
+                      'MedNexo',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.headlineMedium
                           ?.copyWith(fontWeight: FontWeight.w600),
@@ -158,6 +272,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         _registering
                             ? 'Ya tengo cuenta'
                             : 'Crear una cuenta nueva',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextButton.icon(
+                      onPressed: _busy ? null : _openServerDialog,
+                      icon: const Icon(Icons.dns_outlined, size: 18),
+                      label: Text(
+                        'Servidor: ${session.serverUrl}',
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],

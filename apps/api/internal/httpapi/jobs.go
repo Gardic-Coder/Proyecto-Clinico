@@ -13,10 +13,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 
-	"github.com/proyectoclinico/clinia/apps/api/internal/domain"
-	"github.com/proyectoclinico/clinia/apps/api/internal/platform/cryptox"
-	"github.com/proyectoclinico/clinia/apps/api/internal/platform/httpx"
-	"github.com/proyectoclinico/clinia/apps/api/internal/store"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/cryptox"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
 type jobResponse struct {
@@ -27,7 +27,7 @@ type jobResponse struct {
 var allowedExt = map[domain.JobKind]map[string]bool{
 	domain.KindOCR: {
 		"jpg": true, "jpeg": true, "png": true, "webp": true,
-		"heic": true, "heif": true, "bmp": true, "tif": true, "tiff": true,
+		"bmp": true, "tif": true, "tiff": true,
 	},
 	domain.KindASR: {
 		"wav": true, "mp3": true, "m4a": true, "mp4": true, "ogg": true,

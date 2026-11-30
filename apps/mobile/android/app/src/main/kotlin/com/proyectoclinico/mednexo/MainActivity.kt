@@ -1,4 +1,4 @@
-package com.proyectoclinico.clinia
+package com.proyectoclinico.mednexo
 
 import io.flutter.embedding.android.FlutterActivity
 

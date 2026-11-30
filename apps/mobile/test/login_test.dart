@@ -1,7 +1,10 @@
-import 'package:clinia/api/api_client.dart';
-import 'package:clinia/main.dart';
-import 'package:clinia/screens/login_screen.dart';
-import 'package:clinia/session.dart';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:mednexo/api/api_client.dart';
+import 'package:mednexo/main.dart';
+import 'package:mednexo/screens/login_screen.dart';
+import 'package:mednexo/session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -25,10 +28,11 @@ void main() {
 
     await tester.pumpWidget(harness(session));
 
-    expect(find.text('ClinIA'), findsOneWidget);
+    expect(find.text('MedNexo'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'Correo'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'Contraseña'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);
+    expect(find.textContaining('Servidor:'), findsOneWidget);
   });
 
   testWidgets('valida correo y contraseña antes de llamar a la API',
@@ -46,5 +50,83 @@ void main() {
     expect(find.text('Correo inválido'), findsOneWidget);
     expect(find.text('Mínimo 10 caracteres'), findsOneWidget);
     expect(calls, 0);
+  });
+
+  testWidgets('muestra error legible cuando falla la red al iniciar sesión',
+      (tester) async {
+    final session = Session(client: ApiClient(httpClient: MockClient((_) async {
+      throw const SocketException('unreachable');
+    })));
+
+    await tester.pumpWidget(harness(session));
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Correo'),
+      'medico@mednexo.local',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Contraseña'),
+      'clave-segura-123',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('No se pudo conectar al servidor'), findsOneWidget);
+  });
+
+  test('Session.restore finaliza sin colgarse ante error de red', () async {
+    SharedPreferences.setMockInitialValues({
+      'mednexo.access_token': 'acc-1',
+      'mednexo.refresh_token': 'ref-1',
+      'mednexo.email': 'medico@mednexo.local',
+    });
+    final session = Session(client: ApiClient(httpClient: MockClient((_) async {
+      throw const SocketException('offline');
+    })));
+
+    await session.restore();
+
+    expect(session.isRestoring, isFalse);
+    expect(session.isAuthenticated, isFalse);
+    expect(session.error, contains('No se pudo conectar al servidor'));
+  });
+
+  test('Session persiste el refresh token cuando se rota', () async {
+    SharedPreferences.setMockInitialValues({
+      'mednexo.access_token': 'old-acc',
+      'mednexo.refresh_token': 'old-ref',
+      'mednexo.email': 'medico@mednexo.local',
+    });
+
+    var meAttempts = 0;
+    final session = Session(client: ApiClient(httpClient: MockClient((req) async {
+      if (req.url.path == '/v1/me') {
+        meAttempts++;
+        if (meAttempts == 1) {
+          return http.Response('{}', 401);
+        }
+        return http.Response(
+          jsonEncode({'id': 'u1', 'email': 'medico@mednexo.local'}),
+          200,
+        );
+      }
+      if (req.url.path == '/v1/auth/refresh') {
+        return http.Response(
+          jsonEncode({
+            'access_token': 'new-acc',
+            'refresh_token': 'new-ref',
+            'expires_in': 900,
+          }),
+          200,
+        );
+      }
+      return http.Response('{}', 404);
+    })));
+
+    await session.restore();
+
+    expect(session.isAuthenticated, isTrue);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('mednexo.access_token'), 'new-acc');
+    expect(prefs.getString('mednexo.refresh_token'), 'new-ref');
   });
 }

@@ -12,7 +12,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IMAGE="$ROOT/bench/fixtures/ocr/lab-000.png"
 AUDIO="$ROOT/bench/fixtures/asr/asr-000.wav"
 EMAIL="e2e-$(date +%s)-$RANDOM@example.com"
-PASSWORD="clinia-e2e-password"
+PASSWORD="mednexo-e2e-password"
 
 pass() { printf '  \033[32m✓\033[0m %s\n' "$1"; }
 fail() { printf '  \033[31m✗\033[0m %s\n' "$1"; exit 1; }
@@ -51,7 +51,7 @@ PY
   rm -f "$tmp"
 }
 
-echo "== ClinIA e2e =="
+echo "== MedNexo e2e =="
 echo "API: $API"
 
 echo "[1/6] registro"

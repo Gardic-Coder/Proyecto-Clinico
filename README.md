@@ -1,4 +1,4 @@
-# ClinIA (nombre de trabajo)
+# MedNexo (nombre de trabajo)
 
 Pipeline de captura clínica: imagen → texto, audio → texto, con anonimización medible.
 Fase 1: validar autenticación, flujo asíncrono y **calidad real de los modelos** antes de
@@ -28,22 +28,22 @@ Flutter ──HTTP──> Go API (auth, jobs, almacenamiento) ──red interna�
 ## Arranque
 
 ```bash
-cp .env.example .env
-make models      # descarga Whisper small (~480 MB) al volumen
+cp .env.example .env   # sustituye contraseñas, JWT_SECRET, MAPPING_KEY y AI_TOKEN por secretos aleatorios
+make models            # descarga Whisper small (~480 MB) al volumen
 make up
 make ps
 curl -s localhost:8080/healthz
-scripts/e2e.sh   # registro -> OCR/ASR -> anonimización -> borrado
+scripts/e2e.sh         # registro -> OCR/ASR -> anonimización -> borrado
 ```
 
-Puertos publicados en el anfitrión (todos en `127.0.0.1`):
+Puertos publicados en el anfitrión:
 
-| Puerto | Servicio | Nota |
-|---|---|---|
-| 8080 | API | único servicio que necesita exponerse |
-| 5433 | Postgres | 5432 suele estar ocupado por un Postgres local |
-| 9001 | MinIO (consola) | la API S3 queda en la red interna |
-| 8001 / 8002 | ai-ocr / ai-asr | **solo para benchmarks**; exigen `X-Internal-Token` |
+| Puerto | Bind | Servicio | Nota |
+|---|---|---|---|
+| 8080 | `0.0.0.0` | API | único servicio expuesto a la LAN (para dispositivos físicos); abre `8080/tcp` si usas firewall |
+| 5433 | `127.0.0.1` | Postgres | 5432 suele estar ocupado por un Postgres local |
+| 9001 | `127.0.0.1` | MinIO (consola) | la API S3 queda en la red interna |
+| 8001 / 8002 | `127.0.0.1` | ai-ocr / ai-asr | **solo para benchmarks**; exigen `X-Internal-Token` |
 
 Presupuesto de RAM: **4 GB** repartidos (api 256m, worker 320m, ai-ocr 1g, ai-asr 1.5g,
 postgres 384m, redis 128m, minio 192m). El swap del host no cuenta para ese límite.
@@ -52,14 +52,17 @@ postgres 384m, redis 128m, minio 192m). El swap del host no cuenta para ese lím
 
 ```bash
 cd apps/mobile
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080   # emulador
-# dispositivo físico: --dart-define=API_BASE_URL=http://<IP-de-tu-PC>:8080
+# Dispositivo físico en la misma red Wi-Fi (también editable dentro de la app):
+flutter build apk --release --dart-define=API_BASE_URL=http://<IP-de-tu-PC>:8080
+# O en desarrollo directo:
+flutter run --dart-define=API_BASE_URL=http://<IP-de-tu-PC>:8080
 ```
 
-La app tiene dos pestañas (Imagen y Audio): sube el archivo, espera el job asíncrono y
-muestra el texto **anonimizado** junto con el conteo de entidades. El interruptor
-«Mostrar datos originales» reconstruye el texto con el mapeo reversible, que solo existe
-durante una hora después de procesado el trabajo.
+La app permite configurar la URL del servidor desde la pantalla de inicio de sesión,
+tomar fotos con la cámara o elegir de galería, grabar audio o subir un archivo de audio,
+esperar el job asíncrono y mostrar el texto **anonimizado** junto con el conteo de entidades.
+El interruptor «Mostrar datos originales» reconstruye tanto el texto como los segmentos con el
+mapeo reversible, que solo existe durante una hora después de procesado el trabajo.
 
 ## API
 

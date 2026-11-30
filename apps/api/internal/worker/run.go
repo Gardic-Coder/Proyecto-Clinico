@@ -7,9 +7,9 @@ import (
 
 	"github.com/hibiken/asynq"
 
-	"github.com/proyectoclinico/clinia/apps/api/internal/aiclient"
-	"github.com/proyectoclinico/clinia/apps/api/internal/platform/blob"
-	"github.com/proyectoclinico/clinia/apps/api/internal/store"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/aiclient"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/blob"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
 // Run arranca dos servidores asynq con concurrencia separada. La concurrencia es

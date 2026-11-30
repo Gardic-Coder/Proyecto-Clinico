@@ -51,3 +51,30 @@ def test_ocr_rejects_unknown_format() -> None:
         headers=TOKEN,
     )
     assert r.status_code == 415
+
+
+def test_ocr_rejects_heic_format() -> None:
+    r = client().post(
+        "/v1/ocr",
+        files={"file": ("foto.heic", b"fake", "image/heic")},
+        headers=TOKEN,
+    )
+    assert r.status_code == 415
+
+
+def test_ocr_preprocess_scales_both_directions() -> None:
+    import cv2
+    import numpy as np
+    from app.adapters.ocr_tesseract import preprocess
+
+    small = np.full((400, 800, 3), 255, dtype=np.uint8)
+    ok_small, buf_small = cv2.imencode(".png", small)
+    assert ok_small
+    out_small = preprocess(buf_small.tobytes())
+    assert max(out_small.shape[:2]) == 1600
+
+    large = np.full((3000, 4000, 3), 255, dtype=np.uint8)
+    ok_large, buf_large = cv2.imencode(".png", large)
+    assert ok_large
+    out_large = preprocess(buf_large.tobytes())
+    assert max(out_large.shape[:2]) == 2400

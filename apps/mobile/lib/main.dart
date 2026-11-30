@@ -6,17 +6,17 @@ import 'session.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const CliniaApp());
+  runApp(const MedNexoApp());
 }
 
-class CliniaApp extends StatefulWidget {
-  const CliniaApp({super.key});
+class MedNexoApp extends StatefulWidget {
+  const MedNexoApp({super.key});
 
   @override
-  State<CliniaApp> createState() => _CliniaAppState();
+  State<MedNexoApp> createState() => _MedNexoAppState();
 }
 
-class _CliniaAppState extends State<CliniaApp> {
+class _MedNexoAppState extends State<MedNexoApp> {
   late final Session _session;
 
   @override
@@ -36,7 +36,7 @@ class _CliniaAppState extends State<CliniaApp> {
     return SessionScope(
       session: _session,
       child: MaterialApp(
-        title: 'ClinIA',
+        title: 'MedNexo',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(

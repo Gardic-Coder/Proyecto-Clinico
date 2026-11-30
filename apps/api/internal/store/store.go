@@ -9,7 +9,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/proyectoclinico/clinia/apps/api/internal/domain"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
 )
 
 var (

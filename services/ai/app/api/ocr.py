@@ -9,7 +9,7 @@ from ..schemas import OCRResponse
 
 router = APIRouter(prefix="/v1", tags=["ocr"], dependencies=[Depends(require_internal_token)])
 
-ALLOWED = {"jpg", "jpeg", "png", "webp", "heic", "heif", "bmp", "tif", "tiff"}
+ALLOWED = {"jpg", "jpeg", "png", "webp", "bmp", "tif", "tiff"}
 
 
 @router.post("/ocr", response_model=OCRResponse)

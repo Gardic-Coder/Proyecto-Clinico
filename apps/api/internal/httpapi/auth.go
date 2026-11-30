@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/proyectoclinico/clinia/apps/api/internal/platform/authn"
-	"github.com/proyectoclinico/clinia/apps/api/internal/platform/httpx"
-	"github.com/proyectoclinico/clinia/apps/api/internal/store"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/authn"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
 type credentials struct {

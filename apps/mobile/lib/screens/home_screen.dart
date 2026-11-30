@@ -1,6 +1,7 @@
 import "dart:async";
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -26,7 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ClinIA'),
+        title: const Text('MedNexo'),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 4),
@@ -50,12 +51,12 @@ class _HomeScreenState extends State<HomeScreen> {
           _UploadTab(
             kind: 'ocr',
             title: 'Imagen',
-            hint: 'Fotografía o captura de un reporte de laboratorio.',
+            hint: 'Toma una foto o selecciona una captura de laboratorio.',
           ),
           _UploadTab(
             kind: 'asr',
             title: 'Audio',
-            hint: 'Graba la consulta o sube una nota de voz.',
+            hint: 'Graba la consulta o sube un archivo de audio.',
           ),
         ],
       ),
@@ -95,6 +96,19 @@ class _UploadTab extends StatefulWidget {
 }
 
 class _UploadTabState extends State<_UploadTab> {
+  static const List<String> _audioExtensions = [
+    'wav',
+    'mp3',
+    'm4a',
+    'mp4',
+    'ogg',
+    'oga',
+    'opus',
+    'webm',
+    'flac',
+    'aac',
+  ];
+
   final _picker = ImagePicker();
   final _recorder = AudioRecorder();
 
@@ -106,6 +120,7 @@ class _UploadTabState extends State<_UploadTab> {
 
   bool _recording = false;
   String? _audioPath;
+  String? _audioFilename;
   Duration _elapsed = Duration.zero;
   Timer? _ticker;
 
@@ -118,14 +133,40 @@ class _UploadTabState extends State<_UploadTab> {
     super.dispose();
   }
 
-  Future<void> _pickImage() async {
-    final picked = await _picker.pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 3200,
-      imageQuality: 92,
-    );
-    if (picked == null) return;
-    await _submit(File(picked.path), picked.name);
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final picked = await _picker.pickImage(
+        source: source,
+        maxWidth: 2400,
+        imageQuality: 90,
+      );
+      if (picked == null) return;
+      await _submit(File(picked.path), picked.name);
+    } catch (e) {
+      if (mounted) setState(() => _error = 'No se pudo obtener la imagen: $e');
+    }
+  }
+
+  Future<void> _pickAudioFile() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: _audioExtensions,
+      );
+      if (result == null || result.files.isEmpty) return;
+      final picked = result.files.single;
+      if (picked.path == null) {
+        setState(() => _error = 'No se pudo acceder al archivo seleccionado');
+        return;
+      }
+      setState(() {
+        _audioPath = picked.path;
+        _audioFilename = picked.name;
+        _error = null;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = 'No se pudo seleccionar el audio: $e');
+    }
   }
 
   Future<void> _toggleRecording() async {
@@ -135,6 +176,7 @@ class _UploadTabState extends State<_UploadTab> {
       setState(() {
         _recording = false;
         _audioPath = path;
+        _audioFilename = 'consulta.wav';
       });
       return;
     }
@@ -146,7 +188,7 @@ class _UploadTabState extends State<_UploadTab> {
 
     final dir = await getTemporaryDirectory();
     final path =
-        '${dir.path}/clinia-${DateTime.now().millisecondsSinceEpoch}.wav';
+        '${dir.path}/mednexo-${DateTime.now().millisecondsSinceEpoch}.wav';
     await _recorder.start(
       const RecordConfig(encoder: AudioEncoder.wav, sampleRate: 16000),
       path: path,
@@ -154,6 +196,7 @@ class _UploadTabState extends State<_UploadTab> {
     setState(() {
       _recording = true;
       _audioPath = null;
+      _audioFilename = null;
       _error = null;
       _elapsed = Duration.zero;
     });
@@ -211,8 +254,14 @@ class _UploadTabState extends State<_UploadTab> {
   Future<void> _submitAudio() async {
     final path = _audioPath;
     if (path == null) return;
-    await _submit(File(path), 'consulta.wav');
-    if (mounted) setState(() => _audioPath = null);
+    final filename = _audioFilename ?? 'consulta.wav';
+    await _submit(File(path), filename);
+    if (mounted) {
+      setState(() {
+        _audioPath = null;
+        _audioFilename = null;
+      });
+    }
   }
 
   @override
@@ -278,9 +327,18 @@ class _UploadTabState extends State<_UploadTab> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FilledButton.icon(
-          onPressed: _busy ? null : _pickImage,
+          onPressed: _busy ? null : () => _pickImage(ImageSource.camera),
+          icon: const Icon(Icons.photo_camera_outlined),
+          label: const Text('Tomar foto'),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+          ),
+        ),
+        const SizedBox(height: 10),
+        FilledButton.tonalIcon(
+          onPressed: _busy ? null : () => _pickImage(ImageSource.gallery),
           icon: const Icon(Icons.photo_library_outlined),
-          label: const Text('Elegir imagen'),
+          label: const Text('Elegir de galería'),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(48),
           ),
@@ -306,15 +364,34 @@ class _UploadTabState extends State<_UploadTab> {
             foregroundColor: _recording ? theme.colorScheme.onError : null,
           ),
         ),
+        const SizedBox(height: 10),
+        FilledButton.tonalIcon(
+          onPressed: (_busy || _recording) ? null : _pickAudioFile,
+          icon: const Icon(Icons.audio_file_outlined),
+          label: const Text('Subir archivo de audio'),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+          ),
+        ),
         if (_audioPath != null) ...[
           const SizedBox(height: 12),
           Row(
             children: [
               const Icon(Icons.audiotrack, size: 18),
               const SizedBox(width: 8),
-              const Expanded(child: Text('Audio listo para enviar')),
+              Expanded(
+                child: Text(
+                  _audioFilename ?? 'Audio listo para enviar',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
               TextButton(
-                onPressed: () => setState(() => _audioPath = null),
+                onPressed: _busy
+                    ? null
+                    : () => setState(() {
+                          _audioPath = null;
+                          _audioFilename = null;
+                        }),
                 child: const Text('Descartar'),
               ),
             ],
@@ -419,7 +496,7 @@ class _ResultCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text(
-                    '${_mmss(segment.start)}  ${segment.text}',
+                    '${_mmss(segment.start)}  ${showOriginals ? _restore(segment.text, job.mapping) : segment.text}',
                     style: theme.textTheme.bodySmall,
                   ),
                 ),

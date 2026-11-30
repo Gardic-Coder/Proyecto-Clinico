@@ -71,9 +71,13 @@ def preprocess(data: bytes) -> np.ndarray:
     img = _decode(data)
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     h, w = gray.shape
-    if max(h, w) < 1600:
-        scale = 1600 / max(h, w)
+    longest = max(h, w)
+    if longest < 1600:
+        scale = 1600 / longest
         gray = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
+    elif longest > 2400:
+        scale = 2400 / longest
+        gray = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
     gray = cv2.bilateralFilter(gray, 5, 50, 50)
     gray = cv2.adaptiveThreshold(
         gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 31, 11

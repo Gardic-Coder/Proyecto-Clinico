@@ -1,4 +1,4 @@
-module github.com/proyectoclinico/clinia/apps/api
+module github.com/proyectoclinico/mednexo/apps/api
 
 go 1.27.4
 

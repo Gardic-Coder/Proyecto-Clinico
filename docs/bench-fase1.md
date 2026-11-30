@@ -1,4 +1,4 @@
-# Benchmark Fase 1 — ClinIA
+# Benchmark Fase 1 — MedNexo
 
 Fecha de ejecución: 2026-11-30  
 Entorno: CPU-only, Docker Compose con presupuesto 4 GB (`ai-ocr` 1 GB, `ai-asr` 1.5 GB).  

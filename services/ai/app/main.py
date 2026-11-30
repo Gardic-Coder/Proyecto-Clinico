@@ -19,7 +19,7 @@ LATENCY = Histogram("ai_http_request_seconds", "Latencia HTTP", ["path"])
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="ClinIA AI Service",
+        title="MedNexo AI Service",
         version="0.1.0",
         docs_url=None,
         redoc_url=None,

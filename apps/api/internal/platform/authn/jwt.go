@@ -22,7 +22,7 @@ func Issue(secret []byte, userID string, ttl time.Duration) (string, error) {
 			Subject:   userID,
 			IssuedAt:  jwt.NewNumericDate(now),
 			ExpiresAt: jwt.NewNumericDate(now.Add(ttl)),
-			Issuer:    "clinia",
+			Issuer:    "mednexo",
 		},
 	}
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(secret)
@@ -35,7 +35,7 @@ func Parse(secret []byte, raw string) (string, error) {
 			return nil, ErrInvalidToken
 		}
 		return secret, nil
-	}, jwt.WithValidMethods([]string{"HS256"}), jwt.WithIssuer("clinia"))
+	}, jwt.WithValidMethods([]string{"HS256"}), jwt.WithIssuer("mednexo"))
 	if err != nil || !tok.Valid || claims.Subject == "" || claims.Typ != "access" {
 		return "", ErrInvalidToken
 	}

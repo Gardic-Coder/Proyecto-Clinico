@@ -1,5 +1,5 @@
 [project]
-name = "clinia-ai"
+name = "mednexo-ai"
 version = "0.1.0"
 description = "Servicio de IA stateless: OCR, ASR y de-identificación"
 requires-python = ">=3.13,<3.14"

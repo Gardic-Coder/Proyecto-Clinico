@@ -13,14 +13,14 @@ import (
 
 	"github.com/hibiken/asynq"
 
-	"github.com/proyectoclinico/clinia/apps/api/internal/aiclient"
-	"github.com/proyectoclinico/clinia/apps/api/internal/config"
-	"github.com/proyectoclinico/clinia/apps/api/internal/httpapi"
-	"github.com/proyectoclinico/clinia/apps/api/internal/platform/blob"
-	"github.com/proyectoclinico/clinia/apps/api/internal/platform/db"
-	"github.com/proyectoclinico/clinia/apps/api/internal/platform/logx"
-	"github.com/proyectoclinico/clinia/apps/api/internal/store"
-	"github.com/proyectoclinico/clinia/apps/api/migrations"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/aiclient"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/config"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/httpapi"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/blob"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/db"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/logx"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
+	"github.com/proyectoclinico/mednexo/apps/api/migrations"
 )
 
 func main() {

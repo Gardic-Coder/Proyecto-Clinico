@@ -8,13 +8,13 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/proyectoclinico/clinia/apps/api/internal/aiclient"
-	"github.com/proyectoclinico/clinia/apps/api/internal/config"
-	"github.com/proyectoclinico/clinia/apps/api/internal/platform/blob"
-	"github.com/proyectoclinico/clinia/apps/api/internal/platform/db"
-	"github.com/proyectoclinico/clinia/apps/api/internal/platform/logx"
-	"github.com/proyectoclinico/clinia/apps/api/internal/store"
-	"github.com/proyectoclinico/clinia/apps/api/internal/worker"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/aiclient"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/config"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/blob"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/db"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/logx"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/worker"
 )
 
 func main() {

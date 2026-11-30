@@ -14,24 +14,49 @@ class ApiException implements Exception {
   final String code;
   final String message;
 
+  bool get isNetworkError => statusCode == 0;
+
   @override
   String toString() => message;
 }
 
-/// Cliente HTTP mínimo con refresco transparente del token de acceso.
+/// Cliente HTTP con refresco transparente del token de acceso y manejo de red.
 class ApiClient {
-  ApiClient({http.Client? httpClient, String? baseUrl})
-      : _http = httpClient ?? http.Client(),
-        _baseUrl = baseUrl ?? AppConfig.apiBaseUrl;
+  ApiClient({
+    http.Client? httpClient,
+    String? baseUrl,
+    this.onTokensUpdated,
+  })  : _http = httpClient ?? http.Client(),
+        _baseUrl = normalizeBaseUrl(baseUrl ?? AppConfig.apiBaseUrl);
+
+  static const Duration _requestTimeout = Duration(seconds: 15);
+  static const Duration _uploadTimeout = Duration(seconds: 60);
 
   final http.Client _http;
-  final String _baseUrl;
+  String _baseUrl;
+  Future<void> Function(Tokens tokens)? onTokensUpdated;
 
   String? _accessToken;
   String? _refreshToken;
   Future<void>? _refreshing;
 
+  String get baseUrl => _baseUrl;
   String? get refreshToken => _refreshToken;
+
+  static String normalizeBaseUrl(String raw) {
+    var trimmed = raw.trim();
+    while (trimmed.endsWith('/')) {
+      trimmed = trimmed.substring(0, trimmed.length - 1);
+    }
+    return trimmed;
+  }
+
+  void setBaseUrl(String url) {
+    final normalized = normalizeBaseUrl(url);
+    if (normalized.isNotEmpty) {
+      _baseUrl = normalized;
+    }
+  }
 
   void restore({String? accessToken, String? refreshToken}) {
     _accessToken = accessToken;
@@ -50,10 +75,52 @@ class ApiClient {
         if (_accessToken != null) 'Authorization': 'Bearer $_accessToken',
       };
 
+  Future<http.Response> _run(
+    Future<http.Response> Function() send, {
+    Duration timeout = _requestTimeout,
+  }) async {
+    try {
+      return await send().timeout(timeout);
+    } on TimeoutException {
+      throw ApiException(
+        0,
+        'timeout',
+        'Tiempo de espera agotado al conectar con $_baseUrl',
+      );
+    } on SocketException {
+      throw ApiException(
+        0,
+        'network_unreachable',
+        'No se pudo conectar al servidor ($_baseUrl). Verifica la IP y tu Wi-Fi.',
+      );
+    } on http.ClientException {
+      throw ApiException(
+        0,
+        'network_error',
+        'Error de conexión con el servidor ($_baseUrl).',
+      );
+    } on FormatException {
+      throw ApiException(
+        0,
+        'invalid_url',
+        'URL del servidor inválida: $_baseUrl',
+      );
+    }
+  }
+
   Future<Map<String, dynamic>> _decode(http.Response response) async {
-    final body = response.body.isEmpty
-        ? <String, dynamic>{}
-        : jsonDecode(response.body) as Map<String, dynamic>;
+    Map<String, dynamic> body;
+    try {
+      body = response.body.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(response.body) as Map<String, dynamic>;
+    } on FormatException {
+      throw ApiException(
+        response.statusCode,
+        'invalid_response',
+        'Respuesta inválida del servidor (${response.statusCode})',
+      );
+    }
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return body;
     }
@@ -69,11 +136,27 @@ class ApiClient {
     throw ApiException(response.statusCode, code, message);
   }
 
+  Future<void> healthCheck() async {
+    final response = await _run(
+      () => _http.get(_uri('/healthz')),
+      timeout: const Duration(seconds: 5),
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException(
+        response.statusCode,
+        'unhealthy',
+        'El servidor respondió con estado ${response.statusCode}',
+      );
+    }
+  }
+
   Future<Tokens> register(String email, String password) async {
-    final response = await _http.post(
-      _uri('/v1/auth/register'),
-      headers: _headers(),
-      body: jsonEncode({'email': email, 'password': password}),
+    final response = await _run(
+      () => _http.post(
+        _uri('/v1/auth/register'),
+        headers: _headers(),
+        body: jsonEncode({'email': email, 'password': password}),
+      ),
     );
     final tokens = _tokensFrom(await _decode(response));
     _accessToken = tokens.accessToken;
@@ -82,10 +165,12 @@ class ApiClient {
   }
 
   Future<Tokens> login(String email, String password) async {
-    final response = await _http.post(
-      _uri('/v1/auth/login'),
-      headers: _headers(),
-      body: jsonEncode({'email': email, 'password': password}),
+    final response = await _run(
+      () => _http.post(
+        _uri('/v1/auth/login'),
+        headers: _headers(),
+        body: jsonEncode({'email': email, 'password': password}),
+      ),
     );
     final tokens = _tokensFrom(await _decode(response));
     _accessToken = tokens.accessToken;
@@ -106,14 +191,17 @@ class ApiClient {
       if (token == null) {
         throw ApiException(401, 'unauthorized', 'Sesión expirada');
       }
-      final response = await _http.post(
-        _uri('/v1/auth/refresh'),
-        headers: _headers(),
-        body: jsonEncode({'refresh_token': token}),
+      final response = await _run(
+        () => _http.post(
+          _uri('/v1/auth/refresh'),
+          headers: _headers(),
+          body: jsonEncode({'refresh_token': token}),
+        ),
       );
       final tokens = Tokens.fromJson(await _decode(response));
       _accessToken = tokens.accessToken;
       _refreshToken = tokens.refreshToken;
+      await onTokensUpdated?.call(tokens);
     }().whenComplete(() => _refreshing = null);
   }
 
@@ -121,10 +209,10 @@ class ApiClient {
   Future<http.Response> _authed(
     Future<http.Response> Function() send,
   ) async {
-    var response = await send();
+    var response = await _run(send);
     if (response.statusCode == 401) {
       await _refresh();
-      response = await send();
+      response = await _run(send);
     }
     return response;
   }
@@ -141,19 +229,8 @@ class ApiClient {
     required File file,
     required String filename,
   }) async {
-    final request = http.MultipartRequest('POST', _uri('/v1/jobs'))
-      ..headers.addAll(_headers(json: false))
-      ..fields['kind'] = kind
-      ..files.add(await http.MultipartFile.fromPath(
-        'file',
-        file.path,
-        filename: filename,
-      ));
-
-    var streamed = await request.send();
-    if (streamed.statusCode == 401) {
-      await _refresh();
-      final retry = http.MultipartRequest('POST', _uri('/v1/jobs'))
+    Future<http.Response> sendMultipart() async {
+      final request = http.MultipartRequest('POST', _uri('/v1/jobs'))
         ..headers.addAll(_headers(json: false))
         ..fields['kind'] = kind
         ..files.add(await http.MultipartFile.fromPath(
@@ -161,10 +238,15 @@ class ApiClient {
           file.path,
           filename: filename,
         ));
-      streamed = await retry.send();
+      final streamed = await request.send().timeout(_uploadTimeout);
+      return http.Response.fromStream(streamed);
     }
 
-    final response = await http.Response.fromStream(streamed);
+    var response = await _run(sendMultipart, timeout: _uploadTimeout);
+    if (response.statusCode == 401) {
+      await _refresh();
+      response = await _run(sendMultipart, timeout: _uploadTimeout);
+    }
     return Job.fromJson(await _decode(response));
   }
 
@@ -186,10 +268,13 @@ class ApiClient {
 
   Future<void> logout() async {
     try {
-      await _http.post(
-        _uri('/v1/auth/logout'),
-        headers: _headers(),
-        body: jsonEncode({'refresh_token': _refreshToken}),
+      await _run(
+        () => _http.post(
+          _uri('/v1/auth/logout'),
+          headers: _headers(),
+          body: jsonEncode({'refresh_token': _refreshToken}),
+        ),
+        timeout: const Duration(seconds: 5),
       );
     } catch (_) {
       // El cierre de sesión local no debe fallar por la red.

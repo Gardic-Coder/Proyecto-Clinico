@@ -39,13 +39,13 @@ type Config struct {
 func Load() (Config, error) {
 	c := Config{
 		Addr:        env("API_ADDR", ":8080"),
-		DatabaseURL: env("POSTGRES_URL", "postgres://clinia:clinia_dev@localhost:5432/clinia?sslmode=disable"),
+		DatabaseURL: env("POSTGRES_URL", "postgres://mednexo:mednexo_dev@localhost:5432/mednexo?sslmode=disable"),
 		RedisAddr:   env("REDIS_ADDR", "localhost:6379"),
 		MinIO: MinIO{
 			Endpoint:  env("MINIO_ENDPOINT", "localhost:9000"),
-			AccessKey: env("MINIO_ACCESS_KEY", "clinia"),
-			SecretKey: env("MINIO_SECRET_KEY", "clinia_dev_secret"),
-			Bucket:    env("MINIO_BUCKET", "clinia-uploads"),
+			AccessKey: env("MINIO_ACCESS_KEY", "mednexo"),
+			SecretKey: env("MINIO_SECRET_KEY", "mednexo_dev_secret"),
+			Bucket:    env("MINIO_BUCKET", "mednexo-uploads"),
 			UseSSL:    envBool("MINIO_USE_SSL", false),
 		},
 		AI: AI{

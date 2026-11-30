@@ -9,11 +9,11 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/hibiken/asynq"
 
-	"github.com/proyectoclinico/clinia/apps/api/internal/aiclient"
-	"github.com/proyectoclinico/clinia/apps/api/internal/config"
-	"github.com/proyectoclinico/clinia/apps/api/internal/platform/blob"
-	"github.com/proyectoclinico/clinia/apps/api/internal/platform/httpx"
-	"github.com/proyectoclinico/clinia/apps/api/internal/store"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/aiclient"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/config"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/blob"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
 type Server struct {
