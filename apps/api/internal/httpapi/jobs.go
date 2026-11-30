@@ -49,6 +49,18 @@ func (s *Server) createJob(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, http.StatusBadRequest, "invalid_kind", "kind debe ser ocr o asr")
 		return
 	}
+	if kind == domain.KindOCR && !s.ai.HasOCR() {
+		httpx.Error(w, r, http.StatusServiceUnavailable, "ai_module_disabled", "el módulo OCR está deshabilitado en el servidor")
+		return
+	}
+	if kind == domain.KindASR && !s.ai.HasASR() {
+		httpx.Error(w, r, http.StatusServiceUnavailable, "ai_module_disabled", "el módulo ASR está deshabilitado en el servidor; activa ASR local en la app o levanta el servidor con ASR")
+		return
+	}
+	if !s.ai.HasDeID() {
+		httpx.Error(w, r, http.StatusServiceUnavailable, "ai_module_disabled", "el módulo DeID está deshabilitado en el servidor")
+		return
+	}
 
 	file, header, err := r.FormFile("file")
 	if err != nil {

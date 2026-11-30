@@ -62,7 +62,7 @@ func run() error {
 	}
 
 	st := store.New(pool)
-	ai := aiclient.New(cfg.AI.OCRURL, cfg.AI.ASRURL, cfg.AI.Token)
+	ai := aiclient.New(cfg.AI.OCRURL, cfg.AI.ASRURL, cfg.AI.DeIDURL, cfg.AI.Token)
 
 	queue := asynq.NewClient(asynq.RedisClientOpt{Addr: cfg.RedisAddr})
 	defer queue.Close()

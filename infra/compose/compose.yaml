@@ -88,8 +88,9 @@ services:
       MAPPING_KEY: ${MAPPING_KEY:-}
       ACCESS_TTL: ${ACCESS_TTL:-15m}
       REFRESH_TTL: ${REFRESH_TTL:-720h}
-      AI_OCR_URL: ${AI_OCR_URL:-http://ai-ocr:8000}
-      AI_ASR_URL: ${AI_ASR_URL:-http://ai-asr:8000}
+      AI_OCR_URL: ${AI_OCR_URL-http://ai-ocr:8000}
+      AI_ASR_URL: ${AI_ASR_URL-http://ai-asr:8000}
+      AI_DEID_URL: ${AI_DEID_URL-}
       AI_TOKEN: ${AI_TOKEN:-dev-internal-token}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
     ports:
@@ -131,8 +132,9 @@ services:
       MINIO_USE_SSL: "false"
       JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-please-32-bytes-min}
       MAPPING_KEY: ${MAPPING_KEY:-}
-      AI_OCR_URL: ${AI_OCR_URL:-http://ai-ocr:8000}
-      AI_ASR_URL: ${AI_ASR_URL:-http://ai-asr:8000}
+      AI_OCR_URL: ${AI_OCR_URL-http://ai-ocr:8000}
+      AI_ASR_URL: ${AI_ASR_URL-http://ai-asr:8000}
+      AI_DEID_URL: ${AI_DEID_URL-}
       AI_TOKEN: ${AI_TOKEN:-dev-internal-token}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
     depends_on:
@@ -150,12 +152,14 @@ services:
     networks: [internal]
 
   ai-ocr:
+    profiles: ["ocr", "all"]
     build:
       context: .
       dockerfile: infra/docker/ai.Dockerfile
     environment:
       <<: *ai-env
       AI_ROLE: ocr
+      OCR_ENGINE: ${OCR_ENGINE:-rapidocr}
       AI_ENABLE_PADDLE: "false"
     volumes:
       - ./infra/models:/models:ro
@@ -168,14 +172,15 @@ services:
       timeout: 5s
       retries: 20
       start_period: 20s
-    mem_limit: 1024m
-    memswap_limit: 1024m
-    cpus: 1.0
+    mem_limit: ${AI_OCR_MEM_LIMIT:-1536m}
+    memswap_limit: ${AI_OCR_MEM_LIMIT:-1536m}
+    cpus: 1.5
     restart: unless-stopped
     logging: *logging
     networks: [internal]
 
   ai-asr:
+    profiles: ["asr", "all"]
     build:
       context: .
       dockerfile: infra/docker/ai.Dockerfile

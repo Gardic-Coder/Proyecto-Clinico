@@ -52,6 +52,8 @@ func (s *Server) Router() http.Handler {
 		r.Group(func(r chi.Router) {
 			r.Use(s.authenticate)
 			r.Get("/me", s.me)
+			r.Get("/capabilities", s.capabilities)
+			r.Post("/deid/scan", s.deidScan)
 			r.Post("/jobs", s.createJob)
 			r.Get("/jobs/{id}", s.getJob)
 			r.Delete("/jobs/{id}", s.deleteJob)
@@ -77,18 +79,49 @@ func (s *Server) readyz(w http.ResponseWriter, r *http.Request) {
 	} else {
 		checks["minio"] = "ok"
 	}
-	if err := s.ai.Healthy(ctx, s.cfg.AI.OCRURL); err != nil {
+	if s.cfg.AI.OCRURL == "" {
+		checks["ai_ocr"] = "disabled"
+	} else if err := s.ai.Healthy(ctx, s.cfg.AI.OCRURL); err != nil {
 		checks["ai_ocr"] = "down"
 	} else {
 		checks["ai_ocr"] = "ok"
 	}
-	if err := s.ai.Healthy(ctx, s.cfg.AI.ASRURL); err != nil {
+	if s.cfg.AI.ASRURL == "" {
+		checks["ai_asr"] = "disabled"
+	} else if err := s.ai.Healthy(ctx, s.cfg.AI.ASRURL); err != nil {
 		checks["ai_asr"] = "down"
 	} else {
 		checks["ai_asr"] = "ok"
 	}
+	if s.cfg.AI.DeIDURL == "" {
+		checks["ai_deid"] = "disabled"
+	} else if err := s.ai.Healthy(ctx, s.cfg.AI.DeIDURL); err != nil {
+		checks["ai_deid"] = "down"
+	} else {
+		checks["ai_deid"] = "ok"
+	}
 
 	httpx.JSON(w, status, map[string]any{"status": checks, "ram_budget_mb": 4096})
+}
+
+type capabilityState struct {
+	Enabled bool `json:"enabled"`
+	Healthy bool `json:"healthy"`
+}
+
+func (s *Server) capabilities(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	check := func(url string) capabilityState {
+		if url == "" {
+			return capabilityState{Enabled: false, Healthy: false}
+		}
+		return capabilityState{Enabled: true, Healthy: s.ai.Healthy(ctx, url) == nil}
+	}
+	httpx.JSON(w, http.StatusOK, map[string]capabilityState{
+		"ocr":  check(s.cfg.AI.OCRURL),
+		"asr":  check(s.cfg.AI.ASRURL),
+		"deid": check(s.cfg.AI.DeIDURL),
+	})
 }
 
 type ctxKey string

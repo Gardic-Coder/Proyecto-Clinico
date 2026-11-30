@@ -100,7 +100,14 @@ func (h *Handler) run(ctx context.Context, job domain.Job) (map[string]any, stri
 
 	switch job.Kind {
 	case domain.KindOCR:
-		res, err := h.ai.OCR(ctx, filename, job.ContentType, data, "", 0)
+		var opts struct {
+			Lang       string `json:"lang"`
+			PSM        int    `json:"psm"`
+			Engine     string `json:"engine"`
+			Preprocess string `json:"preprocess"`
+		}
+		_ = json.Unmarshal(job.Options, &opts)
+		res, err := h.ai.OCR(ctx, filename, job.ContentType, data, opts.Lang, opts.PSM, opts.Engine, opts.Preprocess)
 		if err != nil {
 			return nil, "", "", fmt.Errorf("ocr: %w", err)
 		}

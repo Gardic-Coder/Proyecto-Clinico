@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -19,6 +20,7 @@ type MinIO struct {
 type AI struct {
 	OCRURL  string
 	ASRURL  string
+	DeIDURL string
 	Token   string
 	Timeout time.Duration
 }
@@ -49,8 +51,9 @@ func Load() (Config, error) {
 			UseSSL:    envBool("MINIO_USE_SSL", false),
 		},
 		AI: AI{
-			OCRURL:  env("AI_OCR_URL", "http://localhost:8001"),
-			ASRURL:  env("AI_ASR_URL", "http://localhost:8002"),
+			OCRURL:  envOptionalURL("AI_OCR_URL", "http://localhost:8001"),
+			ASRURL:  envOptionalURL("AI_ASR_URL", "http://localhost:8002"),
+			DeIDURL: envOptionalURL("AI_DEID_URL", ""),
 			Token:   env("AI_TOKEN", "dev-internal-token"),
 			Timeout: envDuration("AI_TIMEOUT", 15*time.Minute),
 		},
@@ -79,7 +82,29 @@ func Load() (Config, error) {
 		sum := sha256.Sum256([]byte(secret + "|mapping"))
 		c.MappingKey = sum[:]
 	}
+	// Fallback automático de DeID: si AI_DEID_URL no fue fijado explícitamente
+	// (ni deshabilitado), usa OCRURL o en su defecto ASRURL.
+	if _, explicit := os.LookupEnv("AI_DEID_URL"); !explicit || strings.TrimSpace(os.Getenv("AI_DEID_URL")) == "" {
+		if c.AI.OCRURL != "" {
+			c.AI.DeIDURL = c.AI.OCRURL
+		} else if c.AI.ASRURL != "" {
+			c.AI.DeIDURL = c.AI.ASRURL
+		}
+	}
 	return c, nil
+}
+
+func envOptionalURL(k, def string) string {
+	v, ok := os.LookupEnv(k)
+	if !ok {
+		return def
+	}
+	trimmed := strings.TrimSpace(v)
+	switch strings.ToLower(trimmed) {
+	case "", "disabled", "none", "off", "false":
+		return ""
+	}
+	return trimmed
 }
 
 func env(k, def string) string {

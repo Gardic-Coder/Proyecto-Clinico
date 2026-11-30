@@ -48,7 +48,7 @@ func run() error {
 		return err
 	}
 
-	ai := aiclient.New(cfg.AI.OCRURL, cfg.AI.ASRURL, cfg.AI.Token)
+	ai := aiclient.New(cfg.AI.OCRURL, cfg.AI.ASRURL, cfg.AI.DeIDURL, cfg.AI.Token)
 	log.Info("worker iniciado", "redis", cfg.RedisAddr)
 	if err := worker.Run(ctx, cfg.RedisAddr, store.New(pool), bl, ai, log, cfg.MappingKey); err != nil {
 		return fmt.Errorf("worker: %w", err)

@@ -13,17 +13,19 @@ import (
 )
 
 type Client struct {
-	ocrURL string
-	asrURL string
-	token  string
-	http   *http.Client
+	ocrURL  string
+	asrURL  string
+	deidURL string
+	token   string
+	http    *http.Client
 }
 
-func New(ocrURL, asrURL, token string) *Client {
+func New(ocrURL, asrURL, deidURL, token string) *Client {
 	return &Client{
-		ocrURL: strings.TrimRight(ocrURL, "/"),
-		asrURL: strings.TrimRight(asrURL, "/"),
-		token:  token,
+		ocrURL:  strings.TrimRight(ocrURL, "/"),
+		asrURL:  strings.TrimRight(asrURL, "/"),
+		deidURL: strings.TrimRight(deidURL, "/"),
+		token:   token,
 		http: &http.Client{
 			Transport: &http.Transport{
 				MaxIdleConns:        20,
@@ -33,6 +35,10 @@ func New(ocrURL, asrURL, token string) *Client {
 		},
 	}
 }
+
+func (c *Client) HasOCR() bool  { return c.ocrURL != "" }
+func (c *Client) HasASR() bool  { return c.asrURL != "" }
+func (c *Client) HasDeID() bool { return c.deidURL != "" }
 
 type Block struct {
 	Text       string    `json:"text"`
@@ -83,8 +89,11 @@ type asrOptions struct {
 	Model    string `json:"model,omitempty"`
 }
 
-func (c *Client) OCR(ctx context.Context, filename, contentType string, data []byte, lang string, psm int) (OCRResult, error) {
+func (c *Client) OCR(ctx context.Context, filename, contentType string, data []byte, lang string, psm int, engine, preprocessMode string) (OCRResult, error) {
 	var out OCRResult
+	if c.ocrURL == "" {
+		return out, fmt.Errorf("módulo OCR deshabilitado")
+	}
 	fields := map[string]string{}
 	if lang != "" {
 		fields["lang"] = lang
@@ -92,12 +101,21 @@ func (c *Client) OCR(ctx context.Context, filename, contentType string, data []b
 	if psm > 0 {
 		fields["psm"] = fmt.Sprint(psm)
 	}
+	if engine != "" {
+		fields["engine"] = engine
+	}
+	if preprocessMode != "" {
+		fields["preprocess"] = preprocessMode
+	}
 	err := c.postFile(ctx, c.ocrURL+"/v1/ocr", filename, contentType, data, fields, 3*time.Minute, &out)
 	return out, err
 }
 
 func (c *Client) ASR(ctx context.Context, filename, contentType string, data []byte, language string) (ASRResult, error) {
 	var out ASRResult
+	if c.asrURL == "" {
+		return out, fmt.Errorf("módulo ASR deshabilitado")
+	}
 	fields := map[string]string{}
 	if language != "" {
 		fields["language"] = language
@@ -114,6 +132,9 @@ type deidRequest struct {
 
 func (c *Client) DeID(ctx context.Context, text, mode string, debug bool) (DeIDResult, error) {
 	var out DeIDResult
+	if c.deidURL == "" {
+		return out, fmt.Errorf("módulo DeID deshabilitado")
+	}
 	body, err := json.Marshal(deidRequest{Text: text, Mode: mode, Debug: debug})
 	if err != nil {
 		return out, err
@@ -121,7 +142,7 @@ func (c *Client) DeID(ctx context.Context, text, mode string, debug bool) (DeIDR
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.ocrURL+"/v1/deid/scan", bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.deidURL+"/v1/deid/scan", bytes.NewReader(body))
 	if err != nil {
 		return out, err
 	}
