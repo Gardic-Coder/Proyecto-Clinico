@@ -224,20 +224,42 @@ class ApiClient {
     return User.fromJson(await _decode(response));
   }
 
+  Future<ServerCapabilities> capabilities() async {
+    final response = await _authed(
+      () => _http.get(_uri('/v1/capabilities'), headers: _headers()),
+    );
+    return ServerCapabilities.fromJson(await _decode(response));
+  }
+
+  Future<DeidScanResult> deidScan(String text, {String mode = 'display'}) async {
+    final response = await _authed(
+      () => _http.post(
+        _uri('/v1/deid/scan'),
+        headers: _headers(),
+        body: jsonEncode({'text': text, 'mode': mode}),
+      ),
+    );
+    return DeidScanResult.fromJson(await _decode(response));
+  }
+
   Future<Job> createJob({
     required String kind,
     required File file,
     required String filename,
+    Map<String, dynamic>? options,
   }) async {
     Future<http.Response> sendMultipart() async {
       final request = http.MultipartRequest('POST', _uri('/v1/jobs'))
         ..headers.addAll(_headers(json: false))
-        ..fields['kind'] = kind
-        ..files.add(await http.MultipartFile.fromPath(
-          'file',
-          file.path,
-          filename: filename,
-        ));
+        ..fields['kind'] = kind;
+      if (options != null && options.isNotEmpty) {
+        request.fields['options'] = jsonEncode(options);
+      }
+      request.files.add(await http.MultipartFile.fromPath(
+        'file',
+        file.path,
+        filename: filename,
+      ));
       final streamed = await request.send().timeout(_uploadTimeout);
       return http.Response.fromStream(streamed);
     }

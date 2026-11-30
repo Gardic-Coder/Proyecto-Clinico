@@ -67,7 +67,7 @@ def _deskew(img: np.ndarray) -> np.ndarray:
     return cv2.warpAffine(img, m, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 
 
-def preprocess(data: bytes) -> np.ndarray:
+def preprocess(data: bytes, mode: str = "auto") -> np.ndarray:
     img = _decode(data)
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     h, w = gray.shape
@@ -78,11 +78,19 @@ def preprocess(data: bytes) -> np.ndarray:
     elif longest > 2400:
         scale = 2400 / longest
         gray = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
-    gray = cv2.bilateralFilter(gray, 5, 50, 50)
-    gray = cv2.adaptiveThreshold(
-        gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 31, 11
-    )
-    return _deskew(gray)
+
+    if mode == "none":
+        return gray
+    if mode == "binary":
+        gray = cv2.bilateralFilter(gray, 5, 50, 50)
+        gray = cv2.adaptiveThreshold(
+            gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 31, 11
+        )
+        return _deskew(gray)
+
+    # Modo por defecto suave (CLAHE): preserva caracteres en fotos con sombras sin destruirlos.
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    return clahe.apply(gray)
 
 
 def _parse_tsv(tsv: str) -> tuple[str, list[dict]]:
@@ -214,9 +222,15 @@ def _run_paddle(img: np.ndarray) -> tuple[str, list[dict]]:
     return "\n".join(b["text"] for b in blocks), blocks
 
 
-def extract(data: bytes, lang: str = "spa+eng", psm: int = 6, engine: str = "tesseract") -> dict:
+def extract(
+    data: bytes,
+    lang: str = "spa+eng",
+    psm: int = 6,
+    engine: str = "tesseract",
+    preprocess_mode: str = "auto",
+) -> dict:
     start = time.perf_counter()
-    img = preprocess(data)
+    img = preprocess(data, mode=preprocess_mode)
     height, width = img.shape[:2]
 
     if engine == "paddle":
@@ -234,6 +248,7 @@ def extract(data: bytes, lang: str = "spa+eng", psm: int = 6, engine: str = "tes
             "version": version,
             "latency_ms": int((time.perf_counter() - start) * 1000),
             "engine": engine,
+            "preprocess": preprocess_mode,
             "lang": lang,
             "psm": psm,
             "width": width,

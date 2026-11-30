@@ -2,7 +2,7 @@ import time
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
-from ..adapters import ocr_tesseract
+from ..adapters import ocr_rapid, ocr_tesseract
 from ..core.config import settings
 from ..core.security import require_internal_token
 from ..schemas import OCRResponse
@@ -17,7 +17,8 @@ async def ocr(
     file: UploadFile = File(...),
     lang: str = Form("spa+eng"),
     psm: int = Form(6),
-    engine: str = Form("tesseract"),
+    engine: str = Form(""),
+    preprocess: str = Form("auto"),
 ) -> OCRResponse:
     data = await file.read()
     if not data:
@@ -29,9 +30,19 @@ async def ocr(
     if suffix and suffix not in ALLOWED:
         raise HTTPException(status_code=415, detail="formato no permitido")
 
+    chosen_engine = (engine or settings.ocr_engine or "rapidocr").strip().lower()
     started = time.perf_counter()
     try:
-        result = ocr_tesseract.extract(data, lang=lang, psm=psm, engine=engine)
+        if chosen_engine == "rapidocr":
+            result = ocr_rapid.extract(data, preprocess_mode=preprocess)
+        else:
+            result = ocr_tesseract.extract(
+                data,
+                lang=lang,
+                psm=psm,
+                engine=chosen_engine,
+                preprocess_mode=preprocess,
+            )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001

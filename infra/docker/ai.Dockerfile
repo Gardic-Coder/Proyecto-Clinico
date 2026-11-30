@@ -19,6 +19,9 @@ RUN pip install --no-cache-dir -r requirements.txt \
 
 COPY services/ai/app ./app
 
+# Pre-descarga los modelos ONNX de RapidOCR (PP-OCR Latin) para arranque offline.
+RUN python -c "from app.adapters.ocr_rapid import _get_engine; print(_get_engine()[1])"
+
 RUN useradd -m -u 10001 ai && chown -R ai:ai /app
 USER ai
 EXPOSE 8000

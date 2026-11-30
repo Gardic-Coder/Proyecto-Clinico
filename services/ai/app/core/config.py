@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     max_upload_mb: int = Field(50, validation_alias="MAX_UPLOAD_MB")
 
     tesseract_cmd: str = Field("tesseract", validation_alias="TESSERACT_CMD")
+    ocr_engine: str = Field("rapidocr", validation_alias="OCR_ENGINE")
     enable_paddle: bool = Field(False, validation_alias="AI_ENABLE_PADDLE")
 
     whisper_model: str = Field("small", validation_alias="WHISPER_MODEL")

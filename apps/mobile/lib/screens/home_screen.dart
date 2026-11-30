@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -10,6 +11,7 @@ import 'package:record/record.dart';
 import '../api/api_client.dart';
 import '../api/models.dart';
 import '../main.dart';
+import 'image_review_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -133,6 +135,48 @@ class _UploadTabState extends State<_UploadTab> {
     super.dispose();
   }
 
+  Future<void> _openImageReview(File file, String filename) async {
+    final review = await Navigator.of(context).push<ImageReviewResult>(
+      MaterialPageRoute(
+        builder: (_) => ImageReviewScreen(
+          sourceFile: file,
+          filename: filename,
+        ),
+      ),
+    );
+    if (review == null || !mounted) return;
+    await _submit(
+      review.file,
+      review.filename,
+      options: {
+        'engine': review.engine,
+        'preprocess': review.preprocessMode,
+      },
+    );
+  }
+
+  Future<void> _scanDocument() async {
+    final scanner = DocumentScanner(
+      options: DocumentScannerOptions(
+        documentFormats: {DocumentFormat.jpeg},
+        mode: ScannerMode.full,
+        isGalleryImport: true,
+        pageLimit: 1,
+      ),
+    );
+    try {
+      final result = await scanner.scanDocument();
+      final images = result.images;
+      if (images == null || images.isEmpty || !mounted) return;
+      final path = images.first;
+      await _openImageReview(File(path), 'escaneo.jpg');
+    } catch (e) {
+      if (mounted) setState(() => _error = 'No se pudo escanear el documento: $e');
+    } finally {
+      await scanner.close();
+    }
+  }
+
   Future<void> _pickImage(ImageSource source) async {
     try {
       final picked = await _picker.pickImage(
@@ -140,8 +184,8 @@ class _UploadTabState extends State<_UploadTab> {
         maxWidth: 2400,
         imageQuality: 90,
       );
-      if (picked == null) return;
-      await _submit(File(picked.path), picked.name);
+      if (picked == null || !mounted) return;
+      await _openImageReview(File(picked.path), picked.name);
     } catch (e) {
       if (mounted) setState(() => _error = 'No se pudo obtener la imagen: $e');
     }
@@ -207,7 +251,11 @@ class _UploadTabState extends State<_UploadTab> {
     });
   }
 
-  Future<void> _submit(File file, String filename) async {
+  Future<void> _submit(
+    File file,
+    String filename, {
+    Map<String, dynamic>? options,
+  }) async {
     setState(() {
       _busy = true;
       _error = null;
@@ -221,6 +269,7 @@ class _UploadTabState extends State<_UploadTab> {
         kind: widget.kind,
         file: file,
         filename: filename,
+        options: options,
       );
       setState(() {
         _job = created;
@@ -327,21 +376,38 @@ class _UploadTabState extends State<_UploadTab> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FilledButton.icon(
-          onPressed: _busy ? null : () => _pickImage(ImageSource.camera),
-          icon: const Icon(Icons.photo_camera_outlined),
-          label: const Text('Tomar foto'),
+          onPressed: _busy ? null : _scanDocument,
+          icon: const Icon(Icons.document_scanner_outlined),
+          label: const Text('Escanear documento (bordes + filtros)'),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(48),
           ),
         ),
         const SizedBox(height: 10),
-        FilledButton.tonalIcon(
-          onPressed: _busy ? null : () => _pickImage(ImageSource.gallery),
-          icon: const Icon(Icons.photo_library_outlined),
-          label: const Text('Elegir de galería'),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(48),
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.tonalIcon(
+                onPressed: _busy ? null : () => _pickImage(ImageSource.camera),
+                icon: const Icon(Icons.photo_camera_outlined),
+                label: const Text('Cámara'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(46),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton.tonalIcon(
+                onPressed: _busy ? null : () => _pickImage(ImageSource.gallery),
+                icon: const Icon(Icons.photo_library_outlined),
+                label: const Text('Galería'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(46),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );

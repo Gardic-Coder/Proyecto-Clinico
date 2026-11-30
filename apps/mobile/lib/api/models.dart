@@ -136,6 +136,63 @@ class JobSegment {
       );
 }
 
+class ModuleState {
+  const ModuleState({required this.enabled, required this.healthy});
+
+  final bool enabled;
+  final bool healthy;
+
+  factory ModuleState.fromJson(Map<String, dynamic>? json) => ModuleState(
+        enabled: json?['enabled'] as bool? ?? false,
+        healthy: json?['healthy'] as bool? ?? false,
+      );
+}
+
+class ServerCapabilities {
+  const ServerCapabilities({
+    required this.ocr,
+    required this.asr,
+    required this.deid,
+  });
+
+  final ModuleState ocr;
+  final ModuleState asr;
+  final ModuleState deid;
+
+  factory ServerCapabilities.fromJson(Map<String, dynamic> json) =>
+      ServerCapabilities(
+        ocr: ModuleState.fromJson(json['ocr'] as Map<String, dynamic>?),
+        asr: ModuleState.fromJson(json['asr'] as Map<String, dynamic>?),
+        deid: ModuleState.fromJson(json['deid'] as Map<String, dynamic>?),
+      );
+}
+
+class DeidScanResult {
+  const DeidScanResult({
+    required this.text,
+    required this.entities,
+    this.mapping = const {},
+  });
+
+  final String text;
+  final List<EntityCount> entities;
+  final Map<String, String> mapping;
+
+  factory DeidScanResult.fromJson(Map<String, dynamic> json) {
+    final rawMapping = json['mapping'];
+    return DeidScanResult(
+      text: json['text'] as String? ?? '',
+      entities: (json['entities'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(EntityCount.fromJson)
+          .toList(),
+      mapping: rawMapping is Map<String, dynamic>
+          ? rawMapping.map((k, v) => MapEntry(k, v.toString()))
+          : const {},
+    );
+  }
+}
+
 class Job {
   const Job({
     required this.id,
