@@ -223,12 +223,12 @@ class _UploadTabState extends State<_UploadTab> {
 
   Future<void> _pickAudioFile() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final files = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: _audioExtensions,
       );
-      if (result == null || result.files.isEmpty) return;
-      final picked = result.files.single;
+      if (files.isEmpty) return;
+      final picked = files.first;
       if (picked.path == null) {
         setState(() => _error = 'No se pudo acceder al archivo seleccionado');
         return;

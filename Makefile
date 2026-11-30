@@ -80,4 +80,4 @@ clean:
 
 apk-arm64: ## Compila APK release solo para android-arm64 (uso reducido de RAM)
 	JAVA_HOME=/home/gardic/Android/jdk-17 ANDROID_HOME=/home/gardic/Android/Sdk \
-	  bash -c 'cd apps/mobile && /home/gardic/development/flutter/bin/flutter build apk --release --target-platform android-arm64 --dart-define=API_BASE_URL=$${API_URL:-http://192.168.0.227:8080}'
+	  bash -c 'cd apps/mobile && /home/gardic/development/flutter/bin/flutter build apk --release --target-platform android-arm64 --split-per-abi --dart-define=API_BASE_URL=$${API_URL:-http://192.168.0.227:8080}'
