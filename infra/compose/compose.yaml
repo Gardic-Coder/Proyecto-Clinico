@@ -1,0 +1,217 @@
+name: clinia
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-ai-env: &ai-env
+  AI_TOKEN: ${AI_TOKEN:-dev-internal-token}
+  WHISPER_MODEL: ${WHISPER_MODEL:-small}
+  WHISPER_MODEL_DIR: /models/whisper-${WHISPER_MODEL:-small}
+  WHISPER_COMPUTE_TYPE: ${WHISPER_COMPUTE_TYPE:-int8}
+  WHISPER_CPU_THREADS: ${WHISPER_CPU_THREADS:-2}
+  SPACY_MODEL: ${SPACY_MODEL:-es_core_news_md}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: clinia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-clinia_dev}
+      POSTGRES_DB: clinia
+    volumes:
+      # Postgres 18+ espera el volumen en /var/lib/postgresql.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clinia -d clinia"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+      # 5433 en el anfitrión: 5432 suele estar ocupado por un Postgres local.
+      - "127.0.0.1:5433:5432"
+    mem_limit: 384m
+    memswap_limit: 384m
+    cpus: 1.0
+    logging: *logging
+    networks: [internal]
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: 0.5
+    logging: *logging
+    networks: [internal]
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-clinia}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-clinia_dev_secret}
+    volumes:
+      - miniodata:/data
+    ports:
+      - "127.0.0.1:9001:9001"
+    mem_limit: 192m
+    memswap_limit: 192m
+    cpus: 0.5
+    logging: *logging
+    networks: [internal]
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    environment:
+      API_ADDR: :8080
+      POSTGRES_URL: postgres://clinia:${POSTGRES_PASSWORD:-clinia_dev}@postgres:5432/clinia?sslmode=disable
+      REDIS_ADDR: redis:6379
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-clinia}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-clinia_dev_secret}
+      MINIO_BUCKET: ${MINIO_BUCKET:-clinia-uploads}
+      MINIO_USE_SSL: "false"
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-please-32-bytes-min}
+      MAPPING_KEY: ${MAPPING_KEY:-}
+      ACCESS_TTL: ${ACCESS_TTL:-15m}
+      REFRESH_TTL: ${REFRESH_TTL:-720h}
+      AI_OCR_URL: ${AI_OCR_URL:-http://ai-ocr:8000}
+      AI_ASR_URL: ${AI_ASR_URL:-http://ai-asr:8000}
+      AI_TOKEN: ${AI_TOKEN:-dev-internal-token}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/app/api", "-healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 1.0
+    logging: *logging
+    networks: [internal]
+
+  worker:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    # La imagen define /app/api como entrypoint; el worker usa el mismo binario
+    # con otro entrypoint.
+    entrypoint: ["/app/worker"]
+    environment:
+      POSTGRES_URL: postgres://clinia:${POSTGRES_PASSWORD:-clinia_dev}@postgres:5432/clinia?sslmode=disable
+      REDIS_ADDR: redis:6379
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-clinia}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-clinia_dev_secret}
+      MINIO_BUCKET: ${MINIO_BUCKET:-clinia-uploads}
+      MINIO_USE_SSL: "false"
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-please-32-bytes-min}
+      MAPPING_KEY: ${MAPPING_KEY:-}
+      AI_OCR_URL: ${AI_OCR_URL:-http://ai-ocr:8000}
+      AI_ASR_URL: ${AI_ASR_URL:-http://ai-asr:8000}
+      AI_TOKEN: ${AI_TOKEN:-dev-internal-token}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 320m
+    memswap_limit: 320m
+    cpus: 1.0
+    logging: *logging
+    networks: [internal]
+
+  ai-ocr:
+    build:
+      context: .
+      dockerfile: infra/docker/ai.Dockerfile
+    environment:
+      <<: *ai-env
+      AI_ROLE: ocr
+      AI_ENABLE_PADDLE: "false"
+    volumes:
+      - ./infra/models:/models:ro
+    ports:
+      # Solo para benchmarks locales; requiere X-Internal-Token.
+      - "127.0.0.1:8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    mem_limit: 1024m
+    memswap_limit: 1024m
+    cpus: 1.0
+    logging: *logging
+    networks: [internal]
+
+  ai-asr:
+    build:
+      context: .
+      dockerfile: infra/docker/ai.Dockerfile
+    environment:
+      <<: *ai-env
+      AI_ROLE: asr
+    volumes:
+      - ./infra/models:/models:ro
+    ports:
+      # Solo para benchmarks locales; requiere X-Internal-Token.
+      - "127.0.0.1:8002:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    mem_limit: 1536m
+    memswap_limit: 1536m
+    cpus: 2.5
+    logging: *logging
+    networks: [internal]
+
+  models:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: infra/docker/ai.Dockerfile
+    environment:
+      <<: *ai-env
+      HF_HOME: /models/.hf
+    volumes:
+      - ./infra/models:/models
+    # Solo este perfil escribe en el volumen; corre como root para no pelear
+    # con los permisos del bind mount del anfitrión.
+    user: "0:0"
+    entrypoint: ["python", "-m", "app.tools.download_models"]
+    mem_limit: 1024m
+    memswap_limit: 1024m
+    logging: *logging
+    networks: [internal]
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  pgdata:
+  miniodata:
