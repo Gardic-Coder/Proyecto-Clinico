@@ -9,7 +9,10 @@ CASES = [
     ("Paciente: Ana Pérez\nC.I. V-9876543", ["Ana Pérez", "V-9876543"]),
     ("La Sra. Ana María de los Ángeles Pérez refiere dolor.", ["Ana María de los Ángeles Pérez"]),
     ("El Dr. José Antonio Fernández indica losartán 50 mg.", ["José Antonio Fernández"]),
-    ("Dra. Carla Méndez / Hospital Universitario de Caracas", ["Carla Méndez", "Hospital Universitario de Caracas"]),
+    (
+        "Dra. Carla Méndez / Hospital Universitario de Caracas",
+        ["Carla Méndez", "Hospital Universitario de Caracas"],
+    ),
     ("Tel: 0414-123.45.67 correo: ana@correo.com", ["0414-123.45.67", "ana@correo.com"]),
     ("Teléfono +58 412 555 1234 / 0212-555.44.33", ["+58 412 555 1234", "0212-555.44.33"]),
     ("RIF: J-30123456-7", ["J-30123456-7"]),
