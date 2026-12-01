@@ -14,3 +14,4 @@
 
 # --- Preservar metadatos usados por reflexión ---
 -keepattributes Signature, RuntimeVisibleAnnotations, AnnotationDefault, InnerClasses, EnclosingMethod
+
