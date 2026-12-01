@@ -1,0 +1,49 @@
+# CODEOWNERS — MedNexo
+#
+# GitHub pide review automáticamente al owner del último patrón que coincide.
+# Orden: de lo general a lo específico (gana la última regla).
+#
+# Hoy todos los carriles apuntan al lead porque los owners están pendientes de
+# asignar. Para ceder un carril, cambia el usuario de su bloque y nada más.
+# Un username inválido o sin acceso de escritura invalida TODO el archivo.
+
+# ---------------------------------------------------------------------------
+# Fallback: cualquier archivo sin dueño explícito
+# ---------------------------------------------------------------------------
+*                                   @Gardic-Coder
+
+# ---------------------------------------------------------------------------
+# lane/lead — arquitectura, contrato, documentación, producto y repo
+# ---------------------------------------------------------------------------
+/CONTRIBUTING.md                    @Gardic-Coder
+/README.md                          @Gardic-Coder
+/Makefile                           @Gardic-Coder
+/.editorconfig                      @Gardic-Coder
+/docs/                              @Gardic-Coder
+/.github/                           @Gardic-Coder
+/packages/contracts/                @Gardic-Coder
+
+# ---------------------------------------------------------------------------
+# lane/backend — API Go, auth, telemetría, infraestructura y scripts
+# ---------------------------------------------------------------------------
+/apps/api/                          @Gardic-Coder
+/infra/                             @Gardic-Coder
+/scripts/                           @Gardic-Coder
+
+# ---------------------------------------------------------------------------
+# lane/ai — servicio de IA (OCR/ASR/DeID), benchmarks e IA on-device
+# ---------------------------------------------------------------------------
+/services/ai/                       @Gardic-Coder
+/bench/                             @Gardic-Coder
+/apps/mobile/lib/ai/                @Gardic-Coder
+
+# ---------------------------------------------------------------------------
+# lane/storage — BD local cifrada, PDF, import/export (Ola 1)
+# ---------------------------------------------------------------------------
+/apps/mobile/lib/storage/           @Gardic-Coder
+/apps/mobile/lib/db/                @Gardic-Coder
+
+# ---------------------------------------------------------------------------
+# lane/app — UI/UX Flutter, navegación, pantallas y cliente HTTP
+# ---------------------------------------------------------------------------
+/apps/mobile/                       @Gardic-Coder

@@ -111,9 +111,17 @@ Puertos publicados en el anfitrión:
 
 ## Flujo de Trabajo, Ramas y Compilación Automática de APK
 
-El repositorio usa dos ramas principales:
-- **`develop`**: rama de desarrollo continuo donde se realizan los cambios y pruebas.
-- **`master`**: rama estable de lanzamientos.
+El repositorio usa dos ramas de larga vida. La guía completa —ramas, commits, PRs, review, issues y
+releases— está en **[`CONTRIBUTING.md`](CONTRIBUTING.md)**. Resumen:
+
+- **`develop`**: integración continua. Todo cambio entra por PR desde una rama `<tipo>/<nº-issue>-<slug>`.
+- **`master`**: rama estable. Solo recibe PRs desde `develop`; cada merge dispara el release.
+- **CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): en cada PR corre `go vet`+`go test`,
+  `ruff`+`pytest` y `flutter analyze`+`flutter test`, consolidado en el check `ci/required`.
+- Antes de mergear: CI verde, una aprobación, CODEOWNERS del carril aprobado y conversaciones
+  resueltas (squash merge).
+- Los issues usan plantilla (**Funcionalidad**, **Bug**, **Spike**) y labels `lane/*`, `type/*`,
+  `size/*`, `priority/*`.
 
 ### Versionado y compilación automática (GitHub Actions)
 El workflow [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) se dispara **automáticamente cada vez que se acepta (mergea) una Pull Request hacia `master`** (y también admite ejecución manual desde la pestaña *Actions*):
@@ -169,6 +177,7 @@ Los resultados se almacenan en `bench/results/` y el informe de referencia en `d
 
 ## Documentación Técnica
 
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — Flujo de ramas, commits, PRs, review y releases
 - [`apps/mobile/README.md`](apps/mobile/README.md) — Guía de la aplicación móvil Android
 - [`docs/adr/0001-monorepo.md`](docs/adr/0001-monorepo.md) — Estructura de monorepo
 - [`docs/adr/0002-ai-stateless.md`](docs/adr/0002-ai-stateless.md) — Servicio de IA stateless
