@@ -1,86 +1,161 @@
-# MedNexo (nombre de trabajo)
+# MedNexo *(nombre provisional)*
 
-Pipeline de captura clínica: imagen → texto, audio → texto, con anonimización medible.
-Fase 1: validar autenticación, flujo asíncrono y **calidad real de los modelos** antes de
-construir calculadoras o historias clínicas.
+**MedNexo** es una aplicación diseñada para médicos, estudiantes de medicina y profesionales de carreras afines que busca facilitar la transcripción de evoluciones, notas médicas, ingresos e informes clínicos. Combina modelos de **inteligencia artificial local (on-device)** y **en servidor** para convertir rápidamente voz e imágenes en texto y, progresivamente, volcar la información en plantillas y formatos clínicos registrados.
+
+La arquitectura sigue un enfoque **local-first** orientado a la privacidad: **el servidor no almacena ningún dato personal identificable (PII)** de los pacientes. Las historias, evoluciones y notas médicas están pensadas para residir principalmente en el dispositivo del profesional, utilizando una capa de anonimización (DeID) verificable antes de cualquier procesamiento o persistencia remota.
+
+> **Aviso importante:** MedNexo **no reemplaza ni busca sustituir el criterio médico**. Es una herramienta de apoyo y asistencia para agilizar tareas administrativas y repetitivas de documentación clínica.
+
+---
+
+## Estado Actual del Proyecto
+
+El proyecto se encuentra en **Fase 2 (pruebas funcionales en dispositivo Android físico)**. Actualmente la aplicación cubre únicamente el flujo de **autenticación, captura y transcripción (voz e imagen) + validación de anonimización**.
+
+### Lo que ya funciona
+- **Autenticación básica completa**: registro, inicio de sesión, JWT de acceso (15 min) con rotación persistente de refresh token (30 días), cierre de sesión y `/v1/me`.
+- **Audio → Texto (híbrido: Local y Servidor)**:
+  - **En el teléfono (on-device):** Whisper cuantizado (`sherpa_onnx` sobre `arm64-v8a`) con descarga bajo demanda de `Whisper Base (int8, ~62 MB)` o `Whisper Small (int8, ~250 MB)`, troceado automático para audios largos (> 30 s) y **decodificador nativo Android** (`MediaExtractor` + `MediaCodec`) para transcribir tanto grabaciones en vivo como archivos existentes (`.mp3`, `.m4a`, `.ogg`, `.opus`, `.aac`, `.flac`, `.wav`).
+  - **En el servidor:** `faster-whisper` (`small`, int8 en CPU).
+  - Interruptor en tiempo real dentro de **Ajustes de IA** para alternar entre modo local y modo servidor.
+- **Imagen → Texto (OCR)**:
+  - **En el servidor:** **RapidOCR (`PP-OCRv5` Latin/Español sobre ONNX Runtime)** como motor principal (pre-empaquetado offline en Docker) y **Tesseract** (con preprocesado suave CLAHE) como motor alternativo seleccionable para comparar resultados.
+  - **En la app móvil:** escáner de documentos nativo (`google_mlkit_document_scanner` con recorte de 4 bordes y corrección de perspectiva), captura desde cámara/galería y pantalla previa de revisión con zoom, rotación 90° y filtros interactivos (**Original**, **Alto contraste**, **Documento B&N**, **Nitidez**).
+- **Anonimización verificable (DeID)**:
+  - En el teléfono se muestra el texto íntegro por defecto con un interruptor **«Vista anonimizada (validar DeID)»** para comprobar en vivo qué entidades sensibles se ocultarían antes de enviar al servidor.
+  - Normalizador de números hablados en español (`spoken_numbers.py` en servidor y `local_deid.dart` en cliente) capaz de detectar cédulas y teléfonos dictados dígito a dígito, en pares, en tríos o en cifra completa (millones/miles/centenas), además de nombres (`Paciente:`, `Dr.`, `me llamo`, `mi nombre es`, `yo soy`), correos, RIF y direcciones.
+  - Endpoint `POST /v1/deid/scan` para validar texto transcrito localmente contra el motor completo (`regex + spaCy`) sin almacenarlo en el servidor.
+- **Servidor modular por perfiles Docker**:
+  - Permite levantar ambas IAs (`make up`), solo OCR liberando ~1.5 GB de RAM (`make up-ocr`), solo ASR (`make up-asr`) o solo los servicios base sin IA (`make up-core`).
+  - Endpoint `GET /v1/capabilities` para que la app muestre qué módulos remotos están encendidos.
+
+### Lo que aún está en ajuste / limitaciones conocidas
+- **Calibración de DeID en escenarios reales:** aunque la suite sintética y adversarial (`deid_hard`) mantiene **0 fugas**, el texto real proveniente de fotos OCR ruidosas o habla muy coloquial aún puede producir falsos positivos/negativos puntuales que se siguen refinando iterativamente.
+- **Velocidad de Whisper Small on-device:** es usable y preciso en teléfonos de 8 GB de RAM, pero más lento que en servidor; se evalúan optimizaciones futuras para equipos de 4 GB de RAM.
+- **Persistencia local-first de notas/historias:** actualmente las transcripciones se muestran en pantalla; la base de datos local cifrada en el dispositivo para guardar historias/evoluciones está planificada para la siguiente fase.
+- **Endurecimiento de producción:** migrar el refresh token a `flutter_secure_storage`, habilitar TLS/HTTPS, firma release fija vía Secrets y auditoría de retención.
+
+---
+
+## Roadmap (Etapas Previstas)
+
+| Fase | Alcance | Estado |
+|---|---|---|
+| **Fase 1** | Arquitectura monorepo, autenticación, cola asíncrona, privacidad en 3 puertas y benchmarks base (DeID, OCR, ASR). | Completada |
+| **Fase 2** | Whisper on-device en APK, decodificador nativo WAV, RapidOCR `PP-OCRv5` + escáner/filtros en app, DeID para voz dictada, perfiles modulares Docker y CI/CD con versionado automático. | **Actual (en pruebas)** |
+| **Fase 3** | Persistencia local-first (historias y notas médicas en el dispositivo), **plantillas SOAP** y formatos clínicos editables, y **calculadoras médicas** de utilidad rápida. | Próxima |
+| **Fase 4** | Módulo de análisis de **ECGs y monitores de signos vitales** para asistir en la detección de anomalías y patologías visibles. | Planificada |
+| **Fase 5** | Módulo de **imagenología médica** (soporte para estudios como Rayos X, tomografías y otros formatos de imagen diagnóstica). | Planificada |
+| **Fase 6** | **RAG clínico** conectado a fuentes médicas verificadas para dotar a los agentes de IA de contexto clínico preciso y trazable. | Planificada |
+
+---
 
 ## Arquitectura
 
-```
-Flutter ──HTTP──> Go API (auth, jobs, almacenamiento) ──red interna──> Python (OCR / ASR / DeID)
-                        │                                              ai-ocr   ai-asr
-                        ├── Postgres (usuarios, jobs, auditoría)
-                        ├── Redis (cola asynq)
-                        └── MinIO (artefactos con TTL)
+```text
+Teléfono Android (Flutter, local-first)
+  ├── Whisper ONNX int8 (ASR local opcional) + Decodificador nativo WAV 16 kHz
+  ├── Escáner de documentos (ML Kit) + Filtros de contraste (Isolate)
+  ├── Validador DeID local (números hablados + regex)
+  └── HTTP :8080 ──> Go API (auth, capabilities, jobs, proxy DeID)
+                        ├── Postgres 18 (usuarios, jobs sin PII, auditoría)
+                        ├── Redis 8 (cola asynq)
+                        ├── MinIO (artefactos temporales con TTL ≤ 1 h, borrados al terminar)
+                        └── Red interna ──> Python FastAPI (stateless)
+                                              ├── ai-ocr (perfil: ocr | all) -> RapidOCR PP-OCRv5 / Tesseract + DeID
+                                              └── ai-asr (perfil: asr | all) -> faster-whisper small int8 + DeID
 ```
 
-- La IA es **stateless** y no toca la base de datos clínica.
-- Go orquesta; Python solo calcula. Se puede mover el servicio de IA a otro host cambiando una URL.
-- Ningún artefacto (imagen/audio) se conserva más de 1 h, y se borra al terminar el job.
+- La IA en servidor es **stateless** y nunca accede a la base de datos clínica.
+- Go orquesta; Python solo ejecuta inferencia. Cada módulo de IA puede activarse o desactivarse independientemente.
+- Ningún artefacto (imagen/audio) permanece en MinIO más de 1 hora y se elimina al finalizar el job.
+
+---
 
 ## Requisitos
 
 - Docker + Compose v2
-- Go 1.27.4 (`go1.27.4`)
-- Python 3.13 para el servicio de IA (no 3.14: PaddlePaddle aún no publica ruedas `cp314`)
-- Flutter 3.44+
+- Go `1.27.4` (o compilación vía Docker)
+- Python `3.13` para el servicio de IA (dentro de Docker)
+- Flutter `3.44+` (y Android SDK si compilas localmente; recomendado usar GitHub Actions en equipos de 8 GB RAM)
 
-## Arranque
+---
+
+## Arranque del Servidor
 
 ```bash
 cp .env.example .env   # sustituye contraseñas, JWT_SECRET, MAPPING_KEY y AI_TOKEN por secretos aleatorios
-make models            # descarga Whisper small (~480 MB) al volumen (si usas ASR en servidor)
+make models            # descarga Whisper small (~480 MB) al volumen infra/models (si usarás ASR en servidor)
+
+# Elige el perfil según tus recursos y si usas Whisper en el teléfono:
 make up                # stack completo (OCR RapidOCR PP-OCRv5 + ASR Whisper)
-make up-ocr            # solo OCR (sin ai-asr; libera ~1.5 GB RAM para usar ASR local en el teléfono)
+make up-ocr            # solo OCR + DeID (sin ai-asr; libera ~1.5 GB RAM para usar ASR local en el teléfono)
 make up-asr            # solo ASR + DeID (sin ai-ocr)
 make up-core           # solo API + Worker + Postgres + Redis + MinIO (sin IAs en servidor)
+
 make ps
-curl -s localhost:8080/healthz
-scripts/e2e.sh         # registro -> OCR/ASR -> anonimización -> borrado
+curl -s http://127.0.0.1:8080/readyz
+scripts/e2e.sh         # prueba completa: registro -> OCR/ASR -> anonimización -> borrado
 ```
 
 Puertos publicados en el anfitrión:
 
 | Puerto | Bind | Servicio | Nota |
 |---|---|---|---|
-| 8080 | `0.0.0.0` | API | único servicio expuesto a la LAN (para dispositivos físicos); abre `8080/tcp` si usas firewall |
-| 5433 | `127.0.0.1` | Postgres | 5432 suele estar ocupado por un Postgres local |
-| 9001 | `127.0.0.1` | MinIO (consola) | la API S3 queda en la red interna |
-| 8001 / 8002 | `127.0.0.1` | ai-ocr / ai-asr | **solo para benchmarks**; exigen `X-Internal-Token` |
+| `8080` | `0.0.0.0` | API Go | Único servicio expuesto a la LAN para teléfonos físicos; abre `8080/tcp` si usas firewall. |
+| `5433` | `127.0.0.1` | Postgres 18 | `5432` suele estar ocupado por un Postgres local. |
+| `9001` | `127.0.0.1` | MinIO (consola) | La API S3 (`9000`) queda solo en la red interna. |
+| `8001` / `8002` | `127.0.0.1` | `ai-ocr` / `ai-asr` | Solo para benchmarks locales; exigen `X-Internal-Token`. |
 
-Presupuesto de RAM: **4 GB** repartidos (api 256m, worker 320m, ai-ocr 1g, ai-asr 1.5g,
-postgres 384m, redis 128m, minio 192m). El swap del host no cuenta para ese límite.
+---
 
-## App móvil
+## Flujo de Trabajo, Ramas y Compilación Automática de APK
 
+El repositorio usa dos ramas principales:
+- **`develop`**: rama de desarrollo continuo donde se realizan los cambios y pruebas.
+- **`master`**: rama estable de lanzamientos.
+
+### Versionado y compilación automática (GitHub Actions)
+El workflow [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) se dispara **automáticamente cada vez que se acepta (mergea) una Pull Request hacia `master`** (y también admite ejecución manual desde la pestaña *Actions*):
+
+1. Calcula automáticamente la siguiente versión SemVer en `apps/mobile/pubspec.yaml` (`MAJOR.MINOR.PATCH+BUILD_NUMBER`) según las etiquetas de la PR o los commits (Conventional Commits):
+   - Label `major` o commit con `BREAKING CHANGE` / `!:` → sube `MAJOR`.
+   - Label `minor` o commit `feat:` → sube `MINOR`.
+   - Resto (`fix:`, `chore:`, `docs:`, etc.) → sube `PATCH`.
+   - Incrementa siempre `+BUILD_NUMBER` (`versionCode` de Android).
+2. Ejecuta `flutter analyze` y `flutter test`.
+3. Compila el APK release optimizado solo para `android-arm64` (`--split-per-abi`).
+4. Hace commit del nuevo `pubspec.yaml` en `master` (`[skip ci]`), crea el tag `vX.Y.Z`, sube el artifact y publica un **GitHub Release** con el `.apk` adjunto listo para descargar en el teléfono.
+
+Para compilar localmente con consumo reducido de RAM (deteniendo Docker antes):
 ```bash
-cd apps/mobile
-# Dispositivo físico en la misma red Wi-Fi (también editable dentro de la app):
-flutter build apk --release --dart-define=API_BASE_URL=http://<IP-de-tu-PC>:8080
-# O en desarrollo directo:
-flutter run --dart-define=API_BASE_URL=http://<IP-de-tu-PC>:8080
+make down
+make apk-arm64 API_URL=http://<IP-LAN-PC>:8080
 ```
+Más detalles de la app móvil en [`apps/mobile/README.md`](apps/mobile/README.md).
 
-La app permite configurar la URL del servidor desde la pantalla de inicio de sesión,
-tomar fotos con la cámara o elegir de galería, grabar audio o subir un archivo de audio,
-esperar el job asíncrono y mostrar el texto **anonimizado** junto con el conteo de entidades.
-El interruptor «Mostrar datos originales» reconstruye tanto el texto como los segmentos con el
-mapeo reversible, que solo existe durante una hora después de procesado el trabajo.
+---
 
-## API
+## API HTTP (v1)
 
-| Método | Ruta | Descripción |
-|---|---|---|
-| POST | `/v1/auth/register` | registro email+password |
-| POST | `/v1/auth/login` | access (15 min) + refresh (30 d) |
-| POST | `/v1/auth/refresh` | rotación de refresh |
-| POST | `/v1/auth/logout` | revoca refresh |
-| GET | `/v1/me` | perfil |
-| POST | `/v1/jobs` | multipart `kind=ocr\|asr` + `file` |
-| GET | `/v1/jobs/{id}` | estado y resultado redactado |
-| DELETE | `/v1/jobs/{id}` | borra job y artefacto |
+| Método | Ruta | Auth | Descripción |
+|---|---|---|---|
+| `GET` | `/healthz` | No | Liveness de la API |
+| `GET` | `/readyz` | No | Estado de Postgres, MinIO y módulos de IA (`ok` / `disabled` / `down`) |
+| `POST` | `/v1/auth/register` | No | Registro email + password (mín. 10 caracteres) |
+| `POST` | `/v1/auth/login` | No | Emite access token (15 min) + refresh token (30 d) |
+| `POST` | `/v1/auth/refresh` | No | Rotación transaccional de refresh token |
+| `POST` | `/v1/auth/logout` | No | Revoca refresh token |
+| `GET` | `/v1/me` | Bearer | Perfil del usuario autenticado |
+| `GET` | `/v1/capabilities` | Bearer | Módulos de IA habilitados y sanos (`ocr`, `asr`, `deid`) |
+| `POST` | `/v1/deid/scan` | Bearer | Escaneo/anonimización de texto sin persistencia en BD |
+| `POST` | `/v1/jobs` | Bearer | Subida multipart `kind=ocr\|asr`, `file` y `options` JSON opcional |
+| `GET` | `/v1/jobs/{id}` | Bearer | Estado, resultado redactado y mapeo reversible (TTL 1 h) |
+| `DELETE` | `/v1/jobs/{id}` | Bearer | Elimina job y artefacto asociado |
 
-## Calidad de modelos
+---
+
+## Calidad de Modelos y Benchmarks
 
 ```bash
 make bench-dataset   # fixtures sintéticos: 40 imágenes, 260 textos, 6 audios
@@ -90,14 +165,13 @@ make bench-deid      # fugas y recall en el corpus sintético
 make bench-deid-hard # fugas en la suite adversarial held-out
 ```
 
-Los resultados quedan en `bench/results/` y el informe con las cifras medidas está en
-`docs/bench-fase1.md`. Criterio de aceptación de anonimización: **0 fugas** y recall ≥ 0.98
-en identificadores directos, tanto en el corpus sintético como en la suite adversarial.
+Los resultados se almacenan en `bench/results/` y el informe de referencia en `docs/bench-fase1.md`. Criterio de aceptación de anonimización: **0 fugas** y recall ≥ 0.98 en identificadores directos.
 
-## Documentación
+## Documentación Técnica
 
-- `docs/adr/0001-monorepo.md`
-- `docs/adr/0002-ai-stateless.md`
-- `docs/adr/0003-anonimizacion-tres-puertas.md`
-- `docs/adr/0004-presupuesto-ram.md`
-- `docs/bench-fase1.md`
+- [`apps/mobile/README.md`](apps/mobile/README.md) — Guía de la aplicación móvil Android
+- [`docs/adr/0001-monorepo.md`](docs/adr/0001-monorepo.md) — Estructura de monorepo
+- [`docs/adr/0002-ai-stateless.md`](docs/adr/0002-ai-stateless.md) — Servicio de IA stateless
+- [`docs/adr/0003-anonimizacion-tres-puertas.md`](docs/adr/0003-anonimizacion-tres-puertas.md) — Anonimización en tres puertas
+- [`docs/adr/0004-presupuesto-ram.md`](docs/adr/0004-presupuesto-ram.md) — Presupuesto de RAM y modelos por defecto
+- [`docs/bench-fase1.md`](docs/bench-fase1.md) — Resultados de benchmarks Fase 1

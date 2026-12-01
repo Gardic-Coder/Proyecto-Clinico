@@ -1,11 +1,19 @@
-# MedNexo Mobile (Flutter)
+# MedNexo Mobile (Flutter — Android)
 
-Aplicación móvil Android para capturar imágenes (cámara o galería) y audio (grabación en vivo o archivo existente), enviarlos al backend MedNexo y visualizar la transcripción anonimizada.
+Aplicación móvil **local-first** de MedNexo para médicos y estudiantes de medicina. Actualmente implementa autenticación, transcripción de voz (on-device o servidor), escaneo/OCR de documentos clínicos y validación visual de anonimización (DeID).
 
-## Requisitos
+## Capacidades Actuales
 
-- Flutter SDK (`3.44+`)
-- Android SDK (`cmdline-tools`, `platform-tools`, `platforms;android-*`, `build-tools`)
+- **Conexión flexible al servidor:** URL editable desde la pantalla de inicio de sesión con botón **«Probar conexión»** (`/healthz`), sin necesidad de recompilar si cambia la IP LAN.
+- **Audio → Texto híbrido (Local ↔ Servidor):**
+  - **Local (on-device):** Whisper cuantizado (`sherpa_onnx`, `arm64-v8a`) con descarga bajo demanda de `Whisper Base (~62 MB)` o `Whisper Small (~250 MB)` desde **Ajustes de IA** (icono superior derecho).
+  - **Decodificador nativo Android:** convierte cualquier archivo (`.mp3`, `.m4a`, `.ogg`, `.opus`, `.aac`, `.flac`, `.wav`) a WAV 16 kHz mono usando `MediaExtractor` + `MediaCodec` sin dependencias pesadas.
+  - **Servidor:** envía el audio al backend cuando el modo local está desactivado.
+- **Imagen → Texto (OCR):**
+  - **Escáner de documentos** (`google_mlkit_document_scanner`) con detección y ajuste manual de los 4 bordes y corrección de perspectiva.
+  - **Pantalla de ajuste previa al envío** (`ImageReviewScreen`): zoom, rotación 90°, filtros previsualizables (**Original**, **Alto contraste**, **Documento B&N**, **Nitidez**), deslizador de intensidad y selector de motor (`RapidOCR` / `Tesseract`).
+- **Privacidad y validación DeID:**
+  - Muestra el texto íntegro en local por defecto, con interruptor **«Vista anonimizada (validar DeID)»** para verificar qué identificadores detecta el motor local (`local_deid.dart`) y botón opcional para validar también contra `spaCy` del servidor sin guardar el texto.
 
 ## Pruebas
 
@@ -15,12 +23,23 @@ flutter analyze
 flutter test
 ```
 
-## Compilar APK para dispositivo físico
+## Compilación de APK y Versionado Automático
 
-Conecta el teléfono y el PC a la misma red Wi-Fi y compila con la IP LAN del servidor (también puedes editarla y probar la conexión directamente dentro de la app desde **Configurar servidor**):
+### En la nube (recomendado — GitHub Actions)
+Al aceptar (mergear) una Pull Request hacia `master`, el workflow `.github/workflows/build-apk.yml`:
+1. Incrementa automáticamente `version:` en `pubspec.yaml` (`MAJOR.MINOR.PATCH+BUILD_NUMBER`).
+2. Ejecuta `flutter analyze` y `flutter test`.
+3. Compila `app-arm64-v8a-release.apk` (`--split-per-abi`).
+4. Publica el APK como **GitHub Release** (`vX.Y.Z`) y como Artifact.
 
+> **Firma persistente opcional:** para actualizar la app en el teléfono sin tener que desinstalar la versión anterior, configura los secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD` en GitHub (**Settings → Secrets and variables → Actions**).
+
+### En local (consumo reducido de RAM)
+Detén Docker (`make down`) antes de compilar en equipos de 8 GB RAM:
 ```bash
-flutter build apk --release --dart-define=API_BASE_URL=http://<IP-LAN-PC>:8080
+flutter build apk --release \
+  --target-platform android-arm64 \
+  --split-per-abi \
+  --dart-define=API_BASE_URL=http://<IP-LAN-PC>:8080
 ```
-
-El APK resultante queda en `build/app/outputs/flutter-apk/app-release.apk`.
+El APK queda en `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`.
