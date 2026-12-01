@@ -69,11 +69,11 @@ bench-audio: ## Mide ASR (WER, RTF)
 
 fmt:
 	cd apps/api && $(GO) fmt ./...
-	cd services/ai && ruff format app tests 2>/dev/null || true
+	cd services/ai && ruff format app tests
 
 lint:
 	cd apps/api && $(GO) vet ./...
-	cd services/ai && ruff check app tests 2>/dev/null || true
+	cd services/ai && ruff check app tests
 
 clean:
 	$(COMPOSE) --profile all down -v

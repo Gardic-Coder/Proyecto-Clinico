@@ -1,0 +1,73 @@
+name: Bug
+description: Algo no funciona como debería
+title: "fix(<scope>): "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Si es un problema de privacidad o seguridad (PII enviada al servidor, fuga de datos, secreto
+        expuesto), **no lo describas con datos reales**: marca el issue como `priority/p0`, usa datos
+        sintéticos y avisa al lead por el canal privado del equipo.
+
+  - type: textarea
+    id: que-pasa
+    attributes:
+      label: Qué pasa
+      description: Comportamiento actual, con el error exacto si lo hay.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproducir
+    attributes:
+      label: Pasos para reproducir
+      description: Numerados, lo más cortos posible.
+      placeholder: |
+        1. Abrir Ajustes → IA y elegir "local".
+        2. Grabar 10 s de audio.
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Comportamiento esperado
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severidad
+    attributes:
+      label: Severidad
+      options:
+        - p0 — pérdida de datos, fuga de PII o app inusable
+        - p1 — funcionalidad principal rota
+        - p2 — molestia o caso borde
+    validations:
+      required: true
+
+  - type: input
+    id: entorno
+    attributes:
+      label: Entorno
+      description: Dispositivo, versión de Android, versión de la app (p. ej. 0.1.1+2) y modo IA (local/servidor).
+      placeholder: "Pixel 6a · Android 15 · MedNexo 0.1.1+2 · IA local"
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidencia
+    attributes:
+      label: Logs o capturas
+      description: Pega el log relevante. **Nunca datos reales de pacientes**; si hace falta, anonimiza a mano.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: privacidad
+    attributes:
+      label: Privacidad
+      options:
+        - label: Confirmo que este issue no contiene nombres, cédulas, teléfonos ni textos clínicos reales.

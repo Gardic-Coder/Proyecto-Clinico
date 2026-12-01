@@ -1,0 +1,68 @@
+name: Spike / decisión técnica
+description: Investigación con timebox cuyo resultado es una decisión, no código de producto
+title: "spike(<scope>): "
+labels: ["type/decision"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Un spike tiene **timebox** y termina en una **decisión escrita**, normalmente un ADR en
+        [`docs/adr/`](https://github.com/Gardic-Coder/Proyecto-Clinico/tree/develop/docs/adr).
+        Si el spike descubre trabajo de producto, se abren issues nuevos y se cierra el spike.
+
+  - type: textarea
+    id: pregunta
+    attributes:
+      label: Pregunta a resolver
+      description: Una sola pregunta, concreta y respondible.
+      placeholder: "¿drift+SQLCipher o Isar para la BD local cifrada del MVP?"
+    validations:
+      required: true
+
+  - type: input
+    id: timebox
+    attributes:
+      label: Timebox
+      description: Tiempo máximo que se le dedica antes de decidir con la información disponible.
+      placeholder: "6 h / 2 días"
+    validations:
+      required: true
+
+  - type: textarea
+    id: entregable
+    attributes:
+      label: Entregable
+      description: Qué queda al terminar (ADR, prueba de concepto, benchmark, comparativa).
+      placeholder: "ADR con la decisión, tabla comparativa y un prototipo mínimo que abra y cifre la BD."
+    validations:
+      required: true
+
+  - type: textarea
+    id: opciones
+    attributes:
+      label: Opciones a evaluar
+      description: Alternativas conocidas de antemano y el criterio con el que se comparan.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: carril
+    attributes:
+      label: Carril
+      options:
+        - Lead (arquitectura, docs, contrato, producto)
+        - Backend (API Go, auth, telemetría, infra)
+        - App (UI/UX Flutter, navegación, pantallas)
+        - Storage (BD local cifrada, PDF, import/export)
+        - AI (IA on-device, servicio de IA, calculadoras)
+    validations:
+      required: true
+
+  - type: textarea
+    id: restricciones
+    attributes:
+      label: Restricciones
+      description: Límites que la decisión no puede romper (privacidad, RAM, offline, licencias).
+      placeholder: "Debe funcionar sin red, con la clave en Keystore y en teléfonos de 4 GB de RAM."
+    validations:
+      required: false
