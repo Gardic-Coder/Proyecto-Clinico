@@ -195,4 +195,5 @@ Los resultados se almacenan en `bench/results/` y el informe de referencia en `d
 - [`docs/adr/0006-modelo-plantilla-nota-campo.md`](docs/adr/0006-modelo-plantilla-nota-campo.md) — Modelo lógico local (`Plantilla / Nota / Campo`) y versionado
 - [`docs/adr/0007-telemetria-pii-free.md`](docs/adr/0007-telemetria-pii-free.md) — Lista blanca de egresos y reglas de telemetría PII-free
 - [`docs/adr/0008-recorte-backend-mvp.md`](docs/adr/0008-recorte-backend-mvp.md) — Recorte del backend MVP y protocolo de reactivación de IA de servidor
+- [`docs/adr/0009-eleccion-bd-local-cifrada.md`](docs/adr/0009-eleccion-bd-local-cifrada.md) — Elección de BD local cifrada (`Drift + SQLite3MultipleCiphers` en modo SQLCipher v4 vs `Isar`)
 - [`docs/bench-fase1.md`](docs/bench-fase1.md) — Resultados de benchmarks Fase 1
