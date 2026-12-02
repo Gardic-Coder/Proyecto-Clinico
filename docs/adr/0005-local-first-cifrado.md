@@ -33,8 +33,8 @@ Para el MVP de **MedNexo** (beta selecta y publicación inicial en Play Store), 
 Estos requisitos son la línea base obligatoria para el spike de almacenamiento (`#8`) y la implementación de persistencia (`#15`):
 
 1. **Base de datos cifrada en reposo:**
-   - Línea base: **SQLCipher** (AES-256-CBC con HMAC-SHA512 por página).
-   - Cualquier alternativa evaluada en `#8` debe garantizar cifrado autenticado equivalente de datos e índices (incluyendo índices FTS), migraciones versionadas transaccionales y compatibilidad con páginas de **16 KB** en Android (`#37`).
+   - Motor elegido tras el spike `#8` ([ADR 0009](0009-eleccion-bd-local-cifrada.md)): **Drift + `SQLite3MultipleCiphers` (`sqlite3mc` vía Dart build hooks)** configurado en modo **SQLCipher v4** (AES-256-CBC con HMAC-SHA512 por página), sustituyendo el paquete obsoleto `sqlcipher_flutter_libs` (`0.7.0+eol`).
+   - Garantiza cifrado autenticado de datos e índices (incluyendo `FTS5`), migraciones versionadas transaccionales y compatibilidad con páginas de **16 KB** en Android (`#37`).
    - Prohibido escribir metadatos clínicos, índices de búsqueda o copias temporales en texto plano fuera de la BD cifrada.
 2. **Gestión de la Clave de Cifrado de Datos (DEK):**
    - En el primer uso se genera una **DEK aleatoria de 256 bits** mediante `CSPRNG` del sistema.
