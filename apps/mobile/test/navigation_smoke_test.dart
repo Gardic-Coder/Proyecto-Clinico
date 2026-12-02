@@ -205,7 +205,10 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        initialRoute: '/ruta-inexistente',
+        key: const ValueKey('unknown-route'),
+        onGenerateInitialRoutes: (_) => [
+          router.onGenerateRoute(const RouteSettings(name: '/ruta-inexistente')),
+        ],
         onGenerateRoute: router.onGenerateRoute,
       ),
     );
@@ -213,7 +216,10 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        initialRoute: AppRoutes.imageReview,
+        key: const ValueKey('missing-args-route'),
+        onGenerateInitialRoutes: (_) => [
+          router.onGenerateRoute(const RouteSettings(name: AppRoutes.imageReview)),
+        ],
         onGenerateRoute: router.onGenerateRoute,
       ),
     );
