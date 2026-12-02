@@ -7,7 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
 import '../../api/models.dart';
-import '../../main.dart';
+import '../../app/state/app_scope.dart';
 import 'capture_controller.dart';
 import 'capture_mode.dart';
 import 'widgets/result_card.dart';
@@ -39,8 +39,10 @@ class _AudioCaptureTabState extends State<AudioCaptureTab> {
     'aac',
   ];
 
-  final _recorder = AudioRecorder();
+  AudioRecorder? _recorder;
   final _controller = CaptureController();
+
+  AudioRecorder _ensureRecorder() => _recorder ??= AudioRecorder();
 
   bool _recording = false;
   String? _audioPath;
@@ -59,7 +61,9 @@ class _AudioCaptureTabState extends State<AudioCaptureTab> {
   @override
   void dispose() {
     _ticker?.cancel();
-    unawaited(_recorder.dispose());
+    if (_recorder != null) {
+      unawaited(_recorder!.dispose());
+    }
     _controller.dispose();
     super.dispose();
   }
@@ -90,8 +94,9 @@ class _AudioCaptureTabState extends State<AudioCaptureTab> {
   }
 
   Future<void> _toggleRecording() async {
+    final recorder = _ensureRecorder();
     if (_recording) {
-      final path = await _recorder.stop();
+      final path = await recorder.stop();
       _ticker?.cancel();
       if (!mounted) return;
       setState(() {
@@ -102,7 +107,7 @@ class _AudioCaptureTabState extends State<AudioCaptureTab> {
       return;
     }
 
-    if (!await _recorder.hasPermission()) {
+    if (!await recorder.hasPermission()) {
       _controller.setError('Permiso de micrófono denegado');
       return;
     }
@@ -110,7 +115,7 @@ class _AudioCaptureTabState extends State<AudioCaptureTab> {
     final dir = await getTemporaryDirectory();
     final path =
         '${dir.path}/mednexo-${DateTime.now().millisecondsSinceEpoch}.wav';
-    await _recorder.start(
+    await recorder.start(
       const RecordConfig(
         encoder: AudioEncoder.wav,
         sampleRate: 16000,

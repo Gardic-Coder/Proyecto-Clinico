@@ -1,0 +1,137 @@
+import 'package:flutter/material.dart';
+
+import '../../config.dart';
+import '../../features/auth/login_screen.dart';
+import '../../features/capture/capture_mode.dart';
+import '../../features/capture/capture_screen.dart';
+import '../../features/capture/image_review_screen.dart';
+import '../../features/settings/ai_settings_screen.dart';
+import '../shell/app_shell.dart';
+import '../state/app_scope.dart';
+import 'app_routes.dart';
+
+/// Enrutador explícito de la aplicación basado en `Navigator` y rutas nombradas.
+class AppRouter {
+  const AppRouter({this.enableAiCapture = AppConfig.enableAiCapture});
+
+  final bool enableAiCapture;
+
+  Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      case AppRoutes.root:
+      case null:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => RootGate(enableAiCapture: enableAiCapture),
+        );
+
+      case AppRoutes.login:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const LoginScreen(),
+        );
+
+      case AppRoutes.shell:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => AppShell(enableAiCapture: enableAiCapture),
+        );
+
+      case AppRoutes.capture:
+        final args = settings.arguments;
+        final initialMode = args is CaptureRouteArgs
+            ? args.initialMode
+            : CaptureMode.image;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (context) => CaptureScreen(
+            initialMode: initialMode,
+            onOpenAiSettings: () =>
+                Navigator.of(context).pushNamed(AppRoutes.aiSettings),
+            onReviewImage: (ctx, file, filename) =>
+                Navigator.of(ctx).pushNamed<ImageReviewResult>(
+              AppRoutes.imageReview,
+              arguments: ImageReviewRouteArgs(
+                sourceFile: file,
+                filename: filename,
+              ),
+            ),
+          ),
+        );
+
+      case AppRoutes.imageReview:
+        final args = settings.arguments;
+        if (args is! ImageReviewRouteArgs) {
+          return MaterialPageRoute<ImageReviewResult>(
+            settings: settings,
+            builder: (_) => const _RouteErrorScreen(
+              message: 'Faltan los parámetros de la imagen a revisar.',
+            ),
+          );
+        }
+        return MaterialPageRoute<ImageReviewResult>(
+          settings: settings,
+          builder: (_) => ImageReviewScreen(
+            sourceFile: args.sourceFile,
+            filename: args.filename,
+          ),
+        );
+
+      case AppRoutes.aiSettings:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const AiSettingsScreen(),
+        );
+
+      default:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => _RouteErrorScreen(
+            message: 'Ruta no encontrada: ${settings.name}',
+          ),
+        );
+    }
+  }
+}
+
+/// Guardia raíz que alterna entre carga, acceso y shell principal según sesión.
+class RootGate extends StatelessWidget {
+  const RootGate({
+    super.key,
+    this.enableAiCapture = AppConfig.enableAiCapture,
+  });
+
+  final bool enableAiCapture;
+
+  @override
+  Widget build(BuildContext context) {
+    final session = SessionScope.of(context);
+    if (session.isRestoring) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    return session.isAuthenticated
+        ? AppShell(enableAiCapture: enableAiCapture)
+        : const LoginScreen();
+  }
+}
+
+class _RouteErrorScreen extends StatelessWidget {
+  const _RouteErrorScreen({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Navegación')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(message, textAlign: TextAlign.center),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,222 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:mednexo/ai/ai_settings.dart';
+import 'package:mednexo/api/api_client.dart';
+import 'package:mednexo/api/models.dart';
+import 'package:mednexo/app/app.dart';
+import 'package:mednexo/app/router/app_router.dart';
+import 'package:mednexo/app/router/app_routes.dart';
+import 'package:mednexo/app/state/navigation_state.dart';
+import 'package:mednexo/app/state/session.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Session _fakeSession({User? user, bool restoring = false}) {
+  return Session(
+    initialUser: user,
+    restoring: restoring,
+    client: ApiClient(
+      httpClient: MockClient((req) async {
+        if (req.url.path == '/v1/capabilities') {
+          return http.Response(
+            jsonEncode({
+              'ocr': {'enabled': false, 'healthy': false},
+              'asr': {'enabled': false, 'healthy': false},
+              'deid': {'enabled': false, 'healthy': false},
+            }),
+            200,
+          );
+        }
+        return http.Response('{}', 200);
+      }),
+    ),
+  );
+}
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('muestra indicador de carga mientras restaura sesión',
+      (tester) async {
+    final session = _fakeSession(restoring: true);
+    final aiSettings = AiSettings();
+    final navigation = NavigationState();
+    addTearDown(() {
+      session.dispose();
+      aiSettings.dispose();
+      navigation.dispose();
+    });
+
+    await tester.pumpWidget(
+      MedNexoApp(
+        session: session,
+        aiSettings: aiSettings,
+        navigation: navigation,
+      ),
+    );
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
+
+  testWidgets('usuario no autenticado aterriza en LoginScreen', (tester) async {
+    final session = _fakeSession(restoring: false);
+    final aiSettings = AiSettings();
+    final navigation = NavigationState();
+    addTearDown(() {
+      session.dispose();
+      aiSettings.dispose();
+      navigation.dispose();
+    });
+
+    await tester.pumpWidget(
+      MedNexoApp(
+        session: session,
+        aiSettings: aiSettings,
+        navigation: navigation,
+      ),
+    );
+
+    expect(find.text('MedNexo'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);
+  });
+
+  testWidgets(
+      'usuario autenticado ve el shell de 4 tabs MVP y oculta IA por defecto',
+      (tester) async {
+    final session = _fakeSession(
+      user: const User(id: 'u1', email: 'medico@mednexo.local'),
+    );
+    final aiSettings = AiSettings();
+    final navigation = NavigationState();
+    addTearDown(() {
+      session.dispose();
+      aiSettings.dispose();
+      navigation.dispose();
+    });
+
+    await tester.pumpWidget(
+      MedNexoApp(
+        session: session,
+        aiSettings: aiSettings,
+        navigation: navigation,
+      ),
+    );
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationDestination), findsNWidgets(4));
+    expect(find.text('Notas clínicas locales'), findsOneWidget);
+    expect(find.text('Funciones de IA'), findsNothing);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Plantillas'),
+      ),
+    );
+    await tester.pump();
+    expect(navigation.currentTab, AppTab.templates);
+    expect(find.text('Plantillas clínicas'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Calculadoras'),
+      ),
+    );
+    await tester.pump();
+    expect(navigation.currentTab, AppTab.calculators);
+    expect(find.text('Calculadoras médicas'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Ajustes'),
+      ),
+    );
+    await tester.pump();
+    expect(navigation.currentTab, AppTab.settings);
+    expect(find.text('medico@mednexo.local'), findsOneWidget);
+    expect(find.text('Configuración de IA'), findsNothing);
+
+    await tester.tap(find.text('Cerrar sesión'));
+    await tester.pumpAndSettle();
+    expect(session.isAuthenticated, isFalse);
+    expect(navigation.currentTab, AppTab.notes);
+    expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);
+  });
+
+  testWidgets(
+      'con enableAiCapture activo, Notas abre menú IA (foto/audio) y navega por AppRouter',
+      (tester) async {
+    final session = _fakeSession(
+      user: const User(id: 'u1', email: 'medico@mednexo.local'),
+    );
+    final aiSettings = AiSettings();
+    final navigation = NavigationState();
+    addTearDown(() {
+      session.dispose();
+      aiSettings.dispose();
+      navigation.dispose();
+    });
+
+    await tester.pumpWidget(
+      MedNexoApp(
+        session: session,
+        aiSettings: aiSettings,
+        navigation: navigation,
+        enableAiCapture: true,
+      ),
+    );
+
+    expect(find.text('Funciones de IA'), findsOneWidget);
+    await tester.tap(find.text('Funciones de IA'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Llenar plantilla desde foto'), findsOneWidget);
+    expect(find.text('Llenar plantilla desde audio'), findsOneWidget);
+
+    await tester.tap(find.text('Llenar plantilla desde audio'));
+    await tester.pumpAndSettle();
+    expect(find.text('Captura asistida'), findsOneWidget);
+    expect(find.text('Grabar audio'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Notas clínicas locales'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Ajustes'),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Configuración de IA'));
+    await tester.pumpAndSettle();
+    expect(find.text('Módulos del servidor'), findsOneWidget);
+  });
+
+  testWidgets('AppRouter maneja rutas desconocidas y argumentos faltantes',
+      (tester) async {
+    const router = AppRouter();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        initialRoute: '/ruta-inexistente',
+        onGenerateRoute: router.onGenerateRoute,
+      ),
+    );
+    expect(find.textContaining('Ruta no encontrada'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        initialRoute: AppRoutes.imageReview,
+        onGenerateRoute: router.onGenerateRoute,
+      ),
+    );
+    expect(find.textContaining('Faltan los parámetros'), findsOneWidget);
+  });
+}

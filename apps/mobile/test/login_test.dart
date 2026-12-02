@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:mednexo/api/api_client.dart';
-import 'package:mednexo/main.dart';
-import 'package:mednexo/screens/login_screen.dart';
-import 'package:mednexo/session.dart';
+import 'package:mednexo/app/state/app_scope.dart';
+import 'package:mednexo/app/state/session.dart';
+import 'package:mednexo/features/auth/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

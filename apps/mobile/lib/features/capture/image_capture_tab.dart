@@ -5,7 +5,7 @@ import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart
 import 'package:image_picker/image_picker.dart';
 
 import '../../api/models.dart';
-import '../../main.dart';
+import '../../app/state/app_scope.dart';
 import 'capture_controller.dart';
 import 'capture_mode.dart';
 import 'image_review_screen.dart';
