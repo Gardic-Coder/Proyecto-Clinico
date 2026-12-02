@@ -23,6 +23,7 @@ jobs:
       api: ${{ steps.filter.outputs.api }}
       ai: ${{ steps.filter.outputs.ai }}
       mobile: ${{ steps.filter.outputs.mobile }}
+      infra: ${{ steps.filter.outputs.infra }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -47,6 +48,13 @@ jobs:
               - 'packages/**'
               - 'Makefile'
               - '.github/workflows/ci.yml'
+            infra:
+              - 'infra/**'
+              - 'scripts/**'
+              - 'packages/**'
+              - 'Makefile'
+              - '.env.example'
+              - '.github/workflows/ci.yml'
 
   api:
     name: API Go
@@ -66,7 +74,7 @@ jobs:
       - name: go vet
         run: go vet ./...
       - name: go test
-        run: go test ./...
+        run: go test -race ./...
 
   ai:
     name: Servicio IA
@@ -117,11 +125,35 @@ jobs:
       - name: flutter test
         run: flutter test
 
+  infra:
+    name: Infra y Scripts
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validar compose (MVP y perfil all)
+        run: |
+          docker compose --project-directory . -f infra/compose/compose.yaml config --quiet
+          docker compose --project-directory . -f infra/compose/compose.yaml --profile all config --quiet
+      - name: Validar sintaxis de scripts shell
+        run: |
+          for s in scripts/*.sh; do
+            bash -n "$s"
+          done
+      - name: Validar fixtures JSON
+        run: |
+          for f in packages/contracts/fixtures/*.json; do
+            [ -e "$f" ] || continue
+            python3 -m json.tool "$f" >/dev/null
+          done
+
   # Único check requerido por la protección de ramas. Siempre corre para que
   # un job omitido por filtro de rutas no deje el PR esperando para siempre.
   required:
     name: ci/required
-    needs: [changes, api, ai, mobile]
+    needs: [changes, api, ai, mobile, infra]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -131,13 +163,14 @@ jobs:
           echo "api=${{ needs.api.result }}"
           echo "ai=${{ needs.ai.result }}"
           echo "mobile=${{ needs.mobile.result }}"
+          echo "infra=${{ needs.infra.result }}"
 
           if [ "${{ needs.changes.result }}" != "success" ]; then
             echo "::error::La detección de cambios falló."
             exit 1
           fi
 
-          for result in "${{ needs.api.result }}" "${{ needs.ai.result }}" "${{ needs.mobile.result }}"; do
+          for result in "${{ needs.api.result }}" "${{ needs.ai.result }}" "${{ needs.mobile.result }}" "${{ needs.infra.result }}"; do
             if [ "$result" = "failure" ] || [ "$result" = "cancelled" ]; then
               echo "::error::Un job requerido falló o fue cancelado."
               exit 1

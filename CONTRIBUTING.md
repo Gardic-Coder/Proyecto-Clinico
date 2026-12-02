@@ -67,23 +67,25 @@ git clone https://github.com/Gardic-Coder/Proyecto-Clinico.git
 cd Proyecto-Clinico
 git switch develop
 
-cp .env.example .env          # ajusta secretos locales si hace falta
-make up-core                  # API + worker + Postgres + Redis + MinIO, sin IA
-make test-go                  # Go: vet + tests
-make test-ai                  # Python: pytest
-make test-flutter             # Flutter: analyze + tests
+make dev                      # crea .env, levanta API + Postgres (MVP) y siembra usuarios dev
+make check                    # corre checks base de CI en local (Go, compose, scripts, JSON y opcionales)
 ```
 
 Atajos útiles:
 
 ```bash
 make help          # lista todos los targets
-make up            # stack completo (OCR + ASR)
+make seed          # siembra usuarios dev (idempotente) y corre smoke check MVP
+make up            # stack MVP (API + Postgres, sin IA de servidor)
+make up-ai         # stack completo con IA de servidor (OCR + ASR)
 make up-ocr        # solo OCR (~1.5 GB de RAM menos)
 make up-asr        # solo ASR (DeID corre aquí)
+make test-go       # Go: vet + tests (-race)
+make test-ai       # Python: pytest
+make test-flutter  # Flutter: analyze + tests
 make lint          # go vet + ruff
 make fmt           # go fmt + ruff format
-make e2e           # flujo completo contra el stack levantado
+make e2e           # flujo E2E completo (requiere make up-ai)
 make down          # baja el stack
 ```
 
