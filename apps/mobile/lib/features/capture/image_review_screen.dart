@@ -378,4 +378,3 @@ Uint8List _processImageIsolate(_FilterTask task) {
 
   return Uint8List.fromList(img.encodeJpg(decoded, quality: 92));
 }
-
