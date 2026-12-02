@@ -1,5 +1,7 @@
 # ADR 0004 — Presupuesto de RAM y modelos por defecto
 
+> **Estado en MVP:** En pausa para despliegue MVP (servicios `ai-ocr`, `ai-asr`, `redis` y `minio` dormidos según [ADR 0005](0005-local-first-cifrado.md)). Sigue vigente como referencia cuando se levante el stack de IA en servidor.
+
 ## Decisión
 
 Límite duro de **4 GB** para contenedores (`mem_limit` = `memswap_limit`, sin swap interno):

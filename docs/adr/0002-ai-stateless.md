@@ -1,5 +1,7 @@
 # ADR 0002 — Servicio de IA stateless
 
+> **Estado en MVP:** En pausa (módulo dormido). El MVP sigue el pivote local-first estricto definido en el [ADR 0005](0005-local-first-cifrado.md); este ADR vuelve a aplicar si se reactiva la IA en servidor en etapas post-MVP.
+
 ## Decisión
 
 El servicio Python no accede a Postgres, Redis ni MinIO. Recibe bytes, devuelve JSON.

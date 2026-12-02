@@ -183,4 +183,7 @@ Los resultados se almacenan en `bench/results/` y el informe de referencia en `d
 - [`docs/adr/0002-ai-stateless.md`](docs/adr/0002-ai-stateless.md) — Servicio de IA stateless
 - [`docs/adr/0003-anonimizacion-tres-puertas.md`](docs/adr/0003-anonimizacion-tres-puertas.md) — Anonimización en tres puertas
 - [`docs/adr/0004-presupuesto-ram.md`](docs/adr/0004-presupuesto-ram.md) — Presupuesto de RAM y modelos por defecto
+- [`docs/adr/0005-local-first-cifrado.md`](docs/adr/0005-local-first-cifrado.md) — Pivote local-first estricto, cifrado local y recuperación de clave
+- [`docs/adr/0006-modelo-plantilla-nota-campo.md`](docs/adr/0006-modelo-plantilla-nota-campo.md) — Modelo lógico local (`Plantilla / Nota / Campo`) y versionado
+- [`docs/adr/0007-telemetria-pii-free.md`](docs/adr/0007-telemetria-pii-free.md) — Lista blanca de egresos y reglas de telemetría PII-free
 - [`docs/bench-fase1.md`](docs/bench-fase1.md) — Resultados de benchmarks Fase 1

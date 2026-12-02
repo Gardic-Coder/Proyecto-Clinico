@@ -1,5 +1,7 @@
 # ADR 0003 — Anonimización en tres puertas
 
+> **Estado en MVP:** Requisito previo obligatorio para cualquier procesamiento remoto de IA. Durante el MVP local-first estricto ([ADR 0005](0005-local-first-cifrado.md) y [ADR 0007](0007-telemetria-pii-free.md)), los endpoints de IA en servidor permanecen deshabilitados; si se reactivan post-MVP, deberán cumplir íntegramente estas tres puertas.
+
 ## Decisión
 
 1. **Ingreso**: el esquema de la API no admite campos de identidad; `DisallowUnknownFields`
