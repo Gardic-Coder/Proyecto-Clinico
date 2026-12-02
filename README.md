@@ -84,18 +84,19 @@ Teléfono Android (Flutter, local-first)
 ## Arranque del Servidor
 
 ```bash
-cp .env.example .env   # sustituye contraseñas, JWT_SECRET, MAPPING_KEY y AI_TOKEN por secretos aleatorios
-make models            # descarga Whisper small (~480 MB) al volumen infra/models (si usarás ASR en servidor)
+cp .env.example .env   # sustituye contraseñas y JWT_SECRET por secretos aleatorios
 
-# Elige el perfil según tus recursos y si usas Whisper en el teléfono:
-make up                # stack completo (OCR RapidOCR PP-OCRv5 + ASR Whisper)
-make up-ocr            # solo OCR + DeID (sin ai-asr; libera ~1.5 GB RAM para usar ASR local en el teléfono)
-make up-asr            # solo ASR + DeID (sin ai-ocr)
-make up-core           # solo API + Worker + Postgres + Redis + MinIO (sin IAs en servidor)
+# Modo MVP por defecto (solo API + Postgres, SERVER_AI_ENABLED=false, ~640 MB RAM):
+make up                # o make up-core
+
+# Modos con IA en servidor (dormidos en MVP; requieren SERVER_AI_ENABLED=true, ver ADR 0008):
+make models            # descarga Whisper small (~480 MB) al volumen infra/models
+make up-ai             # stack completo con OCR + ASR en servidor
+make up-ocr            # solo OCR + DeID en servidor (sin ai-asr)
+make up-asr            # solo ASR + DeID en servidor (sin ai-ocr)
 
 make ps
 curl -s http://127.0.0.1:8080/readyz
-scripts/e2e.sh         # prueba completa: registro -> OCR/ASR -> anonimización -> borrado
 ```
 
 Puertos publicados en el anfitrión:
@@ -155,11 +156,11 @@ Más detalles de la app móvil en [`apps/mobile/README.md`](apps/mobile/README.m
 | `POST` | `/v1/auth/refresh` | No | Rotación transaccional de refresh token |
 | `POST` | `/v1/auth/logout` | No | Revoca refresh token |
 | `GET` | `/v1/me` | Bearer | Perfil del usuario autenticado |
-| `GET` | `/v1/capabilities` | Bearer | Módulos de IA habilitados y sanos (`ocr`, `asr`, `deid`) |
-| `POST` | `/v1/deid/scan` | Bearer | Escaneo/anonimización de texto sin persistencia en BD |
-| `POST` | `/v1/jobs` | Bearer | Subida multipart `kind=ocr\|asr`, `file` y `options` JSON opcional |
-| `GET` | `/v1/jobs/{id}` | Bearer | Estado, resultado redactado y mapeo reversible (TTL 1 h) |
-| `DELETE` | `/v1/jobs/{id}` | Bearer | Elimina job y artefacto asociado |
+| `GET` | `/v1/capabilities` | Bearer | Módulos de IA habilitados y sanos (todos `disabled` en MVP) |
+| `POST` | `/v1/deid/scan` | Bearer | *(Dormido en MVP; requiere `SERVER_AI_ENABLED=true`)* Escaneo/anonimización sin persistencia |
+| `POST` | `/v1/jobs` | Bearer | *(Dormido en MVP; requiere `SERVER_AI_ENABLED=true`)* Subida multipart `kind=ocr\|asr` |
+| `GET` | `/v1/jobs/{id}` | Bearer | *(Dormido en MVP; requiere `SERVER_AI_ENABLED=true`)* Estado y resultado redactado |
+| `DELETE` | `/v1/jobs/{id}` | Bearer | *(Dormido en MVP; requiere `SERVER_AI_ENABLED=true`)* Elimina job y artefacto |
 
 ---
 
@@ -186,4 +187,5 @@ Los resultados se almacenan en `bench/results/` y el informe de referencia en `d
 - [`docs/adr/0005-local-first-cifrado.md`](docs/adr/0005-local-first-cifrado.md) — Pivote local-first estricto, cifrado local y recuperación de clave
 - [`docs/adr/0006-modelo-plantilla-nota-campo.md`](docs/adr/0006-modelo-plantilla-nota-campo.md) — Modelo lógico local (`Plantilla / Nota / Campo`) y versionado
 - [`docs/adr/0007-telemetria-pii-free.md`](docs/adr/0007-telemetria-pii-free.md) — Lista blanca de egresos y reglas de telemetría PII-free
+- [`docs/adr/0008-recorte-backend-mvp.md`](docs/adr/0008-recorte-backend-mvp.md) — Recorte del backend MVP y protocolo de reactivación de IA de servidor
 - [`docs/bench-fase1.md`](docs/bench-fase1.md) — Resultados de benchmarks Fase 1

@@ -26,40 +26,30 @@ type AI struct {
 }
 
 type Config struct {
-	Addr           string
-	DatabaseURL    string
-	RedisAddr      string
-	MinIO          MinIO
-	JWTSecret      []byte
-	MappingKey     []byte
-	AccessTTL      time.Duration
-	RefreshTTL     time.Duration
-	MaxUploadBytes int64
-	AI             AI
+	Addr            string
+	DatabaseURL     string
+	ServerAIEnabled bool
+	RedisAddr       string
+	MinIO           MinIO
+	JWTSecret       []byte
+	MappingKey      []byte
+	AccessTTL       time.Duration
+	RefreshTTL      time.Duration
+	MaxUploadBytes  int64
+	AI              AI
 }
 
 func Load() (Config, error) {
 	c := Config{
-		Addr:        env("API_ADDR", ":8080"),
-		DatabaseURL: env("POSTGRES_URL", "postgres://mednexo:mednexo_dev@localhost:5432/mednexo?sslmode=disable"),
-		RedisAddr:   env("REDIS_ADDR", "localhost:6379"),
-		MinIO: MinIO{
-			Endpoint:  env("MINIO_ENDPOINT", "localhost:9000"),
-			AccessKey: env("MINIO_ACCESS_KEY", "mednexo"),
-			SecretKey: env("MINIO_SECRET_KEY", "mednexo_dev_secret"),
-			Bucket:    env("MINIO_BUCKET", "mednexo-uploads"),
-			UseSSL:    envBool("MINIO_USE_SSL", false),
-		},
+		Addr:            env("API_ADDR", ":8080"),
+		DatabaseURL:     env("POSTGRES_URL", "postgres://mednexo:mednexo_dev@localhost:5432/mednexo?sslmode=disable"),
+		ServerAIEnabled: envBool("SERVER_AI_ENABLED", false),
+		AccessTTL:       envDuration("ACCESS_TTL", 15*time.Minute),
+		RefreshTTL:      envDuration("REFRESH_TTL", 30*24*time.Hour),
+		MaxUploadBytes:  int64(envInt("MAX_UPLOAD_MB", 50)) << 20,
 		AI: AI{
-			OCRURL:  envOptionalURL("AI_OCR_URL", "http://localhost:8001"),
-			ASRURL:  envOptionalURL("AI_ASR_URL", "http://localhost:8002"),
-			DeIDURL: envOptionalURL("AI_DEID_URL", ""),
-			Token:   env("AI_TOKEN", "dev-internal-token"),
 			Timeout: envDuration("AI_TIMEOUT", 15*time.Minute),
 		},
-		AccessTTL:      envDuration("ACCESS_TTL", 15*time.Minute),
-		RefreshTTL:     envDuration("REFRESH_TTL", 30*24*time.Hour),
-		MaxUploadBytes: int64(envInt("MAX_UPLOAD_MB", 50)) << 20,
 	}
 
 	secret := env("JWT_SECRET", "")
@@ -67,6 +57,23 @@ func Load() (Config, error) {
 		return c, fmt.Errorf("JWT_SECRET debe tener al menos 16 caracteres")
 	}
 	c.JWTSecret = []byte(secret)
+
+	if !c.ServerAIEnabled {
+		return c, nil
+	}
+
+	c.RedisAddr = env("REDIS_ADDR", "localhost:6379")
+	c.MinIO = MinIO{
+		Endpoint:  env("MINIO_ENDPOINT", "localhost:9000"),
+		AccessKey: env("MINIO_ACCESS_KEY", "mednexo"),
+		SecretKey: env("MINIO_SECRET_KEY", "mednexo_dev_secret"),
+		Bucket:    env("MINIO_BUCKET", "mednexo-uploads"),
+		UseSSL:    envBool("MINIO_USE_SSL", false),
+	}
+	c.AI.OCRURL = envOptionalURL("AI_OCR_URL", "http://localhost:8001")
+	c.AI.ASRURL = envOptionalURL("AI_ASR_URL", "http://localhost:8002")
+	c.AI.DeIDURL = envOptionalURL("AI_DEID_URL", "")
+	c.AI.Token = env("AI_TOKEN", "dev-internal-token")
 
 	if raw := env("MAPPING_KEY", ""); raw != "" {
 		if len(raw) != 64 {

@@ -49,23 +49,32 @@ func run() error {
 	}
 	defer pool.Close()
 
-	if err := db.Migrate(ctx, pool, migrations.FS); err != nil {
-		return fmt.Errorf("migraciones: %w", err)
+	if err := db.Migrate(ctx, pool, migrations.CoreFS()); err != nil {
+		return fmt.Errorf("migraciones core: %w", err)
 	}
 
-	bl, err := blob.New(cfg.MinIO.Endpoint, cfg.MinIO.AccessKey, cfg.MinIO.SecretKey, cfg.MinIO.Bucket, cfg.MinIO.UseSSL)
-	if err != nil {
-		return err
-	}
-	if err := bl.Ensure(ctx); err != nil {
-		return err
+	var (
+		bl    *blob.Store
+		ai    *aiclient.Client
+		queue *asynq.Client
+	)
+	if cfg.ServerAIEnabled {
+		if err := db.Migrate(ctx, pool, migrations.ServerAIFS()); err != nil {
+			return fmt.Errorf("migraciones server_ai: %w", err)
+		}
+		bl, err = blob.New(cfg.MinIO.Endpoint, cfg.MinIO.AccessKey, cfg.MinIO.SecretKey, cfg.MinIO.Bucket, cfg.MinIO.UseSSL)
+		if err != nil {
+			return err
+		}
+		if err := bl.Ensure(ctx); err != nil {
+			return err
+		}
+		ai = aiclient.New(cfg.AI.OCRURL, cfg.AI.ASRURL, cfg.AI.DeIDURL, cfg.AI.Token)
+		queue = asynq.NewClient(asynq.RedisClientOpt{Addr: cfg.RedisAddr})
+		defer queue.Close()
 	}
 
 	st := store.New(pool)
-	ai := aiclient.New(cfg.AI.OCRURL, cfg.AI.ASRURL, cfg.AI.DeIDURL, cfg.AI.Token)
-
-	queue := asynq.NewClient(asynq.RedisClientOpt{Addr: cfg.RedisAddr})
-	defer queue.Close()
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,
@@ -76,9 +85,14 @@ func run() error {
 		IdleTimeout:       90 * time.Second,
 	}
 
+	mode := "mvp"
+	if cfg.ServerAIEnabled {
+		mode = "server-ai"
+	}
+
 	errCh := make(chan error, 1)
 	go func() {
-		log.Info("api escuchando", "addr", cfg.Addr)
+		log.Info("api escuchando", "addr", cfg.Addr, "mode", mode, "server_ai", cfg.ServerAIEnabled)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
 		}
