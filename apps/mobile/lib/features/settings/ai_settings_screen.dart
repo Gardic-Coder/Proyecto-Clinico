@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../ai/local_asr_service.dart';
-import '../api/api_client.dart';
-import '../api/models.dart';
-import '../main.dart';
+import '../../ai/local_asr_service.dart';
+import '../../api/api_client.dart';
+import '../../api/models.dart';
+import '../../app/state/app_scope.dart';
 
 class AiSettingsScreen extends StatefulWidget {
   const AiSettingsScreen({super.key});
@@ -32,14 +32,21 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
 
   Future<void> _refreshModels() async {
     for (final m in LocalWhisperModel.values) {
-      final ok = await LocalAsrService.isDownloaded(m);
-      if (mounted) {
-        setState(() => _downloaded[m] = ok);
+      try {
+        final ok = await LocalAsrService.isDownloaded(m);
+        if (mounted) {
+          setState(() => _downloaded[m] = ok);
+        }
+      } catch (_) {
+        if (mounted) {
+          setState(() => _downloaded[m] = false);
+        }
       }
     }
   }
 
   Future<void> _refreshCapabilities() async {
+    if (!mounted) return;
     setState(() {
       _loadingCaps = true;
       _capsError = null;
@@ -389,4 +396,3 @@ class _ModelCard extends StatelessWidget {
     );
   }
 }
-

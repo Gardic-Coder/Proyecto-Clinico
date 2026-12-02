@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../api/api_client.dart';
-import '../main.dart';
+import '../../api/api_client.dart';
+import '../../app/state/app_scope.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
