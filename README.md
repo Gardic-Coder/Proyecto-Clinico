@@ -84,10 +84,15 @@ Teléfono Android (Flutter, local-first)
 ## Arranque del Servidor
 
 ```bash
-cp .env.example .env   # sustituye contraseñas y JWT_SECRET por secretos aleatorios
+# Arranque rápido en 1 comando (crea .env, levanta MVP API+Postgres, espera /readyz y siembra usuarios dev):
+make dev
 
-# Modo MVP por defecto (solo API + Postgres, SERVER_AI_ENABLED=false, ~640 MB RAM):
-make up                # o make up-core
+# Verificar lint, tests y compose en local:
+make check
+
+# Modos manuales:
+make up                # solo API + Postgres (SERVER_AI_ENABLED=false, ~640 MB RAM)
+make seed              # siembra idempotente de usuarios dev + smoke check MVP
 
 # Modos con IA en servidor (dormidos en MVP; requieren SERVER_AI_ENABLED=true, ver ADR 0008):
 make models            # descarga Whisper small (~480 MB) al volumen infra/models
@@ -98,6 +103,8 @@ make up-asr            # solo ASR + DeID en servidor (sin ai-ocr)
 make ps
 curl -s http://127.0.0.1:8080/readyz
 ```
+
+> Usuarios de desarrollo sembrados por `make dev` / `make seed`: `medico@mednexo.local` y `estudiante@mednexo.local` (contraseña `mednexo-dev-1234`). El fixture sintético de plantillas y notas locales para tests/debug vive en [`packages/contracts/fixtures/dev-seed.json`](packages/contracts/fixtures/dev-seed.json) y nunca se envía al servidor ni se incluye en la APK release.
 
 Puertos publicados en el anfitrión:
 

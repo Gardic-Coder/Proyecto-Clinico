@@ -1,12 +1,21 @@
 SHELL := /bin/bash
 COMPOSE := docker compose --project-directory . -f infra/compose/compose.yaml
-GO ?= go1.27.4
+GO ?= $(shell command -v go1.27.4 2>/dev/null || ([ -x "$(HOME)/sdk/go1.27.4/bin/go" ] && echo "$(HOME)/sdk/go1.27.4/bin/go") || echo go)
 
-.PHONY: help up up-core up-ai up-ocr up-asr down ps logs build models test test-go test-ai test-flutter e2e \
+.PHONY: help dev seed check up up-core up-ai up-ocr up-asr down ps logs build models test test-go test-ai test-flutter e2e \
         bench-deid bench-deid-hard bench-ocr bench-audio bench-dataset fmt lint clean apk-arm64
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
+
+dev: ## Levanta el entorno MVP reproducible (.env + Postgres + API + seed)
+	bash scripts/dev.sh
+
+seed: ## Siembra usuarios de desarrollo (idempotente) y verifica smoke check MVP
+	bash scripts/seed.sh
+
+check: ## Corre los checks base de CI en local (Go, compose, scripts, JSON y opcionales)
+	bash scripts/check.sh
 
 up: ## Levanta el stack MVP (solo API + Postgres, sin IA de servidor ni PII clínica)
 	SERVER_AI_ENABLED=false $(COMPOSE) up -d --build
@@ -40,7 +49,7 @@ models: ## Descarga modelos de IA al volumen infra/models
 test: test-go test-ai ## Tests de backend y IA
 
 test-go:
-	cd apps/api && $(GO) vet ./... && $(GO) test ./...
+	cd apps/api && $(GO) vet ./... && $(GO) test -race ./...
 
 test-ai:
 	cd services/ai && python -m pytest -q
@@ -48,7 +57,7 @@ test-ai:
 test-flutter:
 	cd apps/mobile && flutter analyze && flutter test
 
-e2e: ## Prueba de extremo a extremo contra el stack levantado
+e2e: ## Prueba E2E con IA de servidor (requiere `make up-ai`)
 	scripts/e2e.sh
 
 bench-dataset: ## Genera fixtures sintéticos (OCR, audio, PHI)
