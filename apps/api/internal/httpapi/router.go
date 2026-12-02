@@ -29,6 +29,10 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 	return &Server{cfg: cfg, log: log, store: st, blob: bl, queue: q, ai: ai}
 }
 
+func (s *Server) serverAIActive() bool {
+	return s.cfg.ServerAIEnabled && s.blob != nil && s.queue != nil && s.ai != nil
+}
+
 func (s *Server) Router() http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
@@ -53,10 +57,14 @@ func (s *Server) Router() http.Handler {
 			r.Use(s.authenticate)
 			r.Get("/me", s.me)
 			r.Get("/capabilities", s.capabilities)
-			r.Post("/deid/scan", s.deidScan)
-			r.Post("/jobs", s.createJob)
-			r.Get("/jobs/{id}", s.getJob)
-			r.Delete("/jobs/{id}", s.deleteJob)
+			// En MVP (SERVER_AI_ENABLED=false) las rutas clínicas permanecen apagadas.
+			// Siguientes rutas MVP: #10 (gestión de cuenta) y #12 (métricas y errores sin PII).
+			if s.serverAIActive() {
+				r.Post("/deid/scan", s.deidScan)
+				r.Post("/jobs", s.createJob)
+				r.Get("/jobs/{id}", s.getJob)
+				r.Delete("/jobs/{id}", s.deleteJob)
+			}
 		})
 	})
 	return r
@@ -73,6 +81,17 @@ func (s *Server) readyz(w http.ResponseWriter, r *http.Request) {
 	} else {
 		checks["postgres"] = "ok"
 	}
+
+	if !s.serverAIActive() {
+		checks["server_ai"] = "disabled"
+		httpx.JSON(w, status, map[string]any{
+			"mode":          "mvp",
+			"status":        checks,
+			"ram_budget_mb": 640,
+		})
+		return
+	}
+
 	if err := s.blob.Healthy(ctx); err != nil {
 		checks["minio"] = "down"
 		status = http.StatusServiceUnavailable
@@ -101,7 +120,11 @@ func (s *Server) readyz(w http.ResponseWriter, r *http.Request) {
 		checks["ai_deid"] = "ok"
 	}
 
-	httpx.JSON(w, status, map[string]any{"status": checks, "ram_budget_mb": 4096})
+	httpx.JSON(w, status, map[string]any{
+		"mode":          "server-ai",
+		"status":        checks,
+		"ram_budget_mb": 4096,
+	})
 }
 
 type capabilityState struct {
@@ -110,6 +133,15 @@ type capabilityState struct {
 }
 
 func (s *Server) capabilities(w http.ResponseWriter, r *http.Request) {
+	if !s.serverAIActive() {
+		disabled := capabilityState{Enabled: false, Healthy: false}
+		httpx.JSON(w, http.StatusOK, map[string]capabilityState{
+			"ocr":  disabled,
+			"asr":  disabled,
+			"deid": disabled,
+		})
+		return
+	}
 	ctx := r.Context()
 	check := func(url string) capabilityState {
 		if url == "" {

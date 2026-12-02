@@ -29,6 +29,9 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	if !cfg.ServerAIEnabled {
+		return fmt.Errorf("worker requiere SERVER_AI_ENABLED=true (ver docs/adr/0008-recorte-backend-mvp.md)")
+	}
 	log := logx.New("worker")
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
