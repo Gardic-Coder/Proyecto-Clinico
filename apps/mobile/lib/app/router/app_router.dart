@@ -6,6 +6,8 @@ import '../../features/capture/capture_mode.dart';
 import '../../features/capture/capture_screen.dart';
 import '../../features/capture/image_review_screen.dart';
 import '../../features/settings/ai_settings_screen.dart';
+import '../../features/storage/storage_recovery_screen.dart';
+import '../../storage/local_storage_controller.dart';
 import '../shell/app_shell.dart';
 import '../state/app_scope.dart';
 import 'app_routes.dart';
@@ -106,7 +108,13 @@ class RootGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = SessionScope.of(context);
-    if (session.isRestoring) {
+    final storage = StorageScope.maybeOf(context);
+
+    if (storage != null && storage.hasDecryptionError) {
+      return StorageRecoveryScreen(storage: storage);
+    }
+    if (session.isRestoring ||
+        (storage != null && storage.status == StorageStatus.initializing)) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       );

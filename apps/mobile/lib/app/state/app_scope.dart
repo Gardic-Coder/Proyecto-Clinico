@@ -1,35 +1,48 @@
 import 'package:flutter/widgets.dart';
 
 import '../../ai/ai_settings.dart';
+import '../../storage/local_storage_controller.dart';
 import 'navigation_state.dart';
 import 'session.dart';
 
-/// Contenedor raíz que expone el estado base compartido (sesión, ajustes y
-/// navegación) a toda la aplicación sin acoplarse a `main.dart`.
+/// Contenedor raíz que expone el estado base compartido (sesión, ajustes,
+/// navegación y almacenamiento cifrado local) a toda la aplicación sin
+/// acoplarse a `main.dart`.
 class AppScope extends StatelessWidget {
   const AppScope({
     super.key,
     required this.session,
     required this.aiSettings,
     required this.navigation,
+    this.storage,
     required this.child,
   });
 
   final Session session;
   final AiSettings aiSettings;
   final NavigationState navigation;
+  final LocalStorageController? storage;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    Widget content = NavigationScope(
+      navigation: navigation,
+      child: child,
+    );
+
+    if (storage != null) {
+      content = StorageScope(
+        storage: storage!,
+        child: content,
+      );
+    }
+
     return SessionScope(
       session: session,
       child: AiSettingsScope(
         settings: aiSettings,
-        child: NavigationScope(
-          navigation: navigation,
-          child: child,
-        ),
+        child: content,
       ),
     );
   }
@@ -74,5 +87,24 @@ class NavigationScope extends InheritedNotifier<NavigationState> {
     final scope = context.dependOnInheritedWidgetOfExactType<NavigationScope>();
     assert(scope != null, 'NavigationScope no encontrado');
     return scope!.notifier!;
+  }
+}
+
+class StorageScope extends InheritedNotifier<LocalStorageController> {
+  const StorageScope({
+    super.key,
+    required LocalStorageController storage,
+    required super.child,
+  }) : super(notifier: storage);
+
+  static LocalStorageController? maybeOf(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<StorageScope>();
+    return scope?.notifier;
+  }
+
+  static LocalStorageController of(BuildContext context) {
+    final controller = maybeOf(context);
+    assert(controller != null, 'StorageScope no encontrado');
+    return controller!;
   }
 }

@@ -57,6 +57,7 @@ void main() {
         session: session,
         aiSettings: aiSettings,
         navigation: navigation,
+        autoInitializeStorage: false,
       ),
     );
 
@@ -78,6 +79,7 @@ void main() {
         session: session,
         aiSettings: aiSettings,
         navigation: navigation,
+        autoInitializeStorage: false,
       ),
     );
 
@@ -104,6 +106,7 @@ void main() {
         session: session,
         aiSettings: aiSettings,
         navigation: navigation,
+        autoInitializeStorage: false,
       ),
     );
 
@@ -169,6 +172,7 @@ void main() {
         session: session,
         aiSettings: aiSettings,
         navigation: navigation,
+        autoInitializeStorage: false,
         enableAiCapture: true,
       ),
     );

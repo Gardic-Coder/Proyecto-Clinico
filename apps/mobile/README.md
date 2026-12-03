@@ -12,6 +12,12 @@ Aplicación móvil **local-first** de MedNexo para médicos y estudiantes de med
 - **Imagen → Texto (OCR):**
   - **Escáner de documentos** (`google_mlkit_document_scanner`) con detección y ajuste manual de los 4 bordes y corrección de perspectiva.
   - **Pantalla de ajuste previa al envío** (`ImageReviewScreen`): zoom, rotación 90°, filtros previsualizables (**Original**, **Alto contraste**, **Documento B&N**, **Nitidez**), deslizador de intensidad y selector de motor (`RapidOCR` / `Tesseract`).
+- **Persistencia local-first cifrada (`lib/storage/`):**
+  - Base de datos SQLite única (`mednexo_clinical.db` en `ApplicationSupportDirectory`) cifrada con **`Drift` + `SQLite3MultipleCiphers` (`sqlite3mc`) en modo SQLCipher v4** (AES-256-CBC + HMAC-SHA512), incluyendo el índice de búsqueda `notes_fts` (`FTS5 unicode61 remove_diacritics 2`).
+  - Clave de cifrado **DEK aleatoria de 256 bits** custodiada en **Android Keystore** vía `flutter_secure_storage` (AES-GCM + RSA OAEP, `resetOnError: false`). Los tokens de sesión (`access_token`, `refresh_token`) también se custodian en Keystore con migración automática desde `SharedPreferences`.
+  - **Esquema `v1` y migraciones *forward-only*:** `templates`, `template_versions`, `notes`, `note_field_values`, `notes_fts` y `user_calculators`. Para evolucionar el esquema, incrementar `kCurrentDbSchemaVersion` y registrar el paso `vN` en `DatabaseMigrationPlan.production` (`lib/storage/migrations/database_migrations.dart`), añadiendo test de migración en `test/storage/encrypted_database_and_migrations_test.dart`.
+  - **Exclusión de backups Android:** `android:allowBackup="false"` más `res/xml/data_extraction_rules.xml` (API 31+, cloud + D2D) y `res/xml/backup_rules.xml` (API ≤ 30).
+  - **Recuperación segura ante fallo de Keystore:** ante cualquier error de descifrado, la app conserva intacto el archivo `.db` y muestra `StorageRecoveryScreen` exigiendo confirmación explícita antes de reiniciar.
 - **Privacidad y validación DeID:**
   - Muestra el texto íntegro en local por defecto, con interruptor **«Vista anonimizada (validar DeID)»** para verificar qué identificadores detecta el motor local (`local_deid.dart`) y botón opcional para validar también contra `spaCy` del servidor sin guardar el texto.
 
