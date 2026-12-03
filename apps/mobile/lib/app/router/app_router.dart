@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../config.dart';
 import '../../design_system/design_system.dart';
+import '../../features/account/account_screen.dart';
+import '../../features/account/change_password_screen.dart';
+import '../../features/account/delete_account_screen.dart';
 import '../../features/auth/login_screen.dart';
+import '../../features/auth/password_recovery_screen.dart';
+import '../../features/auth/register_screen.dart';
 import '../../features/capture/capture_mode.dart';
 import '../../features/capture/capture_screen.dart';
 import '../../features/capture/image_review_screen.dart';
@@ -32,6 +37,20 @@ class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const LoginScreen(),
+        );
+
+      case AppRoutes.register:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const RegisterScreen(),
+        );
+
+      case AppRoutes.passwordRecovery:
+        final initialEmail =
+            settings.arguments is String ? settings.arguments as String : null;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => PasswordRecoveryScreen(initialEmail: initialEmail),
         );
 
       case AppRoutes.shell:
@@ -84,6 +103,24 @@ class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const AiSettingsScreen(),
+        );
+
+      case AppRoutes.account:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const AccountScreen(),
+        );
+
+      case AppRoutes.changePassword:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const ChangePasswordScreen(),
+        );
+
+      case AppRoutes.deleteAccount:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const DeleteAccountScreen(),
         );
 
       default:

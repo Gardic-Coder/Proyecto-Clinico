@@ -146,6 +146,70 @@ class Session extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> refreshProfile() async {
+    _error = null;
+    try {
+      final fresh = await api.me();
+      _user = fresh;
+      _email = fresh.email;
+      notifyListeners();
+    } on ApiException catch (e) {
+      _error = e.message;
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    _error = null;
+    try {
+      final tokens = await api.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+      await _persistTokens(tokens);
+      notifyListeners();
+    } on ApiException catch (e) {
+      _error = e.message;
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<void> deleteAccount({String? password, String? confirm}) async {
+    _error = null;
+    try {
+      await api.deleteAccount(password: password, confirm: confirm);
+      await _clearStored();
+      _user = null;
+      _email = null;
+      notifyListeners();
+    } on ApiException catch (e) {
+      _error = e.message;
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<PasswordRecoveryResponse> requestPasswordRecovery(String email) {
+    return api.requestPasswordRecovery(email.trim());
+  }
+
+  Future<void> confirmPasswordReset({
+    required String email,
+    required String token,
+    required String newPassword,
+  }) {
+    return api.confirmPasswordReset(
+      email: email.trim(),
+      token: token.trim(),
+      newPassword: newPassword,
+    );
+  }
+
   Future<void> _persistTokens(Tokens tokens) async {
     await _secureStore.write(_kAccess, tokens.accessToken);
     await _secureStore.write(_kRefresh, tokens.refreshToken);

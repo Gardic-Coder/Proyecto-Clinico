@@ -205,12 +205,35 @@ class ApiClient {
     }().whenComplete(() => _refreshing = null);
   }
 
+  /// Determina si un HTTP 401 corresponde a un access token expirado/ausente
+  /// (`unauthorized`) y por tanto amerita refresco, en lugar de un rechazo de
+  /// credenciales explícitas como `invalid_credentials` o `reauth_required`.
+  bool _shouldRefreshOn401(http.Response response) {
+    if (response.statusCode != 401) return false;
+    if (response.body.isEmpty) return true;
+    try {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map<String, dynamic>) {
+        final err = decoded['error'];
+        if (err is Map<String, dynamic>) {
+          final code = err['code'] as String?;
+          if (code != null && code.isNotEmpty) {
+            return code == 'unauthorized';
+          }
+        }
+      }
+    } on FormatException {
+      return true;
+    }
+    return true;
+  }
+
   /// Ejecuta una petición autenticada y reintenta una vez tras refrescar.
   Future<http.Response> _authed(
     Future<http.Response> Function() send,
   ) async {
     var response = await _run(send);
-    if (response.statusCode == 401) {
+    if (_shouldRefreshOn401(response)) {
       await _refresh();
       response = await _run(send);
     }
@@ -222,6 +245,85 @@ class ApiClient {
       () => _http.get(_uri('/v1/me'), headers: _headers()),
     );
     return User.fromJson(await _decode(response));
+  }
+
+  /// Cambia la contraseña de la cuenta actual y adopta el nuevo par de tokens
+  /// emitido tras revocar el resto de sesiones activas.
+  Future<Tokens> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final response = await _authed(
+      () => _http.post(
+        _uri('/v1/auth/change-password'),
+        headers: _headers(),
+        body: jsonEncode({
+          'current_password': currentPassword,
+          'new_password': newPassword,
+        }),
+      ),
+    );
+    final tokens = _tokensFrom(await _decode(response));
+    _accessToken = tokens.accessToken;
+    _refreshToken = tokens.refreshToken;
+    await onTokensUpdated?.call(tokens);
+    return tokens;
+  }
+
+  /// Elimina permanentemente la cuenta en el servidor (`DELETE /v1/me`).
+  ///
+  /// Para cuentas con contraseña local requiere [password]; para cuentas
+  /// OAuth-only requiere [confirm] igual a `'DELETE'`.
+  Future<void> deleteAccount({String? password, String? confirm}) async {
+    final payload = <String, dynamic>{
+      'password': ?password,
+      'confirm': ?confirm,
+    };
+    final response = await _authed(
+      () => _http.delete(
+        _uri('/v1/me'),
+        headers: _headers(),
+        body: jsonEncode(payload),
+      ),
+    );
+    if (response.statusCode >= 300) {
+      await _decode(response);
+    }
+    clear();
+  }
+
+  /// Solicita el inicio de recuperación de contraseña según el contrato
+  /// `auth-password-recovery.v1.schema.json` (Issue #97).
+  Future<PasswordRecoveryResponse> requestPasswordRecovery(String email) async {
+    final response = await _run(
+      () => _http.post(
+        _uri('/v1/auth/password-reset/request'),
+        headers: _headers(),
+        body: jsonEncode({'email': email}),
+      ),
+    );
+    return PasswordRecoveryResponse.fromJson(await _decode(response));
+  }
+
+  /// Confirma la nueva contraseña con el código recibido por correo según el
+  /// contrato `auth-password-recovery.v1.schema.json` (Issue #97).
+  Future<void> confirmPasswordReset({
+    required String email,
+    required String token,
+    required String newPassword,
+  }) async {
+    final response = await _run(
+      () => _http.post(
+        _uri('/v1/auth/password-reset/confirm'),
+        headers: _headers(),
+        body: jsonEncode({
+          'email': email,
+          'token': token,
+          'new_password': newPassword,
+        }),
+      ),
+    );
+    await _decode(response);
   }
 
   Future<ServerCapabilities> capabilities() async {
