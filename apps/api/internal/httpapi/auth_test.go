@@ -177,6 +177,60 @@ func (f *fakeAuthStore) RevokeAllForUser(_ context.Context, userID string) error
 	return nil
 }
 
+func (f *fakeAuthStore) UpdatePasswordAndRevokeRefresh(_ context.Context, userID, newPasswordHash, newRefreshHash string, newRefreshExpires time.Time) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	u, ok := f.users[userID]
+	if !ok {
+		return store.ErrNotFound
+	}
+	if u.DisabledAt != nil {
+		return store.ErrUserDisabled
+	}
+	u.PasswordHash = newPasswordHash
+	u.HasPassword = newPasswordHash != ""
+	f.users[userID] = u
+
+	now := time.Now().UTC()
+	for _, row := range f.tokens {
+		if row.userID == userID && row.revokedAt == nil {
+			row.revokedAt = &now
+		}
+	}
+	f.tokens[newRefreshHash] = &fakeRefreshRow{userID: userID, expiresAt: newRefreshExpires}
+	return nil
+}
+
+func (f *fakeAuthStore) DeleteUser(_ context.Context, userID, ipHash, authType string, _ bool) ([]string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	u, ok := f.users[userID]
+	if !ok {
+		return nil, store.ErrNotFound
+	}
+	for i := range f.audits {
+		if f.audits[i].actorID == userID {
+			f.audits[i].actorID = ""
+		}
+	}
+	for h, row := range f.tokens {
+		if row.userID == userID {
+			delete(f.tokens, h)
+		}
+	}
+	delete(f.byEmail, strings.ToLower(u.Email))
+	delete(f.users, userID)
+
+	f.audits = append(f.audits, auditRecord{
+		actorID:  "",
+		action:   "user.account_deleted",
+		resource: "user",
+		ipHash:   ipHash,
+		detail:   map[string]any{"auth_type": authType},
+	})
+	return nil, nil
+}
+
 func (f *fakeAuthStore) Audit(_ context.Context, actorID, action, resource, ipHash string, detail map[string]any) {
 	f.mu.Lock()
 	defer f.mu.Unlock()

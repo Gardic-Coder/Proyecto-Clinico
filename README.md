@@ -162,7 +162,9 @@ Más detalles de la app móvil en [`apps/mobile/README.md`](apps/mobile/README.m
 | `POST` | `/v1/auth/login` | No | Emite access token (15 min) + refresh token (30 d) |
 | `POST` | `/v1/auth/refresh` | No | Rotación transaccional de refresh token |
 | `POST` | `/v1/auth/logout` | No | Revoca refresh token |
-| `GET` | `/v1/me` | Bearer | Perfil del usuario autenticado |
+| `POST` | `/v1/auth/change-password` | Bearer | Cambia contraseña (`10..128` chars), revoca sesiones previas y emite nuevos tokens (`409` en cuentas OAuth-only) |
+| `GET` | `/v1/me` | Bearer | Perfil del usuario autenticado (`id`, `email`, `has_password`, `created_at`) |
+| `DELETE` | `/v1/me` | Bearer | Elimina cuenta y datos asociados (`password` si `has_password=true`, o `confirm="DELETE"` + sesión reciente en cuentas OAuth-only) |
 | `GET` | `/v1/capabilities` | Bearer | Módulos de IA habilitados y sanos (todos `disabled` en MVP) |
 | `POST` | `/v1/deid/scan` | Bearer | *(Dormido en MVP; requiere `SERVER_AI_ENABLED=true`)* Escaneo/anonimización sin persistencia |
 | `POST` | `/v1/jobs` | Bearer | *(Dormido en MVP; requiere `SERVER_AI_ENABLED=true`)* Subida multipart `kind=ocr\|asr` |
