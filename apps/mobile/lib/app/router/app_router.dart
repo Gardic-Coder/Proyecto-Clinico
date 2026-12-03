@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../config.dart';
+import '../../design_system/design_system.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/capture/capture_mode.dart';
 import '../../features/capture/capture_screen.dart';
@@ -116,7 +117,10 @@ class RootGate extends StatelessWidget {
     if (session.isRestoring ||
         (storage != null && storage.status == StorageStatus.initializing)) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        body: AppLoadingState(
+          message: 'Preparando tu espacio clínico',
+          subtitle: 'Verificando sesión y cifrado local...',
+        ),
       );
     }
     return session.isAuthenticated
@@ -132,13 +136,15 @@ class _RouteErrorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final canPop = Navigator.of(context).canPop();
     return Scaffold(
       appBar: AppBar(title: const Text('Navegación')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(message, textAlign: TextAlign.center),
-        ),
+      body: AppErrorState(
+        icon: Icons.explore_off_outlined,
+        title: 'No se pudo abrir esta vista',
+        message: message,
+        secondaryLabel: canPop ? 'Volver' : null,
+        onSecondary: canPop ? () => Navigator.of(context).pop() : null,
       ),
     );
   }

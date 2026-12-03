@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../design_system/design_system.dart';
 import '../../storage/local_storage_controller.dart';
 
 /// Pantalla de recuperación controlada ante fallo de descifrado o Keystore
@@ -74,6 +75,7 @@ class _StorageRecoveryScreenState extends State<StorageRecoveryScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final detail = widget.storage.errorMessage ??
         'No se pudo descifrar la base de datos clínica local con el Keystore actual.';
 
@@ -84,62 +86,93 @@ class _StorageRecoveryScreenState extends State<StorageRecoveryScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: AppSpacing.screenPadding,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Icon(
-                    Icons.lock_person_outlined,
-                    size: 56,
-                    color: theme.colorScheme.error,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No se pudo abrir la base de datos cifrada',
-                    style: theme.textTheme.titleLarge,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    detail,
-                    style: theme.textTheme.bodyMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Tus archivos cifrados existentes se han conservado sin cambios '
-                    'para evitar pérdida accidental de información.',
-                    style: theme.textTheme.bodySmall,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton.icon(
-                    onPressed: _busy ? null : _retryOpen,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Reintentar apertura'),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: null,
-                    icon: const Icon(Icons.restore_page_outlined),
-                    label: const Text('Restaurar backup .mnx (próximamente)'),
-                  ),
-                  const SizedBox(height: 12),
-                  TextButton.icon(
-                    onPressed: _busy ? null : _confirmAndReset,
-                    icon: Icon(
-                      Icons.delete_forever_outlined,
-                      color: theme.colorScheme.error,
+              child: AppSectionCard(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: scheme.errorContainer,
+                          borderRadius: AppRadius.mdAll,
+                          border: Border.all(
+                            color: scheme.error.withValues(alpha: 0.25),
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.lock_person_outlined,
+                          size: 28,
+                          color: scheme.onErrorContainer,
+                        ),
+                      ),
                     ),
-                    label: Text(
-                      'Reiniciar base local limpia',
-                      style: TextStyle(color: theme.colorScheme.error),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'No se pudo abrir la base de datos cifrada',
+                      style: theme.textTheme.titleLarge,
+                      textAlign: TextAlign.center,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      detail,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    const AppInlineBanner(
+                      tone: AppBannerTone.info,
+                      message:
+                          'Tus archivos cifrados existentes se han conservado '
+                          'sin cambios para evitar pérdida accidental de '
+                          'información.',
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    FilledButton.icon(
+                      onPressed: _busy ? null : _retryOpen,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Reintentar apertura'),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    const OutlinedButton(
+                      onPressed: null,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.restore_page_outlined, size: 18),
+                          SizedBox(width: AppSpacing.xs),
+                          Flexible(
+                            child: Text(
+                              'Restaurar backup .mnx (próximamente)',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    TextButton.icon(
+                      onPressed: _busy ? null : _confirmAndReset,
+                      icon: Icon(
+                        Icons.delete_forever_outlined,
+                        color: scheme.error,
+                      ),
+                      label: Text(
+                        'Reiniciar base local limpia',
+                        style: TextStyle(color: scheme.error),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
