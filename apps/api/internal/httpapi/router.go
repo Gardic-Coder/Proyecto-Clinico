@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -11,22 +12,54 @@ import (
 
 	"github.com/proyectoclinico/mednexo/apps/api/internal/aiclient"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/config"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/authn"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/blob"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
+// AuthStore desacopla los handlers de autenticación y ciclo de vida de cuenta
+// respecto a Postgres, facilitando pruebas unitarias y la futura integración OAuth (#53).
+type AuthStore interface {
+	CreateUser(ctx context.Context, email, passwordHash string) (domain.User, error)
+	UserByEmail(ctx context.Context, email string) (domain.User, error)
+	UserByID(ctx context.Context, id string) (domain.User, error)
+	CreateRefresh(ctx context.Context, userID, tokenHash string, expires time.Time) error
+	RotateRefresh(ctx context.Context, oldHash, newHash string, expires time.Time) (string, error)
+	RevokeRefresh(ctx context.Context, hash string) error
+	RevokeAllForUser(ctx context.Context, userID string) error
+	Audit(ctx context.Context, actorID, action, resource, ipHash string, detail map[string]any)
+}
+
+var _ AuthStore = (*store.Store)(nil)
+
 type Server struct {
-	cfg   config.Config
-	log   *slog.Logger
-	store *store.Store
-	blob  *blob.Store
-	queue *asynq.Client
-	ai    *aiclient.Client
+	cfg           config.Config
+	log           *slog.Logger
+	store         *store.Store
+	authStore     AuthStore
+	blob          *blob.Store
+	queue         *asynq.Client
+	ai            *aiclient.Client
+	authRateLimit func(http.Handler) http.Handler
 }
 
 func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q *asynq.Client, ai *aiclient.Client) *Server {
-	return &Server{cfg: cfg, log: log, store: st, blob: bl, queue: q, ai: ai}
+	var authSt AuthStore
+	if st != nil {
+		authSt = st
+	}
+	return &Server{
+		cfg:           cfg,
+		log:           log,
+		store:         st,
+		authStore:     authSt,
+		blob:          bl,
+		queue:         q,
+		ai:            ai,
+		authRateLimit: httpx.RateLimit(5, 10),
+	}
 }
 
 func (s *Server) serverAIActive() bool {
@@ -48,9 +81,14 @@ func (s *Server) Router() http.Handler {
 	r.Get("/readyz", s.readyz)
 
 	r.Route("/v1", func(r chi.Router) {
-		r.Post("/auth/register", s.register)
-		r.Post("/auth/login", s.login)
-		r.Post("/auth/refresh", s.refresh)
+		r.Group(func(r chi.Router) {
+			if s.authRateLimit != nil {
+				r.Use(s.authRateLimit)
+			}
+			r.Post("/auth/register", s.register)
+			r.Post("/auth/login", s.login)
+			r.Post("/auth/refresh", s.refresh)
+		})
 		r.Post("/auth/logout", s.logout)
 
 		r.Group(func(r chi.Router) {
@@ -58,7 +96,7 @@ func (s *Server) Router() http.Handler {
 			r.Get("/me", s.me)
 			r.Get("/capabilities", s.capabilities)
 			// En MVP (SERVER_AI_ENABLED=false) las rutas clínicas permanecen apagadas.
-			// Siguientes rutas MVP: #10 (gestión de cuenta) y #12 (métricas y errores sin PII).
+			// Siguientes rutas MVP: #71 (cambio de contraseña y borrado de cuenta) y #12 (métricas y errores sin PII).
 			if s.serverAIActive() {
 				r.Post("/deid/scan", s.deidScan)
 				r.Post("/jobs", s.createJob)
@@ -158,13 +196,26 @@ func (s *Server) capabilities(w http.ResponseWriter, r *http.Request) {
 
 type ctxKey string
 
-const userIDKey ctxKey = "user_id"
+const (
+	authUserKey   ctxKey = "auth_user"
+	authClaimsKey ctxKey = "auth_claims"
+)
 
-func userID(ctx context.Context) string {
-	v, _ := ctx.Value(userIDKey).(string)
+func authUser(ctx context.Context) domain.User {
+	v, _ := ctx.Value(authUserKey).(domain.User)
 	return v
 }
 
-func withUser(ctx context.Context, uid string) context.Context {
-	return context.WithValue(ctx, userIDKey, uid)
+func authClaims(ctx context.Context) authn.Claims {
+	v, _ := ctx.Value(authClaimsKey).(authn.Claims)
+	return v
+}
+
+func userID(ctx context.Context) string {
+	return authUser(ctx).ID
+}
+
+func withAuth(ctx context.Context, user domain.User, claims authn.Claims) context.Context {
+	ctx = context.WithValue(ctx, authUserKey, user)
+	return context.WithValue(ctx, authClaimsKey, claims)
 }

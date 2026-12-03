@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/proyectoclinico/mednexo/apps/api/internal/config"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/authn"
 )
 
@@ -21,13 +22,24 @@ func newTestMVPServer(t *testing.T) (*Server, string) {
 		ServerAIEnabled: false,
 		JWTSecret:       secret,
 		AccessTTL:       15 * time.Minute,
+		RefreshTTL:      30 * 24 * time.Hour,
 	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	fake := newFakeAuthStore()
+	fake.seedUser(domain.User{
+		ID:          "user-123",
+		Email:       "tester@mednexo.local",
+		HasPassword: true,
+		CreatedAt:   time.Now().UTC(),
+	})
 	token, err := authn.Issue(secret, "user-123", 15*time.Minute)
 	if err != nil {
 		t.Fatalf("emitir token de prueba: %v", err)
 	}
-	return New(cfg, log, nil, nil, nil, nil), token
+	srv := New(cfg, log, nil, nil, nil, nil)
+	srv.authStore = fake
+	srv.authRateLimit = nil
+	return srv, token
 }
 
 func TestMVPRouterHealthz(t *testing.T) {

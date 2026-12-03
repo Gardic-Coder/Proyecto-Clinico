@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
@@ -14,7 +15,10 @@ import (
 
 var (
 	ErrNotFound     = errors.New("no encontrado")
+	ErrEmailTaken   = errors.New("email ya registrado")
+	ErrUserDisabled = errors.New("usuario deshabilitado")
 	ErrTokenInvalid = errors.New("refresh token inválido o expirado")
+	ErrTokenReuse   = errors.New("refresh token reutilizado")
 )
 
 type Store struct {
@@ -31,34 +35,50 @@ func (s *Store) CreateUser(ctx context.Context, email, passwordHash string) (dom
 	var u domain.User
 	err := s.pool.QueryRow(ctx,
 		`insert into users(email, password_hash) values (lower($1), $2)
-		 returning id::text, email, password_hash, created_at`,
+		 returning id::text, email, coalesce(password_hash, ''), created_at, disabled_at`,
 		email, passwordHash,
-	).Scan(&u.ID, &u.Email, &u.PasswordHash, &u.CreatedAt)
-	return u, err
+	).Scan(&u.ID, &u.Email, &u.PasswordHash, &u.CreatedAt, &u.DisabledAt)
+	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return u, ErrEmailTaken
+		}
+		return u, err
+	}
+	u.HasPassword = u.PasswordHash != ""
+	return u, nil
 }
 
 func (s *Store) UserByEmail(ctx context.Context, email string) (domain.User, error) {
 	var u domain.User
 	err := s.pool.QueryRow(ctx,
-		`select id::text, email, password_hash, created_at from users
-		 where email = lower($1) and disabled_at is null`, email,
-	).Scan(&u.ID, &u.Email, &u.PasswordHash, &u.CreatedAt)
+		`select id::text, email, coalesce(password_hash, ''), created_at, disabled_at from users
+		 where email = lower($1)`, email,
+	).Scan(&u.ID, &u.Email, &u.PasswordHash, &u.CreatedAt, &u.DisabledAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, ErrNotFound
 	}
-	return u, err
+	if err != nil {
+		return u, err
+	}
+	u.HasPassword = u.PasswordHash != ""
+	return u, nil
 }
 
 func (s *Store) UserByID(ctx context.Context, id string) (domain.User, error) {
 	var u domain.User
 	err := s.pool.QueryRow(ctx,
-		`select id::text, email, password_hash, created_at from users
-		 where id = $1::uuid and disabled_at is null`, id,
-	).Scan(&u.ID, &u.Email, &u.PasswordHash, &u.CreatedAt)
+		`select id::text, email, coalesce(password_hash, ''), created_at, disabled_at from users
+		 where id = $1::uuid`, id,
+	).Scan(&u.ID, &u.Email, &u.PasswordHash, &u.CreatedAt, &u.DisabledAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, ErrNotFound
 	}
-	return u, err
+	if err != nil {
+		return u, err
+	}
+	u.HasPassword = u.PasswordHash != ""
+	return u, nil
 }
 
 // ---------- refresh tokens ----------
@@ -71,7 +91,8 @@ func (s *Store) CreateRefresh(ctx context.Context, userID, tokenHash string, exp
 	return err
 }
 
-// RotateRefresh valida el token anterior, lo revoca y crea el nuevo en una transacción.
+// RotateRefresh valida el token anterior, verifica que la cuenta siga activa,
+// detecta reuso de tokens ya revocados y rota el token en una transacción.
 func (s *Store) RotateRefresh(ctx context.Context, oldHash, newHash string, expires time.Time) (string, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
@@ -79,20 +100,41 @@ func (s *Store) RotateRefresh(ctx context.Context, oldHash, newHash string, expi
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 
-	var userID string
-	var exp time.Time
-	var revoked *time.Time
+	var (
+		userID     string
+		exp        time.Time
+		revoked    *time.Time
+		disabledAt *time.Time
+	)
 	err = tx.QueryRow(ctx,
-		`select user_id::text, expires_at, revoked_at from refresh_tokens
-		 where token_hash = $1 for update`, oldHash,
-	).Scan(&userID, &exp, &revoked)
+		`select rt.user_id::text, rt.expires_at, rt.revoked_at, u.disabled_at
+		 from refresh_tokens rt
+		 join users u on u.id = rt.user_id
+		 where rt.token_hash = $1
+		 for update of rt`, oldHash,
+	).Scan(&userID, &exp, &revoked, &disabledAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", ErrTokenInvalid
 	}
 	if err != nil {
 		return "", err
 	}
-	if revoked != nil || time.Now().After(exp) {
+	if disabledAt != nil {
+		return userID, ErrUserDisabled
+	}
+	if revoked != nil {
+		// Reuso detectado: revocamos todas las sesiones activas del usuario.
+		if _, err := tx.Exec(ctx,
+			`update refresh_tokens set revoked_at = now() where user_id = $1::uuid and revoked_at is null`,
+			userID); err != nil {
+			return "", err
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return "", err
+		}
+		return userID, ErrTokenReuse
+	}
+	if time.Now().After(exp) {
 		return "", ErrTokenInvalid
 	}
 
@@ -261,8 +303,15 @@ func (s *Store) PurgeExpired(ctx context.Context) ([]string, error) {
 	return keys, rows.Err()
 }
 
-func (s *Store) Audit(ctx context.Context, actorID, action, resource, ipHash string) {
+func (s *Store) Audit(ctx context.Context, actorID, action, resource, ipHash string, detail map[string]any) {
+	payload := []byte("{}")
+	if len(detail) > 0 {
+		if encoded, err := json.Marshal(detail); err == nil {
+			payload = encoded
+		}
+	}
 	_, _ = s.pool.Exec(ctx,
-		`insert into audit_log(actor_id, action, resource, ip_hash) values (nullif($1,'')::uuid, $2, $3, $4)`,
-		actorID, action, resource, ipHash)
+		`insert into audit_log(actor_id, action, resource, ip_hash, detail)
+		 values (nullif($1,'')::uuid, $2, $3, nullif($4,''), $5::jsonb)`,
+		actorID, action, resource, ipHash, string(payload))
 }

@@ -29,6 +29,14 @@ func Issue(secret []byte, userID string, ttl time.Duration) (string, error) {
 }
 
 func Parse(secret []byte, raw string) (string, error) {
+	claims, err := ParseClaims(secret, raw)
+	if err != nil {
+		return "", err
+	}
+	return claims.Subject, nil
+}
+
+func ParseClaims(secret []byte, raw string) (Claims, error) {
 	var claims Claims
 	tok, err := jwt.ParseWithClaims(raw, &claims, func(t *jwt.Token) (any, error) {
 		if t.Method.Alg() != jwt.SigningMethodHS256.Alg() {
@@ -37,7 +45,7 @@ func Parse(secret []byte, raw string) (string, error) {
 		return secret, nil
 	}, jwt.WithValidMethods([]string{"HS256"}), jwt.WithIssuer("mednexo"))
 	if err != nil || !tok.Valid || claims.Subject == "" || claims.Typ != "access" {
-		return "", ErrInvalidToken
+		return Claims{}, ErrInvalidToken
 	}
-	return claims.Subject, nil
+	return claims, nil
 }
