@@ -33,6 +33,28 @@ func TestCoreMigrationsExcludeClinicalTables(t *testing.T) {
 	}
 }
 
+func TestCoreTelemetryMigrationPIIFree(t *testing.T) {
+	raw, err := fs.ReadFile(migrations.CoreFS(), "0002_telemetry.sql")
+	if err != nil {
+		t.Fatalf("leer 0002_telemetry.sql: %v", err)
+	}
+	sql := strings.ToLower(string(raw))
+	for _, want := range []string{
+		"create table if not exists telemetry_events",
+		"create table if not exists telemetry_errors",
+		"on delete set null",
+	} {
+		if !strings.Contains(sql, want) {
+			t.Errorf("0002_telemetry.sql debe contener %q", want)
+		}
+	}
+	for _, forbiddenCol := range []string{" ip ", "ip_address", "exception_message", "email "} {
+		if strings.Contains(sql, forbiddenCol) {
+			t.Errorf("0002_telemetry.sql no debe contener columna prohibida %q", forbiddenCol)
+		}
+	}
+}
+
 func TestServerAIMigrationsContainDormantTables(t *testing.T) {
 	raw, err := fs.ReadFile(migrations.ServerAIFS(), "0001_server_ai.sql")
 	if err != nil {

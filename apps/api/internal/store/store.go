@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/telemetry"
 )
 
 var (
@@ -272,14 +273,14 @@ const jobColumns = `id::text, user_id::text, kind, status, ext, content_type,
 
 func scanJob(row pgx.Row) (domain.Job, error) {
 	var (
-		j          domain.Job
-		kind       string
-		status     string
-		options    []byte
-		result     []byte
-		modelName  string
-		modelVer   string
-		latency    int
+		j         domain.Job
+		kind      string
+		status    string
+		options   []byte
+		result    []byte
+		modelName string
+		modelVer  string
+		latency   int
 	)
 	err := row.Scan(
 		&j.ID, &j.UserID, &kind, &status, &j.Ext, &j.ContentType,
@@ -416,4 +417,83 @@ func (s *Store) Audit(ctx context.Context, actorID, action, resource, ipHash str
 		`insert into audit_log(actor_id, action, resource, ip_hash, detail)
 		 values (nullif($1,'')::uuid, $2, $3, nullif($4,''), $5::jsonb)`,
 		actorID, action, resource, ipHash, string(payload))
+}
+
+// ---------- telemetría PII-free (#12 / ADR 0007) ----------
+
+// InsertTelemetryEvents persiste un lote validado de eventos de forma atómica e
+// idempotente (ON CONFLICT DO NOTHING) devolviendo cuántas filas son nuevas.
+func (s *Store) InsertTelemetryEvents(ctx context.Context, userID string, events []telemetry.ValidatedEvent) (int, error) {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return 0, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	inserted := 0
+	for _, ev := range events {
+		props := ev.Properties
+		if len(props) == 0 {
+			props = []byte("{}")
+		}
+		tag, err := tx.Exec(ctx,
+			`insert into telemetry_events (
+				event_id, user_id, event_name, occurred_at,
+				app_version, build_number, platform, os_major, ram_bucket, properties
+			) values ($1::uuid, nullif($2,'')::uuid, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)
+			on conflict (event_id) do nothing`,
+			ev.EventID, userID, ev.EventName, ev.OccurredAt,
+			ev.AppVersion, ev.BuildNumber, ev.Platform, ev.OSMajor, ev.RAMBucket, string(props),
+		)
+		if err != nil {
+			return 0, err
+		}
+		inserted += int(tag.RowsAffected())
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return 0, err
+	}
+	return inserted, nil
+}
+
+// InsertTelemetryError persiste un reporte técnico de error sanitizado de forma
+// idempotente (ON CONFLICT DO NOTHING).
+func (s *Store) InsertTelemetryError(ctx context.Context, userID string, report telemetry.ValidatedErrorReport) (bool, error) {
+	tag, err := s.pool.Exec(ctx,
+		`insert into telemetry_errors (
+			error_id, user_id, occurred_at, app_version, build_number,
+			os_version, device_model, screen_route, error_code,
+			exception_type, stack_trace, fingerprint
+		) values ($1::uuid, nullif($2,'')::uuid, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+		on conflict (error_id) do nothing`,
+		report.ErrorID, userID, report.OccurredAt, report.AppVersion, report.BuildNumber,
+		report.OSVersion, report.DeviceModel, report.ScreenRoute, report.ErrorCode,
+		report.ExceptionType, report.StackTrace, report.Fingerprint,
+	)
+	if err != nil {
+		return false, err
+	}
+	return tag.RowsAffected() > 0, nil
+}
+
+// PurgeExpiredTelemetry elimina eventos y reportes de error vencidos según las
+// ventanas de retención del ADR 0007 §2.3.6 (90 días eventos / 60 días errores).
+func (s *Store) PurgeExpiredTelemetry(ctx context.Context, eventsMaxAge, errorsMaxAge time.Duration) (int64, int64, error) {
+	now := time.Now().UTC()
+	evTag, err := s.pool.Exec(ctx,
+		`delete from telemetry_events where received_at < $1`,
+		now.Add(-eventsMaxAge),
+	)
+	if err != nil {
+		return 0, 0, err
+	}
+	errTag, err := s.pool.Exec(ctx,
+		`delete from telemetry_errors where received_at < $1`,
+		now.Add(-errorsMaxAge),
+	)
+	if err != nil {
+		return evTag.RowsAffected(), 0, err
+	}
+	return evTag.RowsAffected(), errTag.RowsAffected(), nil
 }

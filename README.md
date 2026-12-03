@@ -166,6 +166,8 @@ Más detalles de la app móvil en [`apps/mobile/README.md`](apps/mobile/README.m
 | `GET` | `/v1/me` | Bearer | Perfil del usuario autenticado (`id`, `email`, `has_password`, `created_at`) |
 | `DELETE` | `/v1/me` | Bearer | Elimina cuenta y datos asociados (`password` si `has_password=true`, o `confirm="DELETE"` + sesión reciente en cuentas OAuth-only) |
 | `GET` | `/v1/capabilities` | Bearer | Módulos de IA habilitados y sanos (todos `disabled` en MVP) |
+| `POST` | `/v1/telemetry/events` | Bearer | Ingesta de lote (`1..50`) de eventos de actividad del catálogo cerrado sin texto libre ni PII (`202`, fail-closed) |
+| `POST` | `/v1/telemetry/errors` | Bearer | Reporte técnico de errores sanitizado sin `exception.message` con scrubber fail-closed (`202`) |
 | `POST` | `/v1/deid/scan` | Bearer | *(Dormido en MVP; requiere `SERVER_AI_ENABLED=true`)* Escaneo/anonimización sin persistencia |
 | `POST` | `/v1/jobs` | Bearer | *(Dormido en MVP; requiere `SERVER_AI_ENABLED=true`)* Subida multipart `kind=ocr\|asr` |
 | `GET` | `/v1/jobs/{id}` | Bearer | *(Dormido en MVP; requiere `SERVER_AI_ENABLED=true`)* Estado y resultado redactado |
@@ -200,4 +202,5 @@ Los resultados se almacenan en `bench/results/` y el informe de referencia en `d
 - [`docs/adr/0009-eleccion-bd-local-cifrada.md`](docs/adr/0009-eleccion-bd-local-cifrada.md) — Elección de BD local cifrada (`Drift + SQLite3MultipleCiphers` en modo SQLCipher v4 vs `Isar`)
 - [`docs/adr/0010-ocr-on-device-y-mapeo-heuristico.md`](docs/adr/0010-ocr-on-device-y-mapeo-heuristico.md) — Spike OCR on-device (`ML Kit Text Recognition` Latin offline) y mapeo heurístico a campos
 - [`docs/adr/0011-motor-calculadoras-declarativo.md`](docs/adr/0011-motor-calculadoras-declarativo.md) — Motor declarativo de calculadoras basado en JSON `v1` (expresiones, unidades, redondeo y registro)
+- [`docs/telemetry-policy.md`](docs/telemetry-policy.md) — Política de telemetría PII-free (`v1`): qué se recolecta, qué está prohibido y garantías técnicas
 - [`docs/bench-fase1.md`](docs/bench-fase1.md) — Resultados de benchmarks Fase 1
