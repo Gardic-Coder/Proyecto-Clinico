@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../api/api_client.dart';
 import '../../api/models.dart';
+import '../../features/auth/google_auth_client.dart';
 import '../../storage/secure_key_value_store.dart';
 
 /// Estado de sesión de la aplicación.
@@ -17,10 +18,12 @@ class Session extends ChangeNotifier {
   Session({
     ApiClient? client,
     SecureKeyValueStore? secureStore,
+    GoogleAuthClient? googleAuth,
     User? initialUser,
     bool restoring = true,
   })  : api = client ?? ApiClient(),
         _secureStore = secureStore ?? FlutterSecureKeyValueStore(),
+        _googleAuth = googleAuth ?? GoogleSignInClient(),
         _user = initialUser,
         _email = initialUser?.email,
         _restoring = initialUser != null ? false : restoring {
@@ -29,6 +32,7 @@ class Session extends ChangeNotifier {
 
   final ApiClient api;
   final SecureKeyValueStore _secureStore;
+  final GoogleAuthClient _googleAuth;
 
   static const _kAccess = 'mednexo.access_token';
   static const _kRefresh = 'mednexo.refresh_token';
@@ -46,6 +50,7 @@ class Session extends ChangeNotifier {
   String get serverUrl => api.baseUrl;
   bool get isAuthenticated => _user != null;
   bool get isRestoring => _restoring;
+  bool get isGoogleSignInConfigured => _googleAuth.isConfigured;
 
   Future<void> restore() async {
     try {
@@ -110,6 +115,28 @@ class Session extends ChangeNotifier {
 
   Future<void> checkServerHealth() => api.healthCheck();
 
+  Future<AuthProviders> fetchAuthProviders() => api.authProviders();
+
+  Future<void> loginWithGoogle() async {
+    _error = null;
+    final idToken = await _googleAuth.requestIdToken();
+    try {
+      final tokens = await api.loginWithGoogle(idToken);
+      final user = await api.me();
+      await _persist(tokens, user.email);
+      _user = user;
+      notifyListeners();
+    } on ApiException catch (e) {
+      await _safeGoogleSignOut();
+      _error = e.message;
+      notifyListeners();
+      rethrow;
+    } catch (_) {
+      await _safeGoogleSignOut();
+      rethrow;
+    }
+  }
+
   Future<void> login(String email, String password) async {
     _error = null;
     try {
@@ -140,6 +167,7 @@ class Session extends ChangeNotifier {
 
   Future<void> logout() async {
     await api.logout();
+    await _safeGoogleSignOut();
     await _clearStored();
     _user = null;
     _error = null;
@@ -183,6 +211,7 @@ class Session extends ChangeNotifier {
     _error = null;
     try {
       await api.deleteAccount(password: password, confirm: confirm);
+      await _safeGoogleSignOut();
       await _clearStored();
       _user = null;
       _email = null;
@@ -191,6 +220,14 @@ class Session extends ChangeNotifier {
       _error = e.message;
       notifyListeners();
       rethrow;
+    }
+  }
+
+  Future<void> _safeGoogleSignOut() async {
+    try {
+      await _googleAuth.signOut();
+    } catch (_) {
+      // No bloquea logout ni limpieza local si Google SDK no está activo.
     }
   }
 

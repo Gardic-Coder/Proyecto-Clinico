@@ -97,6 +97,14 @@ abstract final class AuthValidators {
         'Ya existe una cuenta registrada con ese correo. Inicia sesión.',
       'not_invited' =>
         'Tu correo aún no está habilitado para la beta cerrada.',
+      'account_exists' =>
+        'Este correo ya está registrado con contraseña; inicia sesión con tu contraseña.',
+      'oauth_disabled' =>
+        'El inicio de sesión con Google no está habilitado en este servidor.',
+      'email_not_verified' =>
+        'Tu correo de Google no está verificado.',
+      'invalid_token' =>
+        'No se pudo validar tu sesión de Google. Inténtalo de nuevo.',
       'account_disabled' =>
         'Esta cuenta está deshabilitada. Contacta al administrador.',
       'same_password' => 'La nueva contraseña debe ser diferente a la actual.',

@@ -51,6 +51,25 @@ class User {
       );
 }
 
+/// Proveedores de autenticación habilitados por el servidor (`GET /v1/auth/providers`).
+class AuthProviders {
+  const AuthProviders({
+    required this.password,
+    required this.google,
+    required this.demoMode,
+  });
+
+  final bool password;
+  final bool google;
+  final bool demoMode;
+
+  factory AuthProviders.fromJson(Map<String, dynamic> json) => AuthProviders(
+        password: json['password'] as bool? ?? true,
+        google: json['google'] as bool? ?? false,
+        demoMode: json['demo_mode'] as bool? ?? false,
+      );
+}
+
 /// Respuesta del contrato `POST /v1/auth/password-reset/request` (v1, Issue #97).
 class PasswordRecoveryResponse {
   const PasswordRecoveryResponse({
