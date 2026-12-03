@@ -26,27 +26,62 @@ type AI struct {
 }
 
 type Config struct {
-	Addr            string
-	DatabaseURL     string
-	ServerAIEnabled bool
-	RedisAddr       string
-	MinIO           MinIO
-	JWTSecret       []byte
-	MappingKey      []byte
-	AccessTTL       time.Duration
-	RefreshTTL      time.Duration
-	MaxUploadBytes  int64
-	AI              AI
+	Addr                 string
+	DatabaseURL          string
+	ServerAIEnabled      bool
+	RedisAddr            string
+	MinIO                MinIO
+	JWTSecret            []byte
+	MappingKey           []byte
+	AccessTTL            time.Duration
+	RefreshTTL           time.Duration
+	MaxUploadBytes       int64
+	AI                   AI
+	GoogleOAuthClientIDs []string
+	DemoMode             bool
+	DemoAllowedEmails    map[string]struct{}
+	DemoAllowedDomains   map[string]struct{}
+}
+
+// GoogleOAuthEnabled indica si hay al menos un Client ID de Google configurado.
+func (c Config) GoogleOAuthEnabled() bool {
+	return len(c.GoogleOAuthClientIDs) > 0
+}
+
+// IsEmailAllowed verifica si el correo está autorizado para registrarse/entrar
+// bajo DEMO_MODE. Si DEMO_MODE=false permite cualquier correo.
+func (c Config) IsEmailAllowed(email string) bool {
+	if !c.DemoMode {
+		return true
+	}
+	norm := strings.ToLower(strings.TrimSpace(email))
+	if norm == "" {
+		return false
+	}
+	if _, ok := c.DemoAllowedEmails[norm]; ok {
+		return true
+	}
+	at := strings.LastIndex(norm, "@")
+	if at <= 0 || at >= len(norm)-1 {
+		return false
+	}
+	domain := norm[at+1:]
+	_, ok := c.DemoAllowedDomains[domain]
+	return ok
 }
 
 func Load() (Config, error) {
 	c := Config{
-		Addr:            env("API_ADDR", ":8080"),
-		DatabaseURL:     env("POSTGRES_URL", "postgres://mednexo:mednexo_dev@localhost:5432/mednexo?sslmode=disable"),
-		ServerAIEnabled: envBool("SERVER_AI_ENABLED", false),
-		AccessTTL:       envDuration("ACCESS_TTL", 15*time.Minute),
-		RefreshTTL:      envDuration("REFRESH_TTL", 30*24*time.Hour),
-		MaxUploadBytes:  int64(envInt("MAX_UPLOAD_MB", 50)) << 20,
+		Addr:                 env("API_ADDR", ":8080"),
+		DatabaseURL:          env("POSTGRES_URL", "postgres://mednexo:mednexo_dev@localhost:5432/mednexo?sslmode=disable"),
+		ServerAIEnabled:      envBool("SERVER_AI_ENABLED", false),
+		AccessTTL:            envDuration("ACCESS_TTL", 15*time.Minute),
+		RefreshTTL:           envDuration("REFRESH_TTL", 30*24*time.Hour),
+		MaxUploadBytes:       int64(envInt("MAX_UPLOAD_MB", 50)) << 20,
+		GoogleOAuthClientIDs: envCSV("GOOGLE_OAUTH_CLIENT_IDS", false),
+		DemoMode:             envBool("DEMO_MODE", false),
+		DemoAllowedEmails:    csvSet(envCSV("DEMO_ALLOWED_EMAILS", true)),
+		DemoAllowedDomains:   domainSet(envCSV("DEMO_ALLOWED_DOMAINS", true)),
 		AI: AI{
 			Timeout: envDuration("AI_TIMEOUT", 15*time.Minute),
 		},
@@ -57,6 +92,10 @@ func Load() (Config, error) {
 		return c, fmt.Errorf("JWT_SECRET debe tener al menos 16 caracteres")
 	}
 	c.JWTSecret = []byte(secret)
+
+	if c.DemoMode && len(c.DemoAllowedEmails) == 0 && len(c.DemoAllowedDomains) == 0 {
+		return c, fmt.Errorf("DEMO_MODE=true requiere al menos un correo en DEMO_ALLOWED_EMAILS o un dominio en DEMO_ALLOWED_DOMAINS")
+	}
 
 	if !c.ServerAIEnabled {
 		return c, nil
@@ -119,6 +158,56 @@ func env(k, def string) string {
 		return v
 	}
 	return def
+}
+
+func envCSV(k string, lower bool) []string {
+	raw := strings.TrimSpace(os.Getenv(k))
+	if raw == "" {
+		return nil
+	}
+	parts := strings.Split(raw, ",")
+	seen := make(map[string]struct{}, len(parts))
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		item := strings.TrimSpace(p)
+		if lower {
+			item = strings.ToLower(item)
+		}
+		if item == "" {
+			continue
+		}
+		if _, dup := seen[item]; dup {
+			continue
+		}
+		seen[item] = struct{}{}
+		out = append(out, item)
+	}
+	return out
+}
+
+func csvSet(items []string) map[string]struct{} {
+	if len(items) == 0 {
+		return nil
+	}
+	m := make(map[string]struct{}, len(items))
+	for _, item := range items {
+		m[item] = struct{}{}
+	}
+	return m
+}
+
+func domainSet(items []string) map[string]struct{} {
+	if len(items) == 0 {
+		return nil
+	}
+	m := make(map[string]struct{}, len(items))
+	for _, item := range items {
+		cleaned := strings.TrimPrefix(strings.ToLower(strings.TrimSpace(item)), "@")
+		if cleaned != "" {
+			m[cleaned] = struct{}{}
+		}
+	}
+	return m
 }
 
 func envBool(k string, def bool) bool {

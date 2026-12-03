@@ -35,19 +35,21 @@ type fakeRefreshRow struct {
 }
 
 type fakeAuthStore struct {
-	mu      sync.Mutex
-	nextID  int
-	users   map[string]domain.User
-	byEmail map[string]string
-	tokens  map[string]*fakeRefreshRow
-	audits  []auditRecord
+	mu         sync.Mutex
+	nextID     int
+	users      map[string]domain.User
+	byEmail    map[string]string
+	identities map[string]string // "provider|subject" -> userID
+	tokens     map[string]*fakeRefreshRow
+	audits     []auditRecord
 }
 
 func newFakeAuthStore() *fakeAuthStore {
 	return &fakeAuthStore{
-		users:   map[string]domain.User{},
-		byEmail: map[string]string{},
-		tokens:  map[string]*fakeRefreshRow{},
+		users:      map[string]domain.User{},
+		byEmail:    map[string]string{},
+		identities: map[string]string{},
+		tokens:     map[string]*fakeRefreshRow{},
 	}
 }
 
@@ -94,6 +96,34 @@ func (f *fakeAuthStore) CreateUser(_ context.Context, email, passwordHash string
 	f.users[u.ID] = u
 	f.byEmail[norm] = u.ID
 	return u, nil
+}
+
+func (f *fakeAuthStore) FindOrCreateOAuthUser(_ context.Context, provider, subject, email string) (domain.User, bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	key := provider + "|" + subject
+	if uid, ok := f.identities[key]; ok {
+		u := f.users[uid]
+		if u.DisabledAt != nil {
+			return u, false, store.ErrUserDisabled
+		}
+		return u, false, nil
+	}
+	norm := strings.ToLower(email)
+	if _, exists := f.byEmail[norm]; exists {
+		return domain.User{}, false, store.ErrAccountExists
+	}
+	f.nextID++
+	u := domain.User{
+		ID:          fmt.Sprintf("00000000-0000-0000-0000-%012d", f.nextID),
+		Email:       norm,
+		HasPassword: false,
+		CreatedAt:   time.Now().UTC(),
+	}
+	f.users[u.ID] = u
+	f.byEmail[norm] = u.ID
+	f.identities[key] = u.ID
+	return u, true, nil
 }
 
 func (f *fakeAuthStore) UserByEmail(_ context.Context, email string) (domain.User, error) {
@@ -216,6 +246,11 @@ func (f *fakeAuthStore) DeleteUser(_ context.Context, userID, ipHash, authType s
 	for h, row := range f.tokens {
 		if row.userID == userID {
 			delete(f.tokens, h)
+		}
+	}
+	for k, uid := range f.identities {
+		if uid == userID {
+			delete(f.identities, k)
 		}
 	}
 	delete(f.byEmail, strings.ToLower(u.Email))

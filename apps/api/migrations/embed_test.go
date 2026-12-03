@@ -55,6 +55,25 @@ func TestCoreTelemetryMigrationPIIFree(t *testing.T) {
 	}
 }
 
+func TestCoreOAuthMigration(t *testing.T) {
+	raw, err := fs.ReadFile(migrations.CoreFS(), "0003_oauth.sql")
+	if err != nil {
+		t.Fatalf("leer 0003_oauth.sql: %v", err)
+	}
+	sql := strings.ToLower(string(raw))
+	for _, want := range []string{
+		"alter table users",
+		"alter column password_hash drop not null",
+		"create table if not exists auth_identities",
+		"on delete cascade",
+		"unique (provider, subject)",
+	} {
+		if !strings.Contains(sql, want) {
+			t.Errorf("0003_oauth.sql debe contener %q", want)
+		}
+	}
+}
+
 func TestServerAIMigrationsContainDormantTables(t *testing.T) {
 	raw, err := fs.ReadFile(migrations.ServerAIFS(), "0001_server_ai.sql")
 	if err != nil {

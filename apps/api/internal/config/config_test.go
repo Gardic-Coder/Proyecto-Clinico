@@ -59,3 +59,39 @@ func TestLoadRequiresStrongJWTSecret(t *testing.T) {
 		t.Fatal("se esperaba error con JWT_SECRET < 16 caracteres")
 	}
 }
+
+func TestLoadDemoModeFailFastWhenAllowlistEmpty(t *testing.T) {
+	t.Setenv("JWT_SECRET", "test-secret-with-at-least-16-bytes")
+	t.Setenv("DEMO_MODE", "true")
+	t.Setenv("DEMO_ALLOWED_EMAILS", " , ")
+	t.Setenv("DEMO_ALLOWED_DOMAINS", "")
+
+	if _, err := Load(); err == nil {
+		t.Fatal("DEMO_MODE=true sin allowlist debía fallar al arrancar")
+	}
+}
+
+func TestLoadOAuthAndDemoAllowlist(t *testing.T) {
+	t.Setenv("JWT_SECRET", "test-secret-with-at-least-16-bytes")
+	t.Setenv("GOOGLE_OAUTH_CLIENT_IDS", "web-id.apps.googleusercontent.com, android-id.apps.googleusercontent.com, web-id.apps.googleusercontent.com")
+	t.Setenv("DEMO_MODE", "true")
+	t.Setenv("DEMO_ALLOWED_EMAILS", " Invitado@Ejemplo.com , otro@clinica.org ")
+	t.Setenv("DEMO_ALLOWED_DOMAINS", " @hospital.edu.ve , mednexo.local ")
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Load() devolvió error inesperado: %v", err)
+	}
+	if !cfg.GoogleOAuthEnabled() || len(cfg.GoogleOAuthClientIDs) != 2 {
+		t.Fatalf("GoogleOAuthClientIDs inesperado: %+v", cfg.GoogleOAuthClientIDs)
+	}
+	if !cfg.IsEmailAllowed("INVITADO@ejemplo.com") {
+		t.Error("correo explícito en allowlist debía permitirse")
+	}
+	if !cfg.IsEmailAllowed("dr.garcia@hospital.edu.ve") {
+		t.Error("correo cuyo dominio está en allowlist debía permitirse")
+	}
+	if cfg.IsEmailAllowed("ajeno@gmail.com") {
+		t.Error("correo fuera de allowlist debía rechazarse")
+	}
+}

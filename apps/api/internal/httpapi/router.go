@@ -23,6 +23,7 @@ import (
 // respecto a Postgres, facilitando pruebas unitarias y la futura integración OAuth (#53).
 type AuthStore interface {
 	CreateUser(ctx context.Context, email, passwordHash string) (domain.User, error)
+	FindOrCreateOAuthUser(ctx context.Context, provider, subject, email string) (domain.User, bool, error)
 	UserByEmail(ctx context.Context, email string) (domain.User, error)
 	UserByID(ctx context.Context, id string) (domain.User, error)
 	CreateRefresh(ctx context.Context, userID, tokenHash string, expires time.Time) error
@@ -42,10 +43,12 @@ type Server struct {
 	store              *store.Store
 	authStore          AuthStore
 	telemetryStore     TelemetryStore
+	googleVerifier     authn.OAuthVerifier
 	blob               *blob.Store
 	queue              *asynq.Client
 	ai                 *aiclient.Client
 	authRateLimit      func(http.Handler) http.Handler
+	oauthRateLimit     func(http.Handler) http.Handler
 	telemetryRateLimit func(http.Handler) http.Handler
 }
 
@@ -53,10 +56,14 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 	var (
 		authSt      AuthStore
 		telemetrySt TelemetryStore
+		googleVer   authn.OAuthVerifier
 	)
 	if st != nil {
 		authSt = st
 		telemetrySt = st
+	}
+	if cfg.GoogleOAuthEnabled() {
+		googleVer = authn.NewGoogleVerifier(cfg.GoogleOAuthClientIDs)
 	}
 	return &Server{
 		cfg:                cfg,
@@ -64,10 +71,12 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		store:              st,
 		authStore:          authSt,
 		telemetryStore:     telemetrySt,
+		googleVerifier:     googleVer,
 		blob:               bl,
 		queue:              q,
 		ai:                 ai,
 		authRateLimit:      httpx.RateLimit(5, 10),
+		oauthRateLimit:     httpx.RateLimit(5, 10),
 		telemetryRateLimit: httpx.RateLimit(10, 20),
 	}
 }
@@ -93,6 +102,7 @@ func (s *Server) Router() http.Handler {
 	r.Get("/privacy", s.privacy)
 
 	r.Route("/v1", func(r chi.Router) {
+		r.Get("/auth/providers", s.authProviders)
 		r.Group(func(r chi.Router) {
 			if s.authRateLimit != nil {
 				r.Use(s.authRateLimit)
@@ -100,6 +110,12 @@ func (s *Server) Router() http.Handler {
 			r.Post("/auth/register", s.register)
 			r.Post("/auth/login", s.login)
 			r.Post("/auth/refresh", s.refresh)
+		})
+		r.Group(func(r chi.Router) {
+			if s.oauthRateLimit != nil {
+				r.Use(s.oauthRateLimit)
+			}
+			r.Post("/auth/oauth/google", s.oauthGoogle)
 		})
 		r.Post("/auth/logout", s.logout)
 
