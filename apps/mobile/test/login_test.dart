@@ -5,6 +5,7 @@ import 'package:mednexo/api/api_client.dart';
 import 'package:mednexo/app/state/app_scope.dart';
 import 'package:mednexo/app/state/session.dart';
 import 'package:mednexo/features/auth/login_screen.dart';
+import 'package:mednexo/storage/secure_key_value_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -74,14 +75,21 @@ void main() {
   });
 
   test('Session.restore finaliza sin colgarse ante error de red', () async {
+    final secureStore = InMemorySecureKeyValueStore(
+      initialValues: {
+        'mednexo.access_token': 'acc-1',
+        'mednexo.refresh_token': 'ref-1',
+      },
+    );
     SharedPreferences.setMockInitialValues({
-      'mednexo.access_token': 'acc-1',
-      'mednexo.refresh_token': 'ref-1',
       'mednexo.email': 'medico@mednexo.local',
     });
-    final session = Session(client: ApiClient(httpClient: MockClient((_) async {
-      throw const SocketException('offline');
-    })));
+    final session = Session(
+      secureStore: secureStore,
+      client: ApiClient(httpClient: MockClient((_) async {
+        throw const SocketException('offline');
+      })),
+    );
 
     await session.restore();
 
@@ -90,43 +98,53 @@ void main() {
     expect(session.error, contains('No se pudo conectar al servidor'));
   });
 
-  test('Session persiste el refresh token cuando se rota', () async {
+  test('Session persiste el refresh token en Keystore cuando se rota',
+      () async {
+    final secureStore = InMemorySecureKeyValueStore(
+      initialValues: {
+        'mednexo.access_token': 'old-acc',
+        'mednexo.refresh_token': 'old-ref',
+      },
+    );
     SharedPreferences.setMockInitialValues({
-      'mednexo.access_token': 'old-acc',
-      'mednexo.refresh_token': 'old-ref',
       'mednexo.email': 'medico@mednexo.local',
     });
 
     var meAttempts = 0;
-    final session = Session(client: ApiClient(httpClient: MockClient((req) async {
-      if (req.url.path == '/v1/me') {
-        meAttempts++;
-        if (meAttempts == 1) {
-          return http.Response('{}', 401);
+    final session = Session(
+      secureStore: secureStore,
+      client: ApiClient(httpClient: MockClient((req) async {
+        if (req.url.path == '/v1/me') {
+          meAttempts++;
+          if (meAttempts == 1) {
+            return http.Response('{}', 401);
+          }
+          return http.Response(
+            jsonEncode({'id': 'u1', 'email': 'medico@mednexo.local'}),
+            200,
+          );
         }
-        return http.Response(
-          jsonEncode({'id': 'u1', 'email': 'medico@mednexo.local'}),
-          200,
-        );
-      }
-      if (req.url.path == '/v1/auth/refresh') {
-        return http.Response(
-          jsonEncode({
-            'access_token': 'new-acc',
-            'refresh_token': 'new-ref',
-            'expires_in': 900,
-          }),
-          200,
-        );
-      }
-      return http.Response('{}', 404);
-    })));
+        if (req.url.path == '/v1/auth/refresh') {
+          return http.Response(
+            jsonEncode({
+              'access_token': 'new-acc',
+              'refresh_token': 'new-ref',
+              'expires_in': 900,
+            }),
+            200,
+          );
+        }
+        return http.Response('{}', 404);
+      })),
+    );
 
     await session.restore();
 
     expect(session.isAuthenticated, isTrue);
+    expect(await secureStore.read('mednexo.access_token'), 'new-acc');
+    expect(await secureStore.read('mednexo.refresh_token'), 'new-ref');
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('mednexo.access_token'), 'new-acc');
-    expect(prefs.getString('mednexo.refresh_token'), 'new-ref');
+    expect(prefs.getString('mednexo.access_token'), isNull);
+    expect(prefs.getString('mednexo.refresh_token'), isNull);
   });
 }
