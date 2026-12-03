@@ -1,0 +1,132 @@
+{
+  "id": "01950f3a-0000-7000-8000-000000000001",
+  "slug": "soap",
+  "origin": "seed",
+  "current_version": 1,
+  "created_at": "2026-01-01T00:00:00Z",
+  "updated_at": "2026-01-01T00:00:00Z",
+  "versions": [
+    {
+      "id": "01950f3a-0000-7000-8000-000000000101",
+      "template_id": "01950f3a-0000-7000-8000-000000000001",
+      "slug": "soap",
+      "version": 1,
+      "contract_version": 1,
+      "language": "es",
+      "title": "Nota SOAP",
+      "description": "Formato clínico estructurado Subjetivo, Objetivo, Análisis y Plan para consulta o seguimiento.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "sections": [
+        { "key": "s", "title": "Subjetivo", "order": 1, "style": "narrative" },
+        { "key": "o", "title": "Objetivo", "order": 2, "style": "table" },
+        { "key": "a", "title": "Análisis", "order": 3, "style": "narrative" },
+        { "key": "p", "title": "Plan", "order": 4, "style": "bullets" }
+      ],
+      "fields": [
+        {
+          "key": "motivo_consulta",
+          "label": "Motivo de consulta",
+          "description": "Síntoma o razón principal referida por el paciente",
+          "placeholder": "Ej. Cefalea occipital de 48 horas",
+          "section_key": "s",
+          "order": 1,
+          "type": "text",
+          "required": true,
+          "validation": { "max_length": 200 },
+          "ai_hints": ["motivo de consulta", "motivo", "consulta por", "acude por"]
+        },
+        {
+          "key": "enfermedad_actual",
+          "label": "Enfermedad actual",
+          "description": "Relato cronológico de síntomas, inicio, evolución y factores asociados",
+          "section_key": "s",
+          "order": 2,
+          "type": "multiline",
+          "required": true,
+          "ai_hints": ["enfermedad actual", "refiere", "inicia hace", "evolución"]
+        },
+        {
+          "key": "ta_sistolica",
+          "label": "TA Sistólica",
+          "description": "Presión arterial sistólica medida en milímetros de mercurio",
+          "section_key": "o",
+          "order": 3,
+          "type": "number",
+          "unit": "mmHg",
+          "required": false,
+          "validation": { "min": 40, "max": 300, "integer": true },
+          "ai_hints": ["TA", "PA", "presión arterial", "tensión arterial"]
+        },
+        {
+          "key": "ta_diastolica",
+          "label": "TA Diastólica",
+          "description": "Presión arterial diastólica medida en milímetros de mercurio",
+          "section_key": "o",
+          "order": 4,
+          "type": "number",
+          "unit": "mmHg",
+          "required": false,
+          "validation": { "min": 20, "max": 200, "integer": true },
+          "ai_hints": ["TA", "PA", "diastólica"]
+        },
+        {
+          "key": "temperatura",
+          "label": "Temperatura",
+          "description": "Temperatura corporal en grados Celsius",
+          "section_key": "o",
+          "order": 5,
+          "type": "number",
+          "unit": "°C",
+          "required": false,
+          "validation": { "min": 30.0, "max": 45.0 },
+          "ai_hints": ["temperatura", "T°", "temp"]
+        },
+        {
+          "key": "fiebre",
+          "label": "Presenta fiebre",
+          "description": "Presencia o ausencia de fiebre documentada o referida",
+          "section_key": "o",
+          "order": 6,
+          "type": "boolean",
+          "required": false,
+          "ai_hints": ["fiebre", "febril", "afebril"]
+        },
+        {
+          "key": "impresion_diagnostica",
+          "label": "Impresión diagnóstica",
+          "description": "Diagnóstico presuntivo o sindrómico basado en hallazgos clínicos",
+          "section_key": "a",
+          "order": 7,
+          "type": "multiline",
+          "required": true,
+          "ai_hints": ["impresión diagnóstica", "diagnóstico", "dx", "idx"]
+        },
+        {
+          "key": "conducta",
+          "label": "Conducta",
+          "description": "Destino o nivel de atención indicado tras la valoración",
+          "section_key": "p",
+          "order": 8,
+          "type": "select",
+          "required": true,
+          "options": [
+            { "value": "ambulatorio", "label": "Manejo ambulatorio", "synonyms": ["alta", "domicilio"] },
+            { "value": "observacion", "label": "Observación", "synonyms": ["urgencias", "vigilancia"] },
+            { "value": "hospitalizacion", "label": "Hospitalización", "synonyms": ["ingreso", "internamiento"] }
+          ],
+          "ai_hints": ["conducta", "plan", "destino"]
+        },
+        {
+          "key": "indicaciones",
+          "label": "Indicaciones y tratamiento",
+          "description": "Fármacos, dosis, estudios solicitados y signos de alarma",
+          "section_key": "p",
+          "order": 9,
+          "type": "multiline",
+          "required": false,
+          "ai_hints": ["indicaciones", "tratamiento", "plan", "prescripción"]
+        }
+      ]
+    }
+  ]
+}
