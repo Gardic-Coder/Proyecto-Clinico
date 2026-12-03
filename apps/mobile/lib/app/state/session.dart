@@ -5,18 +5,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../api/api_client.dart';
 import '../../api/models.dart';
+import '../../storage/secure_key_value_store.dart';
 
 /// Estado de sesión de la aplicación.
 ///
-/// Nota: el refresh token se guarda en SharedPreferences para que la app no
-/// pida credenciales en cada arranque. En producción debe moverse a
-/// flutter_secure_storage (Keystore) antes de manejar datos reales.
+/// Los tokens de sesión (`access_token`, `refresh_token`) se custodian en
+/// Android Keystore vía [SecureKeyValueStore] (`flutter_secure_storage`), con
+/// migración transparente one-shot desde `SharedPreferences` para instalaciones
+/// previas (ADR 0005 §2.2 y ADR 0009 §5).
 class Session extends ChangeNotifier {
   Session({
     ApiClient? client,
+    SecureKeyValueStore? secureStore,
     User? initialUser,
     bool restoring = true,
   })  : api = client ?? ApiClient(),
+        _secureStore = secureStore ?? FlutterSecureKeyValueStore(),
         _user = initialUser,
         _email = initialUser?.email,
         _restoring = initialUser != null ? false : restoring {
@@ -24,6 +28,7 @@ class Session extends ChangeNotifier {
   }
 
   final ApiClient api;
+  final SecureKeyValueStore _secureStore;
 
   static const _kAccess = 'mednexo.access_token';
   static const _kRefresh = 'mednexo.refresh_token';
@@ -50,9 +55,29 @@ class Session extends ChangeNotifier {
         api.setBaseUrl(savedUrl);
       }
 
-      final access = prefs.getString(_kAccess);
-      final refresh = prefs.getString(_kRefresh);
+      var access = await _secureStore.read(_kAccess);
+      var refresh = await _secureStore.read(_kRefresh);
       _email = prefs.getString(_kEmail);
+
+      // Migración one-shot desde SharedPreferences heredado hacia Keystore.
+      if (refresh == null) {
+        final legacyAccess = prefs.getString(_kAccess);
+        final legacyRefresh = prefs.getString(_kRefresh);
+        if (legacyRefresh != null) {
+          access = legacyAccess;
+          refresh = legacyRefresh;
+          if (legacyAccess != null) {
+            await _secureStore.write(_kAccess, legacyAccess);
+          }
+          await _secureStore.write(_kRefresh, legacyRefresh);
+          await prefs.remove(_kAccess);
+          await prefs.remove(_kRefresh);
+        }
+      } else if (prefs.containsKey(_kAccess) || prefs.containsKey(_kRefresh)) {
+        // Limpia cualquier residuo plano heredado si ya existen en Keystore.
+        await prefs.remove(_kAccess);
+        await prefs.remove(_kRefresh);
+      }
 
       if (refresh != null) {
         api.restore(accessToken: access, refreshToken: refresh);
@@ -122,9 +147,14 @@ class Session extends ChangeNotifier {
   }
 
   Future<void> _persistTokens(Tokens tokens) async {
+    await _secureStore.write(_kAccess, tokens.accessToken);
+    await _secureStore.write(_kRefresh, tokens.refreshToken);
+    // Garantiza que nunca queden copias planas en SharedPreferences.
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kAccess, tokens.accessToken);
-    await prefs.setString(_kRefresh, tokens.refreshToken);
+    if (prefs.containsKey(_kAccess) || prefs.containsKey(_kRefresh)) {
+      await prefs.remove(_kAccess);
+      await prefs.remove(_kRefresh);
+    }
   }
 
   Future<void> _persist(Tokens tokens, String email) async {
@@ -135,6 +165,8 @@ class Session extends ChangeNotifier {
   }
 
   Future<void> _clearStored() async {
+    await _secureStore.delete(_kAccess);
+    await _secureStore.delete(_kRefresh);
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_kAccess);
     await prefs.remove(_kRefresh);

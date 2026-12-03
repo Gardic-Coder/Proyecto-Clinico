@@ -12,12 +12,14 @@ import 'package:mednexo/app/router/app_router.dart';
 import 'package:mednexo/app/router/app_routes.dart';
 import 'package:mednexo/app/state/navigation_state.dart';
 import 'package:mednexo/app/state/session.dart';
+import 'package:mednexo/storage/secure_key_value_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Session _fakeSession({User? user, bool restoring = false}) {
   return Session(
     initialUser: user,
     restoring: restoring,
+    secureStore: InMemorySecureKeyValueStore(),
     client: ApiClient(
       httpClient: MockClient((req) async {
         if (req.url.path == '/v1/capabilities') {
