@@ -81,6 +81,11 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, http.StatusBadRequest, "invalid_email", "email inválido")
 		return
 	}
+	if !s.cfg.IsEmailAllowed(email) {
+		s.audit(r.Context(), "", "user.register_blocked", "user", r, map[string]any{"reason": "not_invited"})
+		httpx.Error(w, r, http.StatusForbidden, "not_invited", "tu correo no está habilitado para la demo cerrada")
+		return
+	}
 	if code, msg, ok := validateNewPassword(in.Password); !ok {
 		httpx.Error(w, r, http.StatusBadRequest, code, msg)
 		return

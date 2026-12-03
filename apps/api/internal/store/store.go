@@ -15,11 +15,12 @@ import (
 )
 
 var (
-	ErrNotFound     = errors.New("no encontrado")
-	ErrEmailTaken   = errors.New("email ya registrado")
-	ErrUserDisabled = errors.New("usuario deshabilitado")
-	ErrTokenInvalid = errors.New("refresh token inválido o expirado")
-	ErrTokenReuse   = errors.New("refresh token reutilizado")
+	ErrNotFound      = errors.New("no encontrado")
+	ErrEmailTaken    = errors.New("email ya registrado")
+	ErrAccountExists = errors.New("la cuenta ya existe con otro método de acceso")
+	ErrUserDisabled  = errors.New("usuario deshabilitado")
+	ErrTokenInvalid  = errors.New("refresh token inválido o expirado")
+	ErrTokenReuse    = errors.New("refresh token reutilizado")
 )
 
 type Store struct {
@@ -80,6 +81,80 @@ func (s *Store) UserByID(ctx context.Context, id string) (domain.User, error) {
 	}
 	u.HasPassword = u.PasswordHash != ""
 	return u, nil
+}
+
+// FindOrCreateOAuthUser busca una identidad (provider, subject) existente o da de
+// alta usuario + identidad OAuth en una única transacción sin auto-link sobre
+// cuentas ya registradas con contraseña (devuelve ErrAccountExists).
+func (s *Store) FindOrCreateOAuthUser(ctx context.Context, provider, subject, email string) (domain.User, bool, error) {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return domain.User{}, false, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	var u domain.User
+	err = tx.QueryRow(ctx,
+		`select u.id::text, u.email, coalesce(u.password_hash, ''), u.created_at, u.disabled_at
+		 from auth_identities ai
+		 join users u on u.id = ai.user_id
+		 where ai.provider = $1 and ai.subject = $2
+		 for update of u`,
+		provider, subject,
+	).Scan(&u.ID, &u.Email, &u.PasswordHash, &u.CreatedAt, &u.DisabledAt)
+	if err == nil {
+		u.HasPassword = u.PasswordHash != ""
+		if u.DisabledAt != nil {
+			return u, false, ErrUserDisabled
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return domain.User{}, false, err
+		}
+		return u, false, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return domain.User{}, false, err
+	}
+
+	// Sin auto-link: si el email ya existe en users, rechaza con ErrAccountExists.
+	var existingID string
+	err = tx.QueryRow(ctx,
+		`select id::text from users where email = lower($1) for update`,
+		email,
+	).Scan(&existingID)
+	if err == nil {
+		return domain.User{}, false, ErrAccountExists
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return domain.User{}, false, err
+	}
+
+	err = tx.QueryRow(ctx,
+		`insert into users(email, password_hash) values (lower($1), null)
+		 returning id::text, email, coalesce(password_hash, ''), created_at, disabled_at`,
+		email,
+	).Scan(&u.ID, &u.Email, &u.PasswordHash, &u.CreatedAt, &u.DisabledAt)
+	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return domain.User{}, false, ErrAccountExists
+		}
+		return domain.User{}, false, err
+	}
+
+	if _, err := tx.Exec(ctx,
+		`insert into auth_identities(user_id, provider, subject, email)
+		 values ($1::uuid, $2, $3, lower($4))`,
+		u.ID, provider, subject, email,
+	); err != nil {
+		return domain.User{}, false, err
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return domain.User{}, false, err
+	}
+	u.HasPassword = false
+	return u, true, nil
 }
 
 // ---------- refresh tokens ----------
