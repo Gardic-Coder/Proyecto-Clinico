@@ -8,10 +8,15 @@ class AppRoutes {
 
   static const String root = '/';
   static const String login = '/login';
+  static const String register = '/auth/register';
+  static const String passwordRecovery = '/auth/recovery';
   static const String shell = '/shell';
   static const String capture = '/capture';
   static const String imageReview = '/capture/image-review';
   static const String aiSettings = '/settings/ai';
+  static const String account = '/settings/account';
+  static const String changePassword = '/settings/account/change-password';
+  static const String deleteAccount = '/settings/account/delete';
 }
 
 /// Argumentos opcionales para la ruta [AppRoutes.capture].

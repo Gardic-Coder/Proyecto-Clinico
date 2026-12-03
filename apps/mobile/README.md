@@ -5,6 +5,9 @@ Aplicación móvil **local-first** de MedNexo para médicos y estudiantes de med
 ## Capacidades Actuales
 
 - **Conexión flexible al servidor:** URL editable desde la pantalla de inicio de sesión con botón **«Probar conexión»** (`/healthz`), sin necesidad de recompilar si cambia la IP LAN.
+- **Autenticación y gestión de cuenta (`lib/features/auth/` y `lib/features/account/`):**
+  - **Acceso, registro y recuperación:** `LoginScreen` (con punto de extensión `externalAuthSlot` preparado para OAuth Google en `#54`), `RegisterScreen` con confirmación y reglas en vivo, y `PasswordRecoveryScreen` alineada al contrato `packages/contracts/schemas/auth-password-recovery.v1.schema.json` (presentada como *próximamente* hasta activar `ENABLE_PASSWORD_RECOVERY=true` cuando aterrice `#97` en el backend).
+  - **Gestión de cuenta (`Ajustes → Cuenta`):** perfil (`has_password`, fecha de alta), cambio de contraseña (`POST /v1/auth/change-password`) con rotación y persistencia inmediata de tokens en Keystore, y eliminación permanente de cuenta (`DELETE /v1/me`) con verificación de identidad, confirmación explícita y borrado opcional (*crypto-shredding*) de los datos locales cifrados.
 - **Audio → Texto híbrido (Local ↔ Servidor):**
   - **Local (on-device):** Whisper cuantizado (`sherpa_onnx`, `arm64-v8a`) con descarga bajo demanda de `Whisper Base (~62 MB)` o `Whisper Small (~250 MB)` desde **Ajustes de IA** (icono superior derecho).
   - **Decodificador nativo Android:** convierte cualquier archivo (`.mp3`, `.m4a`, `.ogg`, `.opus`, `.aac`, `.flac`, `.wav`) a WAV 16 kHz mono usando `MediaExtractor` + `MediaCodec` sin dependencias pesadas.

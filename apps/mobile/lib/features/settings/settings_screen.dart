@@ -52,6 +52,9 @@ class SettingsScreen extends StatelessWidget {
                     leading: const Icon(Icons.person_outline),
                     title: const Text('Cuenta'),
                     subtitle: Text(session.email ?? 'Sin correo registrado'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(AppRoutes.account),
                   ),
                   const Divider(),
                   const ListTile(

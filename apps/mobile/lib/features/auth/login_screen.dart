@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../../api/api_client.dart';
+import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../design_system/design_system.dart';
+import 'auth_validators.dart';
+import 'password_recovery_screen.dart';
+import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({
+    super.key,
+    this.externalAuthSlot,
+  });
+
+  /// Punto de extensión para proveedores externos (ej. botón "Continuar con
+  /// Google" en #54) sin duplicar la pantalla de acceso.
+  final Widget? externalAuthSlot;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -16,7 +27,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
 
-  bool _registering = false;
   bool _busy = false;
   bool _obscure = true;
   String? _error;
@@ -37,17 +47,41 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final session = SessionScope.of(context);
     try {
-      if (_registering) {
-        await session.register(_email.text, _password.text);
-      } else {
-        await session.login(_email.text, _password.text);
-      }
+      await session.login(_email.text, _password.text);
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = AuthValidators.friendlyError(e));
     } catch (e) {
       if (mounted) setState(() => _error = 'Error inesperado: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _openRegister() {
+    final navigator = Navigator.of(context);
+    try {
+      navigator.pushNamed(AppRoutes.register);
+    } catch (_) {
+      navigator.push(
+        MaterialPageRoute<void>(builder: (_) => const RegisterScreen()),
+      );
+    }
+  }
+
+  void _openPasswordRecovery() {
+    final navigator = Navigator.of(context);
+    final email = _email.text.trim();
+    try {
+      navigator.pushNamed(
+        AppRoutes.passwordRecovery,
+        arguments: email.isEmpty ? null : email,
+      );
+    } catch (_) {
+      navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => PasswordRecoveryScreen(initialEmail: email),
+        ),
+      );
     }
   }
 
@@ -203,7 +237,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: AppSpacing.xxs),
                   Text(
-                    _registering ? 'Crear una cuenta' : 'Asistente clínico',
+                    'Asistente clínico',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
@@ -226,13 +260,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               labelText: 'Correo',
                               prefixIcon: Icon(Icons.alternate_email),
                             ),
-                            validator: (value) {
-                              final v = value?.trim() ?? '';
-                              if (!v.contains('@') || !v.contains('.')) {
-                                return 'Correo inválido';
-                              }
-                              return null;
-                            },
+                            validator: AuthValidators.validateEmail,
                           ),
                           const SizedBox(height: AppSpacing.md),
                           TextFormField(
@@ -255,21 +283,23 @@ class _LoginScreenState extends State<LoginScreen> {
                                     setState(() => _obscure = !_obscure),
                               ),
                             ),
-                            validator: (value) {
-                              if ((value ?? '').length < 10) {
-                                return 'Mínimo 10 caracteres';
-                              }
-                              return null;
-                            },
+                            validator: AuthValidators.validatePassword,
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: _busy ? null : _openPasswordRecovery,
+                              child: const Text('¿Olvidaste tu contraseña?'),
+                            ),
                           ),
                           if (_error != null) ...[
-                            const SizedBox(height: AppSpacing.md),
+                            const SizedBox(height: AppSpacing.xs),
                             AppInlineBanner(
                               message: _error!,
                               tone: AppBannerTone.error,
                             ),
                           ],
-                          const SizedBox(height: AppSpacing.lg),
+                          const SizedBox(height: AppSpacing.sm),
                           FilledButton(
                             onPressed: _busy ? null : _submit,
                             style: FilledButton.styleFrom(
@@ -283,21 +313,32 @@ class _LoginScreenState extends State<LoginScreen> {
                                       strokeWidth: 2,
                                     ),
                                   )
-                                : Text(_registering ? 'Crear cuenta' : 'Entrar'),
+                                : const Text('Entrar'),
                           ),
+                          if (widget.externalAuthSlot != null) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            Row(
+                              children: [
+                                const Expanded(child: Divider()),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.sm,
+                                  ),
+                                  child: Text(
+                                    'o',
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ),
+                                const Expanded(child: Divider()),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            widget.externalAuthSlot!,
+                          ],
                           const SizedBox(height: AppSpacing.xs),
                           TextButton(
-                            onPressed: _busy
-                                ? null
-                                : () => setState(() {
-                                      _registering = !_registering;
-                                      _error = null;
-                                    }),
-                            child: Text(
-                              _registering
-                                  ? 'Ya tengo cuenta'
-                                  : 'Crear una cuenta nueva',
-                            ),
+                            onPressed: _busy ? null : _openRegister,
+                            child: const Text('Crear una cuenta nueva'),
                           ),
                         ],
                       ),

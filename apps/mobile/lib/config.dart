@@ -21,6 +21,15 @@ class AppConfig {
     defaultValue: false,
   );
 
+  /// Habilita el envío real contra `POST /v1/auth/password-reset/*` una vez
+  /// desplegada la Issue #97 en el backend. Mientras sea `false`, la pantalla
+  /// de recuperación muestra la vista previa del flujo e indica que estará
+  /// disponible próximamente.
+  static const bool enablePasswordRecovery = bool.fromEnvironment(
+    'ENABLE_PASSWORD_RECOVERY',
+    defaultValue: false,
+  );
+
   /// Cada cuánto se consulta el estado de un trabajo en curso.
   static const Duration pollInterval = Duration(milliseconds: 900);
 
