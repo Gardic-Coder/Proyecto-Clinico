@@ -32,8 +32,8 @@ El proyecto se encuentra en **Fase 2 (pruebas funcionales en dispositivo Android
 ### Lo que aún está en ajuste / limitaciones conocidas
 - **Calibración de DeID en escenarios reales:** aunque la suite sintética y adversarial (`deid_hard`) mantiene **0 fugas**, el texto real proveniente de fotos OCR ruidosas o habla muy coloquial aún puede producir falsos positivos/negativos puntuales que se siguen refinando iterativamente.
 - **Velocidad de Whisper Small on-device:** es usable y preciso en teléfonos de 8 GB de RAM, pero más lento que en servidor; se evalúan optimizaciones futuras para equipos de 4 GB de RAM.
-- **Persistencia local-first de notas/historias:** actualmente las transcripciones se muestran en pantalla; la base de datos local cifrada en el dispositivo para guardar historias/evoluciones está planificada para la siguiente fase.
-- **Endurecimiento de producción:** migrar el refresh token a `flutter_secure_storage`, habilitar TLS/HTTPS, firma release fija vía Secrets y auditoría de retención.
+- **Persistencia local-first cifrada (base en `#15`):** la base de datos clínica local (`Drift` + `SQLite3MultipleCiphers` en SQLCipher v4, DEK de 256 bits y tokens de sesión en Android Keystore, exclusión de backups del SO y migraciones versionadas) ya está implementada en `apps/mobile/lib/storage/`; el CRUD visual de notas, listado y detalle se construyen en `#16`.
+- **Endurecimiento de producción:** habilitar TLS/HTTPS, firma release fija vía Secrets y auditoría de retención.
 
 ---
 
