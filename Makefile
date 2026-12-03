@@ -3,7 +3,7 @@ COMPOSE := docker compose --project-directory . -f infra/compose/compose.yaml
 GO ?= $(shell command -v go1.27.4 2>/dev/null || ([ -x "$(HOME)/sdk/go1.27.4/bin/go" ] && echo "$(HOME)/sdk/go1.27.4/bin/go") || echo go)
 
 .PHONY: help dev seed check up up-core up-ai up-ocr up-asr down ps logs build models test test-go test-ai test-flutter e2e \
-        bench-deid bench-deid-hard bench-ocr bench-audio bench-dataset fmt lint clean apk-arm64
+        bench-deid bench-deid-hard bench-ocr bench-audio bench-dataset fmt lint clean apk-arm64 deploy-bundle
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -89,6 +89,10 @@ lint:
 clean:
 	$(COMPOSE) --profile all down -v
 
-apk-arm64: ## Compila APK release solo para android-arm64 (uso reducido de RAM)
+apk-arm64: ## Compila APK release solo para android-arm64 (API_URL o API_BASE_URL opcional; default: beta cerrada)
 	JAVA_HOME=/home/gardic/Android/jdk-17 ANDROID_HOME=/home/gardic/Android/Sdk \
-	  bash -c 'cd apps/mobile && /home/gardic/development/flutter/bin/flutter build apk --release --target-platform android-arm64 --split-per-abi --dart-define=API_BASE_URL=$${API_URL:-http://192.168.0.227:8080}'
+	  bash -c 'cd apps/mobile && /home/gardic/development/flutter/bin/flutter build apk --release --target-platform android-arm64 --split-per-abi --dart-define=API_BASE_URL=$${API_URL:-$${API_BASE_URL:-https://mednexo-api.gardic-coder.dev}}'
+
+deploy-bundle: ## Empaqueta infra/deploy/ en mednexo-vps-deploy.tar.gz listo para copiar por SCP a la VPS
+	tar -czf mednexo-vps-deploy.tar.gz -C infra deploy
+	@ls -lh mednexo-vps-deploy.tar.gz

@@ -158,6 +158,7 @@ Más detalles de la app móvil en [`apps/mobile/README.md`](apps/mobile/README.m
 |---|---|---|---|
 | `GET` | `/healthz` | No | Liveness de la API |
 | `GET` | `/readyz` | No | Estado de Postgres, MinIO y módulos de IA (`ok` / `disabled` / `down`) |
+| `GET` | `/privacy` | No | Política de Privacidad mínima HTML (local-first, cero PII clínica en servidor) |
 | `POST` | `/v1/auth/register` | No | Registro email + password (mín. 10 caracteres) |
 | `POST` | `/v1/auth/login` | No | Emite access token (15 min) + refresh token (30 d) |
 | `POST` | `/v1/auth/refresh` | No | Rotación transaccional de refresh token |
@@ -203,4 +204,5 @@ Los resultados se almacenan en `bench/results/` y el informe de referencia en `d
 - [`docs/adr/0010-ocr-on-device-y-mapeo-heuristico.md`](docs/adr/0010-ocr-on-device-y-mapeo-heuristico.md) — Spike OCR on-device (`ML Kit Text Recognition` Latin offline) y mapeo heurístico a campos
 - [`docs/adr/0011-motor-calculadoras-declarativo.md`](docs/adr/0011-motor-calculadoras-declarativo.md) — Motor declarativo de calculadoras basado en JSON `v1` (expresiones, unidades, redondeo y registro)
 - [`docs/telemetry-policy.md`](docs/telemetry-policy.md) — Política de telemetría PII-free (`v1`): qué se recolecta, qué está prohibido y garantías técnicas
+- [`docs/deploy-vps.md`](docs/deploy-vps.md) — Despliegue en VPS sin clonar el repo (GHCR multi-arch, Cloudflare Tunnel, backups y restore)
 - [`docs/bench-fase1.md`](docs/bench-fase1.md) — Resultados de benchmarks Fase 1

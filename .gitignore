@@ -33,3 +33,8 @@ apps/mobile/build/
 apps/mobile/.flutter-plugins*
 apps/mobile/android/local.properties
 apps/mobile/ios/Pods/
+
+# Paquetes comprimidos de despliegue VPS (se generan bajo demanda con `make deploy-bundle`)
+mednexo-vps-deploy.tar.gz
+infra/deploy/*.tar.gz
+infra/deploy/backups/

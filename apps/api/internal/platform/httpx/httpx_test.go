@@ -115,3 +115,34 @@ func TestLogHashesIPAndRotatesDaily(t *testing.T) {
 		t.Fatalf("ip_hash debe rotar diariamente: day1=%q day2=%q", day1, day2)
 	}
 }
+
+func TestClientIPPrefersCFConnectingIP(t *testing.T) {
+	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
+	req.RemoteAddr = "172.18.0.5:43210"
+	req.Header.Set("X-Forwarded-For", "198.51.100.10, 172.18.0.5")
+	req.Header.Set("X-Real-IP", "198.51.100.20")
+	req.Header.Set("CF-Connecting-IP", "203.0.113.99")
+
+	if got := ClientIP(req); got != "203.0.113.99" {
+		t.Fatalf("esperado CF-Connecting-IP 203.0.113.99, got %q", got)
+	}
+}
+
+func TestSecurityHeadersMiddleware(t *testing.T) {
+	h := SecurityHeaders(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/privacy", nil)
+	h.ServeHTTP(rec, req)
+
+	if got := rec.Header().Get("X-Content-Type-Options"); got != "nosniff" {
+		t.Errorf("X-Content-Type-Options = %q", got)
+	}
+	if got := rec.Header().Get("X-Frame-Options"); got != "DENY" {
+		t.Errorf("X-Frame-Options = %q", got)
+	}
+	if got := rec.Header().Get("Referrer-Policy"); got != "no-referrer" {
+		t.Errorf("Referrer-Policy = %q", got)
+	}
+}
