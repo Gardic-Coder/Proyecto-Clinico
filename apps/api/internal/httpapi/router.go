@@ -29,6 +29,8 @@ type AuthStore interface {
 	RotateRefresh(ctx context.Context, oldHash, newHash string, expires time.Time) (string, error)
 	RevokeRefresh(ctx context.Context, hash string) error
 	RevokeAllForUser(ctx context.Context, userID string) error
+	UpdatePasswordAndRevokeRefresh(ctx context.Context, userID, newPasswordHash, newRefreshHash string, newRefreshExpires time.Time) error
+	DeleteUser(ctx context.Context, userID, ipHash, authType string, collectJobObjects bool) ([]string, error)
 	Audit(ctx context.Context, actorID, action, resource, ipHash string, detail map[string]any)
 }
 
@@ -94,9 +96,11 @@ func (s *Server) Router() http.Handler {
 		r.Group(func(r chi.Router) {
 			r.Use(s.authenticate)
 			r.Get("/me", s.me)
+			r.Delete("/me", s.deleteAccount)
+			r.Post("/auth/change-password", s.changePassword)
 			r.Get("/capabilities", s.capabilities)
 			// En MVP (SERVER_AI_ENABLED=false) las rutas clínicas permanecen apagadas.
-			// Siguientes rutas MVP: #71 (cambio de contraseña y borrado de cuenta) y #12 (métricas y errores sin PII).
+			// Siguientes rutas MVP: #12 (métricas y errores sin PII) y #53 (OAuth Google).
 			if s.serverAIActive() {
 				r.Post("/deid/scan", s.deidScan)
 				r.Post("/jobs", s.createJob)

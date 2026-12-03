@@ -162,6 +162,108 @@ func (s *Store) RevokeAllForUser(ctx context.Context, userID string) error {
 	return err
 }
 
+// UpdatePasswordAndRevokeRefresh actualiza el hash de contraseña, revoca todos los
+// refresh tokens previos del usuario e inserta un nuevo refresh token en una transacción.
+func (s *Store) UpdatePasswordAndRevokeRefresh(ctx context.Context, userID, newPasswordHash, newRefreshHash string, newRefreshExpires time.Time) error {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	var disabledAt *time.Time
+	err = tx.QueryRow(ctx,
+		`select disabled_at from users where id = $1::uuid for update`, userID,
+	).Scan(&disabledAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrNotFound
+	}
+	if err != nil {
+		return err
+	}
+	if disabledAt != nil {
+		return ErrUserDisabled
+	}
+
+	if _, err := tx.Exec(ctx,
+		`update users set password_hash = $2 where id = $1::uuid`, userID, newPasswordHash); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx,
+		`update refresh_tokens set revoked_at = now() where user_id = $1::uuid and revoked_at is null`, userID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx,
+		`insert into refresh_tokens(user_id, token_hash, expires_at) values ($1::uuid, $2, $3)`,
+		userID, newRefreshHash, newRefreshExpires); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
+// DeleteUser elimina definitivamente una cuenta y sus registros asociados en cascada
+// (refresh_tokens, futuras auth_identities y jobs si existen), anonimiza el actor_id
+// previo en audit_log y registra un evento mínimo sin PII de borrado.
+func (s *Store) DeleteUser(ctx context.Context, userID, ipHash, authType string, collectJobObjects bool) ([]string, error) {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	var exists int
+	err = tx.QueryRow(ctx, `select 1 from users where id = $1::uuid for update`, userID).Scan(&exists)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	var keys []string
+	if collectJobObjects {
+		rows, err := tx.Query(ctx, `select object_key from jobs where user_id = $1::uuid`, userID)
+		if err != nil {
+			return nil, err
+		}
+		for rows.Next() {
+			var k string
+			if err := rows.Scan(&k); err != nil {
+				rows.Close()
+				return nil, err
+			}
+			if k != "" {
+				keys = append(keys, k)
+			}
+		}
+		rows.Close()
+		if err := rows.Err(); err != nil {
+			return nil, err
+		}
+	}
+
+	if _, err := tx.Exec(ctx,
+		`update audit_log set actor_id = null where actor_id = $1::uuid`, userID); err != nil {
+		return nil, err
+	}
+	if _, err := tx.Exec(ctx, `delete from users where id = $1::uuid`, userID); err != nil {
+		return nil, err
+	}
+
+	detail, _ := json.Marshal(map[string]any{"auth_type": authType})
+	if _, err := tx.Exec(ctx,
+		`insert into audit_log(actor_id, action, resource, ip_hash, detail)
+		 values (null, 'user.account_deleted', 'user', nullif($1,''), $2::jsonb)`,
+		ipHash, string(detail)); err != nil {
+		return nil, err
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return nil, err
+	}
+	return keys, nil
+}
+
 // ---------- jobs ----------
 
 const jobColumns = `id::text, user_id::text, kind, status, ext, content_type,
