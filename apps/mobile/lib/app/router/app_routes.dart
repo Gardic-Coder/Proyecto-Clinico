@@ -14,6 +14,8 @@ class AppRoutes {
   static const String capture = '/capture';
   static const String imageReview = '/capture/image-review';
   static const String aiSettings = '/settings/ai';
+  static const String privacySettings = '/settings/privacy';
+  static const String storageSettings = '/settings/storage';
   static const String account = '/settings/account';
   static const String changePassword = '/settings/account/change-password';
   static const String deleteAccount = '/settings/account/delete';

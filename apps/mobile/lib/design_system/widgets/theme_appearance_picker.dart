@@ -38,7 +38,7 @@ class ThemeAppearancePicker extends StatelessWidget {
           'Tema',
           style: theme.textTheme.labelMedium,
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.xxs),
         SegmentedButton<ThemeMode>(
           showSelectedIcon: false,
           segments: const [
@@ -65,12 +65,12 @@ class ThemeAppearancePicker extends StatelessWidget {
             }
           },
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         Text(
           'Color',
           style: theme.textTheme.labelMedium,
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.xxs),
         Wrap(
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.xs,
