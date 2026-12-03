@@ -61,16 +61,23 @@ Note (instancia clínica ligada a una TemplateVersion exacta)
 #### `FieldDefinition` (Contrato `v1`)
 | Atributo | Tipo | Descripción |
 |---|---|---|
-| `key` | `string` | Identificador estable del campo dentro de la plantilla (snake_case o ID corto). **No cambia** aunque se edite `label`. |
+| `key` | `string` | Identificador estable del campo dentro de la plantilla (`snake_case`). **No cambia** aunque se edite `label`. |
 | `label` | `string` | Etiqueta legible mostrada en UI y PDF. |
+| `description` | `string?` | Descripción semántica breve opcional (usada por el extractor ML schema-aware `#60` para generalizar a plantillas de usuario). |
+| `placeholder` | `string?` | Texto guía opcional en el formulario (`#20`). |
 | `section_key` | `string?` | Referencia opcional a `SectionDefinition.key`. |
 | `order` | `int` | Posición dentro de la plantilla o sección. |
-| `type` | `enum` | **`text`**, **`multiline`**, **`number`**, **`date`**, **`select`**, **`boolean`**, **`multiselect`**. |
-| `required` | `bool` | Indica si el editor exige valor para finalizar la nota. |
+| `type` | `enum` | **`text`**, **`multiline`**, **`number`**, **`date`**, **`datetime`**, **`select`**, **`boolean`**, **`multiselect`**. |
+| `subtype` | `enum?` | Refinamiento opcional para `text` (ej. `identifier` para cédula/nº de historia, proyectado 1:1 a `mednexo-ml`). |
+| `required` | `bool` | Indica si el editor exige valor para finalizar la nota (`finalized`). |
 | `unit` | `string?` | Unidad opcional para `number` (ej. `mmHg`, `lpm`, `kg`, `°C`). |
-| `options` | `Option[]?` | Requerido para `select` y `multiselect`: `[{ "value": "...", "label": "..." }]`. |
-| `validation` | `object?` | Reglas opcionales (`min`, `max`, `max_length`). |
+| `pii` | `bool?` | Marca opcional de campo con datos identificables (por defecto `false`; usada por DeID y `#67`/`#60`). |
+| `options` | `Option[]?` | Requerido para `select` y `multiselect`: `[{ "value": "...", "label": "...", "synonyms"?: [...] }]`. |
+| `validation` | `object?` | Reglas opcionales (`min`, `max`, `max_length`, `integer`, `pattern`). |
 | `ai_hints` | `string[]?` | Pistas semánticas opcionales reservadas para el mapeo heurístico on-device (`#29`). |
+| `default_value` | `any?` | Valor inicial opcional compatible con `type`. |
+
+> **Actualización (`#17`):** Los JSON Schemas Draft 2020-12 canónicos del Contrato `v1` viven en [`packages/contracts/schemas/template.v1.schema.json`](../../packages/contracts/schemas/template.v1.schema.json), [`note.v1.schema.json`](../../packages/contracts/schemas/note.v1.schema.json) y [`ml-extraction.v1.schema.json`](../../packages/contracts/schemas/ml-extraction.v1.schema.json), manteniendo 100 % de retrocompatibilidad con `dev-seed.json` y alineación 1:1 con `mednexo-ml` (`#60`/`#67`).
 
 #### `Note` y `NoteFieldValue`
 | Atributo | Tipo | Descripción |

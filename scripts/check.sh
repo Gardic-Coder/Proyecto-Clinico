@@ -59,11 +59,11 @@ done
 ok "sintaxis bash válida en scripts/*.sh"
 
 if command -v python3 >/dev/null 2>&1; then
-  for fixture in "$ROOT"/packages/contracts/fixtures/*.json; do
+  for fixture in "$ROOT"/packages/contracts/fixtures/*.json "$ROOT"/packages/contracts/schemas/*.json; do
     [[ -e "$fixture" ]] || continue
     python3 -m json.tool "$fixture" >/dev/null
   done
-  ok "JSON válido en packages/contracts/fixtures/*.json"
+  ok "JSON válido en packages/contracts/{fixtures,schemas}/*.json"
 else
   skip "validación JSON (python3 no encontrado)"
 fi
