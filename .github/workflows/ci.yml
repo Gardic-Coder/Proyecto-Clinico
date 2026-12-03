@@ -142,9 +142,9 @@ jobs:
           for s in scripts/*.sh; do
             bash -n "$s"
           done
-      - name: Validar fixtures JSON
+      - name: Validar fixtures y schemas JSON
         run: |
-          for f in packages/contracts/fixtures/*.json; do
+          for f in packages/contracts/fixtures/*.json packages/contracts/schemas/*.json; do
             [ -e "$f" ] || continue
             python3 -m json.tool "$f" >/dev/null
           done
