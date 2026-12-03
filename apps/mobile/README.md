@@ -18,6 +18,11 @@ Aplicación móvil **local-first** de MedNexo para médicos y estudiantes de med
   - **Esquema `v1` y migraciones *forward-only*:** `templates`, `template_versions`, `notes`, `note_field_values`, `notes_fts` y `user_calculators`. Para evolucionar el esquema, incrementar `kCurrentDbSchemaVersion` y registrar el paso `vN` en `DatabaseMigrationPlan.production` (`lib/storage/migrations/database_migrations.dart`), añadiendo test de migración en `test/storage/encrypted_database_and_migrations_test.dart`.
   - **Exclusión de backups Android:** `android:allowBackup="false"` más `res/xml/data_extraction_rules.xml` (API 31+, cloud + D2D) y `res/xml/backup_rules.xml` (API ≤ 30).
   - **Recuperación segura ante fallo de Keystore:** ante cualquier error de descifrado, la app conserva intacto el archivo `.db` y muestra `StorageRecoveryScreen` exigiendo confirmación explícita antes de reiniciar.
+- **Sistema de diseño y temas personalizables (`lib/design_system/`):**
+  - Import único vía `package:mednexo/design_system/design_system.dart`.
+  - **Tokens:** espaciado (`AppSpacing`), radios (`AppRadius`), tipografía clínica con soporte de cifras tabulares (`AppTypography`) y colores neutros + extensión semántica (`MedNexoSemanticColors`: `success`, `warning`, `info`).
+  - **Apariencia personalizable (`ThemeController` + `ThemeScope`):** 5 paletas seleccionables (mostradas únicamente por su muestra de color en **Ajustes → Apariencia**) combinables con modo **Sistema**, **Claro** y **Oscuro** (calibrado para guardias nocturnas) con persistencia en `SharedPreferences`.
+  - **Componentes base reutilizables:** `AppEmptyState`, `AppLoadingState` (indicador y modo `skeleton` con `AppSkeletonBox`/`AppSkeletonList`), `AppErrorState`, `AppInlineBanner` y `AppSectionCard`/`AppSectionHeader`.
 - **Privacidad y validación DeID:**
   - Muestra el texto íntegro en local por defecto, con interruptor **«Vista anonimizada (validar DeID)»** para verificar qué identificadores detecta el motor local (`local_deid.dart`) y botón opcional para validar también contra `spaCy` del servidor sin guardar el texto.
 

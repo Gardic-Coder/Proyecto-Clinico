@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/router/app_routes.dart';
 import '../../config.dart';
+import '../../design_system/design_system.dart';
 import '../capture/capture_mode.dart';
 
 /// Vista base de Notas clínicas (base estructural para #16 y #20).
@@ -21,20 +22,23 @@ class NotesScreen extends StatelessWidget {
       context: context,
       builder: (sheetContext) {
         return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.document_scanner_outlined),
-                title: const Text('Llenar plantilla desde foto'),
-                onTap: () => Navigator.of(sheetContext).pop(CaptureMode.image),
-              ),
-              ListTile(
-                leading: const Icon(Icons.mic_outlined),
-                title: const Text('Llenar plantilla desde audio'),
-                onTap: () => Navigator.of(sheetContext).pop(CaptureMode.audio),
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.document_scanner_outlined),
+                  title: const Text('Llenar plantilla desde foto'),
+                  onTap: () => Navigator.of(sheetContext).pop(CaptureMode.image),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.mic_outlined),
+                  title: const Text('Llenar plantilla desde audio'),
+                  onTap: () => Navigator.of(sheetContext).pop(CaptureMode.audio),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -49,35 +53,15 @@ class NotesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.description_outlined, size: 48),
-            const SizedBox(height: 12),
-            Text(
-              'Notas clínicas locales',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Tus notas viven cifradas en este dispositivo.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            if (enableAiCapture) ...[
-              const SizedBox(height: 20),
-              FilledButton.tonalIcon(
-                onPressed: () => _showAiOptions(context),
-                icon: const Icon(Icons.auto_awesome_outlined),
-                label: const Text('Funciones de IA'),
-              ),
-            ],
-          ],
-        ),
-      ),
+    return AppEmptyState(
+      icon: Icons.description_outlined,
+      badgeText: 'Cifrado en este dispositivo',
+      title: 'Notas clínicas locales',
+      description: 'Tus notas viven cifradas en este dispositivo y están '
+          'disponibles incluso sin conexión.',
+      actionLabel: enableAiCapture ? 'Funciones de IA' : null,
+      actionIcon: enableAiCapture ? Icons.auto_awesome_outlined : null,
+      onAction: enableAiCapture ? () => _showAiOptions(context) : null,
     );
   }
 }

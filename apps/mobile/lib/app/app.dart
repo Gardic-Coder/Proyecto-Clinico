@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../ai/ai_settings.dart';
 import '../config.dart';
+import '../design_system/theme/theme_controller.dart';
 import '../storage/local_storage_controller.dart';
 import 'router/app_router.dart';
 import 'router/app_routes.dart';
@@ -15,6 +16,7 @@ class MedNexoApp extends StatefulWidget {
     this.session,
     this.aiSettings,
     this.navigation,
+    this.themeController,
     this.storage,
     this.autoInitializeStorage = true,
     this.enableAiCapture = AppConfig.enableAiCapture,
@@ -23,6 +25,7 @@ class MedNexoApp extends StatefulWidget {
   final Session? session;
   final AiSettings? aiSettings;
   final NavigationState? navigation;
+  final ThemeController? themeController;
   final LocalStorageController? storage;
   final bool autoInitializeStorage;
   final bool enableAiCapture;
@@ -35,12 +38,14 @@ class _MedNexoAppState extends State<MedNexoApp> {
   late final Session _session;
   late final AiSettings _aiSettings;
   late final NavigationState _navigation;
+  late final ThemeController _themeController;
   late final LocalStorageController? _storage;
   late final AppRouter _router;
 
   late final bool _ownsSession;
   late final bool _ownsAiSettings;
   late final bool _ownsNavigation;
+  late final bool _ownsThemeController;
   late final bool _ownsStorage;
 
   @override
@@ -49,11 +54,13 @@ class _MedNexoAppState extends State<MedNexoApp> {
     _ownsSession = widget.session == null;
     _ownsAiSettings = widget.aiSettings == null;
     _ownsNavigation = widget.navigation == null;
+    _ownsThemeController = widget.themeController == null;
     _ownsStorage = widget.storage == null && widget.autoInitializeStorage;
 
     _session = widget.session ?? (Session()..restore());
     _aiSettings = widget.aiSettings ?? (AiSettings()..load());
     _navigation = widget.navigation ?? NavigationState();
+    _themeController = widget.themeController ?? (ThemeController()..load());
     _storage = widget.storage ??
         (widget.autoInitializeStorage
             ? (LocalStorageController()..initialize())
@@ -66,6 +73,7 @@ class _MedNexoAppState extends State<MedNexoApp> {
     if (_ownsSession) _session.dispose();
     if (_ownsAiSettings) _aiSettings.dispose();
     if (_ownsNavigation) _navigation.dispose();
+    if (_ownsThemeController) _themeController.dispose();
     if (_ownsStorage) _storage?.dispose();
     super.dispose();
   }
@@ -76,23 +84,21 @@ class _MedNexoAppState extends State<MedNexoApp> {
       session: _session,
       aiSettings: _aiSettings,
       navigation: _navigation,
+      theme: _themeController,
       storage: _storage,
-      child: MaterialApp(
-        title: 'MedNexo',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF0E7C86),
-            brightness: Brightness.light,
-          ),
-          useMaterial3: true,
-          inputDecorationTheme: const InputDecorationTheme(
-            border: OutlineInputBorder(),
-            isDense: true,
-          ),
-        ),
-        initialRoute: AppRoutes.root,
-        onGenerateRoute: _router.onGenerateRoute,
+      child: ListenableBuilder(
+        listenable: _themeController,
+        builder: (context, _) {
+          return MaterialApp(
+            title: 'MedNexo',
+            debugShowCheckedModeBanner: false,
+            theme: _themeController.lightTheme,
+            darkTheme: _themeController.darkTheme,
+            themeMode: _themeController.themeMode,
+            initialRoute: AppRoutes.root,
+            onGenerateRoute: _router.onGenerateRoute,
+          );
+        },
       ),
     );
   }

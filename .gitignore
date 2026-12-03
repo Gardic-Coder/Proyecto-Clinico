@@ -30,9 +30,14 @@ bench/results/*.json
 # Flutter
 apps/mobile/.dart_tool/
 apps/mobile/build/
+apps/mobile/android/build/
 apps/mobile/.flutter-plugins*
 apps/mobile/android/local.properties
 apps/mobile/ios/Pods/
+
+# Skills locales de agentes (no se versionan en el repositorio)
+.agents/
+skills-lock.json
 
 # Paquetes comprimidos de despliegue VPS (se generan bajo demanda con `make deploy-bundle`)
 mednexo-vps-deploy.tar.gz
