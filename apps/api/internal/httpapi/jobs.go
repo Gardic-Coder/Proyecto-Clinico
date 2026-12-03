@@ -139,7 +139,7 @@ func (s *Server) createJob(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	s.store.Audit(r.Context(), uid, "job.create", string(kind), httpx.ClientIP(r))
+	s.audit(r.Context(), uid, "job.create", string(kind), r, nil)
 	httpx.JSON(w, http.StatusAccepted, job)
 }
 
