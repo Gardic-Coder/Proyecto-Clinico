@@ -26,12 +26,15 @@ class SettingsScreen extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
         child: ListView(
-          padding: AppSpacing.screenPadding,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
           children: [
             if (themeController != null) ...[
               const AppSectionHeader(title: 'Apariencia'),
               AppSectionCard(
-                padding: const EdgeInsets.all(AppSpacing.md),
+                padding: AppSpacing.cardCompactPadding,
                 child: ThemeAppearancePicker(
                   themeMode: themeController.themeMode,
                   palette: themeController.palette,
@@ -39,7 +42,7 @@ class SettingsScreen extends StatelessWidget {
                   onPaletteChanged: themeController.setPalette,
                 ),
               ),
-              const SizedBox(height: AppSpacing.sectionGap),
+              const SizedBox(height: AppSpacing.sm),
             ],
             const AppSectionHeader(title: 'Cuenta y privacidad'),
             AppSectionCard(
@@ -49,6 +52,7 @@ class SettingsScreen extends StatelessWidget {
                 children: [
                   ListTile(
                     dense: true,
+                    visualDensity: VisualDensity.compact,
                     leading: const Icon(Icons.person_outline),
                     title: const Text('Cuenta'),
                     subtitle: Text(session.email ?? 'Sin correo registrado'),
@@ -57,18 +61,30 @@ class SettingsScreen extends StatelessWidget {
                         Navigator.of(context).pushNamed(AppRoutes.account),
                   ),
                   const Divider(),
-                  const ListTile(
+                  ListTile(
                     dense: true,
-                    leading: Icon(Icons.lock_outline),
-                    title: Text('Privacidad local-first'),
-                    subtitle: Text(
-                      'Los datos clínicos se guardan solo en este dispositivo.',
-                    ),
+                    visualDensity: VisualDensity.compact,
+                    leading: const Icon(Icons.lock_outline),
+                    title: const Text('Privacidad y datos'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context)
+                        .pushNamed(AppRoutes.privacySettings),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    dense: true,
+                    visualDensity: VisualDensity.compact,
+                    leading: const Icon(Icons.storage_outlined),
+                    title: const Text('Almacenamiento local'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context)
+                        .pushNamed(AppRoutes.storageSettings),
                   ),
                   if (enableAiCapture) ...[
                     const Divider(),
                     ListTile(
                       dense: true,
+                      visualDensity: VisualDensity.compact,
                       leading: const Icon(Icons.tune),
                       title: const Text('Configuración de IA'),
                       trailing: const Icon(Icons.chevron_right),
@@ -79,6 +95,7 @@ class SettingsScreen extends StatelessWidget {
                   const Divider(),
                   ListTile(
                     dense: true,
+                    visualDensity: VisualDensity.compact,
                     leading: Icon(Icons.logout, color: scheme.error),
                     title: Text(
                       'Cerrar sesión',

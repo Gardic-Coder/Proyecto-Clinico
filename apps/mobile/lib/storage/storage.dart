@@ -8,4 +8,5 @@ export 'repositories/drift_template_store.dart';
 export 'schema/schema_v1.dart';
 export 'secure_key_value_store.dart';
 export 'storage_exceptions.dart';
+export 'storage_usage_service.dart';
 export 'uuid_v7.dart';

@@ -12,6 +12,8 @@ import '../../features/capture/capture_mode.dart';
 import '../../features/capture/capture_screen.dart';
 import '../../features/capture/image_review_screen.dart';
 import '../../features/settings/ai_settings_screen.dart';
+import '../../features/settings/privacy_settings_screen.dart';
+import '../../features/settings/storage_settings_screen.dart';
 import '../../features/storage/storage_recovery_screen.dart';
 import '../../storage/local_storage_controller.dart';
 import '../shell/app_shell.dart';
@@ -103,6 +105,18 @@ class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const AiSettingsScreen(),
+        );
+
+      case AppRoutes.privacySettings:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const PrivacySettingsScreen(),
+        );
+
+      case AppRoutes.storageSettings:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const StorageSettingsScreen(),
         );
 
       case AppRoutes.account:

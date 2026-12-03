@@ -2,16 +2,19 @@ import 'package:flutter/widgets.dart';
 
 import '../../ai/ai_settings.dart';
 import '../../design_system/theme/theme_controller.dart';
+import '../../privacy/privacy_settings.dart';
 import '../../storage/local_storage_controller.dart';
 import 'navigation_state.dart';
+import 'privacy_settings_scope.dart';
 import 'session.dart';
 import 'theme_scope.dart';
 
+export 'privacy_settings_scope.dart';
 export 'theme_scope.dart';
 
 /// Contenedor raíz que expone el estado base compartido (sesión, ajustes,
-/// tema, navegación y almacenamiento cifrado local) a toda la aplicación sin
-/// acoplarse a `main.dart`.
+/// privacidad, tema, navegación y almacenamiento cifrado local) a toda la
+/// aplicación sin acoplarse a `main.dart`.
 class AppScope extends StatelessWidget {
   const AppScope({
     super.key,
@@ -19,6 +22,7 @@ class AppScope extends StatelessWidget {
     required this.aiSettings,
     required this.navigation,
     this.theme,
+    this.privacy,
     this.storage,
     required this.child,
   });
@@ -27,6 +31,7 @@ class AppScope extends StatelessWidget {
   final AiSettings aiSettings;
   final NavigationState navigation;
   final ThemeController? theme;
+  final PrivacySettings? privacy;
   final LocalStorageController? storage;
   final Widget child;
 
@@ -40,6 +45,13 @@ class AppScope extends StatelessWidget {
     if (storage != null) {
       content = StorageScope(
         storage: storage!,
+        child: content,
+      );
+    }
+
+    if (privacy != null) {
+      content = PrivacySettingsScope(
+        settings: privacy!,
         child: content,
       );
     }
