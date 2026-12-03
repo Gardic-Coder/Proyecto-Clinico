@@ -1,0 +1,122 @@
+name: mednexo-prod
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: mednexo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: mednexo
+    volumes:
+      # Postgres 18+ espera el volumen persistente en /var/lib/postgresql.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mednexo -d mednexo"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # Sin puertos publicados al host: solo accesible dentro de la red interna Docker.
+    mem_limit: 384m
+    memswap_limit: 384m
+    cpus: 1.0
+    restart: unless-stopped
+    logging: *logging
+    networks: [internal]
+
+  api:
+    image: ${API_IMAGE:-ghcr.io/gardic-coder/mednexo-api}:${IMAGE_TAG:-develop}
+    environment:
+      API_ADDR: :8080
+      SERVER_AI_ENABLED: "false"
+      POSTGRES_URL: postgres://mednexo:${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD en .env}@postgres:5432/mednexo?sslmode=disable
+      JWT_SECRET: ${JWT_SECRET:?Configura JWT_SECRET (32+ bytes) en .env}
+      ACCESS_TTL: ${ACCESS_TTL:-15m}
+      REFRESH_TTL: ${REFRESH_TTL:-720h}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # Variables preparadas para OAuth Google y allowlist de beta cerrada (#53):
+      GOOGLE_OAUTH_CLIENT_IDS: ${GOOGLE_OAUTH_CLIENT_IDS:-}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_ALLOWED_EMAILS: ${DEMO_ALLOWED_EMAILS:-}
+      DEMO_ALLOWED_DOMAINS: ${DEMO_ALLOWED_DOMAINS:-}
+    ports:
+      # Solo loopback local en la VPS para smoke checks de deploy.sh (no expuesto a internet).
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/app/api", "-healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 1.0
+    restart: unless-stopped
+    logging: *logging
+    networks: [internal]
+
+  # --- Exposición HTTPS actual: Cloudflare Tunnel (0 puertos entrantes en la VPS) ---
+  # En el panel de Cloudflare (Tunnels), apunta el Public Hostname
+  # `mednexo-api.gardic-coder.dev` al servicio `http://api:8080`.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Configura CLOUDFLARE_TUNNEL_TOKEN en .env}
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: 0.5
+    restart: unless-stopped
+    logging: *logging
+    networks: [internal]
+
+  # --- Alternativa futura: Caddy con TLS automático directo (sin Cloudflare Tunnel) ---
+  # Para migrar a Caddy:
+  # 1. Comenta el servicio `cloudflared` de arriba.
+  # 2. Descomenta este bloque `caddy` y los volúmenes `caddy_data` / `caddy_config` abajo.
+  # 3. Copia `Caddyfile.example` a `Caddyfile`, abre 80/443 en UFW y apunta un registro DNS A a la VPS.
+  #
+  # caddy:
+  #   image: caddy:2-alpine
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #     - "443:443/udp"
+  #   environment:
+  #     PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:-mednexo-api.gardic-coder.dev}
+  #   volumes:
+  #     - ./Caddyfile:/etc/caddy/Caddyfile:ro
+  #     - caddy_data:/data
+  #     - caddy_config:/config
+  #   depends_on:
+  #     api:
+  #       condition: service_healthy
+  #   mem_limit: 128m
+  #   memswap_limit: 128m
+  #   cpus: 0.5
+  #   restart: unless-stopped
+  #   logging: *logging
+  #   networks: [internal]
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  pgdata:
+  # caddy_data:
+  # caddy_config:

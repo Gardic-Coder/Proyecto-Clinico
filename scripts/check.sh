@@ -53,10 +53,11 @@ resolve_flutter() {
 
 # 1. Scripts shell y fixtures JSON
 step "Scripts shell y fixtures JSON"
-for script in "$ROOT"/scripts/*.sh; do
+for script in "$ROOT"/scripts/*.sh "$ROOT"/infra/deploy/*.sh; do
+  [[ -e "$script" ]] || continue
   bash -n "$script"
 done
-ok "sintaxis bash válida en scripts/*.sh"
+ok "sintaxis bash válida en scripts/*.sh e infra/deploy/*.sh"
 
 if command -v python3 >/dev/null 2>&1; then
   for fixture in "$ROOT"/packages/contracts/fixtures/*.json "$ROOT"/packages/contracts/schemas/*.json; do
@@ -69,11 +70,13 @@ else
 fi
 
 # 2. Docker Compose
-step "Docker Compose (MVP y perfil all)"
+step "Docker Compose (dev MVP, perfil all y producción VPS)"
 if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
   docker compose --project-directory "$ROOT" -f "$COMPOSE_FILE" config --quiet
   docker compose --project-directory "$ROOT" -f "$COMPOSE_FILE" --profile all config --quiet
-  ok "compose.yaml válido en modo MVP y --profile all"
+  POSTGRES_PASSWORD=check_dummy_pass_1234 JWT_SECRET=check_dummy_secret_32_bytes_min CLOUDFLARE_TUNNEL_TOKEN=check_dummy_token \
+    docker compose --project-directory "$ROOT/infra/deploy" -f "$ROOT/infra/deploy/compose.prod.yaml" config --quiet
+  ok "compose.yaml y compose.prod.yaml válidos"
 else
   skip "docker compose no disponible en este entorno"
 fi

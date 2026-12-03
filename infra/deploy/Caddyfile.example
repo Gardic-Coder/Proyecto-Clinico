@@ -1,0 +1,19 @@
+# Plantilla opcional para migrar de Cloudflare Tunnel a Caddy TLS directo.
+# Copiar a `Caddyfile` junto a `compose.prod.yaml` cuando descomentes el servicio `caddy`.
+
+{$PUBLIC_DOMAIN:mednexo-api.gardic-coder.dev} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	reverse_proxy api:8080 {
+		health_uri /healthz
+		health_interval 15s
+	}
+}

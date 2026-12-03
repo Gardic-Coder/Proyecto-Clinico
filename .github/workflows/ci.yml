@@ -133,13 +133,15 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - name: Validar compose (MVP y perfil all)
+      - name: Validar compose (dev MVP, perfil all y producción VPS)
         run: |
           docker compose --project-directory . -f infra/compose/compose.yaml config --quiet
           docker compose --project-directory . -f infra/compose/compose.yaml --profile all config --quiet
+          POSTGRES_PASSWORD=ci_dummy_password_1234 JWT_SECRET=ci_dummy_secret_32_bytes_minimum CLOUDFLARE_TUNNEL_TOKEN=ci_dummy_token \
+            docker compose --project-directory infra/deploy -f infra/deploy/compose.prod.yaml config --quiet
       - name: Validar sintaxis de scripts shell
         run: |
-          for s in scripts/*.sh; do
+          for s in scripts/*.sh infra/deploy/*.sh; do
             bash -n "$s"
           done
       - name: Validar fixtures y schemas JSON

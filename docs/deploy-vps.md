@@ -1,0 +1,127 @@
+# Despliegue en VPS sin clonar el repositorio (GHCR + Cloudflare Tunnel)
+
+Esta guía explica cómo desplegar y actualizar el backend MVP de **MedNexo** (`api` + `postgres` + `cloudflared`, **~768 MB RAM**, cero puertos públicos abiertos) en tu VPS usando imágenes precompiladas de **GitHub Container Registry (GHCR)** y un túnel de **Cloudflare** sobre `gardic-coder.dev`.
+
+---
+
+## 1. Publicación automática de la imagen (`GHCR`)
+
+El workflow [`.github/workflows/publish-api.yml`](../.github/workflows/publish-api.yml) corre automáticamente cada vez que cambia el backend (`apps/api/**` o `infra/docker/api.Dockerfile`):
+
+1. Ejecuta `go vet ./...` y `go test -race ./...`.
+2. Compila en cruce nativo Go una imagen minimalista multi-arch (`linux/amd64`, `linux/arm64`) sobre `gcr.io/distroless/static-debian12:nonroot` (~15 MB, solo los binarios `api` y `worker`, sin código fuente ni shell).
+3. Publica en **`ghcr.io/gardic-coder/mednexo-api`**:
+   - Push/merge a `develop` → `:develop` y `:sha-<commit>` (usado en la VPS de beta cerrada).
+   - Push/merge a `master` → `:latest`, `:stable` y `:sha-<commit>`.
+
+---
+
+## 2. Configurar el túnel en Cloudflare (`mednexo-api.gardic-coder.dev`)
+
+> **Importante (Universal SSL gratuito):** usa siempre un subdominio de **1 nivel** (`mednexo-api.gardic-coder.dev`). Un subdominio de 2 niveles (`api.mednexo.gardic-coder.dev`) no queda cubierto por el certificado gratuito de Cloudflare.
+
+1. En el panel de **Cloudflare** (sección **Tunnels** / **Connectors** de tu cuenta), crea un nuevo túnel tipo **Cloudflared** (por ejemplo `mednexo-vps`).
+2. Copia el **token del túnel** (`eyJhIjoi...`) que Cloudflare entrega para el comando `cloudflared tunnel run --token ...`.
+3. En la pestaña **Public Hostname** del túnel, añade una ruta:
+   - **Subdomain:** `mednexo-api`
+   - **Domain:** `gardic-coder.dev`
+   - **Service Type:** `HTTP`
+   - **URL:** `api:8080` *(nombre interno del contenedor en `compose.prod.yaml`)*
+4. En **SSL/TLS** del dominio `gardic-coder.dev`, asegúrate de tener **Always Use HTTPS** activado y **Minimum TLS Version = 1.2**.
+
+---
+
+## 3. Primera instalación en la VPS (sin clonar el repo)
+
+### En tu PC local
+Genera el paquete comprimido con los archivos mínimos de `infra/deploy/` y súbelo por SSH:
+
+```bash
+make deploy-bundle
+scp mednexo-vps-deploy.tar.gz <usuario>@<IP-VPS>:/tmp/
+```
+
+### En la VPS
+```bash
+sudo mkdir -p /opt/mednexo
+sudo chown -R "$USER":"$USER" /opt/mednexo
+tar -xzf /tmp/mednexo-vps-deploy.tar.gz -C /opt/mednexo --strip-components=1
+rm -f /tmp/mednexo-vps-deploy.tar.gz
+cd /opt/mednexo
+chmod +x deploy.sh backup-postgres.sh restore-postgres.sh
+```
+
+1. **Autenticar Docker en GHCR** (una sola vez, con tu token de solo lectura `read:packages`):
+   ```bash
+   echo "$GHCR_READ_TOKEN" | docker login ghcr.io -u Gardic-Coder --password-stdin
+   ```
+2. **Crear `.env` con secretos reales:**
+   ```bash
+   cp .env.prod.example .env
+   chmod 600 .env
+   # Generar contraseñas aleatorias para pegar en .env:
+   openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 32   # -> POSTGRES_PASSWORD
+   openssl rand -hex 32                                       # -> JWT_SECRET
+   nano .env   # pegar POSTGRES_PASSWORD, JWT_SECRET y CLOUDFLARE_TUNNEL_TOKEN
+   ```
+3. **Lanzar el primer despliegue:**
+   ```bash
+   ./deploy.sh
+   ```
+
+---
+
+## 4. Actualizar el backend en la VPS (1 comando)
+
+Cada vez que mergees cambios del backend a `develop` y termine el workflow `Publish API Container (GHCR)`:
+
+```bash
+cd /opt/mednexo && ./deploy.sh
+```
+
+Qué hace `./deploy.sh` automáticamente:
+1. Toma un backup preventivo de Postgres si ya está corriendo.
+2. Descarga la última imagen `ghcr.io/gardic-coder/mednexo-api:develop`.
+3. Recrea el contenedor `api` conservando el volumen `pgdata`.
+4. Verifica `/healthz`, `/readyz` (`mode=mvp`, `postgres=ok`), `/privacy` (`200`), rutas clínicas dormidas (`/v1/jobs` → `404`/`401`) y el endpoint público HTTPS.
+5. Limpia imágenes huérfanas para no llenar el disco.
+
+Para hacer **rollback** a un commit anterior concreto:
+```bash
+./deploy.sh --tag sha-<7chars>
+```
+
+---
+
+## 5. Backups automáticos y prueba de Restore
+
+### Programar backup diario (cron)
+```bash
+crontab -e
+```
+Añadir:
+```cron
+0 3 * * * cd /opt/mednexo && ./backup-postgres.sh >> /opt/mednexo/backups/cron.log 2>&1
+```
+
+### Probar backup y restore sin afectar producción
+```bash
+cd /opt/mednexo
+./backup-postgres.sh
+./restore-postgres.sh --verify-only backups/mednexo-<TIMESTAMP>.dump
+```
+`--verify-only` comprueba el SHA-256, restaura el dump en una base temporal aislada, audita las tablas clave y borra la base temporal sin tocar `mednexo`.
+
+### Restore completo en caso de incidente
+```bash
+./restore-postgres.sh --yes backups/mednexo-<TIMESTAMP>.dump
+```
+
+---
+
+## 6. Migrar a Caddy TLS directo (opcional futuro)
+
+Si más adelante compras dominio propio o decides exponer `80`/`443` directamente sin Cloudflare Tunnel:
+1. En `/opt/mednexo/compose.prod.yaml`, comenta el bloque `cloudflared` y descomenta `caddy` + los volúmenes `caddy_data` y `caddy_config`.
+2. Copia `Caddyfile.example` a `Caddyfile` y ajusta `PUBLIC_DOMAIN` en `.env`.
+3. Abre `80/tcp` y `443/tcp` en UFW, apunta el registro DNS `A` a la IP de la VPS y ejecuta `./deploy.sh`.

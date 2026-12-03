@@ -81,6 +81,7 @@ func (s *Server) Router() http.Handler {
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP)
 	r.Use(httpx.Recover(s.log))
+	r.Use(httpx.SecurityHeaders)
 	r.Use(httpx.LogWithIPSecret(s.log, s.cfg.JWTSecret))
 	r.Use(httpx.CORS(nil))
 	r.Use(httpx.RateLimit(20, 40))
@@ -89,6 +90,7 @@ func (s *Server) Router() http.Handler {
 		httpx.JSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 	r.Get("/readyz", s.readyz)
+	r.Get("/privacy", s.privacy)
 
 	r.Route("/v1", func(r chi.Router) {
 		r.Group(func(r chi.Router) {

@@ -54,6 +54,27 @@ func TestMVPRouterHealthz(t *testing.T) {
 	}
 }
 
+func TestMVPRouterPrivacyPolicyPublic(t *testing.T) {
+	srv, _ := newTestMVPServer(t)
+	req := httptest.NewRequest(http.MethodGet, "/privacy", nil)
+	rec := httptest.NewRecorder()
+
+	srv.Router().ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("esperado 200 en /privacy sin auth, got %d", rec.Code)
+	}
+	if ct := rec.Header().Get("Content-Type"); !strings.Contains(ct, "text/html") {
+		t.Fatalf("Content-Type esperado text/html, got %q", ct)
+	}
+	if got := rec.Header().Get("X-Frame-Options"); got != "DENY" {
+		t.Fatalf("X-Frame-Options esperado DENY, got %q", got)
+	}
+	if !strings.Contains(rec.Body.String(), "Política de Privacidad de MedNexo") {
+		t.Fatalf("body inesperado en /privacy")
+	}
+}
+
 func TestMVPRouterDisablesClinicalRoutes(t *testing.T) {
 	srv, token := newTestMVPServer(t)
 	handler := srv.Router()
