@@ -37,30 +37,38 @@ type AuthStore interface {
 var _ AuthStore = (*store.Store)(nil)
 
 type Server struct {
-	cfg           config.Config
-	log           *slog.Logger
-	store         *store.Store
-	authStore     AuthStore
-	blob          *blob.Store
-	queue         *asynq.Client
-	ai            *aiclient.Client
-	authRateLimit func(http.Handler) http.Handler
+	cfg                config.Config
+	log                *slog.Logger
+	store              *store.Store
+	authStore          AuthStore
+	telemetryStore     TelemetryStore
+	blob               *blob.Store
+	queue              *asynq.Client
+	ai                 *aiclient.Client
+	authRateLimit      func(http.Handler) http.Handler
+	telemetryRateLimit func(http.Handler) http.Handler
 }
 
 func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q *asynq.Client, ai *aiclient.Client) *Server {
-	var authSt AuthStore
+	var (
+		authSt      AuthStore
+		telemetrySt TelemetryStore
+	)
 	if st != nil {
 		authSt = st
+		telemetrySt = st
 	}
 	return &Server{
-		cfg:           cfg,
-		log:           log,
-		store:         st,
-		authStore:     authSt,
-		blob:          bl,
-		queue:         q,
-		ai:            ai,
-		authRateLimit: httpx.RateLimit(5, 10),
+		cfg:                cfg,
+		log:                log,
+		store:              st,
+		authStore:          authSt,
+		telemetryStore:     telemetrySt,
+		blob:               bl,
+		queue:              q,
+		ai:                 ai,
+		authRateLimit:      httpx.RateLimit(5, 10),
+		telemetryRateLimit: httpx.RateLimit(10, 20),
 	}
 }
 
@@ -73,7 +81,7 @@ func (s *Server) Router() http.Handler {
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP)
 	r.Use(httpx.Recover(s.log))
-	r.Use(httpx.Log(s.log))
+	r.Use(httpx.LogWithIPSecret(s.log, s.cfg.JWTSecret))
 	r.Use(httpx.CORS(nil))
 	r.Use(httpx.RateLimit(20, 40))
 
@@ -99,8 +107,15 @@ func (s *Server) Router() http.Handler {
 			r.Delete("/me", s.deleteAccount)
 			r.Post("/auth/change-password", s.changePassword)
 			r.Get("/capabilities", s.capabilities)
+			r.Group(func(r chi.Router) {
+				if s.telemetryRateLimit != nil {
+					r.Use(s.telemetryRateLimit)
+				}
+				r.Post("/telemetry/events", s.ingestTelemetryEvents)
+				r.Post("/telemetry/errors", s.ingestTelemetryError)
+			})
 			// En MVP (SERVER_AI_ENABLED=false) las rutas clínicas permanecen apagadas.
-			// Siguientes rutas MVP: #12 (métricas y errores sin PII) y #53 (OAuth Google).
+			// Siguiente ruta MVP pendiente: #53 (OAuth Google).
 			if s.serverAIActive() {
 				r.Post("/deid/scan", s.deidScan)
 				r.Post("/jobs", s.createJob)
