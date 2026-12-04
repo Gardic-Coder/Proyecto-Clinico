@@ -8,6 +8,7 @@ import '../../features/account/delete_account_screen.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/password_recovery_screen.dart';
 import '../../features/auth/register_screen.dart';
+import '../../features/calculators/calculator_detail_screen.dart';
 import '../../features/capture/capture_mode.dart';
 import '../../features/capture/capture_screen.dart';
 import '../../features/capture/image_review_screen.dart';
@@ -89,6 +90,7 @@ class AppRouter {
           builder: (_) => NoteEditorScreen(
             noteId: editorArgs.noteId,
             templateId: editorArgs.templateId,
+            resumeAutosaveDraft: editorArgs.resumeAutosaveDraft,
           ),
         );
 
@@ -115,6 +117,24 @@ class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => TemplatePreviewScreen(templateId: args.templateId),
+        );
+
+      case AppRoutes.calculatorDetail:
+        final args = settings.arguments;
+        if (args is! CalculatorDetailRouteArgs) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => const _RouteErrorScreen(
+              message: 'Falta la definición de la calculadora a abrir.',
+            ),
+          );
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => CalculatorDetailScreen(
+            definition: args.definition,
+            favorites: args.favorites,
+          ),
         );
 
       case AppRoutes.capture:

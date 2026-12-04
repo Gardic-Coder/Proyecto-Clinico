@@ -12,6 +12,7 @@ import 'dek_manager.dart';
 import 'mednexo_database.dart';
 import 'migrations/database_migrations.dart';
 import 'repositories/drift_calculator_store.dart';
+import 'repositories/drift_note_draft_store.dart';
 import 'repositories/drift_note_repository.dart';
 import 'repositories/drift_template_store.dart';
 import 'secure_key_value_store.dart';
@@ -66,6 +67,7 @@ class LocalStorageController extends ChangeNotifier {
   DriftTemplateStore? _templateStore;
   DriftCalculatorStore? _calculatorStore;
   DriftNoteRepository? _noteRepository;
+  DriftNoteDraftStore? _noteDraftStore;
   TemplateRegistry? _templateRegistry;
   CalculatorRegistry? _calculatorRegistry;
 
@@ -81,6 +83,7 @@ class LocalStorageController extends ChangeNotifier {
   DriftTemplateStore? get templateStore => _templateStore;
   DriftCalculatorStore? get calculatorStore => _calculatorStore;
   DriftNoteRepository? get noteRepository => _noteRepository;
+  DriftNoteDraftStore? get noteDraftStore => _noteDraftStore;
   TemplateRegistry? get templateRegistry => _templateRegistry;
   CalculatorRegistry? get calculatorRegistry => _calculatorRegistry;
 
@@ -119,6 +122,7 @@ class LocalStorageController extends ChangeNotifier {
       final tplStore = DriftTemplateStore(openedDb);
       final calcStore = DriftCalculatorStore(openedDb);
       final noteRepo = DriftNoteRepository(openedDb);
+      final draftStore = DriftNoteDraftStore(openedDb);
 
       final tplRegistry = TemplateRegistry(
         officialSource: _officialTemplateSource,
@@ -137,6 +141,7 @@ class LocalStorageController extends ChangeNotifier {
       _templateStore = tplStore;
       _calculatorStore = calcStore;
       _noteRepository = noteRepo;
+      _noteDraftStore = draftStore;
       _templateRegistry = tplRegistry;
       _calculatorRegistry = calcRegistry;
       _status = StorageStatus.ready;
@@ -205,6 +210,7 @@ class LocalStorageController extends ChangeNotifier {
     _templateStore = null;
     _calculatorStore = null;
     _noteRepository = null;
+    _noteDraftStore = null;
     _templateRegistry = null;
     _calculatorRegistry = null;
     await _safeClose(db);
