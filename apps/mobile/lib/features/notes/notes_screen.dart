@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
@@ -32,6 +33,9 @@ class NotesScreen extends StatefulWidget {
 }
 
 class _NotesScreenState extends State<NotesScreen> {
+  static const String _defaultTemplatePrefKey =
+      'mednexo.notes.default_template_id';
+
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
 
@@ -41,6 +45,39 @@ class _NotesScreenState extends State<NotesScreen> {
   List<Note> _notes = const [];
   NoteStatus? _statusFilter;
   NoteSortOrder _sortOrder = NoteSortOrder.updatedDesc;
+  String? _defaultTemplateId;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDefaultTemplatePref();
+  }
+
+  Future<void> _loadDefaultTemplatePref() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_defaultTemplatePrefKey);
+      if (mounted && saved != null && saved.isNotEmpty) {
+        setState(() => _defaultTemplateId = saved);
+      }
+    } catch (_) {
+      // Silencioso: sin preferencia guardada simplemente muestra la lista normal.
+    }
+  }
+
+  Future<void> _setDefaultTemplatePref(String? templateId) async {
+    setState(() => _defaultTemplateId = templateId);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (templateId == null || templateId.isEmpty) {
+        await prefs.remove(_defaultTemplatePrefKey);
+      } else {
+        await prefs.setString(_defaultTemplatePrefKey, templateId);
+      }
+    } catch (_) {
+      // Silencioso si SharedPreferences no está disponible.
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -127,49 +164,124 @@ class _NotesScreenState extends State<NotesScreen> {
     final available = registry?.all() ?? const <Template>[];
     if (available.isEmpty) return;
 
-    String? chosenTemplateId;
-    if (available.length == 1) {
-      chosenTemplateId = available.first.id;
-    } else {
-      chosenTemplateId = await showModalBottomSheet<String>(
-        context: context,
-        builder: (sheetContext) {
-          return SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.md,
-                    AppSpacing.xs,
-                    AppSpacing.md,
-                    AppSpacing.xs,
-                  ),
-                  child: Text(
-                    'Elige una plantilla',
-                    style: Theme.of(sheetContext).textTheme.titleMedium,
-                  ),
+    // Ordenamos dejando primero la plantilla predeterminada (si existe).
+    final ordered = [...available]..sort((a, b) {
+        if (a.id == _defaultTemplateId) return -1;
+        if (b.id == _defaultTemplateId) return 1;
+        final titleA = a.activeVersion?.title ?? a.id;
+        final titleB = b.activeVersion?.title ?? b.id;
+        return titleA.compareTo(titleB);
+      });
+
+    final chosenTemplateId = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            final theme = Theme.of(sheetContext);
+            final scheme = theme.colorScheme;
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.md,
+                        0,
+                        AppSpacing.md,
+                        AppSpacing.xs,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Elige una plantilla',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Selecciona el formato clínico para tu nueva nota '
+                            'o marca una como predeterminada.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    for (final tpl in ordered)
+                      ListTile(
+                        leading: const Icon(Icons.view_list_outlined),
+                        title: Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                tpl.activeVersion?.title ?? tpl.id,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (tpl.id == _defaultTemplateId) ...[
+                              const SizedBox(width: AppSpacing.xs),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.xs,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: scheme.primaryContainer,
+                                  borderRadius: AppRadius.smAll,
+                                ),
+                                child: Text(
+                                  'Predeterminada',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: scheme.onPrimaryContainer,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        subtitle: tpl.activeVersion?.description != null
+                            ? Text(
+                                tpl.activeVersion!.description!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              )
+                            : null,
+                        trailing: IconButton(
+                          tooltip: tpl.id == _defaultTemplateId
+                              ? 'Quitar como predeterminada'
+                              : 'Marcar como predeterminada',
+                          icon: Icon(
+                            tpl.id == _defaultTemplateId
+                                ? Icons.star
+                                : Icons.star_border,
+                            color: tpl.id == _defaultTemplateId
+                                ? scheme.primary
+                                : scheme.onSurfaceVariant,
+                          ),
+                          onPressed: () async {
+                            final next =
+                                tpl.id == _defaultTemplateId ? null : tpl.id;
+                            await _setDefaultTemplatePref(next);
+                            setSheetState(() {});
+                          },
+                        ),
+                        onTap: () => Navigator.of(sheetContext).pop(tpl.id),
+                      ),
+                  ],
                 ),
-                for (final tpl in available)
-                  ListTile(
-                    leading: const Icon(Icons.view_list_outlined),
-                    title: Text(tpl.activeVersion?.title ?? tpl.id),
-                    subtitle: tpl.activeVersion?.description != null
-                        ? Text(
-                            tpl.activeVersion!.description!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          )
-                        : null,
-                    onTap: () => Navigator.of(sheetContext).pop(tpl.id),
-                  ),
-              ],
-            ),
-          );
-        },
-      );
-    }
+              ),
+            );
+          },
+        );
+      },
+    );
 
     if (chosenTemplateId == null || !mounted) return;
     final savedId = await Navigator.of(context).pushNamed<String>(
@@ -279,13 +391,18 @@ class _NotesScreenState extends State<NotesScreen> {
       );
     }
 
+    final showEmptyCta =
+        !_loading && _error == null && _notes.isEmpty && !hasActiveFilters;
+
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        key: const ValueKey('new_note_fab'),
-        onPressed: _createNote,
-        icon: const Icon(Icons.add),
-        label: const Text('Nueva nota'),
-      ),
+      floatingActionButton: showEmptyCta
+          ? null
+          : FloatingActionButton.extended(
+              key: const ValueKey('new_note_fab'),
+              onPressed: _createNote,
+              icon: const Icon(Icons.add),
+              label: const Text('Nueva nota'),
+            ),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -302,73 +419,36 @@ class _NotesScreenState extends State<NotesScreen> {
                   AppSpacing.xs,
                 ),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextField(
-                      key: const ValueKey('notes_search_field'),
-                      controller: _searchController,
-                      onChanged: _onSearchChanged,
-                      textInputAction: TextInputAction.search,
-                      decoration: InputDecoration(
-                        hintText: 'Buscar en notas clínicas...',
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon: _searchController.text.isNotEmpty
-                            ? IconButton(
-                                tooltip: 'Limpiar búsqueda',
-                                icon: const Icon(Icons.close, size: 18),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  _reloadNotes();
-                                },
-                              )
-                            : null,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
                     Row(
                       children: [
                         Expanded(
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                ChoiceChip(
-                                  label: const Text('Todas'),
-                                  selected: _statusFilter == null,
-                                  onSelected: (_) {
-                                    setState(() => _statusFilter = null);
-                                    _reloadNotes();
-                                  },
-                                ),
-                                const SizedBox(width: AppSpacing.xs),
-                                ChoiceChip(
-                                  label: const Text('Borrador'),
-                                  selected: _statusFilter == NoteStatus.draft,
-                                  onSelected: (_) {
-                                    setState(
-                                      () => _statusFilter = NoteStatus.draft,
-                                    );
-                                    _reloadNotes();
-                                  },
-                                ),
-                                const SizedBox(width: AppSpacing.xs),
-                                ChoiceChip(
-                                  label: const Text('Finalizada'),
-                                  selected:
-                                      _statusFilter == NoteStatus.finalized,
-                                  onSelected: (_) {
-                                    setState(
-                                      () =>
-                                          _statusFilter = NoteStatus.finalized,
-                                    );
-                                    _reloadNotes();
-                                  },
-                                ),
-                              ],
+                          child: TextField(
+                            key: const ValueKey('notes_search_field'),
+                            controller: _searchController,
+                            onChanged: _onSearchChanged,
+                            textInputAction: TextInputAction.search,
+                            decoration: InputDecoration(
+                              hintText: 'Buscar en notas clínicas...',
+                              prefixIcon: const Icon(Icons.search),
+                              suffixIcon: _searchController.text.isNotEmpty
+                                  ? IconButton(
+                                      tooltip: 'Limpiar búsqueda',
+                                      icon: const Icon(Icons.close, size: 18),
+                                      onPressed: () {
+                                        _searchController.clear();
+                                        _reloadNotes();
+                                      },
+                                    )
+                                  : null,
                             ),
                           ),
                         ),
+                        const SizedBox(width: AppSpacing.xs),
                         PopupMenuButton<NoteSortOrder>(
-                          tooltip: 'Ordenar',
+                          key: const ValueKey('notes_sort_button'),
+                          tooltip: 'Ordenar: ${_sortLabel(_sortOrder)}',
                           initialValue: _sortOrder,
                           onSelected: (next) {
                             setState(() => _sortOrder = next);
@@ -378,28 +458,77 @@ class _NotesScreenState extends State<NotesScreen> {
                             for (final order in NoteSortOrder.values)
                               PopupMenuItem<NoteSortOrder>(
                                 value: order,
-                                child: Text(_sortLabel(order)),
+                                child: Row(
+                                  children: [
+                                    Expanded(child: Text(_sortLabel(order))),
+                                    if (order == _sortOrder)
+                                      const Icon(Icons.check, size: 18),
+                                  ],
+                                ),
                               ),
                           ],
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.xs,
-                              vertical: AppSpacing.xxs,
+                          child: Container(
+                            height: 48,
+                            width: 48,
+                            decoration: BoxDecoration(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHigh,
+                              borderRadius: AppRadius.mdAll,
+                              border: Border.all(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .outlineVariant,
+                              ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.sort, size: 18),
-                                const SizedBox(width: AppSpacing.xxs),
-                                Text(
-                                  _sortLabel(_sortOrder),
-                                  style: Theme.of(context).textTheme.labelSmall,
-                                ),
-                              ],
+                            child: Icon(
+                              Icons.sort,
+                              size: 20,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                             ),
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          ChoiceChip(
+                            label: const Text('Todas'),
+                            selected: _statusFilter == null,
+                            onSelected: (_) {
+                              setState(() => _statusFilter = null);
+                              _reloadNotes();
+                            },
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          ChoiceChip(
+                            label: const Text('Borrador'),
+                            selected: _statusFilter == NoteStatus.draft,
+                            onSelected: (_) {
+                              setState(
+                                () => _statusFilter = NoteStatus.draft,
+                              );
+                              _reloadNotes();
+                            },
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          ChoiceChip(
+                            label: const Text('Finalizada'),
+                            selected: _statusFilter == NoteStatus.finalized,
+                            onSelected: (_) {
+                              setState(
+                                () => _statusFilter = NoteStatus.finalized,
+                              );
+                              _reloadNotes();
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
