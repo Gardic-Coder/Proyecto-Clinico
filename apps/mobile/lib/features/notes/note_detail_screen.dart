@@ -6,6 +6,7 @@ import '../../design_system/design_system.dart';
 import '../../templates/models/field_definition.dart';
 import '../../templates/models/note_models.dart';
 import '../../templates/models/template_models.dart';
+import 'note_draft_conflict_dialog.dart';
 import 'note_field_widgets.dart';
 
 /// Resultado devuelto al listado cuando se cierra [NoteDetailScreen].
@@ -104,9 +105,23 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
   Future<void> _openEditor() async {
     final note = _note;
     if (note == null) return;
+    final storage = StorageScope.maybeOf(context);
+    var resumePending = false;
+    if (storage != null) {
+      final resolution = await resolvePendingDraftConflict(
+        context,
+        storage: storage,
+        targetNoteId: note.id,
+      );
+      if (!mounted || resolution == PendingDraftResolution.cancelled) return;
+      resumePending = resolution == PendingDraftResolution.resumePending;
+    }
+
     final savedId = await Navigator.of(context).pushNamed<String>(
       AppRoutes.noteEditor,
-      arguments: NoteEditorRouteArgs(noteId: note.id),
+      arguments: resumePending
+          ? const NoteEditorRouteArgs(resumeAutosaveDraft: true)
+          : NoteEditorRouteArgs(noteId: note.id),
     );
     if (savedId != null && mounted) {
       _mutated = true;

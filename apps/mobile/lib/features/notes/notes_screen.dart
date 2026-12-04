@@ -8,11 +8,13 @@ import '../../app/state/app_scope.dart';
 import '../../config.dart';
 import '../../design_system/design_system.dart';
 import '../../storage/local_storage_controller.dart';
+import '../../storage/repositories/drift_note_draft_store.dart';
 import '../../storage/repositories/drift_note_repository.dart';
 import '../../templates/models/note_models.dart';
 import '../../templates/models/template_models.dart';
 import '../capture/capture_mode.dart';
 import 'note_detail_screen.dart';
+import 'note_draft_conflict_dialog.dart';
 import 'note_field_widgets.dart';
 
 /// Vista principal de Notas clínicas locales cifradas: listado, búsqueda FTS5,
@@ -43,6 +45,7 @@ class _NotesScreenState extends State<NotesScreen> {
   bool _loading = false;
   String? _error;
   List<Note> _notes = const [];
+  NoteAutosaveDraft? _pendingDraft;
   NoteStatus? _statusFilter;
   NoteSortOrder _sortOrder = NoteSortOrder.updatedDesc;
   String? _defaultTemplateId;
@@ -111,6 +114,7 @@ class _NotesScreenState extends State<NotesScreen> {
       if (mounted) {
         setState(() {
           _notes = const [];
+          _pendingDraft = null;
           _loading = false;
           _error = null;
         });
@@ -139,9 +143,11 @@ class _NotesScreenState extends State<NotesScreen> {
           sortOrder: _sortOrder,
         );
       }
+      final pendingDraft = await storage.noteDraftStore?.loadDraft();
       if (!mounted) return;
       setState(() {
         _notes = results;
+        _pendingDraft = pendingDraft;
         _loading = false;
       });
     } catch (e) {
@@ -159,7 +165,39 @@ class _NotesScreenState extends State<NotesScreen> {
     setState(() {});
   }
 
+  Future<void> _resumePendingDraft() async {
+    await Navigator.of(context).pushNamed<String>(
+      AppRoutes.noteEditor,
+      arguments: const NoteEditorRouteArgs(resumeAutosaveDraft: true),
+    );
+    if (mounted) {
+      await _reloadNotes();
+    }
+  }
+
+  Future<void> _discardPendingDraft() async {
+    await _attachedStorage?.noteDraftStore?.clearDraft();
+    if (mounted) {
+      await _reloadNotes();
+    }
+  }
+
   Future<void> _createNote() async {
+    final storage = _attachedStorage;
+    if (storage != null) {
+      final resolution = await resolvePendingDraftConflict(
+        context,
+        storage: storage,
+      );
+      if (!mounted || resolution == PendingDraftResolution.cancelled) return;
+      if (resolution == PendingDraftResolution.resumePending) {
+        await _resumePendingDraft();
+        return;
+      }
+      await _reloadNotes();
+      if (!mounted) return;
+    }
+
     final registry = _attachedStorage?.templateRegistry;
     final available = registry?.all() ?? const <Template>[];
     if (available.isEmpty) return;
@@ -284,11 +322,11 @@ class _NotesScreenState extends State<NotesScreen> {
     );
 
     if (chosenTemplateId == null || !mounted) return;
-    final savedId = await Navigator.of(context).pushNamed<String>(
+    await Navigator.of(context).pushNamed<String>(
       AppRoutes.noteEditor,
       arguments: NoteEditorRouteArgs(templateId: chosenTemplateId),
     );
-    if (savedId != null && mounted) {
+    if (mounted) {
       await _reloadNotes();
     }
   }
@@ -534,6 +572,38 @@ class _NotesScreenState extends State<NotesScreen> {
                   ],
                 ),
               ),
+              if (_pendingDraft != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    0,
+                    AppSpacing.md,
+                    AppSpacing.xs,
+                  ),
+                  child: AppInlineBanner(
+                    key: const ValueKey('pending_draft_recovery_banner'),
+                    tone: AppBannerTone.info,
+                    title: 'Edición pendiente recuperada',
+                    message:
+                        '${_pendingDraft!.title.trim().isEmpty ? 'Nota sin título' : _pendingDraft!.title.trim()} · ${formatClinicalTimestamp(_pendingDraft!.updatedAt)}',
+                    action: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextButton(
+                          key: const ValueKey('resume_pending_draft_button'),
+                          onPressed: _resumePendingDraft,
+                          child: const Text('Continuar'),
+                        ),
+                        IconButton(
+                          key: const ValueKey('discard_pending_draft_button'),
+                          tooltip: 'Descartar copia temporal',
+                          icon: const Icon(Icons.close, size: 18),
+                          onPressed: _discardPendingDraft,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               Expanded(
                 child: _buildListBody(
                   context,

@@ -40,10 +40,12 @@ class NoteEditorRouteArgs {
   const NoteEditorRouteArgs({
     this.noteId,
     this.templateId,
+    this.resumeAutosaveDraft = false,
   });
 
   final String? noteId;
   final String? templateId;
+  final bool resumeAutosaveDraft;
 }
 
 /// Argumentos opcionales para la ruta [AppRoutes.templateEditor].
