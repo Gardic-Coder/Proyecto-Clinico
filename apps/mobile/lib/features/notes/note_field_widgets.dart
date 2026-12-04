@@ -4,6 +4,7 @@ import '../../design_system/design_system.dart';
 import '../../templates/models/field_definition.dart';
 import '../../templates/models/field_type.dart';
 import '../../templates/models/note_models.dart';
+import 'note_editor_validator.dart';
 
 /// Formatea una fecha UTC a formato clínico compacto (`03/12/2026 14:30`).
 String formatClinicalTimestamp(DateTime dt, {bool includeTime = true}) {
@@ -14,6 +15,22 @@ String formatClinicalTimestamp(DateTime dt, {bool includeTime = true}) {
   if (!includeTime) return '$d/$m/$y';
   final hh = local.hour.toString().padLeft(2, '0');
   final mm = local.minute.toString().padLeft(2, '0');
+  return '$d/$m/$y · $hh:$mm';
+}
+
+/// Formatea una cadena ISO de fecha (`YYYY-MM-DD` o ISO-8601 completo) a
+/// formato clínico legible para el usuario.
+String formatClinicalDateString(String raw, {required bool withTime}) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return '';
+  final parsed = DateTime.tryParse(trimmed);
+  if (parsed == null) return trimmed;
+  final d = parsed.day.toString().padLeft(2, '0');
+  final m = parsed.month.toString().padLeft(2, '0');
+  final y = parsed.year.toString().padLeft(4, '0');
+  if (!withTime) return '$d/$m/$y';
+  final hh = parsed.hour.toString().padLeft(2, '0');
+  final mm = parsed.minute.toString().padLeft(2, '0');
   return '$d/$m/$y · $hh:$mm';
 }
 
@@ -49,6 +66,14 @@ String formatNoteFieldValue(
     for (final opt in definition.options) {
       if (opt.value == str) return opt.label;
     }
+  }
+  if (definition != null &&
+      (definition.type == FieldType.date ||
+          definition.type == FieldType.datetime)) {
+    return formatClinicalDateString(
+      str,
+      withTime: definition.type == FieldType.datetime,
+    );
   }
   return str;
 }
@@ -127,61 +152,31 @@ class NoteFieldInput extends StatelessWidget {
 
   String get _labelText => field.required ? '${field.label} *' : field.label;
 
-  String? _validateText(String? raw) {
-    final text = raw?.trim() ?? '';
-    if (enforceRequired && field.required && text.isEmpty) {
-      return 'Campo obligatorio para finalizar';
-    }
-    final maxLen = field.validation?.maxLength;
-    if (maxLen != null && text.length > maxLen) {
-      return 'Máximo $maxLen caracteres';
-    }
-    return null;
-  }
-
-  String? _validateNumber(String? raw) {
-    final text = (raw ?? '').trim().replaceAll(',', '.');
-    if (text.isEmpty) {
-      return (enforceRequired && field.required)
-          ? 'Campo obligatorio para finalizar'
+  String? get _helperText =>
+      field.description != null && field.description!.trim().isNotEmpty
+          ? field.description!.trim()
           : null;
-    }
-    final parsed = num.tryParse(text);
-    if (parsed == null) {
-      return 'Ingresa un número válido';
-    }
-    final val = field.validation;
-    if (val != null) {
-      if (val.integer && parsed != parsed.roundToDouble()) {
-        return 'Debe ser un número entero';
-      }
-      if (val.min != null && parsed < val.min!) {
-        return 'Mínimo ${val.min}';
-      }
-      if (val.max != null && parsed > val.max!) {
-        return 'Máximo ${val.max}';
-      }
-    }
-    return null;
-  }
 
-  Future<void> _pickDate(BuildContext context, {required bool withTime}) async {
+  Future<String?> _pickDate(
+    BuildContext context, {
+    required bool withTime,
+  }) async {
     final now = DateTime.now();
-    final initial = (value is String ? DateTime.tryParse(value as String) : null) ?? now;
+    final initial =
+        (value is String ? DateTime.tryParse(value as String) : null) ?? now;
     final pickedDate = await showDatePicker(
       context: context,
       initialDate: initial,
       firstDate: DateTime(1900),
       lastDate: DateTime(2100),
     );
-    if (pickedDate == null || !context.mounted) return;
+    if (pickedDate == null || !context.mounted) return null;
 
     if (!withTime) {
       final y = pickedDate.year.toString().padLeft(4, '0');
       final m = pickedDate.month.toString().padLeft(2, '0');
       final d = pickedDate.day.toString().padLeft(2, '0');
-      onChanged('$y-$m-$d');
-      return;
+      return '$y-$m-$d';
     }
 
     final pickedTime = await showTimePicker(
@@ -195,13 +190,15 @@ class NoteFieldInput extends StatelessWidget {
       pickedTime?.hour ?? 0,
       pickedTime?.minute ?? 0,
     );
-    onChanged(combined.toIso8601String());
+    return combined.toIso8601String();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final allowNegative =
+        field.validation?.min == null || field.validation!.min! < 0;
 
     return switch (field.type) {
       FieldType.text => TextFormField(
@@ -210,11 +207,18 @@ class NoteFieldInput extends StatelessWidget {
           decoration: InputDecoration(
             labelText: _labelText,
             hintText: field.placeholder,
+            helperText: _helperText,
+            helperMaxLines: 2,
             suffixText: field.unit,
           ),
           maxLength: field.validation?.maxLength,
           onChanged: (v) => onChanged(v.trim().isEmpty ? null : v),
-          validator: _validateText,
+          validator: (raw) => NoteEditorValidator.validateField(
+            field,
+            raw,
+            rawText: raw,
+            enforceRequired: enforceRequired,
+          ),
         ),
       FieldType.multiline => TextFormField(
           key: ValueKey('field_${field.key}'),
@@ -225,22 +229,32 @@ class NoteFieldInput extends StatelessWidget {
           decoration: InputDecoration(
             labelText: _labelText,
             hintText: field.placeholder,
+            helperText: _helperText,
+            helperMaxLines: 2,
             alignLabelWithHint: true,
           ),
           maxLength: field.validation?.maxLength,
           onChanged: (v) => onChanged(v.trim().isEmpty ? null : v),
-          validator: _validateText,
+          validator: (raw) => NoteEditorValidator.validateField(
+            field,
+            raw,
+            rawText: raw,
+            enforceRequired: enforceRequired,
+          ),
         ),
       FieldType.number => TextFormField(
           key: ValueKey('field_${field.key}'),
           controller: textController,
-          keyboardType: const TextInputType.numberWithOptions(
-            decimal: true,
-            signed: false,
+          style: AppTypography.tabular(theme.textTheme.bodyLarge!),
+          keyboardType: TextInputType.numberWithOptions(
+            decimal: !(field.validation?.integer ?? false),
+            signed: allowNegative,
           ),
           decoration: InputDecoration(
             labelText: _labelText,
             hintText: field.placeholder,
+            helperText: _helperText,
+            helperMaxLines: 2,
             suffixText: field.unit,
           ),
           onChanged: (v) {
@@ -250,39 +264,57 @@ class NoteFieldInput extends StatelessWidget {
               return;
             }
             final parsed = num.tryParse(normalized);
-            if (parsed != null) {
+            if (parsed != null && parsed.isFinite) {
               onChanged(
                 field.validation?.integer == true ? parsed.toInt() : parsed,
               );
+            } else {
+              // Mantiene el estado sucio consistente sin conservar un número
+              // antiguo válido cuando el texto ingresado es inválido.
+              onChanged(null);
             }
           },
-          validator: _validateNumber,
+          validator: (raw) => NoteEditorValidator.validateField(
+            field,
+            value,
+            rawText: raw,
+            enforceRequired: enforceRequired,
+          ),
         ),
       FieldType.date || FieldType.datetime => FormField<String>(
           key: ValueKey('field_${field.key}'),
           initialValue: value?.toString(),
-          validator: (v) {
-            if (enforceRequired &&
-                field.required &&
-                (v == null || v.trim().isEmpty)) {
-              return 'Campo obligatorio para finalizar';
-            }
-            return null;
-          },
+          validator: (v) => NoteEditorValidator.validateField(
+            field,
+            v ?? value?.toString(),
+            enforceRequired: enforceRequired,
+          ),
           builder: (state) {
             final current = value?.toString() ?? '';
+            final withTime = field.type == FieldType.datetime;
+            final display = current.isEmpty
+                ? (field.placeholder ??
+                    (withTime
+                        ? 'Seleccionar fecha y hora'
+                        : 'Seleccionar fecha'))
+                : formatClinicalDateString(current, withTime: withTime);
+
             return InkWell(
               onTap: () async {
-                await _pickDate(
+                final picked = await _pickDate(
                   context,
-                  withTime: field.type == FieldType.datetime,
+                  withTime: withTime,
                 );
-                state.didChange(value?.toString());
+                if (picked == null) return;
+                onChanged(picked);
+                state.didChange(picked);
               },
               borderRadius: AppRadius.smAll,
               child: InputDecorator(
                 decoration: InputDecoration(
                   labelText: _labelText,
+                  helperText: _helperText,
+                  helperMaxLines: 2,
                   errorText: state.errorText,
                   suffixIcon: current.isNotEmpty
                       ? IconButton(
@@ -293,23 +325,30 @@ class NoteFieldInput extends StatelessWidget {
                             state.didChange(null);
                           },
                         )
-                      : const Icon(Icons.calendar_today_outlined, size: 18),
+                      : Icon(
+                          withTime
+                              ? Icons.schedule_outlined
+                              : Icons.calendar_today_outlined,
+                          size: 18,
+                        ),
                 ),
                 child: Text(
-                  current.isEmpty
-                      ? (field.placeholder ?? 'Seleccionar fecha')
-                      : current,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: current.isEmpty
-                        ? scheme.onSurfaceVariant
-                        : scheme.onSurface,
-                  ),
+                  display,
+                  style: current.isEmpty
+                      ? theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        )
+                      : AppTypography.tabular(
+                          theme.textTheme.bodyMedium!.copyWith(
+                            color: scheme.onSurface,
+                          ),
+                        ),
                 ),
               ),
             );
           },
         ),
-      FieldType.select => DropdownButtonFormField<String>(
+      FieldType.select => DropdownButtonFormField<String?>(
           key: ValueKey('field_${field.key}'),
           initialValue: field.options.any((o) => o.value == value?.toString())
               ? value?.toString()
@@ -317,30 +356,39 @@ class NoteFieldInput extends StatelessWidget {
           decoration: InputDecoration(
             labelText: _labelText,
             hintText: field.placeholder ?? 'Seleccionar opción',
+            helperText: _helperText,
+            helperMaxLines: 2,
           ),
           items: [
+            if (!field.required)
+              DropdownMenuItem<String?>(
+                value: null,
+                child: Text(
+                  'Sin seleccionar',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
             for (final opt in field.options)
-              DropdownMenuItem<String>(
+              DropdownMenuItem<String?>(
                 value: opt.value,
                 child: Text(opt.label),
               ),
           ],
           onChanged: onChanged,
-          validator: (v) {
-            if (enforceRequired &&
-                field.required &&
-                (v == null || v.isEmpty)) {
-              return 'Campo obligatorio para finalizar';
-            }
-            return null;
-          },
+          validator: (v) => NoteEditorValidator.validateField(
+            field,
+            v,
+            enforceRequired: enforceRequired,
+          ),
         ),
       FieldType.boolean => SwitchListTile(
           key: ValueKey('field_${field.key}'),
           contentPadding: EdgeInsets.zero,
           title: Text(_labelText, style: theme.textTheme.bodyMedium),
-          subtitle: field.description != null
-              ? Text(field.description!, style: theme.textTheme.bodySmall)
+          subtitle: _helperText != null
+              ? Text(_helperText!, style: theme.textTheme.bodySmall)
               : null,
           value: value == true,
           onChanged: (checked) => onChanged(checked),
@@ -350,12 +398,11 @@ class NoteFieldInput extends StatelessWidget {
           initialValue: value is List
               ? (value as List).map((e) => e.toString()).toList()
               : const <String>[],
-          validator: (v) {
-            if (enforceRequired && field.required && (v == null || v.isEmpty)) {
-              return 'Selecciona al menos una opción';
-            }
-            return null;
-          },
+          validator: (v) => NoteEditorValidator.validateField(
+            field,
+            v,
+            enforceRequired: enforceRequired,
+          ),
           builder: (state) {
             final selected = value is List
                 ? (value as List).map((e) => e.toString()).toSet()
@@ -364,6 +411,10 @@ class NoteFieldInput extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(_labelText, style: theme.textTheme.labelMedium),
+                if (_helperText != null) ...[
+                  const SizedBox(height: 2),
+                  Text(_helperText!, style: theme.textTheme.bodySmall),
+                ],
                 const SizedBox(height: AppSpacing.xs),
                 Wrap(
                   spacing: AppSpacing.xs,
