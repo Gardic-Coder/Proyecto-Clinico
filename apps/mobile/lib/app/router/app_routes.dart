@@ -11,6 +11,8 @@ class AppRoutes {
   static const String register = '/auth/register';
   static const String passwordRecovery = '/auth/recovery';
   static const String shell = '/shell';
+  static const String noteDetail = '/notes/detail';
+  static const String noteEditor = '/notes/editor';
   static const String capture = '/capture';
   static const String imageReview = '/capture/image-review';
   static const String aiSettings = '/settings/ai';
@@ -19,6 +21,24 @@ class AppRoutes {
   static const String account = '/settings/account';
   static const String changePassword = '/settings/account/change-password';
   static const String deleteAccount = '/settings/account/delete';
+}
+
+/// Argumentos requeridos para la ruta [AppRoutes.noteDetail].
+class NoteDetailRouteArgs {
+  const NoteDetailRouteArgs({required this.noteId});
+
+  final String noteId;
+}
+
+/// Argumentos opcionales para la ruta [AppRoutes.noteEditor].
+class NoteEditorRouteArgs {
+  const NoteEditorRouteArgs({
+    this.noteId,
+    this.templateId,
+  });
+
+  final String? noteId;
+  final String? templateId;
 }
 
 /// Argumentos opcionales para la ruta [AppRoutes.capture].

@@ -11,6 +11,8 @@ import '../../features/auth/register_screen.dart';
 import '../../features/capture/capture_mode.dart';
 import '../../features/capture/capture_screen.dart';
 import '../../features/capture/image_review_screen.dart';
+import '../../features/notes/note_detail_screen.dart';
+import '../../features/notes/note_editor_screen.dart';
 import '../../features/settings/ai_settings_screen.dart';
 import '../../features/settings/privacy_settings_screen.dart';
 import '../../features/settings/storage_settings_screen.dart';
@@ -59,6 +61,33 @@ class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => AppShell(enableAiCapture: enableAiCapture),
+        );
+
+      case AppRoutes.noteDetail:
+        final args = settings.arguments;
+        if (args is! NoteDetailRouteArgs) {
+          return MaterialPageRoute<NoteDetailResult>(
+            settings: settings,
+            builder: (_) => const _RouteErrorScreen(
+              message: 'Falta el identificador de la nota a mostrar.',
+            ),
+          );
+        }
+        return MaterialPageRoute<NoteDetailResult>(
+          settings: settings,
+          builder: (_) => NoteDetailScreen(noteId: args.noteId),
+        );
+
+      case AppRoutes.noteEditor:
+        final args = settings.arguments;
+        final editorArgs =
+            args is NoteEditorRouteArgs ? args : const NoteEditorRouteArgs();
+        return MaterialPageRoute<String>(
+          settings: settings,
+          builder: (_) => NoteEditorScreen(
+            noteId: editorArgs.noteId,
+            templateId: editorArgs.templateId,
+          ),
         );
 
       case AppRoutes.capture:
