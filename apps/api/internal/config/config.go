@@ -25,6 +25,54 @@ type AI struct {
 	Timeout time.Duration
 }
 
+// Mail configura el proveedor de correo transaccional para recuperación de
+// contraseña (#97). Permite dejar configurados Resend y SMTP simultáneamente y
+// alternar con MAIL_PROVIDER=resend|smtp|auto|disabled.
+type Mail struct {
+	Provider     string
+	From         string
+	ResendAPIKey string
+	SMTPHost     string
+	SMTPPort     int
+	SMTPUser     string
+	SMTPPass     string
+	ResetTTL     time.Duration
+}
+
+// ActiveProvider resuelve qué adaptador de correo está activo según MAIL_PROVIDER
+// y las credenciales presentes. Devuelve "resend", "smtp" o "" (deshabilitado).
+func (m Mail) ActiveProvider() string {
+	from := strings.TrimSpace(m.From)
+	if from == "" {
+		return ""
+	}
+	hasResend := strings.TrimSpace(m.ResendAPIKey) != ""
+	hasSMTP := strings.TrimSpace(m.SMTPHost) != ""
+
+	switch strings.ToLower(strings.TrimSpace(m.Provider)) {
+	case "disabled", "off", "none", "false":
+		return ""
+	case "resend":
+		if hasResend {
+			return "resend"
+		}
+		return ""
+	case "smtp":
+		if hasSMTP {
+			return "smtp"
+		}
+		return ""
+	default: // "auto" o vacío
+		if hasResend {
+			return "resend"
+		}
+		if hasSMTP {
+			return "smtp"
+		}
+		return ""
+	}
+}
+
 type Config struct {
 	Addr                 string
 	DatabaseURL          string
@@ -37,6 +85,7 @@ type Config struct {
 	RefreshTTL           time.Duration
 	MaxUploadBytes       int64
 	AI                   AI
+	Mail                 Mail
 	GoogleOAuthClientIDs []string
 	DemoMode             bool
 	DemoAllowedEmails    map[string]struct{}
@@ -46,6 +95,12 @@ type Config struct {
 // GoogleOAuthEnabled indica si hay al menos un Client ID de Google configurado.
 func (c Config) GoogleOAuthEnabled() bool {
 	return len(c.GoogleOAuthClientIDs) > 0
+}
+
+// PasswordResetEnabled indica si hay un proveedor de correo listo para enviar
+// códigos de recuperación de contraseña.
+func (c Config) PasswordResetEnabled() bool {
+	return c.Mail.ActiveProvider() != ""
 }
 
 // IsEmailAllowed verifica si el correo está autorizado para registrarse/entrar
@@ -84,6 +139,16 @@ func Load() (Config, error) {
 		DemoAllowedDomains:   domainSet(envCSV("DEMO_ALLOWED_DOMAINS", true)),
 		AI: AI{
 			Timeout: envDuration("AI_TIMEOUT", 15*time.Minute),
+		},
+		Mail: Mail{
+			Provider:     env("MAIL_PROVIDER", "auto"),
+			From:         env("MAIL_FROM", ""),
+			ResendAPIKey: env("RESEND_API_KEY", ""),
+			SMTPHost:     env("SMTP_HOST", ""),
+			SMTPPort:     envInt("SMTP_PORT", 587),
+			SMTPUser:     env("SMTP_USER", ""),
+			SMTPPass:     env("SMTP_PASS", ""),
+			ResetTTL:     envDuration("PASSWORD_RESET_TTL", 30*time.Minute),
 		},
 	}
 

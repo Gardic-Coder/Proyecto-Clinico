@@ -16,6 +16,7 @@ import (
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/authn"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/blob"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/mailer"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
@@ -31,6 +32,8 @@ type AuthStore interface {
 	RevokeRefresh(ctx context.Context, hash string) error
 	RevokeAllForUser(ctx context.Context, userID string) error
 	UpdatePasswordAndRevokeRefresh(ctx context.Context, userID, newPasswordHash, newRefreshHash string, newRefreshExpires time.Time) error
+	CreatePasswordResetToken(ctx context.Context, userID, tokenHash string, expires time.Time) error
+	ConsumePasswordResetAndUpdatePassword(ctx context.Context, email, tokenHash, newPasswordHash string) (string, error)
 	DeleteUser(ctx context.Context, userID, ipHash, authType string, collectJobObjects bool) ([]string, error)
 	Audit(ctx context.Context, actorID, action, resource, ipHash string, detail map[string]any)
 }
@@ -38,18 +41,20 @@ type AuthStore interface {
 var _ AuthStore = (*store.Store)(nil)
 
 type Server struct {
-	cfg                config.Config
-	log                *slog.Logger
-	store              *store.Store
-	authStore          AuthStore
-	telemetryStore     TelemetryStore
-	googleVerifier     authn.OAuthVerifier
-	blob               *blob.Store
-	queue              *asynq.Client
-	ai                 *aiclient.Client
-	authRateLimit      func(http.Handler) http.Handler
-	oauthRateLimit     func(http.Handler) http.Handler
-	telemetryRateLimit func(http.Handler) http.Handler
+	cfg                    config.Config
+	log                    *slog.Logger
+	store                  *store.Store
+	authStore              AuthStore
+	telemetryStore         TelemetryStore
+	googleVerifier         authn.OAuthVerifier
+	mailer                 mailer.Mailer
+	blob                   *blob.Store
+	queue                  *asynq.Client
+	ai                     *aiclient.Client
+	authRateLimit          func(http.Handler) http.Handler
+	oauthRateLimit         func(http.Handler) http.Handler
+	passwordResetRateLimit func(http.Handler) http.Handler
+	telemetryRateLimit     func(http.Handler) http.Handler
 }
 
 func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q *asynq.Client, ai *aiclient.Client) *Server {
@@ -66,18 +71,20 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		googleVer = authn.NewGoogleVerifier(cfg.GoogleOAuthClientIDs)
 	}
 	return &Server{
-		cfg:                cfg,
-		log:                log,
-		store:              st,
-		authStore:          authSt,
-		telemetryStore:     telemetrySt,
-		googleVerifier:     googleVer,
-		blob:               bl,
-		queue:              q,
-		ai:                 ai,
-		authRateLimit:      httpx.RateLimit(5, 10),
-		oauthRateLimit:     httpx.RateLimit(5, 10),
-		telemetryRateLimit: httpx.RateLimit(10, 20),
+		cfg:                    cfg,
+		log:                    log,
+		store:                  st,
+		authStore:              authSt,
+		telemetryStore:         telemetrySt,
+		googleVerifier:         googleVer,
+		mailer:                 mailer.NewFromConfig(cfg.Mail),
+		blob:                   bl,
+		queue:                  q,
+		ai:                     ai,
+		authRateLimit:          httpx.RateLimit(5, 10),
+		oauthRateLimit:         httpx.RateLimit(5, 10),
+		passwordResetRateLimit: httpx.RateLimit(3, 5),
+		telemetryRateLimit:     httpx.RateLimit(10, 20),
 	}
 }
 
@@ -116,6 +123,13 @@ func (s *Server) Router() http.Handler {
 				r.Use(s.oauthRateLimit)
 			}
 			r.Post("/auth/oauth/google", s.oauthGoogle)
+		})
+		r.Group(func(r chi.Router) {
+			if s.passwordResetRateLimit != nil {
+				r.Use(s.passwordResetRateLimit)
+			}
+			r.Post("/auth/password-reset/request", s.requestPasswordReset)
+			r.Post("/auth/password-reset/confirm", s.confirmPasswordReset)
 		})
 		r.Post("/auth/logout", s.logout)
 

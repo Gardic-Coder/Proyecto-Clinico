@@ -43,13 +43,41 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
   bool _busy = false;
   bool _obscureNew = true;
   bool _obscureConfirm = true;
+  bool _serverEnabled = false;
+  bool _checkedServer = false;
   String? _infoMessage;
   String? _error;
+
+  bool get _isRecoveryEnabled => widget.enablePasswordRecovery || _serverEnabled;
 
   @override
   void initState() {
     super.initState();
     _email = TextEditingController(text: widget.initialEmail ?? '');
+    _serverEnabled = widget.enablePasswordRecovery;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_checkedServer && !widget.enablePasswordRecovery) {
+      _checkedServer = true;
+      _probeServerCapability();
+    }
+  }
+
+  Future<void> _probeServerCapability() async {
+    final session = SessionScope.of(context);
+    try {
+      final providers = await session.fetchAuthProviders();
+      if (!mounted) return;
+      if (providers.passwordReset != _serverEnabled) {
+        setState(() => _serverEnabled = providers.passwordReset);
+      }
+    } catch (_) {
+      // Silencioso: si el servidor no responde o aún no expone password_reset,
+      // mantenemos el estado de aviso "Disponible próximamente".
+    }
   }
 
   @override
@@ -63,7 +91,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
 
   Future<void> _requestReset() async {
     if (!_requestFormKey.currentState!.validate()) return;
-    if (!widget.enablePasswordRecovery) return;
+    if (!_isRecoveryEnabled) return;
 
     setState(() {
       _busy = true;
@@ -143,7 +171,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
   }
 
   Widget _buildRequestStep(ThemeData theme, ColorScheme scheme) {
-    final enabled = widget.enablePasswordRecovery;
+    final enabled = _isRecoveryEnabled;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -34,22 +34,30 @@ type fakeRefreshRow struct {
 	revokedAt *time.Time
 }
 
+type fakePasswordResetRow struct {
+	userID    string
+	expiresAt time.Time
+	usedAt    *time.Time
+}
+
 type fakeAuthStore struct {
-	mu         sync.Mutex
-	nextID     int
-	users      map[string]domain.User
-	byEmail    map[string]string
-	identities map[string]string // "provider|subject" -> userID
-	tokens     map[string]*fakeRefreshRow
-	audits     []auditRecord
+	mu          sync.Mutex
+	nextID      int
+	users       map[string]domain.User
+	byEmail     map[string]string
+	identities  map[string]string // "provider|subject" -> userID
+	tokens      map[string]*fakeRefreshRow
+	resetTokens map[string]*fakePasswordResetRow
+	audits      []auditRecord
 }
 
 func newFakeAuthStore() *fakeAuthStore {
 	return &fakeAuthStore{
-		users:      map[string]domain.User{},
-		byEmail:    map[string]string{},
-		identities: map[string]string{},
-		tokens:     map[string]*fakeRefreshRow{},
+		users:       map[string]domain.User{},
+		byEmail:     map[string]string{},
+		identities:  map[string]string{},
+		tokens:      map[string]*fakeRefreshRow{},
+		resetTokens: map[string]*fakePasswordResetRow{},
 	}
 }
 
@@ -229,6 +237,55 @@ func (f *fakeAuthStore) UpdatePasswordAndRevokeRefresh(_ context.Context, userID
 	}
 	f.tokens[newRefreshHash] = &fakeRefreshRow{userID: userID, expiresAt: newRefreshExpires}
 	return nil
+}
+
+func (f *fakeAuthStore) CreatePasswordResetToken(_ context.Context, userID, tokenHash string, expires time.Time) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	now := time.Now().UTC()
+	for _, row := range f.resetTokens {
+		if row.userID == userID && row.usedAt == nil {
+			row.usedAt = &now
+		}
+	}
+	f.resetTokens[tokenHash] = &fakePasswordResetRow{userID: userID, expiresAt: expires}
+	return nil
+}
+
+func (f *fakeAuthStore) ConsumePasswordResetAndUpdatePassword(_ context.Context, email, tokenHash, newPasswordHash string) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	row, ok := f.resetTokens[tokenHash]
+	if !ok {
+		return "", store.ErrTokenInvalid
+	}
+	u, ok := f.users[row.userID]
+	if !ok || !strings.EqualFold(u.Email, email) {
+		return "", store.ErrTokenInvalid
+	}
+	if u.DisabledAt != nil {
+		return u.ID, store.ErrUserDisabled
+	}
+	if !u.HasPassword || row.usedAt != nil || time.Now().After(row.expiresAt) {
+		return u.ID, store.ErrTokenInvalid
+	}
+
+	now := time.Now().UTC()
+	for _, item := range f.resetTokens {
+		if item.userID == u.ID && item.usedAt == nil {
+			item.usedAt = &now
+		}
+	}
+	u.PasswordHash = newPasswordHash
+	u.HasPassword = newPasswordHash != ""
+	f.users[u.ID] = u
+
+	for _, rt := range f.tokens {
+		if rt.userID == u.ID && rt.revokedAt == nil {
+			rt.revokedAt = &now
+		}
+	}
+	return u.ID, nil
 }
 
 func (f *fakeAuthStore) DeleteUser(_ context.Context, userID, ipHash, authType string, _ bool) ([]string, error) {

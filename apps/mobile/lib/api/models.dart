@@ -57,16 +57,19 @@ class AuthProviders {
     required this.password,
     required this.google,
     required this.demoMode,
+    this.passwordReset = false,
   });
 
   final bool password;
   final bool google;
   final bool demoMode;
+  final bool passwordReset;
 
   factory AuthProviders.fromJson(Map<String, dynamic> json) => AuthProviders(
         password: json['password'] as bool? ?? true,
         google: json['google'] as bool? ?? false,
         demoMode: json['demo_mode'] as bool? ?? false,
+        passwordReset: json['password_reset'] as bool? ?? false,
       );
 }
 
