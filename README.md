@@ -159,10 +159,12 @@ Más detalles de la app móvil en [`apps/mobile/README.md`](apps/mobile/README.m
 | `GET` | `/healthz` | No | Liveness de la API |
 | `GET` | `/readyz` | No | Estado de Postgres, MinIO y módulos de IA (`ok` / `disabled` / `down`) |
 | `GET` | `/privacy` | No | Política de Privacidad mínima HTML (local-first, cero PII clínica en servidor) |
-| `GET` | `/v1/auth/providers` | No | Métodos de acceso activos (`password`, `google`, `demo_mode`) |
+| `GET` | `/v1/auth/providers` | No | Métodos de acceso activos (`password`, `google`, `password_reset`, `demo_mode`) |
 | `POST` | `/v1/auth/register` | No | Registro email + password (mín. 10 caracteres; respeta allowlist si `DEMO_MODE=true`) |
 | `POST` | `/v1/auth/login` | No | Emite access token (15 min) + refresh token (30 d) |
 | `POST` | `/v1/auth/oauth/google` | No | Verifica `id_token` de Google (JWKS, `iss`/`aud`/`exp`/`iat`, `email_verified`) sin auto-link y emite tokens propios |
+| `POST` | `/v1/auth/password-reset/request` | No | Solicita código temporal de 8 dígitos por correo (sin enumeración de cuentas; requiere Resend o SMTP activo) |
+| `POST` | `/v1/auth/password-reset/confirm` | No | Valida código de un solo uso, actualiza contraseña y revoca todos los refresh tokens activos |
 | `POST` | `/v1/auth/refresh` | No | Rotación transaccional de refresh token |
 | `POST` | `/v1/auth/logout` | No | Revoca refresh token |
 | `POST` | `/v1/auth/change-password` | Bearer | Cambia contraseña (`10..128` chars), revoca sesiones previas y emite nuevos tokens (`409` en cuentas OAuth-only) |
@@ -208,4 +210,5 @@ Los resultados se almacenan en `bench/results/` y el informe de referencia en `d
 - [`docs/telemetry-policy.md`](docs/telemetry-policy.md) — Política de telemetría PII-free (`v1`): qué se recolecta, qué está prohibido y garantías técnicas
 - [`docs/deploy-vps.md`](docs/deploy-vps.md) — Despliegue en VPS sin clonar el repo (GHCR multi-arch, Cloudflare Tunnel, backups y restore)
 - [`docs/oauth-google-setup.md`](docs/oauth-google-setup.md) — Configuración paso a paso de Google Cloud OAuth (Web + Android SHA-1) y beta cerrada
+- [`docs/password-reset-mail-setup.md`](docs/password-reset-mail-setup.md) — Configuración de envío de correo para recuperación de contraseña (Resend HTTP API, SMTP Gmail/Brevo y cambio rápido con `MAIL_PROVIDER`)
 - [`docs/bench-fase1.md`](docs/bench-fase1.md) — Resultados de benchmarks Fase 1

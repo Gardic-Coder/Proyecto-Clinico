@@ -277,6 +277,86 @@ func (s *Store) UpdatePasswordAndRevokeRefresh(ctx context.Context, userID, newP
 	return tx.Commit(ctx)
 }
 
+// CreatePasswordResetToken invalida tokens de recuperación previos sin usar del
+// usuario y persiste el nuevo hash con fecha de expiración.
+func (s *Store) CreatePasswordResetToken(ctx context.Context, userID, tokenHash string, expires time.Time) error {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	if _, err := tx.Exec(ctx,
+		`update password_reset_tokens set used_at = now() where user_id = $1::uuid and used_at is null`,
+		userID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx,
+		`insert into password_reset_tokens(user_id, token_hash, expires_at) values ($1::uuid, $2, $3)`,
+		userID, tokenHash, expires); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
+// ConsumePasswordResetAndUpdatePassword valida el hash del código temporal para
+// el email dado, marca el token como usado, actualiza password_hash y revoca
+// todos los refresh_tokens del usuario en una única transacción atómica.
+func (s *Store) ConsumePasswordResetAndUpdatePassword(ctx context.Context, email, tokenHash, newPasswordHash string) (string, error) {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return "", err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	var (
+		tokenID    string
+		userID     string
+		expiresAt  time.Time
+		usedAt     *time.Time
+		disabledAt *time.Time
+		hasPass    bool
+	)
+	err = tx.QueryRow(ctx,
+		`select prt.id::text, u.id::text, prt.expires_at, prt.used_at, u.disabled_at,
+		        (u.password_hash is not null and u.password_hash <> '')
+		 from password_reset_tokens prt
+		 join users u on u.id = prt.user_id
+		 where prt.token_hash = $1 and lower(u.email) = lower($2)
+		 for update of prt, u`,
+		tokenHash, email,
+	).Scan(&tokenID, &userID, &expiresAt, &usedAt, &disabledAt, &hasPass)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", ErrTokenInvalid
+	}
+	if err != nil {
+		return "", err
+	}
+	if disabledAt != nil {
+		return userID, ErrUserDisabled
+	}
+	if !hasPass || usedAt != nil || time.Now().After(expiresAt) {
+		return userID, ErrTokenInvalid
+	}
+
+	if _, err := tx.Exec(ctx,
+		`update password_reset_tokens set used_at = now() where user_id = $1::uuid and used_at is null`,
+		userID); err != nil {
+		return "", err
+	}
+	if _, err := tx.Exec(ctx,
+		`update users set password_hash = $1 where id = $2::uuid`,
+		newPasswordHash, userID); err != nil {
+		return "", err
+	}
+	if _, err := tx.Exec(ctx,
+		`update refresh_tokens set revoked_at = now() where user_id = $1::uuid and revoked_at is null`,
+		userID); err != nil {
+		return "", err
+	}
+	return userID, tx.Commit(ctx)
+}
+
 // DeleteUser elimina definitivamente una cuenta y sus registros asociados en cascada
 // (refresh_tokens, futuras auth_identities y jobs si existen), anonimiza el actor_id
 // previo en audit_log y registra un evento mínimo sin PII de borrado.

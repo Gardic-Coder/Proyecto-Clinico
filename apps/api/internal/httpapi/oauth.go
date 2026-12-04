@@ -28,9 +28,10 @@ func (s *Server) googleOAuthReady() bool {
 
 func (s *Server) authProviders(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, map[string]bool{
-		"password":  true,
-		"google":    s.googleOAuthReady(),
-		"demo_mode": s.cfg.DemoMode,
+		"password":       true,
+		"google":         s.googleOAuthReady(),
+		"demo_mode":      s.cfg.DemoMode,
+		"password_reset": s.passwordResetReady(),
 	})
 }
 

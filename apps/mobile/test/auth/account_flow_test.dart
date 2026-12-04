@@ -421,6 +421,67 @@ void main() {
     });
 
     testWidgets(
+        'PasswordRecoveryScreen se habilita automáticamente si /v1/auth/providers anuncia password_reset=true',
+        (tester) async {
+      var requested = false;
+      final session = Session(
+        restoring: false,
+        secureStore: InMemorySecureKeyValueStore(),
+        client: ApiClient(
+          httpClient: MockClient((req) async {
+            if (req.url.path == '/v1/auth/providers') {
+              return http.Response(
+                jsonEncode({
+                  'password': true,
+                  'google': true,
+                  'password_reset': true,
+                  'demo_mode': false,
+                }),
+                200,
+              );
+            }
+            if (req.url.path == '/v1/auth/password-reset/request') {
+              requested = true;
+              return http.Response(
+                jsonEncode({
+                  'accepted': true,
+                  'expires_in_seconds': 1800,
+                  'message': 'Código enviado.',
+                }),
+                202,
+              );
+            }
+            return http.Response('{}', 404);
+          }),
+        ),
+      );
+      addTearDown(session.dispose);
+
+      await tester.pumpWidget(
+        SessionScope(
+          session: session,
+          child: const MaterialApp(
+            home: PasswordRecoveryScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Disponible próximamente'), findsNothing);
+      expect(find.text('Enviar código de recuperación'), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Correo registrado'),
+        'medico@mednexo.local',
+      );
+      await tester.tap(find.text('Enviar código de recuperación'));
+      await tester.pumpAndSettle();
+
+      expect(requested, isTrue);
+      expect(find.text('Código enviado.'), findsOneWidget);
+    });
+
+    testWidgets(
         'Ajustes -> Cuenta -> Cambiar contraseña y Eliminar cuenta con limpieza local',
         (tester) async {
       final spyStorage = _SpyLocalStorageController();
