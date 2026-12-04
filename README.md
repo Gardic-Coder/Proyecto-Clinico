@@ -207,6 +207,7 @@ Los resultados se almacenan en `bench/results/` y el informe de referencia en `d
 - [`docs/adr/0009-eleccion-bd-local-cifrada.md`](docs/adr/0009-eleccion-bd-local-cifrada.md) — Elección de BD local cifrada (`Drift + SQLite3MultipleCiphers` en modo SQLCipher v4 vs `Isar`)
 - [`docs/adr/0010-ocr-on-device-y-mapeo-heuristico.md`](docs/adr/0010-ocr-on-device-y-mapeo-heuristico.md) — Spike OCR on-device (`ML Kit Text Recognition` Latin offline) y mapeo heurístico a campos
 - [`docs/adr/0011-motor-calculadoras-declarativo.md`](docs/adr/0011-motor-calculadoras-declarativo.md) — Motor declarativo de calculadoras basado en JSON `v1` (expresiones, unidades, redondeo y registro)
+- [`docs/adr/0012-oauth-google-allowlist-demo-cerrada.md`](docs/adr/0012-oauth-google-allowlist-demo-cerrada.md) — OAuth con Google (ID token nativo), allowlist de beta cerrada, no auto-link y extensibilidad
 - [`docs/telemetry-policy.md`](docs/telemetry-policy.md) — Política de telemetría PII-free (`v1`): qué se recolecta, qué está prohibido y garantías técnicas
 - [`docs/deploy-vps.md`](docs/deploy-vps.md) — Despliegue en VPS sin clonar el repo (GHCR multi-arch, Cloudflare Tunnel, backups y restore)
 - [`docs/oauth-google-setup.md`](docs/oauth-google-setup.md) — Configuración paso a paso de Google Cloud OAuth (Web + Android SHA-1) y beta cerrada
