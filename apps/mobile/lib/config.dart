@@ -14,6 +14,14 @@ class AppConfig {
     defaultValue: 'https://mednexo-api.gardic-coder.dev',
   );
 
+  /// Client ID del cliente **Web** en Google Cloud OAuth (`serverClientId`
+  /// para `google_sign_in` 7.x). Cuando está vacío, el botón de Google
+  /// permanece oculto.
+  static const String googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue: '',
+  );
+
   /// Habilita el botón de funciones de IA (foto/audio) dentro de Notas y
   /// los ajustes de IA. Apagado por defecto hasta la integración de Ola 3.
   static const bool enableAiCapture = bool.fromEnvironment(

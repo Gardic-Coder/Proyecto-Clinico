@@ -2,12 +2,12 @@ name: Build & Release Android APK
 
 on:
   pull_request:
-    branches: [master]
+    branches: [develop, master]
     types: [closed]
   workflow_dispatch:
     inputs:
       bump:
-        description: "Tipo de incremento de versión"
+        description: "Tipo de incremento de versión (solo release en master)"
         type: choice
         options: [auto, patch, minor, major, none]
         default: patch
@@ -20,19 +20,31 @@ permissions:
   contents: write
 
 jobs:
-  release-apk:
+  build-apk:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout master
+      - name: Determinar modo de compilación (develop vs master)
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event.pull_request.base.ref }}" = "master" ]; then
+            echo "is_release=true" >> "$GITHUB_OUTPUT"
+            echo "target_branch=master" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_release=false" >> "$GITHUB_OUTPUT"
+            echo "target_branch=${{ github.event.pull_request.base.ref }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout rama destino
         uses: actions/checkout@v7
         with:
-          ref: master
+          ref: ${{ steps.mode.outputs.target_branch }}
           fetch-depth: 0
 
-      - name: Calcular y actualizar versión de la APK
+      - name: Calcular y actualizar versión de la APK (solo master)
         id: ver
+        if: steps.mode.outputs.is_release == 'true'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
@@ -66,7 +78,8 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Configurar firma persistente (si existe secret)
+      - name: Configurar firma persistente (solo master si existe secret)
+        if: steps.mode.outputs.is_release == 'true'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
@@ -82,25 +95,43 @@ jobs:
           flutter analyze
           flutter test
 
-      - name: Compilar APK release (solo arm64-v8a)
+      - name: Compilar APK release (master — solo arm64-v8a)
+        if: steps.mode.outputs.is_release == 'true'
         working-directory: apps/mobile
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           API_BASE_URL: ${{ inputs.api_base_url || vars.API_BASE_URL || 'https://mednexo-api.gardic-coder.dev' }}
+          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID_RELEASE || vars.GOOGLE_SERVER_CLIENT_ID_RELEASE || vars.GOOGLE_SERVER_CLIENT_ID || '' }}
         run: |
           flutter build apk --release \
             --target-platform android-arm64 \
             --split-per-abi \
             --build-name=${{ steps.ver.outputs.version_name }} \
             --build-number=${{ steps.ver.outputs.build_number }} \
-            --dart-define=API_BASE_URL="$API_BASE_URL"
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
              build/app/outputs/flutter-apk/mednexo-${{ steps.ver.outputs.tag }}-arm64.apk
 
+      - name: Compilar APK debug (develop — solo arm64-v8a)
+        if: steps.mode.outputs.is_release != 'true'
+        working-directory: apps/mobile
+        env:
+          API_BASE_URL: ${{ inputs.api_base_url || vars.API_BASE_URL || 'https://mednexo-api.gardic-coder.dev' }}
+          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID_DEBUG || vars.GOOGLE_SERVER_CLIENT_ID_DEBUG || vars.GOOGLE_SERVER_CLIENT_ID || '' }}
+        run: |
+          flutter build apk --debug \
+            --target-platform android-arm64 \
+            --split-per-abi \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk \
+             build/app/outputs/flutter-apk/mednexo-develop-arm64.apk
+
       - name: Guardar nueva versión y tag en master
-        if: steps.ver.outputs.bump_kind != 'none'
+        if: steps.mode.outputs.is_release == 'true' && steps.ver.outputs.bump_kind != 'none'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -111,8 +142,8 @@ jobs:
           fi
           git push origin master --follow-tags
 
-      - name: Publicar GitHub Release con APK adjunto
-        if: steps.ver.outputs.bump_kind != 'none'
+      - name: Publicar GitHub Release con APK adjunto (master)
+        if: steps.mode.outputs.is_release == 'true' && steps.ver.outputs.bump_kind != 'none'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -125,9 +156,18 @@ jobs:
               --generate-notes
           fi
 
-      - name: Subir APK como Artifact
+      - name: Subir APK Release como Artifact
+        if: steps.mode.outputs.is_release == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: mednexo-${{ steps.ver.outputs.tag }}-arm64-apk
           path: apps/mobile/build/app/outputs/flutter-apk/mednexo-${{ steps.ver.outputs.tag }}-arm64.apk
+          if-no-files-found: error
+
+      - name: Subir APK Debug como Artifact
+        if: steps.mode.outputs.is_release != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: mednexo-develop-arm64-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/mednexo-develop-arm64.apk
           if-no-files-found: error

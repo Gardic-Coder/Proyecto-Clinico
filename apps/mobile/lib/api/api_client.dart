@@ -178,6 +178,31 @@ class ApiClient {
     return tokens;
   }
 
+  /// Consulta los proveedores de autenticación habilitados en el servidor.
+  Future<AuthProviders> authProviders() async {
+    final response = await _run(
+      () => _http.get(_uri('/v1/auth/providers')),
+      timeout: const Duration(seconds: 5),
+    );
+    return AuthProviders.fromJson(await _decode(response));
+  }
+
+  /// Intercambia un `id_token` OIDC de Google por un par de JWT propios de
+  /// MedNexo (`POST /v1/auth/oauth/google`). El `id_token` nunca se persiste.
+  Future<Tokens> loginWithGoogle(String idToken) async {
+    final response = await _run(
+      () => _http.post(
+        _uri('/v1/auth/oauth/google'),
+        headers: _headers(),
+        body: jsonEncode({'id_token': idToken}),
+      ),
+    );
+    final tokens = _tokensFrom(await _decode(response));
+    _accessToken = tokens.accessToken;
+    _refreshToken = tokens.refreshToken;
+    return tokens;
+  }
+
   /// register/login responden `{user, tokens}`; refresh responde el par directo.
   Tokens _tokensFrom(Map<String, dynamic> body) {
     final tokens = body['tokens'];

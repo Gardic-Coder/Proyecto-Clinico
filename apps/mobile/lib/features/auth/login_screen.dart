@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../../api/api_client.dart';
 import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
+import '../../app/state/session.dart';
 import '../../design_system/design_system.dart';
 import 'auth_validators.dart';
+import 'google_auth_client.dart';
 import 'password_recovery_screen.dart';
 import 'register_screen.dart';
 
@@ -29,7 +31,36 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _busy = false;
   bool _obscure = true;
+  bool _googleEnabled = false;
+  String? _loadedProvidersForUrl;
   String? _error;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final session = SessionScope.of(context);
+    if (_loadedProvidersForUrl != session.serverUrl) {
+      _loadedProvidersForUrl = session.serverUrl;
+      _loadAuthProviders(session);
+    }
+  }
+
+  Future<void> _loadAuthProviders(Session session) async {
+    if (!session.isGoogleSignInConfigured) {
+      if (_googleEnabled && mounted) {
+        setState(() => _googleEnabled = false);
+      }
+      return;
+    }
+    try {
+      final providers = await session.fetchAuthProviders();
+      if (!mounted) return;
+      setState(() => _googleEnabled = providers.google);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _googleEnabled = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -48,6 +79,28 @@ class _LoginScreenState extends State<LoginScreen> {
     final session = SessionScope.of(context);
     try {
       await session.login(_email.text, _password.text);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = AuthValidators.friendlyError(e));
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Error inesperado: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _submitGoogle() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+
+    final session = SessionScope.of(context);
+    try {
+      await session.loginWithGoogle();
+    } on GoogleAuthCancelledException {
+      // Cancelación voluntaria del selector de cuenta: no muestra error.
+    } on GoogleAuthException catch (e) {
+      if (mounted) setState(() => _error = e.message);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = AuthValidators.friendlyError(e));
     } catch (e) {
@@ -178,6 +231,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 FilledButton(
                   onPressed: () async {
                     await session.updateServerUrl(controller.text);
+                    _loadedProvidersForUrl = session.serverUrl;
+                    await _loadAuthProviders(session);
                     if (dialogContext.mounted) {
                       Navigator.of(dialogContext).pop();
                     }
@@ -198,6 +253,18 @@ class _LoginScreenState extends State<LoginScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final session = SessionScope.of(context);
+
+    final effectiveAuthSlot = widget.externalAuthSlot ??
+        (_googleEnabled
+            ? OutlinedButton.icon(
+                onPressed: _busy ? null : _submitGoogle,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                icon: const Icon(Icons.account_circle_outlined),
+                label: const Text('Continuar con Google'),
+              )
+            : null);
 
     return Scaffold(
       body: SafeArea(
@@ -315,7 +382,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   )
                                 : const Text('Entrar'),
                           ),
-                          if (widget.externalAuthSlot != null) ...[
+                          if (effectiveAuthSlot != null) ...[
                             const SizedBox(height: AppSpacing.md),
                             Row(
                               children: [
@@ -333,7 +400,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ],
                             ),
                             const SizedBox(height: AppSpacing.md),
-                            widget.externalAuthSlot!,
+                            effectiveAuthSlot,
                           ],
                           const SizedBox(height: AppSpacing.xs),
                           TextButton(
