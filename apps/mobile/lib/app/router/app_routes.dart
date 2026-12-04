@@ -15,6 +15,8 @@ class AppRoutes {
   static const String shell = '/shell';
   static const String noteDetail = '/notes/detail';
   static const String noteEditor = '/notes/editor';
+  static const String templateEditor = '/templates/editor';
+  static const String templatePreview = '/templates/preview';
   static const String calculatorDetail = '/calculators/detail';
   static const String capture = '/capture';
   static const String imageReview = '/capture/image-review';
@@ -42,6 +44,22 @@ class NoteEditorRouteArgs {
 
   final String? noteId;
   final String? templateId;
+}
+
+/// Argumentos opcionales para la ruta [AppRoutes.templateEditor].
+class TemplateEditorRouteArgs {
+  const TemplateEditorRouteArgs({this.templateId});
+
+  /// `null` indica creación de nueva plantilla; si se provee, edita una
+  /// plantilla de usuario existente.
+  final String? templateId;
+}
+
+/// Argumentos requeridos para la ruta [AppRoutes.templatePreview].
+class TemplatePreviewRouteArgs {
+  const TemplatePreviewRouteArgs({required this.templateId});
+
+  final String templateId;
 }
 
 /// Argumentos opcionales para la ruta [AppRoutes.capture].

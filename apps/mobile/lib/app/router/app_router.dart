@@ -18,6 +18,8 @@ import '../../features/settings/ai_settings_screen.dart';
 import '../../features/settings/privacy_settings_screen.dart';
 import '../../features/settings/storage_settings_screen.dart';
 import '../../features/storage/storage_recovery_screen.dart';
+import '../../features/templates/template_editor_screen.dart';
+import '../../features/templates/template_preview_screen.dart';
 import '../../storage/local_storage_controller.dart';
 import '../shell/app_shell.dart';
 import '../state/app_scope.dart';
@@ -89,6 +91,31 @@ class AppRouter {
             noteId: editorArgs.noteId,
             templateId: editorArgs.templateId,
           ),
+        );
+
+      case AppRoutes.templateEditor:
+        final args = settings.arguments;
+        final tplArgs = args is TemplateEditorRouteArgs
+            ? args
+            : const TemplateEditorRouteArgs();
+        return MaterialPageRoute<TemplateEditorResult>(
+          settings: settings,
+          builder: (_) => TemplateEditorScreen(templateId: tplArgs.templateId),
+        );
+
+      case AppRoutes.templatePreview:
+        final args = settings.arguments;
+        if (args is! TemplatePreviewRouteArgs) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => const _RouteErrorScreen(
+              message: 'Falta el identificador de la plantilla a mostrar.',
+            ),
+          );
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => TemplatePreviewScreen(templateId: args.templateId),
         );
 
       case AppRoutes.calculatorDetail:

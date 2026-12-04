@@ -1,0 +1,160 @@
+{
+  "id": "01950f3a-0000-7000-8000-000000000002",
+  "slug": "evolucion",
+  "origin": "seed",
+  "current_version": 1,
+  "created_at": "2026-01-01T00:00:00Z",
+  "updated_at": "2026-01-01T00:00:00Z",
+  "versions": [
+    {
+      "id": "01950f3a-0000-7000-8000-000000000201",
+      "template_id": "01950f3a-0000-7000-8000-000000000002",
+      "slug": "evolucion",
+      "version": 1,
+      "contract_version": 1,
+      "language": "es",
+      "title": "Nota de Evolución",
+      "description": "Seguimiento diario o por guardia de pacientes hospitalizados o en observación.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "sections": [
+        { "key": "estado", "title": "Estado actual", "order": 1, "style": "narrative" },
+        { "key": "signos", "title": "Signos vitales y examen", "order": 2, "style": "table" },
+        { "key": "plan", "title": "Evolución y plan", "order": 3, "style": "bullets" }
+      ],
+      "fields": [
+        {
+          "key": "fecha_evolucion",
+          "label": "Fecha de evolución",
+          "description": "Fecha de la valoración clínica",
+          "section_key": "estado",
+          "order": 1,
+          "type": "date",
+          "required": false,
+          "ai_hints": ["fecha", "evolución del día"]
+        },
+        {
+          "key": "diagnosticos_activos",
+          "label": "Diagnósticos activos",
+          "description": "Problemas clínicos activos y día de hospitalización",
+          "placeholder": "Ej. Neumonía adquirida en la comunidad (día 3)",
+          "section_key": "estado",
+          "order": 2,
+          "type": "multiline",
+          "required": true,
+          "ai_hints": ["diagnósticos", "dx", "problemas activos"]
+        },
+        {
+          "key": "evolucion_subjetiva",
+          "label": "Evolución subjetiva",
+          "description": "Síntomas referidos en las últimas 24 horas, tolerancia oral, sueño y dolor",
+          "section_key": "estado",
+          "order": 3,
+          "type": "multiline",
+          "required": true,
+          "ai_hints": ["refiere", "evolución", "subjetivo", "pasó la noche"]
+        },
+        {
+          "key": "ta_sistolica",
+          "label": "TA Sistólica",
+          "section_key": "signos",
+          "order": 4,
+          "type": "number",
+          "unit": "mmHg",
+          "required": false,
+          "validation": { "min": 40, "max": 300, "integer": true },
+          "ai_hints": ["TA", "PA", "sistólica"]
+        },
+        {
+          "key": "ta_diastolica",
+          "label": "TA Diastólica",
+          "section_key": "signos",
+          "order": 5,
+          "type": "number",
+          "unit": "mmHg",
+          "required": false,
+          "validation": { "min": 20, "max": 200, "integer": true },
+          "ai_hints": ["TA", "PA", "diastólica"]
+        },
+        {
+          "key": "frecuencia_cardiaca",
+          "label": "Frecuencia cardíaca",
+          "section_key": "signos",
+          "order": 6,
+          "type": "number",
+          "unit": "lpm",
+          "required": false,
+          "validation": { "min": 20, "max": 260, "integer": true },
+          "ai_hints": ["FC", "pulso", "frecuencia cardíaca"]
+        },
+        {
+          "key": "frecuencia_respiratoria",
+          "label": "Frecuencia respiratoria",
+          "section_key": "signos",
+          "order": 7,
+          "type": "number",
+          "unit": "rpm",
+          "required": false,
+          "validation": { "min": 4, "max": 80, "integer": true },
+          "ai_hints": ["FR", "frecuencia respiratoria"]
+        },
+        {
+          "key": "saturacion_o2",
+          "label": "Saturación O₂",
+          "section_key": "signos",
+          "order": 8,
+          "type": "number",
+          "unit": "%",
+          "required": false,
+          "validation": { "min": 50, "max": 100, "integer": true },
+          "ai_hints": ["SatO2", "SpO2", "saturación"]
+        },
+        {
+          "key": "temperatura",
+          "label": "Temperatura",
+          "section_key": "signos",
+          "order": 9,
+          "type": "number",
+          "unit": "°C",
+          "required": false,
+          "validation": { "min": 30.0, "max": 45.0 },
+          "ai_hints": ["T°", "temperatura", "temp"]
+        },
+        {
+          "key": "examen_fisico",
+          "label": "Examen físico dirigido",
+          "description": "Hallazgos positivos y negativos relevantes en la exploración actual",
+          "section_key": "signos",
+          "order": 10,
+          "type": "multiline",
+          "required": false,
+          "ai_hints": ["examen físico", "ef", "cardiopulmonar", "abdomen"]
+        },
+        {
+          "key": "tendencia_clinica",
+          "label": "Tendencia clínica",
+          "section_key": "plan",
+          "order": 11,
+          "type": "select",
+          "required": true,
+          "options": [
+            { "value": "mejoria", "label": "Mejoría clínica", "synonyms": ["evolución favorable", "mejorando"] },
+            { "value": "estable", "label": "Estable", "synonyms": ["sin cambios", "estacionario"] },
+            { "value": "vigilancia", "label": "Requiere vigilancia estrecha", "synonyms": ["cuidado", "monitoreo"] },
+            { "value": "deterioro", "label": "Deterioro clínico", "synonyms": ["empeoramiento", "descompensación"] }
+          ],
+          "ai_hints": ["estado", "evolución", "tendencia"]
+        },
+        {
+          "key": "plan_terapeutico",
+          "label": "Plan y ajustes terapéuticos",
+          "description": "Cambios de medicación, estudios pendientes y criterios de egreso",
+          "section_key": "plan",
+          "order": 12,
+          "type": "multiline",
+          "required": true,
+          "ai_hints": ["plan", "conducta", "indicaciones", "pendientes"]
+        }
+      ]
+    }
+  ]
+}

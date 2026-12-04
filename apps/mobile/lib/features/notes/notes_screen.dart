@@ -399,6 +399,7 @@ class _NotesScreenState extends State<NotesScreen> {
           ? null
           : FloatingActionButton.extended(
               key: const ValueKey('new_note_fab'),
+              heroTag: 'notes_fab',
               onPressed: _createNote,
               icon: const Icon(Icons.add),
               label: const Text('Nueva nota'),
