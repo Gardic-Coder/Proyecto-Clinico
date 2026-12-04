@@ -41,7 +41,7 @@ Ideal para producción con tu dominio propio (`gardic-coder.dev`) en Cloudflare.
 ### 3. Configurar `/opt/mednexo/.env` en la VPS
 ```env
 MAIL_PROVIDER=resend
-MAIL_FROM=MedNexo <no-reply@gardic-coder.dev>
+MAIL_FROM="MedNexo <no-reply@gardic-coder.dev>"
 RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxxx
 PASSWORD_RESET_TTL=30m
 ```
@@ -58,7 +58,7 @@ PASSWORD_RESET_TTL=30m
 3. En `/opt/mednexo/.env`:
 ```env
 MAIL_PROVIDER=smtp
-MAIL_FROM=MedNexo <tu-correo@gmail.com>
+MAIL_FROM="MedNexo <tu-correo@gmail.com>"
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=tu-correo@gmail.com
@@ -73,7 +73,7 @@ PASSWORD_RESET_TTL=30m
 3. En `/opt/mednexo/.env`:
 ```env
 MAIL_PROVIDER=smtp
-MAIL_FROM=MedNexo <no-reply@gardic-coder.dev>
+MAIL_FROM="MedNexo <no-reply@gardic-coder.dev>"
 SMTP_HOST=smtp-relay.brevo.com
 SMTP_PORT=587
 SMTP_USER=tu-usuario@smtp-brevo.com

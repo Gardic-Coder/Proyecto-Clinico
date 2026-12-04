@@ -84,5 +84,11 @@ Verifica que quedó activo:
 
 ```bash
 curl -s https://mednexo-api.gardic-coder.dev/v1/auth/providers
-# Esperado: {"demo_mode":true,"google":true,"password":true}
+# Esperado: {"demo_mode":true,"google":true,"password":true,"password_reset":true}
 ```
+
+## 5. GitHub Actions (`build-apk.yml`)
+
+- En **Settings → Secrets and variables → Actions**, tanto `GOOGLE_SERVER_CLIENT_ID_DEBUG` (usado en `develop`) como `GOOGLE_SERVER_CLIENT_ID_RELEASE` (usado en `master`) deben almacenar el **Web Client ID** (tipo *Aplicación web*), **nunca** el Android Client ID.
+- El Android Client ID no se configura en el código ni en Secrets: Android Credential Manager lo resuelve automáticamente a partir del `applicationId` (`com.proyectoclinico.mednexo`) y el `SHA-1` del certificado con el que está firmada la APK.
+- Cuando existen los secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`, `build-apk.yml` firma tanto las compilaciones de `develop` como las de `master` con el mismo keystore persistente para garantizar un `SHA-1` estable.

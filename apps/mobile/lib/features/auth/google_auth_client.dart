@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../config.dart';
@@ -72,20 +73,59 @@ class GoogleSignInClient implements GoogleAuthClient {
       }
       return idToken;
     } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled ||
-          e.code == GoogleSignInExceptionCode.interrupted) {
-        throw const GoogleAuthCancelledException();
-      }
-      if (e.code == GoogleSignInExceptionCode.clientConfigurationError ||
-          e.code == GoogleSignInExceptionCode.providerConfigurationError) {
-        throw const GoogleAuthException(
-          'Error de configuración de Google Sign-In en esta compilación.',
-        );
-      }
-      throw GoogleAuthException(
-        'No se pudo iniciar sesión con Google (${e.code.name}).',
+      debugPrint(
+        '[GoogleSignInClient] code=${e.code.name} description=${e.description}',
+      );
+      throw mapGoogleSignInException(e);
+    }
+  }
+
+  /// Traduce una [GoogleSignInException] a [GoogleAuthCancelledException] solo
+  /// cuando el usuario canceló voluntariamente el selector. En Android con
+  /// Credential Manager (`google_sign_in` 7.x), errores de SHA-1, `serverClientId`
+  /// inválido o falta de credenciales elegibles suelen llegar envueltos como
+  /// `canceled` con una descripción técnica; esos casos deben mostrarse al usuario
+  /// en lugar de silenciarse (#103).
+  static Exception mapGoogleSignInException(GoogleSignInException e) {
+    final desc = (e.description ?? '').trim();
+    final lower = desc.toLowerCase();
+
+    if (e.code == GoogleSignInExceptionCode.clientConfigurationError ||
+        e.code == GoogleSignInExceptionCode.providerConfigurationError) {
+      return const GoogleAuthException(
+        'Error de configuración de Google Sign-In en esta compilación '
+        '(revisa Web Client ID y firma SHA-1).',
       );
     }
+
+    if (e.code == GoogleSignInExceptionCode.canceled ||
+        e.code == GoogleSignInExceptionCode.interrupted) {
+      final looksLikeConfigOrBackendFailure = lower.contains('28444') ||
+          lower.contains('28436') ||
+          lower.contains('[16]') ||
+          lower.contains('[10]') ||
+          lower.contains('developer_error') ||
+          lower.contains('reauth') ||
+          lower.contains('no credential') ||
+          lower.contains('configuration') ||
+          lower.contains('sha') ||
+          lower.contains('client') ||
+          lower.contains('blocked') ||
+          lower.contains('network') ||
+          lower.contains('timeout');
+      if (looksLikeConfigOrBackendFailure) {
+        return GoogleAuthException(
+          'Google Sign-In rechazó la solicitud en este dispositivo. '
+          'Verifica la configuración OAuth/SHA-1 ($desc).',
+        );
+      }
+      return const GoogleAuthCancelledException();
+    }
+
+    final detail = desc.isNotEmpty ? ': $desc' : '';
+    return GoogleAuthException(
+      'No se pudo iniciar sesión con Google (${e.code.name}$detail).',
+    );
   }
 
   @override
