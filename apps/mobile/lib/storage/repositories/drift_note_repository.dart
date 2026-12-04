@@ -6,6 +6,18 @@ import '../../templates/models/field_type.dart';
 import '../../templates/models/note_models.dart';
 import '../mednexo_database.dart';
 
+/// Criterios de ordenación disponibles para el listado de notas locales.
+enum NoteSortOrder {
+  updatedDesc('updated_at DESC, id DESC'),
+  updatedAsc('updated_at ASC, id ASC'),
+  createdDesc('created_at DESC, id DESC'),
+  titleAsc('lower(title) ASC, updated_at DESC');
+
+  const NoteSortOrder(this.sqlOrderBy);
+
+  final String sqlOrderBy;
+}
+
 /// Repositorio transaccional de [Note] y [NoteFieldValue] sobre [MedNexoDatabase]
 /// con indexación sincronizada en `notes_fts` (todo dentro del archivo cifrado).
 ///
@@ -115,11 +127,12 @@ class DriftNoteRepository {
     return _hydrateNote(rows.first, valuesMap[id] ?? const []);
   }
 
-  /// Lista notas ordenadas por `updated_at DESC` con filtros opcionales.
+  /// Lista notas ordenadas según [sortOrder] con filtros opcionales.
   Future<List<Note>> listNotes({
     bool includeDeleted = false,
     NoteStatus? status,
     String? templateId,
+    NoteSortOrder sortOrder = NoteSortOrder.updatedDesc,
     int? limit,
     int? offset,
   }) async {
@@ -150,7 +163,7 @@ class DriftNoteRepository {
 
     final rows = await db
         .customSelect(
-          'SELECT * FROM notes $where ORDER BY updated_at DESC, id DESC$pagination',
+          'SELECT * FROM notes $where ORDER BY ${sortOrder.sqlOrderBy}$pagination',
           variables: vars,
         )
         .get();
@@ -216,6 +229,43 @@ class DriftNoteRepository {
         );
       }
       return updated > 0;
+    });
+  }
+
+  /// Restaura una nota borrada suavemente (`deleted_at = NULL`) y la reindexa
+  /// en `notes_fts` dentro de la misma transacción.
+  Future<bool> restoreNote(String id, {DateTime? now}) async {
+    final ts = (now ?? DateTime.now()).toUtc().toIso8601String();
+    return db.transaction(() async {
+      final updated = await db.customUpdate(
+        '''
+        UPDATE notes
+        SET deleted_at = NULL, updated_at = ?
+        WHERE id = ? AND deleted_at IS NOT NULL
+        ''',
+        variables: [
+          Variable<String>(ts),
+          Variable<String>(id),
+        ],
+      );
+      if (updated == 0) return false;
+
+      final restored = await getNoteById(id);
+      if (restored != null) {
+        final body = restored.values
+            .map(extractSearchableText)
+            .where((part) => part.isNotEmpty)
+            .join(' ');
+        await db.customStatement(
+          'DELETE FROM notes_fts WHERE note_id = ?',
+          [id],
+        );
+        await db.customStatement(
+          'INSERT INTO notes_fts (note_id, title, body) VALUES (?, ?, ?)',
+          [restored.id, restored.title, body],
+        );
+      }
+      return true;
     });
   }
 
