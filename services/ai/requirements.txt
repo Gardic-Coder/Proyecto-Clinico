@@ -5,7 +5,7 @@ pydantic>=2.9,<3
 pydantic-settings>=2.6,<3
 numpy>=1.26,<3
 opencv-python-headless>=4.10,<5
-pillow>=10.4,<13
+pillow>=13.0,<14
 faster-whisper>=1.2,<2
 # PyAV 19 quitó el argumento metadata_errors que usa faster-whisper 1.2.
 # Ver: https://github.com/SYSTRAN/faster-whisper (decode_audio).
