@@ -1,0 +1,18 @@
+# Architecture Decision Records (ADRs) — MedNexo
+
+Índice de decisiones arquitectónicas vigentes del proyecto:
+
+| ADR | Título | Estado |
+|---|---|---|
+| [0001](0001-monorepo.md) | Estructura de monorepo | Aceptado |
+| [0002](0002-ai-stateless.md) | Servicio de IA stateless | Aceptado |
+| [0003](0003-anonimizacion-tres-puertas.md) | Anonimización en tres puertas (DeID) | Aceptado |
+| [0004](0004-presupuesto-ram.md) | Presupuesto de RAM y modelos por defecto | Aceptado |
+| [0005](0005-local-first-cifrado.md) | Pivote local-first estricto, cifrado local y recuperación de clave | Aceptado |
+| [0006](0006-modelo-plantilla-nota-campo.md) | Modelo lógico local (`Plantilla / Nota / Campo`) y versionado | Aceptado |
+| [0007](0007-telemetria-pii-free.md) | Lista blanca de egresos y reglas de telemetría PII-free | Aceptado |
+| [0008](0008-recorte-backend-mvp.md) | Recorte del backend MVP y protocolo de reactivación de IA de servidor | Aceptado |
+| [0009](0009-eleccion-bd-local-cifrada.md) | Elección de BD local cifrada (`Drift + SQLite3MultipleCiphers`) | Aceptado |
+| [0010](0010-ocr-on-device-y-mapeo-heuristico.md) | OCR on-device (`ML Kit`) y mapeo heurístico a campos | Aceptado |
+| [0011](0011-motor-calculadoras-declarativo.md) | Motor declarativo de calculadoras basado en JSON `v1` | Aceptado |
+| [0012](0012-oauth-google-allowlist-demo-cerrada.md) | OAuth con Google, allowlist y demo cerrada | Aceptado |
