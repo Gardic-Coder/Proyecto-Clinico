@@ -180,9 +180,21 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Notas clínicas locales'), findsOneWidget);
+      // En estado vacío no debe duplicarse el FAB junto al CTA central (#104).
+      expect(find.byKey(const ValueKey('new_note_fab')), findsNothing);
+      expect(find.byKey(const ValueKey('notes_sort_button')), findsOneWidget);
 
-      // 1. Crear nota desde el FAB.
-      await tester.tap(find.byKey(const ValueKey('new_note_fab')));
+      // 1. Crear nota desde el CTA central -> abre selector de plantilla (#104).
+      await tester.tap(find.text('Nueva nota'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Elige una plantilla'), findsOneWidget);
+      // Marcar plantilla como predeterminada y seleccionarla.
+      await tester.tap(find.byTooltip('Marcar como predeterminada'));
+      await tester.pumpAndSettle();
+      expect(find.text('Predeterminada'), findsOneWidget);
+
+      await tester.tap(find.text('Nota SOAP'));
       await tester.pump();
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
@@ -206,6 +218,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Control cefalea tensional'), findsOneWidget);
+      // Con al menos una nota existente, el FAB sí debe mostrarse.
+      expect(find.byKey(const ValueKey('new_note_fab')), findsOneWidget);
 
       // 2. Búsqueda FTS5 (sin coincidencias -> limpiar -> coincidencia real).
       await tester.enterText(
