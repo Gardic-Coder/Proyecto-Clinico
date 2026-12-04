@@ -302,7 +302,11 @@ void main() {
       () async {
     final dbFile = File(p.join(tempDir.path, 'migrated_clinical.db'));
 
-    final v1 = await MedNexoDatabase.openFile(dbFile, dekHex: _dekA);
+    final v1 = await MedNexoDatabase.openFile(
+      dbFile,
+      dekHex: _dekA,
+      schemaVersion: 1,
+    );
     await _seedSampleClinicalData(v1);
     await v1.checkpointWal();
     await v1.close();
@@ -359,7 +363,11 @@ void main() {
       () async {
     final dbFile = File(p.join(tempDir.path, 'rollback_clinical.db'));
 
-    final v1 = await MedNexoDatabase.openFile(dbFile, dekHex: _dekA);
+    final v1 = await MedNexoDatabase.openFile(
+      dbFile,
+      dekHex: _dekA,
+      schemaVersion: 1,
+    );
     await _seedSampleClinicalData(v1);
     await v1.checkpointWal();
     await v1.close();
@@ -390,7 +398,11 @@ void main() {
     );
 
     // Reabrir en v1 demuestra que user_version sigue en 1 y temp_col se revirtió.
-    final recovered = await MedNexoDatabase.openFile(dbFile, dekHex: _dekA);
+    final recovered = await MedNexoDatabase.openFile(
+      dbFile,
+      dekHex: _dekA,
+      schemaVersion: 1,
+    );
     try {
       final settings = await recovered.inspectCipherSettings();
       expect(settings['user_version'], '1');
