@@ -1,0 +1,121 @@
+{
+  "contract_version": 1,
+  "id": "edad_gestacional",
+  "version": 1,
+  "origin": "official",
+  "title": "Edad Gestacional y FPP (FUM / Naegele)",
+  "short_title": "Edad Gestacional",
+  "category": "obstetricia",
+  "tags": ["fum", "fur", "naegele", "fpp", "embarazo", "gestacion", "semanas", "parto"],
+  "description": "Calcula la edad gestacional en semanas + días y la fecha probable de parto (FPP) aplicando la regla de Naegele (+280 días desde la FUM).",
+  "clinical_note": "Asume ciclos regulares de 28 días. Si existe ecografía del primer trimestre con discrepancia significativa, priorizar la datación ecográfica según guías obstétricas.",
+  "references": [
+    {
+      "label": "ACOG Committee Opinion No. 700 — Methods for Estimating the Due Date",
+      "citation": "Obstet Gynecol. 2017;129(5):e150-e154"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "fum",
+      "label": "Fecha de última menstruación (FUM)",
+      "type": "date",
+      "required": true,
+      "description": "Primer día del último sangrado menstrual."
+    },
+    {
+      "key": "fecha_ref",
+      "label": "Fecha de referencia",
+      "type": "date",
+      "required": false,
+      "default_today": true,
+      "description": "Por defecto toma la fecha actual."
+    }
+  ],
+  "steps": [
+    {
+      "key": "dias_totales",
+      "label": "Días transcurridos desde FUM",
+      "expression": "days_between(fum, fecha_ref)",
+      "unit": "días",
+      "decimals": 0,
+      "visible": true
+    },
+    {
+      "key": "semanas",
+      "label": "Semanas completas",
+      "expression": "floor(dias_totales / 7)",
+      "unit": "sem",
+      "decimals": 0,
+      "visible": true
+    },
+    {
+      "key": "dias_restantes",
+      "label": "Días adicionales",
+      "expression": "mod(dias_totales, 7)",
+      "unit": "d",
+      "decimals": 0,
+      "visible": true
+    }
+  ],
+  "outputs": [
+    {
+      "key": "edad_gestacional",
+      "label": "Edad gestacional",
+      "type": "text",
+      "template": "{semanas} sem + {dias_restantes} d",
+      "primary": true,
+      "interpretations": [
+        {
+          "condition": "dias_totales < 0",
+          "label": "Fecha de referencia anterior a la FUM",
+          "severity": "warning",
+          "detail": "Verifica que la FUM sea anterior a la fecha de consulta."
+        },
+        {
+          "condition": "dias_totales < 98",
+          "label": "Primer trimestre (< 14 sem)",
+          "severity": "info"
+        },
+        {
+          "condition": "dias_totales < 196",
+          "label": "Segundo trimestre (14 – 27+6 sem)",
+          "severity": "info"
+        },
+        {
+          "condition": "dias_totales < 259",
+          "label": "Tercer trimestre — pretérmino (28 – 36+6 sem)",
+          "severity": "info"
+        },
+        {
+          "condition": "dias_totales <= 293",
+          "label": "Embarazo a término (37 – 41+6 sem)",
+          "severity": "normal"
+        },
+        {
+          "condition": "dias_totales > 293",
+          "label": "Embarazo postérmino (>= 42 sem)",
+          "severity": "warning",
+          "detail": "Reevaluar datación y conducta obstétrica."
+        }
+      ]
+    },
+    {
+      "key": "fpp",
+      "label": "Fecha probable de parto (FPP)",
+      "type": "date",
+      "expression": "add_days(fum, 280)"
+    },
+    {
+      "key": "dias_gestacion",
+      "label": "Total de días de gestación",
+      "type": "number",
+      "expression": "dias_totales",
+      "unit": "días",
+      "rounding": {
+        "decimals": 0,
+        "mode": "half_up"
+      }
+    }
+  ]
+}

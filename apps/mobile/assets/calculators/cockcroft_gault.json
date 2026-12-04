@@ -1,0 +1,145 @@
+{
+  "contract_version": 1,
+  "id": "cockcroft_gault",
+  "version": 1,
+  "origin": "official",
+  "title": "Aclaramiento de Creatinina (Cockcroft-Gault)",
+  "short_title": "Cockcroft-Gault",
+  "category": "nefrologia",
+  "tags": ["crcl", "clcr", "creatinina", "aclaramiento", "depuracion", "renal", "ajuste dosis"],
+  "description": "Estima el aclaramiento de creatinina (mL/min) para ajuste posológico de fármacos de eliminación renal.",
+  "clinical_note": "En pacientes con obesidad (IMC >= 30 kg/m²) considerar peso corporal ideal o ajustado según protocolo del fármaco. No aplicable en lesión renal aguda inestable.",
+  "references": [
+    {
+      "label": "Cockcroft DW, Gault MH — Prediction of creatinine clearance from serum creatinine",
+      "citation": "Nephron. 1976;16(1):31-41"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "edad",
+      "label": "Edad",
+      "type": "number",
+      "required": true,
+      "hint": "Ej. 65",
+      "canonical_unit": "años",
+      "range": {
+        "min": 18,
+        "max": 120,
+        "warning_min": 18,
+        "warning_max": 100
+      }
+    },
+    {
+      "key": "peso",
+      "label": "Peso corporal",
+      "type": "number",
+      "required": true,
+      "hint": "Ej. 70",
+      "unit_dimension": "mass",
+      "canonical_unit": "kg",
+      "default_unit": "kg",
+      "allowed_units": ["kg", "lb"],
+      "range": {
+        "min": 20,
+        "max": 300,
+        "warning_min": 35,
+        "warning_max": 180
+      }
+    },
+    {
+      "key": "creatinina",
+      "label": "Creatinina sérica",
+      "type": "number",
+      "required": true,
+      "hint": "Ej. 1.1",
+      "unit_dimension": "creatinine",
+      "canonical_unit": "mg/dL",
+      "default_unit": "mg/dL",
+      "allowed_units": ["mg/dL", "µmol/L"],
+      "range": {
+        "min": 0.1,
+        "max": 30,
+        "warning_min": 0.3,
+        "warning_max": 15
+      }
+    },
+    {
+      "key": "sexo",
+      "label": "Sexo",
+      "type": "select",
+      "required": true,
+      "options": [
+        { "value": "female", "label": "Femenino" },
+        { "value": "male", "label": "Masculino" }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "key": "factor_sexo",
+      "label": "Factor por sexo",
+      "expression": "if(sexo == 'female', 0.85, 1.0)",
+      "decimals": 2,
+      "visible": true
+    },
+    {
+      "key": "numerador",
+      "label": "(140 − Edad) × Peso",
+      "expression": "(140 - edad) * peso",
+      "decimals": 1,
+      "visible": true
+    },
+    {
+      "key": "denominador",
+      "label": "72 × Creatinina",
+      "expression": "72 * creatinina",
+      "decimals": 2,
+      "visible": true
+    }
+  ],
+  "outputs": [
+    {
+      "key": "crcl",
+      "label": "Aclaramiento de creatinina",
+      "type": "number",
+      "expression": "(numerador / denominador) * factor_sexo",
+      "unit": "mL/min",
+      "rounding": {
+        "decimals": 1,
+        "mode": "half_up"
+      },
+      "primary": true,
+      "interpretations": [
+        {
+          "condition": "value >= 90",
+          "label": "Función renal conservada (>= 90 mL/min)",
+          "severity": "normal"
+        },
+        {
+          "condition": "value >= 60 && value < 90",
+          "label": "Descenso leve (60 – 89 mL/min)",
+          "severity": "info"
+        },
+        {
+          "condition": "value >= 30 && value < 60",
+          "label": "Descenso moderado (30 – 59 mL/min)",
+          "severity": "warning",
+          "detail": "Revisar ajuste de dosis en fármacos de eliminación renal."
+        },
+        {
+          "condition": "value >= 15 && value < 30",
+          "label": "Descenso grave (15 – 29 mL/min)",
+          "severity": "critical",
+          "detail": "Requiere ajuste estricto de dosis o evitar nefrotóxicos."
+        },
+        {
+          "condition": "value < 15",
+          "label": "Fallo renal (< 15 mL/min)",
+          "severity": "critical",
+          "detail": "Evaluar terapia de reemplazo renal y ajuste posológico."
+        }
+      ]
+    }
+  ]
+}
