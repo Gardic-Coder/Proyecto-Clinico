@@ -1,0 +1,93 @@
+{
+  "contract_version": 1,
+  "id": "superficie_corporal",
+  "version": 1,
+  "origin": "official",
+  "title": "Superficie Corporal (BSA)",
+  "short_title": "Superficie Corporal",
+  "category": "antropometria",
+  "tags": ["bsa", "mosteller", "dubois", "superficie", "area", "quimioterapia", "peso", "talla"],
+  "description": "Estima el área de superficie corporal (m²) mediante la fórmula de Mosteller y muestra Du Bois como referencia.",
+  "clinical_note": "La fórmula de Mosteller es el estándar práctico para dosificación en oncología y pediatría. Verificar protocolo institucional en pesos extremos.",
+  "references": [
+    {
+      "label": "Mosteller RD — Simplified calculation of body-surface area",
+      "citation": "N Engl J Med. 1987;317(17):1098"
+    },
+    {
+      "label": "Du Bois D, Du Bois EF — Formula to estimate approximate surface area",
+      "citation": "Arch Intern Med. 1916;17(6_2):863-871"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "peso",
+      "label": "Peso",
+      "type": "number",
+      "required": true,
+      "hint": "Ej. 70",
+      "unit_dimension": "mass",
+      "canonical_unit": "kg",
+      "default_unit": "kg",
+      "allowed_units": ["kg", "lb"],
+      "range": {
+        "min": 0.5,
+        "max": 500,
+        "warning_min": 2,
+        "warning_max": 250
+      }
+    },
+    {
+      "key": "talla",
+      "label": "Talla",
+      "type": "number",
+      "required": true,
+      "hint": "Ej. 170",
+      "unit_dimension": "length",
+      "canonical_unit": "cm",
+      "default_unit": "cm",
+      "allowed_units": ["cm", "m", "in"],
+      "range": {
+        "min": 30,
+        "max": 280,
+        "warning_min": 50,
+        "warning_max": 240
+      }
+    }
+  ],
+  "steps": [
+    {
+      "key": "producto_peso_talla",
+      "label": "Peso × Talla",
+      "expression": "peso * talla",
+      "unit": "kg·cm",
+      "decimals": 2,
+      "visible": true
+    }
+  ],
+  "outputs": [
+    {
+      "key": "bsa_mosteller",
+      "label": "Superficie corporal (Mosteller)",
+      "type": "number",
+      "expression": "sqrt(producto_peso_talla / 3600)",
+      "unit": "m²",
+      "rounding": {
+        "decimals": 2,
+        "mode": "half_up"
+      },
+      "primary": true
+    },
+    {
+      "key": "bsa_dubois",
+      "label": "Superficie corporal (Du Bois)",
+      "type": "number",
+      "expression": "0.007184 * pow(peso, 0.425) * pow(talla, 0.725)",
+      "unit": "m²",
+      "rounding": {
+        "decimals": 2,
+        "mode": "half_up"
+      }
+    }
+  ]
+}

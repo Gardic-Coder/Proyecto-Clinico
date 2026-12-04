@@ -1,0 +1,127 @@
+{
+  "contract_version": 1,
+  "id": "dosis_peso",
+  "version": 1,
+  "origin": "official",
+  "title": "Dosis por Peso (mg/kg)",
+  "short_title": "Dosis por Peso",
+  "category": "farmacologia",
+  "tags": ["dosis", "mg/kg", "pediatria", "posologia", "farmaco", "toma", "tope"],
+  "description": "Calcula la dosis diaria total y por toma a partir del peso corporal (mg/kg/día), con tope máximo diario opcional.",
+  "clinical_note": "Verificar siempre la dosis máxima de adulto, la presentación comercial y posibles ajustes por función renal o hepática antes de prescribir.",
+  "references": [
+    {
+      "label": "Dosificación ponderal estándar en pediatría y clínica general",
+      "citation": "Cálculo posológico estándar: Dosis total = peso (kg) × dosis (mg/kg/día)"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "peso",
+      "label": "Peso del paciente",
+      "type": "number",
+      "required": true,
+      "hint": "Ej. 20",
+      "unit_dimension": "mass",
+      "canonical_unit": "kg",
+      "default_unit": "kg",
+      "allowed_units": ["kg", "lb"],
+      "range": {
+        "min": 0.5,
+        "max": 300,
+        "warning_min": 2,
+        "warning_max": 200
+      }
+    },
+    {
+      "key": "dosis_kg",
+      "label": "Dosis diaria indicada",
+      "type": "number",
+      "required": true,
+      "hint": "Ej. 45",
+      "canonical_unit": "mg/kg/día",
+      "range": {
+        "min": 0.01,
+        "max": 1000,
+        "warning_min": 0.05,
+        "warning_max": 500
+      }
+    },
+    {
+      "key": "frecuencia",
+      "label": "Tomas por día",
+      "type": "number",
+      "required": true,
+      "hint": "Ej. 3",
+      "canonical_unit": "tomas/día",
+      "default_value": 3,
+      "range": {
+        "min": 1,
+        "max": 24,
+        "warning_min": 1,
+        "warning_max": 8
+      }
+    },
+    {
+      "key": "dosis_maxima",
+      "label": "Tope máximo diario (opcional)",
+      "type": "number",
+      "required": false,
+      "hint": "Ej. 1500",
+      "description": "Si la dosis calculada supera este límite, se ajusta automáticamente al tope.",
+      "canonical_unit": "mg/día",
+      "range": {
+        "min": 1,
+        "max": 100000
+      }
+    }
+  ],
+  "steps": [
+    {
+      "key": "dosis_bruta",
+      "label": "Dosis diaria sin tope",
+      "expression": "peso * dosis_kg",
+      "unit": "mg/día",
+      "decimals": 1,
+      "visible": true
+    }
+  ],
+  "outputs": [
+    {
+      "key": "dosis_diaria",
+      "label": "Dosis diaria total",
+      "type": "number",
+      "expression": "if(is_set(dosis_maxima), min(dosis_bruta, dosis_maxima), dosis_bruta)",
+      "unit": "mg/día",
+      "rounding": {
+        "decimals": 1,
+        "mode": "half_up"
+      },
+      "primary": true,
+      "interpretations": [
+        {
+          "condition": "is_set(dosis_maxima) && dosis_bruta > dosis_maxima",
+          "label": "Tope máximo diario aplicado",
+          "severity": "warning",
+          "detail": "La dosis calculada por peso excede el límite diario y fue limitada al tope indicado."
+        },
+        {
+          "condition": "true",
+          "label": "Dosis dentro del rango indicado",
+          "severity": "normal"
+        }
+      ]
+    },
+    {
+      "key": "dosis_toma",
+      "label": "Dosis por toma",
+      "type": "number",
+      "expression": "dosis_diaria / frecuencia",
+      "unit": "mg/toma",
+      "rounding": {
+        "decimals": 1,
+        "mode": "half_up"
+      }
+    }
+  ]
+}

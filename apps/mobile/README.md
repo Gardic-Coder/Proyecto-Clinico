@@ -30,6 +30,9 @@ Aplicación móvil **local-first** de MedNexo para médicos y estudiantes de med
   - **Tokens:** espaciado (`AppSpacing`), radios (`AppRadius`), tipografía clínica con soporte de cifras tabulares (`AppTypography`) y colores neutros + extensión semántica (`MedNexoSemanticColors`: `success`, `warning`, `info`).
   - **Apariencia personalizable (`ThemeController` + `ThemeScope`):** 5 paletas seleccionables (mostradas únicamente por su muestra de color en **Ajustes → Apariencia**) combinables con modo **Sistema**, **Claro** y **Oscuro** (calibrado para guardias nocturnas) con persistencia en `SharedPreferences`.
   - **Componentes base reutilizables:** `AppEmptyState`, `AppLoadingState` (indicador y modo `skeleton` con `AppSkeletonBox`/`AppSkeletonList`), `AppErrorState`, `AppInlineBanner` y `AppSectionCard`/`AppSectionHeader`.
+- **Motor y catálogo de calculadoras clínicas (`lib/calculators/` y `assets/calculators/`):**
+  - Motor declarativo JSON `v1` 100 % offline con conversión de unidades, validación de rangos y redondeo determinista (ADR 0011).
+  - **Catálogo oficial inicial (7 calculadoras):** IMC (`imc`), Superficie Corporal Mosteller/Du Bois (`superficie_corporal`), Aclaramiento de Creatinina Cockcroft-Gault (`cockcroft_gault`), TFG CKD-EPI 2021 (`ckd_epi_2021`), Dosis por Peso (`dosis_peso`), Edad Gestacional y FPP FUM/Naegele (`edad_gestacional`) y Sodio Corregido Katz/Hillier (`sodio_corregido`), cubiertas con tests de valores clínicos de referencia.
 - **Privacidad y validación DeID:**
   - Muestra el texto íntegro en local por defecto, con interruptor **«Vista anonimizada (validar DeID)»** para verificar qué identificadores detecta el motor local (`local_deid.dart`) y botón opcional para validar también contra `spaCy` del servidor sin guardar el texto.
 
