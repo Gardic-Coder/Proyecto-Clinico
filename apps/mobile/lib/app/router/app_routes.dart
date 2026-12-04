@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import '../../calculators/models/calculator_definition.dart';
+import '../../features/calculators/calculator_favorites_controller.dart';
 import '../../features/capture/capture_mode.dart';
 
 /// Nombres canónicos de rutas de la aplicación.
@@ -13,6 +15,7 @@ class AppRoutes {
   static const String shell = '/shell';
   static const String noteDetail = '/notes/detail';
   static const String noteEditor = '/notes/editor';
+  static const String calculatorDetail = '/calculators/detail';
   static const String capture = '/capture';
   static const String imageReview = '/capture/image-review';
   static const String aiSettings = '/settings/ai';
@@ -57,4 +60,15 @@ class ImageReviewRouteArgs {
 
   final File sourceFile;
   final String filename;
+}
+
+/// Argumentos requeridos para la ruta [AppRoutes.calculatorDetail].
+class CalculatorDetailRouteArgs {
+  const CalculatorDetailRouteArgs({
+    required this.definition,
+    this.favorites,
+  });
+
+  final CalculatorDefinition definition;
+  final CalculatorFavoritesController? favorites;
 }

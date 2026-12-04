@@ -30,6 +30,9 @@ Aplicación móvil **local-first** de MedNexo para médicos y estudiantes de med
   - **Tokens:** espaciado (`AppSpacing`), radios (`AppRadius`), tipografía clínica con soporte de cifras tabulares (`AppTypography`) y colores neutros + extensión semántica (`MedNexoSemanticColors`: `success`, `warning`, `info`).
   - **Apariencia personalizable (`ThemeController` + `ThemeScope`):** 5 paletas seleccionables (mostradas únicamente por su muestra de color en **Ajustes → Apariencia**) combinables con modo **Sistema**, **Claro** y **Oscuro** (calibrado para guardias nocturnas) con persistencia en `SharedPreferences`.
   - **Componentes base reutilizables:** `AppEmptyState`, `AppLoadingState` (indicador y modo `skeleton` con `AppSkeletonBox`/`AppSkeletonList`), `AppErrorState`, `AppInlineBanner` y `AppSectionCard`/`AppSectionHeader`.
+- **UI de calculadoras clínicas (`lib/features/calculators/`):**
+  - `CalculatorsScreen`: catálogo offline con búsqueda sin tildes, filtros por categoría y favoritos persistentes (`CalculatorFavoritesController` en `SharedPreferences`).
+  - `CalculatorDetailScreen`: formulario dinámico dirigido por `CalculatorDefinition` (`number` con unidades, `select`, `boolean`, `date`), resultados con unidades intercambiables, interpretaciones semánticas, alertas no bloqueantes, copia al portapapeles y panel desplegable de pasos y conversiones.
 - **Privacidad y validación DeID:**
   - Muestra el texto íntegro en local por defecto, con interruptor **«Vista anonimizada (validar DeID)»** para verificar qué identificadores detecta el motor local (`local_deid.dart`) y botón opcional para validar también contra `spaCy` del servidor sin guardar el texto.
 
