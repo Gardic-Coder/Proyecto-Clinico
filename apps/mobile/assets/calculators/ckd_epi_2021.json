@@ -1,0 +1,134 @@
+{
+  "contract_version": 1,
+  "id": "ckd_epi_2021",
+  "version": 1,
+  "origin": "official",
+  "title": "Tasa de Filtración Glomerular (CKD-EPI 2021)",
+  "short_title": "TFG (CKD-EPI 2021)",
+  "category": "nefrologia",
+  "tags": ["tfg", "egfr", "fg", "ckd-epi", "renal", "erc", "kdigo", "creatinina"],
+  "description": "Estima la tasa de filtración glomerular (mL/min/1.73m²) mediante la ecuación CKD-EPI 2021 sin factor racial y clasifica por estadio KDIGO.",
+  "clinical_note": "Validada para adultos (>= 18 años) con función renal estable. Interpretar junto con albuminuria (cociente albúmina/creatinina) según guías KDIGO.",
+  "references": [
+    {
+      "label": "Inker LA et al. — New Creatinine- and Cystatin C-Based Equations to Estimate GFR without Race",
+      "citation": "N Engl J Med. 2021;385(19):1737-1749"
+    },
+    {
+      "label": "KDIGO Clinical Practice Guideline for the Evaluation and Management of CKD",
+      "citation": "Kidney Int. 2024;105(4S):S117-S314"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "creatinina",
+      "label": "Creatinina sérica",
+      "type": "number",
+      "required": true,
+      "hint": "Ej. 1.0",
+      "unit_dimension": "creatinine",
+      "canonical_unit": "mg/dL",
+      "default_unit": "mg/dL",
+      "allowed_units": ["mg/dL", "µmol/L"],
+      "range": {
+        "min": 0.1,
+        "max": 30,
+        "warning_min": 0.3,
+        "warning_max": 15
+      }
+    },
+    {
+      "key": "edad",
+      "label": "Edad",
+      "type": "number",
+      "required": true,
+      "hint": "Ej. 50",
+      "canonical_unit": "años",
+      "range": {
+        "min": 18,
+        "max": 120,
+        "warning_min": 18,
+        "warning_max": 100
+      }
+    },
+    {
+      "key": "sexo",
+      "label": "Sexo",
+      "type": "select",
+      "required": true,
+      "options": [
+        { "value": "female", "label": "Femenino" },
+        { "value": "male", "label": "Masculino" }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "key": "kappa",
+      "label": "Parámetro κ",
+      "expression": "if(sexo == 'female', 0.7, 0.9)",
+      "decimals": 1,
+      "visible": true
+    },
+    {
+      "key": "alpha",
+      "label": "Exponente α",
+      "expression": "if(sexo == 'female', -0.241, -0.302)",
+      "decimals": 3,
+      "visible": true
+    },
+    {
+      "key": "ratio",
+      "label": "Relación Cr / κ",
+      "expression": "creatinina / kappa",
+      "decimals": 4,
+      "visible": true
+    }
+  ],
+  "outputs": [
+    {
+      "key": "egfr",
+      "label": "TFG estimada",
+      "type": "number",
+      "expression": "142 * pow(min(ratio, 1), alpha) * pow(max(ratio, 1), -1.200) * pow(0.9938, edad) * if(sexo == 'female', 1.012, 1.0)",
+      "unit": "mL/min/1.73m²",
+      "rounding": {
+        "decimals": 1,
+        "mode": "half_up"
+      },
+      "primary": true,
+      "interpretations": [
+        {
+          "condition": "value >= 90",
+          "label": "G1 — Normal o alta",
+          "severity": "normal"
+        },
+        {
+          "condition": "value >= 60 && value < 90",
+          "label": "G2 — Ligeramente disminuida",
+          "severity": "info"
+        },
+        {
+          "condition": "value >= 45 && value < 60",
+          "label": "G3a — Descenso leve a moderado",
+          "severity": "warning"
+        },
+        {
+          "condition": "value >= 30 && value < 45",
+          "label": "G3b — Descenso moderado a grave",
+          "severity": "warning"
+        },
+        {
+          "condition": "value >= 15 && value < 30",
+          "label": "G4 — Descenso grave",
+          "severity": "critical"
+        },
+        {
+          "condition": "value < 15",
+          "label": "G5 — Fallo renal",
+          "severity": "critical"
+        }
+      ]
+    }
+  ]
+}
