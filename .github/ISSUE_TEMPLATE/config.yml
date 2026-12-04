@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Tablero del MVP
+    url: https://github.com/users/Gardic-Coder/projects/1
+    about: Estado de la ola activa, prioridades y qué está bloqueado.
+  - name: Guía de contribución
+    url: https://github.com/Gardic-Coder/Proyecto-Clinico/blob/develop/CONTRIBUTING.md
+    about: Flujo de ramas, commits, PRs, review y releases.
+  - name: Estado del MVP y reglas de operación
+    url: https://github.com/Gardic-Coder/Proyecto-Clinico/issues/44
+    about: Olas, corte de beta, Definition of Ready y reglas del equipo.

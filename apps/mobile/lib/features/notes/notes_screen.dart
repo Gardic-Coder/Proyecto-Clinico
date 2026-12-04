@@ -1,0 +1,672 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../app/router/app_routes.dart';
+import '../../app/state/app_scope.dart';
+import '../../config.dart';
+import '../../design_system/design_system.dart';
+import '../../storage/local_storage_controller.dart';
+import '../../storage/repositories/drift_note_repository.dart';
+import '../../templates/models/note_models.dart';
+import '../../templates/models/template_models.dart';
+import '../capture/capture_mode.dart';
+import 'note_detail_screen.dart';
+import 'note_field_widgets.dart';
+
+/// Vista principal de Notas clínicas locales cifradas: listado, búsqueda FTS5,
+/// filtros, ordenación y acceso a creación/detalle (#16).
+///
+/// El acceso a funciones de IA (llenar plantilla desde foto o desde audio)
+/// permanece oculto por defecto mientras [enableAiCapture] sea `false`.
+class NotesScreen extends StatefulWidget {
+  const NotesScreen({
+    super.key,
+    this.enableAiCapture = AppConfig.enableAiCapture,
+  });
+
+  final bool enableAiCapture;
+
+  @override
+  State<NotesScreen> createState() => _NotesScreenState();
+}
+
+class _NotesScreenState extends State<NotesScreen> {
+  static const String _defaultTemplatePrefKey =
+      'mednexo.notes.default_template_id';
+
+  final _searchController = TextEditingController();
+  Timer? _searchDebounce;
+
+  LocalStorageController? _attachedStorage;
+  bool _loading = false;
+  String? _error;
+  List<Note> _notes = const [];
+  NoteStatus? _statusFilter;
+  NoteSortOrder _sortOrder = NoteSortOrder.updatedDesc;
+  String? _defaultTemplateId;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDefaultTemplatePref();
+  }
+
+  Future<void> _loadDefaultTemplatePref() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_defaultTemplatePrefKey);
+      if (mounted && saved != null && saved.isNotEmpty) {
+        setState(() => _defaultTemplateId = saved);
+      }
+    } catch (_) {
+      // Silencioso: sin preferencia guardada simplemente muestra la lista normal.
+    }
+  }
+
+  Future<void> _setDefaultTemplatePref(String? templateId) async {
+    setState(() => _defaultTemplateId = templateId);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (templateId == null || templateId.isEmpty) {
+        await prefs.remove(_defaultTemplatePrefKey);
+      } else {
+        await prefs.setString(_defaultTemplatePrefKey, templateId);
+      }
+    } catch (_) {
+      // Silencioso si SharedPreferences no está disponible.
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final storage = StorageScope.maybeOf(context);
+    if (_attachedStorage != storage) {
+      _attachedStorage?.removeListener(_onStorageChanged);
+      _attachedStorage = storage;
+      _attachedStorage?.addListener(_onStorageChanged);
+      _reloadNotes();
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _searchController.dispose();
+    _attachedStorage?.removeListener(_onStorageChanged);
+    super.dispose();
+  }
+
+  void _onStorageChanged() {
+    if (!mounted) return;
+    _reloadNotes();
+  }
+
+  Future<void> _reloadNotes() async {
+    final storage = _attachedStorage;
+    final repo = storage?.noteRepository;
+    if (storage == null || !storage.isReady || repo == null) {
+      if (mounted) {
+        setState(() {
+          _notes = const [];
+          _loading = false;
+          _error = null;
+        });
+      }
+      return;
+    }
+
+    setState(() {
+      _loading = _notes.isEmpty;
+      _error = null;
+    });
+
+    try {
+      final rawQuery = _searchController.text.trim();
+      List<Note> results;
+      if (rawQuery.isNotEmpty) {
+        results = await repo.searchNotes(rawQuery);
+        if (_statusFilter != null) {
+          results = results
+              .where((n) => n.status == _statusFilter)
+              .toList(growable: false);
+        }
+      } else {
+        results = await repo.listNotes(
+          status: _statusFilter,
+          sortOrder: _sortOrder,
+        );
+      }
+      if (!mounted) return;
+      setState(() {
+        _notes = results;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'No se pudieron cargar las notas locales: $e';
+        _loading = false;
+      });
+    }
+  }
+
+  void _onSearchChanged(String _) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 180), _reloadNotes);
+    setState(() {});
+  }
+
+  Future<void> _createNote() async {
+    final registry = _attachedStorage?.templateRegistry;
+    final available = registry?.all() ?? const <Template>[];
+    if (available.isEmpty) return;
+
+    // Ordenamos dejando primero la plantilla predeterminada (si existe).
+    final ordered = [...available]..sort((a, b) {
+        if (a.id == _defaultTemplateId) return -1;
+        if (b.id == _defaultTemplateId) return 1;
+        final titleA = a.activeVersion?.title ?? a.id;
+        final titleB = b.activeVersion?.title ?? b.id;
+        return titleA.compareTo(titleB);
+      });
+
+    final chosenTemplateId = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            final theme = Theme.of(sheetContext);
+            final scheme = theme.colorScheme;
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.md,
+                        0,
+                        AppSpacing.md,
+                        AppSpacing.xs,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Elige una plantilla',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Selecciona el formato clínico para tu nueva nota '
+                            'o marca una como predeterminada.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    for (final tpl in ordered)
+                      ListTile(
+                        leading: const Icon(Icons.view_list_outlined),
+                        title: Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                tpl.activeVersion?.title ?? tpl.id,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (tpl.id == _defaultTemplateId) ...[
+                              const SizedBox(width: AppSpacing.xs),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.xs,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: scheme.primaryContainer,
+                                  borderRadius: AppRadius.smAll,
+                                ),
+                                child: Text(
+                                  'Predeterminada',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: scheme.onPrimaryContainer,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        subtitle: tpl.activeVersion?.description != null
+                            ? Text(
+                                tpl.activeVersion!.description!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              )
+                            : null,
+                        trailing: IconButton(
+                          tooltip: tpl.id == _defaultTemplateId
+                              ? 'Quitar como predeterminada'
+                              : 'Marcar como predeterminada',
+                          icon: Icon(
+                            tpl.id == _defaultTemplateId
+                                ? Icons.star
+                                : Icons.star_border,
+                            color: tpl.id == _defaultTemplateId
+                                ? scheme.primary
+                                : scheme.onSurfaceVariant,
+                          ),
+                          onPressed: () async {
+                            final next =
+                                tpl.id == _defaultTemplateId ? null : tpl.id;
+                            await _setDefaultTemplatePref(next);
+                            setSheetState(() {});
+                          },
+                        ),
+                        onTap: () => Navigator.of(sheetContext).pop(tpl.id),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (chosenTemplateId == null || !mounted) return;
+    final savedId = await Navigator.of(context).pushNamed<String>(
+      AppRoutes.noteEditor,
+      arguments: NoteEditorRouteArgs(templateId: chosenTemplateId),
+    );
+    if (savedId != null && mounted) {
+      await _reloadNotes();
+    }
+  }
+
+  Future<void> _openDetail(Note note) async {
+    final result = await Navigator.of(context).pushNamed<NoteDetailResult>(
+      AppRoutes.noteDetail,
+      arguments: NoteDetailRouteArgs(noteId: note.id),
+    );
+    if (!mounted) return;
+    if (result?.deletedNoteId != null) {
+      final deletedId = result!.deletedNoteId!;
+      await _reloadNotes();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: const Text('Nota eliminada.'),
+            action: SnackBarAction(
+              label: 'Deshacer',
+              onPressed: () async {
+                final repo = _attachedStorage?.noteRepository;
+                if (repo == null) return;
+                await repo.restoreNote(deletedId);
+                await _reloadNotes();
+              },
+            ),
+          ),
+        );
+    } else if (result?.mutated == true) {
+      await _reloadNotes();
+    }
+  }
+
+  Future<void> _showAiOptions(BuildContext context) async {
+    final selected = await showModalBottomSheet<CaptureMode>(
+      context: context,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.document_scanner_outlined),
+                  title: const Text('Llenar plantilla desde foto'),
+                  onTap: () => Navigator.of(sheetContext).pop(CaptureMode.image),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.mic_outlined),
+                  title: const Text('Llenar plantilla desde audio'),
+                  onTap: () => Navigator.of(sheetContext).pop(CaptureMode.audio),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (selected == null || !context.mounted) return;
+    await Navigator.of(context).pushNamed(
+      AppRoutes.capture,
+      arguments: CaptureRouteArgs(initialMode: selected),
+    );
+  }
+
+  String _templateTitle(String templateId) {
+    final Template? tpl = _attachedStorage?.templateRegistry?.byId(templateId);
+    return tpl?.activeVersion?.title ?? templateId;
+  }
+
+  String _sortLabel(NoteSortOrder order) {
+    return switch (order) {
+      NoteSortOrder.updatedDesc => 'Más recientes',
+      NoteSortOrder.updatedAsc => 'Más antiguas',
+      NoteSortOrder.createdDesc => 'Fecha de creación',
+      NoteSortOrder.titleAsc => 'Título A–Z',
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final storageReady = _attachedStorage?.isReady == true;
+    final hasActiveFilters =
+        _searchController.text.trim().isNotEmpty || _statusFilter != null;
+
+    if (!storageReady) {
+      return AppEmptyState(
+        icon: Icons.description_outlined,
+        badgeText: 'Cifrado en este dispositivo',
+        title: 'Notas clínicas locales',
+        description: 'Tus notas viven cifradas en este dispositivo y están '
+            'disponibles incluso sin conexión.',
+        actionLabel: widget.enableAiCapture ? 'Funciones de IA' : null,
+        actionIcon: widget.enableAiCapture ? Icons.auto_awesome_outlined : null,
+        onAction: widget.enableAiCapture ? () => _showAiOptions(context) : null,
+      );
+    }
+
+    final showEmptyCta =
+        !_loading && _error == null && _notes.isEmpty && !hasActiveFilters;
+
+    return Scaffold(
+      floatingActionButton: showEmptyCta
+          ? null
+          : FloatingActionButton.extended(
+              key: const ValueKey('new_note_fab'),
+              onPressed: _createNote,
+              icon: const Icon(Icons.add),
+              label: const Text('Nueva nota'),
+            ),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppSpacing.contentMaxWidth,
+          ),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  AppSpacing.xs,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            key: const ValueKey('notes_search_field'),
+                            controller: _searchController,
+                            onChanged: _onSearchChanged,
+                            textInputAction: TextInputAction.search,
+                            decoration: InputDecoration(
+                              hintText: 'Buscar en notas clínicas...',
+                              prefixIcon: const Icon(Icons.search),
+                              suffixIcon: _searchController.text.isNotEmpty
+                                  ? IconButton(
+                                      tooltip: 'Limpiar búsqueda',
+                                      icon: const Icon(Icons.close, size: 18),
+                                      onPressed: () {
+                                        _searchController.clear();
+                                        _reloadNotes();
+                                      },
+                                    )
+                                  : null,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        PopupMenuButton<NoteSortOrder>(
+                          key: const ValueKey('notes_sort_button'),
+                          tooltip: 'Ordenar: ${_sortLabel(_sortOrder)}',
+                          initialValue: _sortOrder,
+                          onSelected: (next) {
+                            setState(() => _sortOrder = next);
+                            _reloadNotes();
+                          },
+                          itemBuilder: (_) => [
+                            for (final order in NoteSortOrder.values)
+                              PopupMenuItem<NoteSortOrder>(
+                                value: order,
+                                child: Row(
+                                  children: [
+                                    Expanded(child: Text(_sortLabel(order))),
+                                    if (order == _sortOrder)
+                                      const Icon(Icons.check, size: 18),
+                                  ],
+                                ),
+                              ),
+                          ],
+                          child: Container(
+                            height: 48,
+                            width: 48,
+                            decoration: BoxDecoration(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHigh,
+                              borderRadius: AppRadius.mdAll,
+                              border: Border.all(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .outlineVariant,
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.sort,
+                              size: 20,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          ChoiceChip(
+                            label: const Text('Todas'),
+                            selected: _statusFilter == null,
+                            onSelected: (_) {
+                              setState(() => _statusFilter = null);
+                              _reloadNotes();
+                            },
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          ChoiceChip(
+                            label: const Text('Borrador'),
+                            selected: _statusFilter == NoteStatus.draft,
+                            onSelected: (_) {
+                              setState(
+                                () => _statusFilter = NoteStatus.draft,
+                              );
+                              _reloadNotes();
+                            },
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          ChoiceChip(
+                            label: const Text('Finalizada'),
+                            selected: _statusFilter == NoteStatus.finalized,
+                            onSelected: (_) {
+                              setState(
+                                () => _statusFilter = NoteStatus.finalized,
+                              );
+                              _reloadNotes();
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: _buildListBody(
+                  context,
+                  hasActiveFilters: hasActiveFilters,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildListBody(
+    BuildContext context, {
+    required bool hasActiveFilters,
+  }) {
+    if (_loading) {
+      return const AppLoadingState(
+        useSkeleton: true,
+        skeletonItemCount: 3,
+      );
+    }
+
+    if (_error != null) {
+      return AppErrorState(
+        title: 'No se pudieron cargar las notas',
+        message: _error!,
+        onRetry: _reloadNotes,
+      );
+    }
+
+    if (_notes.isEmpty) {
+      if (hasActiveFilters) {
+        return AppEmptyState(
+          icon: Icons.search_off_outlined,
+          title: 'Sin coincidencias',
+          description:
+              'No encontramos notas que coincidan con tu búsqueda o filtro actual.',
+          actionLabel: 'Limpiar filtros',
+          onAction: () {
+            _searchController.clear();
+            setState(() => _statusFilter = null);
+            _reloadNotes();
+          },
+        );
+      }
+
+      return AppEmptyState(
+        icon: Icons.description_outlined,
+        badgeText: 'Cifrado en este dispositivo',
+        title: 'Notas clínicas locales',
+        description: 'Tus notas viven cifradas en este dispositivo y están '
+            'disponibles incluso sin conexión.',
+        actionLabel: widget.enableAiCapture ? 'Funciones de IA' : 'Nueva nota',
+        actionIcon: widget.enableAiCapture
+            ? Icons.auto_awesome_outlined
+            : Icons.add,
+        onAction: widget.enableAiCapture
+            ? () => _showAiOptions(context)
+            : _createNote,
+      );
+    }
+
+    final theme = Theme.of(context);
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        88,
+      ),
+      itemCount: _notes.length,
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+      itemBuilder: (context, index) {
+        final note = _notes[index];
+        final excerpt = buildNoteExcerpt(note);
+        return AppSectionCard(
+          padding: EdgeInsets.zero,
+          child: InkWell(
+            onTap: () => _openDetail(note),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          note.title,
+                          style: theme.textTheme.titleMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      NoteStatusBadge(status: note.status),
+                    ],
+                  ),
+                  if (excerpt.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      excerpt,
+                      style: theme.textTheme.bodySmall,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.xs),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _templateTitle(note.templateId),
+                          style: theme.textTheme.labelSmall,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Text(
+                        formatClinicalTimestamp(note.updatedAt),
+                        style: AppTypography.tabular(
+                          theme.textTheme.labelSmall!,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

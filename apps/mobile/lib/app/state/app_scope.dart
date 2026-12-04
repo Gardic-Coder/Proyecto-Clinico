@@ -1,0 +1,135 @@
+import 'package:flutter/widgets.dart';
+
+import '../../ai/ai_settings.dart';
+import '../../design_system/theme/theme_controller.dart';
+import '../../privacy/privacy_settings.dart';
+import '../../storage/local_storage_controller.dart';
+import 'navigation_state.dart';
+import 'privacy_settings_scope.dart';
+import 'session.dart';
+import 'theme_scope.dart';
+
+export 'privacy_settings_scope.dart';
+export 'theme_scope.dart';
+
+/// Contenedor raíz que expone el estado base compartido (sesión, ajustes,
+/// privacidad, tema, navegación y almacenamiento cifrado local) a toda la
+/// aplicación sin acoplarse a `main.dart`.
+class AppScope extends StatelessWidget {
+  const AppScope({
+    super.key,
+    required this.session,
+    required this.aiSettings,
+    required this.navigation,
+    this.theme,
+    this.privacy,
+    this.storage,
+    required this.child,
+  });
+
+  final Session session;
+  final AiSettings aiSettings;
+  final NavigationState navigation;
+  final ThemeController? theme;
+  final PrivacySettings? privacy;
+  final LocalStorageController? storage;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget content = NavigationScope(
+      navigation: navigation,
+      child: child,
+    );
+
+    if (storage != null) {
+      content = StorageScope(
+        storage: storage!,
+        child: content,
+      );
+    }
+
+    if (privacy != null) {
+      content = PrivacySettingsScope(
+        settings: privacy!,
+        child: content,
+      );
+    }
+
+    if (theme != null) {
+      content = ThemeScope(
+        controller: theme!,
+        child: content,
+      );
+    }
+
+    return SessionScope(
+      session: session,
+      child: AiSettingsScope(
+        settings: aiSettings,
+        child: content,
+      ),
+    );
+  }
+}
+
+class SessionScope extends InheritedNotifier<Session> {
+  const SessionScope({
+    super.key,
+    required Session session,
+    required super.child,
+  }) : super(notifier: session);
+
+  static Session of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<SessionScope>();
+    assert(scope != null, 'SessionScope no encontrado');
+    return scope!.notifier!;
+  }
+}
+
+class AiSettingsScope extends InheritedNotifier<AiSettings> {
+  const AiSettingsScope({
+    super.key,
+    required AiSettings settings,
+    required super.child,
+  }) : super(notifier: settings);
+
+  static AiSettings of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<AiSettingsScope>();
+    assert(scope != null, 'AiSettingsScope no encontrado');
+    return scope!.notifier!;
+  }
+}
+
+class NavigationScope extends InheritedNotifier<NavigationState> {
+  const NavigationScope({
+    super.key,
+    required NavigationState navigation,
+    required super.child,
+  }) : super(notifier: navigation);
+
+  static NavigationState of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<NavigationScope>();
+    assert(scope != null, 'NavigationScope no encontrado');
+    return scope!.notifier!;
+  }
+}
+
+class StorageScope extends InheritedNotifier<LocalStorageController> {
+  const StorageScope({
+    super.key,
+    required LocalStorageController storage,
+    required super.child,
+  }) : super(notifier: storage);
+
+  static LocalStorageController? maybeOf(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<StorageScope>();
+    return scope?.notifier;
+  }
+
+  static LocalStorageController of(BuildContext context) {
+    final controller = maybeOf(context);
+    assert(controller != null, 'StorageScope no encontrado');
+    return controller!;
+  }
+}

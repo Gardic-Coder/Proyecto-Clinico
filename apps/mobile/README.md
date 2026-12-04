@@ -5,6 +5,12 @@ Aplicación móvil **local-first** de MedNexo para médicos y estudiantes de med
 ## Capacidades Actuales
 
 - **Conexión flexible al servidor:** URL editable desde la pantalla de inicio de sesión con botón **«Probar conexión»** (`/healthz`), sin necesidad de recompilar si cambia la IP LAN.
+- **Autenticación y gestión de cuenta (`lib/features/auth/` y `lib/features/account/`):**
+  - **Acceso, registro y recuperación:** `LoginScreen` (incluye **«Continuar con Google»** dinámico según `GET /v1/auth/providers` y `--dart-define=GOOGLE_SERVER_CLIENT_ID=<Web Client ID>`, manejando `403 not_invited`, `409 account_exists` y cancelación), `RegisterScreen` con confirmación y reglas en vivo, y `PasswordRecoveryScreen` alineada al contrato `packages/contracts/schemas/auth-password-recovery.v1.schema.json` (presentada como *próximamente* hasta activar `ENABLE_PASSWORD_RECOVERY=true` cuando aterrice `#97` en el backend).
+  - **Gestión de cuenta (`Ajustes → Cuenta`):** perfil (`has_password`, fecha de alta), cambio de contraseña (`POST /v1/auth/change-password`) con rotación y persistencia inmediata de tokens en Keystore, y eliminación permanente de cuenta (`DELETE /v1/me`) con verificación de identidad, confirmación explícita y borrado opcional (*crypto-shredding*) de los datos locales cifrados.
+- **Ajustes de privacidad y almacenamiento (`lib/features/settings/`):**
+  - **Privacidad y datos (`PrivacySettingsScreen` + `PrivacySettings`):** detalla el modelo *local-first* (qué permanece cifrado en el teléfono vs. qué viaja al servidor), permite copiar la URL pública `/privacy` y expone los interruptores **opt-in** independientes de telemetría *PII-free* (métricas anónimas y reportes de errores, apagados por defecto según ADR 0007).
+  - **Almacenamiento local (`StorageSettingsScreen` + `StorageUsageService`):** muestra el tamaño real de la base de datos cifrada SQLCipher v4, caché temporal, modelos locales y conteos de registros; permite limpiar la caché temporal o borrar todos los datos locales tras confirmar escribiendo `BORRAR`.
 - **Audio → Texto híbrido (Local ↔ Servidor):**
   - **Local (on-device):** Whisper cuantizado (`sherpa_onnx`, `arm64-v8a`) con descarga bajo demanda de `Whisper Base (~62 MB)` o `Whisper Small (~250 MB)` desde **Ajustes de IA** (icono superior derecho).
   - **Decodificador nativo Android:** convierte cualquier archivo (`.mp3`, `.m4a`, `.ogg`, `.opus`, `.aac`, `.flac`, `.wav`) a WAV 16 kHz mono usando `MediaExtractor` + `MediaCodec` sin dependencias pesadas.
@@ -12,6 +18,18 @@ Aplicación móvil **local-first** de MedNexo para médicos y estudiantes de med
 - **Imagen → Texto (OCR):**
   - **Escáner de documentos** (`google_mlkit_document_scanner`) con detección y ajuste manual de los 4 bordes y corrección de perspectiva.
   - **Pantalla de ajuste previa al envío** (`ImageReviewScreen`): zoom, rotación 90°, filtros previsualizables (**Original**, **Alto contraste**, **Documento B&N**, **Nitidez**), deslizador de intensidad y selector de motor (`RapidOCR` / `Tesseract`).
+- **Persistencia local-first cifrada (`lib/storage/`) y CRUD de notas (`lib/features/notes/`):**
+  - `NotesScreen`, `NoteEditorScreen` y `NoteDetailScreen`: creación, edición dinámica sobre los 8 `FieldType` de las plantillas (`SOAP` y personalizadas), estados **Borrador / Finalizada**, búsqueda *full-text* sin tildes (`FTS5`), filtros, ordenación y borrado con **Deshacer**.
+  - Base de datos SQLite única (`mednexo_clinical.db` en `ApplicationSupportDirectory`) cifrada con **`Drift` + `SQLite3MultipleCiphers` (`sqlite3mc`) en modo SQLCipher v4** (AES-256-CBC + HMAC-SHA512), incluyendo el índice de búsqueda `notes_fts` (`FTS5 unicode61 remove_diacritics 2`).
+  - Clave de cifrado **DEK aleatoria de 256 bits** custodiada en **Android Keystore** vía `flutter_secure_storage` (AES-GCM + RSA OAEP, `resetOnError: false`). Los tokens de sesión (`access_token`, `refresh_token`) también se custodian en Keystore con migración automática desde `SharedPreferences`.
+  - **Esquema `v1` y migraciones *forward-only*:** `templates`, `template_versions`, `notes`, `note_field_values`, `notes_fts` y `user_calculators`. Para evolucionar el esquema, incrementar `kCurrentDbSchemaVersion` y registrar el paso `vN` en `DatabaseMigrationPlan.production` (`lib/storage/migrations/database_migrations.dart`), añadiendo test de migración en `test/storage/encrypted_database_and_migrations_test.dart`.
+  - **Exclusión de backups Android:** `android:allowBackup="false"` más `res/xml/data_extraction_rules.xml` (API 31+, cloud + D2D) y `res/xml/backup_rules.xml` (API ≤ 30).
+  - **Recuperación segura ante fallo de Keystore:** ante cualquier error de descifrado, la app conserva intacto el archivo `.db` y muestra `StorageRecoveryScreen` exigiendo confirmación explícita antes de reiniciar.
+- **Sistema de diseño y temas personalizables (`lib/design_system/`):**
+  - Import único vía `package:mednexo/design_system/design_system.dart`.
+  - **Tokens:** espaciado (`AppSpacing`), radios (`AppRadius`), tipografía clínica con soporte de cifras tabulares (`AppTypography`) y colores neutros + extensión semántica (`MedNexoSemanticColors`: `success`, `warning`, `info`).
+  - **Apariencia personalizable (`ThemeController` + `ThemeScope`):** 5 paletas seleccionables (mostradas únicamente por su muestra de color en **Ajustes → Apariencia**) combinables con modo **Sistema**, **Claro** y **Oscuro** (calibrado para guardias nocturnas) con persistencia en `SharedPreferences`.
+  - **Componentes base reutilizables:** `AppEmptyState`, `AppLoadingState` (indicador y modo `skeleton` con `AppSkeletonBox`/`AppSkeletonList`), `AppErrorState`, `AppInlineBanner` y `AppSectionCard`/`AppSectionHeader`.
 - **Privacidad y validación DeID:**
   - Muestra el texto íntegro en local por defecto, con interruptor **«Vista anonimizada (validar DeID)»** para verificar qué identificadores detecta el motor local (`local_deid.dart`) y botón opcional para validar también contra `spaCy` del servidor sin guardar el texto.
 

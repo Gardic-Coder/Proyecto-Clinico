@@ -32,8 +32,8 @@ El proyecto se encuentra en **Fase 2 (pruebas funcionales en dispositivo Android
 ### Lo que aún está en ajuste / limitaciones conocidas
 - **Calibración de DeID en escenarios reales:** aunque la suite sintética y adversarial (`deid_hard`) mantiene **0 fugas**, el texto real proveniente de fotos OCR ruidosas o habla muy coloquial aún puede producir falsos positivos/negativos puntuales que se siguen refinando iterativamente.
 - **Velocidad de Whisper Small on-device:** es usable y preciso en teléfonos de 8 GB de RAM, pero más lento que en servidor; se evalúan optimizaciones futuras para equipos de 4 GB de RAM.
-- **Persistencia local-first de notas/historias:** actualmente las transcripciones se muestran en pantalla; la base de datos local cifrada en el dispositivo para guardar historias/evoluciones está planificada para la siguiente fase.
-- **Endurecimiento de producción:** migrar el refresh token a `flutter_secure_storage`, habilitar TLS/HTTPS, firma release fija vía Secrets y auditoría de retención.
+- **Persistencia local-first cifrada (base en `#15`):** la base de datos clínica local (`Drift` + `SQLite3MultipleCiphers` en SQLCipher v4, DEK de 256 bits y tokens de sesión en Android Keystore, exclusión de backups del SO y migraciones versionadas) ya está implementada en `apps/mobile/lib/storage/`; el CRUD visual de notas, listado y detalle se construyen en `#16`.
+- **Endurecimiento de producción:** habilitar TLS/HTTPS, firma release fija vía Secrets y auditoría de retención.
 
 ---
 
@@ -84,19 +84,27 @@ Teléfono Android (Flutter, local-first)
 ## Arranque del Servidor
 
 ```bash
-cp .env.example .env   # sustituye contraseñas, JWT_SECRET, MAPPING_KEY y AI_TOKEN por secretos aleatorios
-make models            # descarga Whisper small (~480 MB) al volumen infra/models (si usarás ASR en servidor)
+# Arranque rápido en 1 comando (crea .env, levanta MVP API+Postgres, espera /readyz y siembra usuarios dev):
+make dev
 
-# Elige el perfil según tus recursos y si usas Whisper en el teléfono:
-make up                # stack completo (OCR RapidOCR PP-OCRv5 + ASR Whisper)
-make up-ocr            # solo OCR + DeID (sin ai-asr; libera ~1.5 GB RAM para usar ASR local en el teléfono)
-make up-asr            # solo ASR + DeID (sin ai-ocr)
-make up-core           # solo API + Worker + Postgres + Redis + MinIO (sin IAs en servidor)
+# Verificar lint, tests y compose en local:
+make check
+
+# Modos manuales:
+make up                # solo API + Postgres (SERVER_AI_ENABLED=false, ~640 MB RAM)
+make seed              # siembra idempotente de usuarios dev + smoke check MVP
+
+# Modos con IA en servidor (dormidos en MVP; requieren SERVER_AI_ENABLED=true, ver ADR 0008):
+make models            # descarga Whisper small (~480 MB) al volumen infra/models
+make up-ai             # stack completo con OCR + ASR en servidor
+make up-ocr            # solo OCR + DeID en servidor (sin ai-asr)
+make up-asr            # solo ASR + DeID en servidor (sin ai-ocr)
 
 make ps
 curl -s http://127.0.0.1:8080/readyz
-scripts/e2e.sh         # prueba completa: registro -> OCR/ASR -> anonimización -> borrado
 ```
+
+> Usuarios de desarrollo sembrados por `make dev` / `make seed`: `medico@mednexo.local` y `estudiante@mednexo.local` (contraseña `mednexo-dev-1234`). El fixture sintético de plantillas y notas locales para tests/debug vive en [`packages/contracts/fixtures/dev-seed.json`](packages/contracts/fixtures/dev-seed.json) y nunca se envía al servidor ni se incluye en la APK release.
 
 Puertos publicados en el anfitrión:
 
@@ -111,9 +119,17 @@ Puertos publicados en el anfitrión:
 
 ## Flujo de Trabajo, Ramas y Compilación Automática de APK
 
-El repositorio usa dos ramas principales:
-- **`develop`**: rama de desarrollo continuo donde se realizan los cambios y pruebas.
-- **`master`**: rama estable de lanzamientos.
+El repositorio usa dos ramas de larga vida. La guía completa —ramas, commits, PRs, review, issues y
+releases— está en **[`CONTRIBUTING.md`](CONTRIBUTING.md)**. Resumen:
+
+- **`develop`**: integración continua. Todo cambio entra por PR desde una rama `<tipo>/<nº-issue>-<slug>`.
+- **`master`**: rama estable. Solo recibe PRs desde `develop`; cada merge dispara el release.
+- **CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): en cada PR corre `go vet`+`go test`,
+  `ruff`+`pytest` y `flutter analyze`+`flutter test`, consolidado en el check `ci/required`.
+- Antes de mergear: CI verde, una aprobación, CODEOWNERS del carril aprobado y conversaciones
+  resueltas (squash merge).
+- Los issues usan plantilla (**Funcionalidad**, **Bug**, **Spike**) y labels `lane/*`, `type/*`,
+  `size/*`, `priority/*`.
 
 ### Versionado y compilación automática (GitHub Actions)
 El workflow [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) se dispara **automáticamente cada vez que se acepta (mergea) una Pull Request hacia `master`** (y también admite ejecución manual desde la pestaña *Actions*):
@@ -142,16 +158,25 @@ Más detalles de la app móvil en [`apps/mobile/README.md`](apps/mobile/README.m
 |---|---|---|---|
 | `GET` | `/healthz` | No | Liveness de la API |
 | `GET` | `/readyz` | No | Estado de Postgres, MinIO y módulos de IA (`ok` / `disabled` / `down`) |
-| `POST` | `/v1/auth/register` | No | Registro email + password (mín. 10 caracteres) |
+| `GET` | `/privacy` | No | Política de Privacidad mínima HTML (local-first, cero PII clínica en servidor) |
+| `GET` | `/v1/auth/providers` | No | Métodos de acceso activos (`password`, `google`, `password_reset`, `demo_mode`) |
+| `POST` | `/v1/auth/register` | No | Registro email + password (mín. 10 caracteres; respeta allowlist si `DEMO_MODE=true`) |
 | `POST` | `/v1/auth/login` | No | Emite access token (15 min) + refresh token (30 d) |
+| `POST` | `/v1/auth/oauth/google` | No | Verifica `id_token` de Google (JWKS, `iss`/`aud`/`exp`/`iat`, `email_verified`) sin auto-link y emite tokens propios |
+| `POST` | `/v1/auth/password-reset/request` | No | Solicita código temporal de 8 dígitos por correo (sin enumeración de cuentas; requiere Resend o SMTP activo) |
+| `POST` | `/v1/auth/password-reset/confirm` | No | Valida código de un solo uso, actualiza contraseña y revoca todos los refresh tokens activos |
 | `POST` | `/v1/auth/refresh` | No | Rotación transaccional de refresh token |
 | `POST` | `/v1/auth/logout` | No | Revoca refresh token |
-| `GET` | `/v1/me` | Bearer | Perfil del usuario autenticado |
-| `GET` | `/v1/capabilities` | Bearer | Módulos de IA habilitados y sanos (`ocr`, `asr`, `deid`) |
-| `POST` | `/v1/deid/scan` | Bearer | Escaneo/anonimización de texto sin persistencia en BD |
-| `POST` | `/v1/jobs` | Bearer | Subida multipart `kind=ocr\|asr`, `file` y `options` JSON opcional |
-| `GET` | `/v1/jobs/{id}` | Bearer | Estado, resultado redactado y mapeo reversible (TTL 1 h) |
-| `DELETE` | `/v1/jobs/{id}` | Bearer | Elimina job y artefacto asociado |
+| `POST` | `/v1/auth/change-password` | Bearer | Cambia contraseña (`10..128` chars), revoca sesiones previas y emite nuevos tokens (`409` en cuentas OAuth-only) |
+| `GET` | `/v1/me` | Bearer | Perfil del usuario autenticado (`id`, `email`, `has_password`, `created_at`) |
+| `DELETE` | `/v1/me` | Bearer | Elimina cuenta y datos asociados (`password` si `has_password=true`, o `confirm="DELETE"` + sesión reciente en cuentas OAuth-only) |
+| `GET` | `/v1/capabilities` | Bearer | Módulos de IA habilitados y sanos (todos `disabled` en MVP) |
+| `POST` | `/v1/telemetry/events` | Bearer | Ingesta de lote (`1..50`) de eventos de actividad del catálogo cerrado sin texto libre ni PII (`202`, fail-closed) |
+| `POST` | `/v1/telemetry/errors` | Bearer | Reporte técnico de errores sanitizado sin `exception.message` con scrubber fail-closed (`202`) |
+| `POST` | `/v1/deid/scan` | Bearer | *(Dormido en MVP; requiere `SERVER_AI_ENABLED=true`)* Escaneo/anonimización sin persistencia |
+| `POST` | `/v1/jobs` | Bearer | *(Dormido en MVP; requiere `SERVER_AI_ENABLED=true`)* Subida multipart `kind=ocr\|asr` |
+| `GET` | `/v1/jobs/{id}` | Bearer | *(Dormido en MVP; requiere `SERVER_AI_ENABLED=true`)* Estado y resultado redactado |
+| `DELETE` | `/v1/jobs/{id}` | Bearer | *(Dormido en MVP; requiere `SERVER_AI_ENABLED=true`)* Elimina job y artefacto |
 
 ---
 
@@ -169,9 +194,22 @@ Los resultados se almacenan en `bench/results/` y el informe de referencia en `d
 
 ## Documentación Técnica
 
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — Flujo de ramas, commits, PRs, review y releases
 - [`apps/mobile/README.md`](apps/mobile/README.md) — Guía de la aplicación móvil Android
 - [`docs/adr/0001-monorepo.md`](docs/adr/0001-monorepo.md) — Estructura de monorepo
 - [`docs/adr/0002-ai-stateless.md`](docs/adr/0002-ai-stateless.md) — Servicio de IA stateless
 - [`docs/adr/0003-anonimizacion-tres-puertas.md`](docs/adr/0003-anonimizacion-tres-puertas.md) — Anonimización en tres puertas
 - [`docs/adr/0004-presupuesto-ram.md`](docs/adr/0004-presupuesto-ram.md) — Presupuesto de RAM y modelos por defecto
+- [`docs/adr/0005-local-first-cifrado.md`](docs/adr/0005-local-first-cifrado.md) — Pivote local-first estricto, cifrado local y recuperación de clave
+- [`docs/adr/0006-modelo-plantilla-nota-campo.md`](docs/adr/0006-modelo-plantilla-nota-campo.md) — Modelo lógico local (`Plantilla / Nota / Campo`) y versionado
+- [`docs/adr/0007-telemetria-pii-free.md`](docs/adr/0007-telemetria-pii-free.md) — Lista blanca de egresos y reglas de telemetría PII-free
+- [`docs/adr/0008-recorte-backend-mvp.md`](docs/adr/0008-recorte-backend-mvp.md) — Recorte del backend MVP y protocolo de reactivación de IA de servidor
+- [`docs/adr/0009-eleccion-bd-local-cifrada.md`](docs/adr/0009-eleccion-bd-local-cifrada.md) — Elección de BD local cifrada (`Drift + SQLite3MultipleCiphers` en modo SQLCipher v4 vs `Isar`)
+- [`docs/adr/0010-ocr-on-device-y-mapeo-heuristico.md`](docs/adr/0010-ocr-on-device-y-mapeo-heuristico.md) — Spike OCR on-device (`ML Kit Text Recognition` Latin offline) y mapeo heurístico a campos
+- [`docs/adr/0011-motor-calculadoras-declarativo.md`](docs/adr/0011-motor-calculadoras-declarativo.md) — Motor declarativo de calculadoras basado en JSON `v1` (expresiones, unidades, redondeo y registro)
+- [`docs/adr/0012-oauth-google-allowlist-demo-cerrada.md`](docs/adr/0012-oauth-google-allowlist-demo-cerrada.md) — OAuth con Google (ID token nativo), allowlist de beta cerrada, no auto-link y extensibilidad
+- [`docs/telemetry-policy.md`](docs/telemetry-policy.md) — Política de telemetría PII-free (`v1`): qué se recolecta, qué está prohibido y garantías técnicas
+- [`docs/deploy-vps.md`](docs/deploy-vps.md) — Despliegue en VPS sin clonar el repo (GHCR multi-arch, Cloudflare Tunnel, backups y restore)
+- [`docs/oauth-google-setup.md`](docs/oauth-google-setup.md) — Configuración paso a paso de Google Cloud OAuth (Web + Android SHA-1) y beta cerrada
+- [`docs/password-reset-mail-setup.md`](docs/password-reset-mail-setup.md) — Configuración de envío de correo para recuperación de contraseña (Resend HTTP API, SMTP Gmail/Brevo y cambio rápido con `MAIL_PROVIDER`)
 - [`docs/bench-fase1.md`](docs/bench-fase1.md) — Resultados de benchmarks Fase 1

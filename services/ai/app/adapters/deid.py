@@ -155,7 +155,7 @@ STOPWORDS = {
     "glucemia", "creatinina", "urea", "sodio", "potasio", "cloro",
     "colesterol", "ldl", "hdl", "triglicéridos", "trigliceridos", "tgo", "ast",
     "tgp", "alt", "bilirrubina", "tsh", "hba1c", "pcr", "vfg", "tfge",
-    "resultado", "resultados", "referencia", "valores", "unidad", "muestra",
+    "resultado", "resultados", "referencia", "valores", "muestra",
     "cefalea", "disnea", "fiebre", "tos", "mareo", "mareos", "palpitaciones",
     "dolor", "alergia", "alergias", "penicilina", "náuseas", "vómito",
     "losartán", "losartan", "metformina", "omeprazol", "acetaminofén",
@@ -169,7 +169,7 @@ STOPWORDS = {
     "datos", "contacto", "familiar", "tratamiento", "control",
     "presión", "presion", "arterial", "frecuencia", "cardíaca", "cardiaca",
     "temperatura", "saturación", "saturacion", "afebril", "estables",
-    "muestra", "procesada", "estudio", "solicitado", "se", "recibe",
+    "procesada", "estudio", "solicitado", "se", "recibe",
     # Verbos y términos de la nota que el NER confunde con nombres.
     "solicito", "solicita", "indico", "indica", "refiere", "presenta",
     "evoluciona", "niega", "acude", "ingresa", "egresa", "administra",
@@ -177,7 +177,7 @@ STOPWORDS = {
     "calle", "carrera", "avenida", "urb", "res", "sector", "edificio",
     "quinta", "apto", "oficina", "local",
     "cédula", "cedula", "identidad", "historia", "expediente", "mrn", "hcl",
-    "whatsapp", "telegram", "correo", "llamada",
+    "whatsapp", "telegram", "llamada",
     # Encabezados y términos de reportes de laboratorio (evita falsos ORG/LOC en OCR).
     "hematología", "hematologia", "química", "quimica", "sanguínea", "sanguinea",
     "perfil", "lipídico", "lipidico", "hepático", "hepatico", "renal", "tiroideo",
@@ -197,7 +197,7 @@ STOPWORDS = {
     "albúmina", "albumina", "globulinas", "directa", "indirecta", "total", "libre",
     "ayunas", "postprandial", "suero", "plasma", "sangre", "completa", "general",
     "especial", "rutina", "bioanálisis", "bioanalisis", "reporte", "informe", "hora",
-    "página", "pagina", "orden", "código", "codigo", "masculino", "femenino", "unidad",
+    "página", "pagina", "orden", "código", "codigo", "masculino", "femenino",
     "unidades", "valor", "mínimo", "minimo", "máximo", "maximo", "hombre", "mujer",
     # Verbos y palabras comunes de habla espontánea que spaCy suele confundir con LOC/PER.
     "voy", "vas", "va", "vamos", "van", "iba", "fui", "fue",
@@ -210,7 +210,7 @@ STOPWORDS = {
     "ahora", "luego", "después", "despues", "antes", "siempre", "nunca",
     "todo", "todos", "nada", "algo", "bien", "mal", "muy", "más", "mas", "menos",
     "entonces", "porque", "pero", "también", "tambien", "donde", "cuando", "como",
-    "esto", "esta", "este", "eso", "esa", "ese", "mi", "mis", "tu", "tus",
+    "esto", "este", "eso", "esa", "ese", "mi", "mis", "tu", "tus",
 }
 
 # Entidades de una sola palabra en mayúsculas y cortas (ALT, TGP, PCR, TSH,

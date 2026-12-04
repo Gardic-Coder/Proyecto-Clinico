@@ -1,0 +1,101 @@
+name: Funcionalidad
+description: Nueva funcionalidad o mejora del producto
+title: "feat(<scope>): "
+labels: ["type/feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de abrir, revisa la [guía de contribución](https://github.com/Gardic-Coder/Proyecto-Clinico/blob/develop/CONTRIBUTING.md)
+        y el [tablero del MVP](https://github.com/users/Gardic-Coder/projects/1).
+
+        El issue entra a `Ready` solo si cumple la **Definition of Ready**: dependencias cerradas,
+        carril y tamaño asignados y criterio de aceptación verificable. Si supera las 16 h, se parte.
+
+        > El carril, el tamaño y la prioridad se marcan aquí para el triaje, pero los labels
+        > (`lane/*`, `size/*`, `priority/*`) se aplican al crearlo o en la cadencia semanal.
+
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: Qué queremos lograr y para quién. Sin solución técnica todavía.
+      placeholder: "Ej.: el médico puede guardar una nota y encontrarla después aunque no haya red."
+    validations:
+      required: true
+
+  - type: textarea
+    id: criterio
+    attributes:
+      label: Criterio de aceptación
+      description: Cómo sabremos que está hecho. Verificable, en viñetas.
+      placeholder: |
+        - [ ] La nota persiste tras cerrar la app.
+        - [ ] La BD no se puede leer sin la clave del Keystore.
+        - [ ] Test que cubre el caso de migración desde la versión anterior.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: carril
+    attributes:
+      label: Carril
+      options:
+        - Lead (arquitectura, docs, contrato, producto)
+        - Backend (API Go, auth, telemetría, infra)
+        - App (UI/UX Flutter, navegación, pantallas)
+        - Storage (BD local cifrada, PDF, import/export)
+        - AI (IA on-device, servicio de IA, calculadoras)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tamano
+    attributes:
+      label: Tamaño
+      options:
+        - S (hasta ~6 h)
+        - M (~7–16 h)
+        - L (más de ~16 h: partir antes de empezar)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: prioridad
+    attributes:
+      label: Prioridad
+      options:
+        - p0 — bloquea el MVP
+        - p1 — necesario para la demo pública
+        - p2 — puede esperar / post-MVP
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencias
+    attributes:
+      label: Dependencias
+      description: Issues que deben cerrarse antes, decisiones pendientes o servicios externos.
+      placeholder: "Ninguna."
+    validations:
+      required: false
+
+  - type: textarea
+    id: privacidad
+    attributes:
+      label: Notas de privacidad
+      description: ¿Toca datos clínicos, cifrado, DeID, logs o telemetría? ¿Qué garantía debe mantenerse?
+      placeholder: "Ej.: los títulos de nota se cifran en reposo; no se envían al servidor."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: dor
+    attributes:
+      label: Definition of Ready
+      description: Márcalo cuando el issue pase a Ready, no al crearlo.
+      options:
+        - label: Las dependencias están cerradas.
+        - label: El criterio de aceptación es verificable sin ambigüedad.
+        - label: Carril y tamaño asignados; si es L, ya está partido.
+        - label: El alcance respeta el no negociable de privacidad (local-first, cero PII en servidor).

@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
@@ -15,6 +16,12 @@ import (
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/authn"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
+)
+
+const (
+	minPasswordLen = 10
+	maxPasswordLen = 128
+	maxEmailLen    = 254
 )
 
 type credentials struct {
@@ -33,19 +40,54 @@ type refreshRequest struct {
 	RefreshToken string `json:"refresh_token"`
 }
 
+func validateEmail(raw string) (string, bool) {
+	email := strings.ToLower(strings.TrimSpace(raw))
+	if email == "" || len(email) > maxEmailLen {
+		return "", false
+	}
+	addr, err := mail.ParseAddress(email)
+	if err != nil || addr.Address != email {
+		return "", false
+	}
+	at := strings.LastIndex(email, "@")
+	if at <= 0 || at >= len(email)-1 {
+		return "", false
+	}
+	domain := email[at+1:]
+	if !strings.Contains(domain, ".") || strings.HasPrefix(domain, ".") || strings.HasSuffix(domain, ".") {
+		return "", false
+	}
+	return email, true
+}
+
+func validateNewPassword(pw string) (code, msg string, ok bool) {
+	if len(pw) < minPasswordLen {
+		return "weak_password", "la contraseña debe tener al menos 10 caracteres", false
+	}
+	if len(pw) > maxPasswordLen {
+		return "password_too_long", "la contraseña no puede superar los 128 caracteres", false
+	}
+	return "", "", true
+}
+
 func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 	var in credentials
 	if err := httpx.DecodeJSON(w, r, &in); err != nil {
 		httpx.Error(w, r, http.StatusBadRequest, "invalid_body", "cuerpo inválido")
 		return
 	}
-	in.Email = strings.ToLower(strings.TrimSpace(in.Email))
-	if _, err := mail.ParseAddress(in.Email); err != nil || !strings.Contains(in.Email, "@") {
+	email, ok := validateEmail(in.Email)
+	if !ok {
 		httpx.Error(w, r, http.StatusBadRequest, "invalid_email", "email inválido")
 		return
 	}
-	if len(in.Password) < 10 {
-		httpx.Error(w, r, http.StatusBadRequest, "weak_password", "la contraseña debe tener al menos 10 caracteres")
+	if !s.cfg.IsEmailAllowed(email) {
+		s.audit(r.Context(), "", "user.register_blocked", "user", r, map[string]any{"reason": "not_invited"})
+		httpx.Error(w, r, http.StatusForbidden, "not_invited", "tu correo no está habilitado para la demo cerrada")
+		return
+	}
+	if code, msg, ok := validateNewPassword(in.Password); !ok {
+		httpx.Error(w, r, http.StatusBadRequest, code, msg)
 		return
 	}
 
@@ -54,9 +96,9 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		httpx.Internal(w, r, s.log, err)
 		return
 	}
-	user, err := s.store.CreateUser(r.Context(), in.Email, hash)
+	user, err := s.authStore.CreateUser(r.Context(), email, hash)
 	if err != nil {
-		if strings.Contains(err.Error(), "duplicate key") {
+		if errors.Is(err, store.ErrEmailTaken) {
 			httpx.Error(w, r, http.StatusConflict, "email_taken", "el email ya está registrado")
 			return
 		}
@@ -69,7 +111,7 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		httpx.Internal(w, r, s.log, err)
 		return
 	}
-	s.store.Audit(r.Context(), user.ID, "user.register", "user", httpx.ClientIP(r))
+	s.audit(r.Context(), user.ID, "user.register", "user", r, map[string]any{"method": "password"})
 	httpx.JSON(w, http.StatusCreated, map[string]any{"user": user, "tokens": tokens})
 }
 
@@ -79,15 +121,38 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, http.StatusBadRequest, "invalid_body", "cuerpo inválido")
 		return
 	}
-	user, err := s.store.UserByEmail(r.Context(), strings.TrimSpace(in.Email))
-	if err != nil {
-		// Mismo mensaje para usuario inexistente y contraseña incorrecta.
+	email := strings.ToLower(strings.TrimSpace(in.Email))
+	if email == "" || in.Password == "" || len(in.Password) > maxPasswordLen {
 		httpx.Error(w, r, http.StatusUnauthorized, "invalid_credentials", "credenciales inválidas")
 		return
 	}
+
+	user, err := s.authStore.UserByEmail(r.Context(), email)
+	if err != nil {
+		if !errors.Is(err, store.ErrNotFound) {
+			httpx.Internal(w, r, s.log, err)
+			return
+		}
+		// Mismo mensaje para usuario inexistente y contraseña incorrecta.
+		s.audit(r.Context(), "", "user.login_failed", "user", r, map[string]any{"reason": "invalid_credentials"})
+		httpx.Error(w, r, http.StatusUnauthorized, "invalid_credentials", "credenciales inválidas")
+		return
+	}
+	if user.IsDisabled() {
+		s.audit(r.Context(), user.ID, "user.login_blocked", "user", r, map[string]any{"reason": "disabled"})
+		httpx.Error(w, r, http.StatusForbidden, "account_disabled", "la cuenta está deshabilitada")
+		return
+	}
+	if !user.HasPassword || user.PasswordHash == "" {
+		// Cuenta OAuth-only (#53): no revelar el método de autenticación en login por contraseña.
+		s.audit(r.Context(), user.ID, "user.login_failed", "user", r, map[string]any{"reason": "invalid_credentials"})
+		httpx.Error(w, r, http.StatusUnauthorized, "invalid_credentials", "credenciales inválidas")
+		return
+	}
+
 	ok, err := authn.Verify(user.PasswordHash, in.Password)
 	if err != nil || !ok {
-		s.store.Audit(r.Context(), "", "user.login_failed", "user", httpx.ClientIP(r))
+		s.audit(r.Context(), user.ID, "user.login_failed", "user", r, map[string]any{"reason": "invalid_credentials"})
 		httpx.Error(w, r, http.StatusUnauthorized, "invalid_credentials", "credenciales inválidas")
 		return
 	}
@@ -97,13 +162,13 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		httpx.Internal(w, r, s.log, err)
 		return
 	}
-	s.store.Audit(r.Context(), user.ID, "user.login", "user", httpx.ClientIP(r))
+	s.audit(r.Context(), user.ID, "user.login", "user", r, map[string]any{"method": "password"})
 	httpx.JSON(w, http.StatusOK, map[string]any{"user": user, "tokens": tokens})
 }
 
 func (s *Server) refresh(w http.ResponseWriter, r *http.Request) {
 	var in refreshRequest
-	if err := httpx.DecodeJSON(w, r, &in); err != nil || in.RefreshToken == "" {
+	if err := httpx.DecodeJSON(w, r, &in); err != nil || strings.TrimSpace(in.RefreshToken) == "" {
 		httpx.Error(w, r, http.StatusBadRequest, "invalid_body", "refresh_token requerido")
 		return
 	}
@@ -112,7 +177,17 @@ func (s *Server) refresh(w http.ResponseWriter, r *http.Request) {
 		httpx.Internal(w, r, s.log, err)
 		return
 	}
-	userID, err := s.store.RotateRefresh(r.Context(), hashToken(in.RefreshToken), newHash, time.Now().Add(s.cfg.RefreshTTL))
+	userID, err := s.authStore.RotateRefresh(r.Context(), hashToken(in.RefreshToken), newHash, time.Now().Add(s.cfg.RefreshTTL))
+	if errors.Is(err, store.ErrUserDisabled) {
+		s.audit(r.Context(), userID, "user.refresh_blocked", "session", r, map[string]any{"reason": "disabled"})
+		httpx.Error(w, r, http.StatusForbidden, "account_disabled", "la cuenta está deshabilitada")
+		return
+	}
+	if errors.Is(err, store.ErrTokenReuse) {
+		s.audit(r.Context(), userID, "user.refresh_reuse_detected", "session", r, map[string]any{"sessions_revoked": true})
+		httpx.Error(w, r, http.StatusUnauthorized, "invalid_refresh", "refresh token inválido")
+		return
+	}
 	if errors.Is(err, store.ErrTokenInvalid) {
 		httpx.Error(w, r, http.StatusUnauthorized, "invalid_refresh", "refresh token inválido")
 		return
@@ -127,6 +202,7 @@ func (s *Server) refresh(w http.ResponseWriter, r *http.Request) {
 		httpx.Internal(w, r, s.log, err)
 		return
 	}
+	s.audit(r.Context(), userID, "user.refresh", "session", r, nil)
 	httpx.JSON(w, http.StatusOK, tokenPair{
 		AccessToken:  access,
 		RefreshToken: newToken,
@@ -137,21 +213,17 @@ func (s *Server) refresh(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 	var in refreshRequest
-	if err := httpx.DecodeJSON(w, r, &in); err != nil || in.RefreshToken == "" {
+	if err := httpx.DecodeJSON(w, r, &in); err != nil || strings.TrimSpace(in.RefreshToken) == "" {
 		httpx.Error(w, r, http.StatusBadRequest, "invalid_body", "refresh_token requerido")
 		return
 	}
-	_ = s.store.RevokeRefresh(r.Context(), hashToken(in.RefreshToken))
+	_ = s.authStore.RevokeRefresh(r.Context(), hashToken(in.RefreshToken))
+	s.audit(r.Context(), "", "user.logout", "session", r, nil)
 	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *Server) me(w http.ResponseWriter, r *http.Request) {
-	user, err := s.store.UserByID(r.Context(), userID(r.Context()))
-	if err != nil {
-		httpx.Error(w, r, http.StatusUnauthorized, "unauthorized", "sesión inválida")
-		return
-	}
-	httpx.JSON(w, http.StatusOK, user)
+	httpx.JSON(w, http.StatusOK, authUser(r.Context()))
 }
 
 func (s *Server) authenticate(next http.Handler) http.Handler {
@@ -161,12 +233,25 @@ func (s *Server) authenticate(next http.Handler) http.Handler {
 			httpx.Error(w, r, http.StatusUnauthorized, "unauthorized", "falta el token")
 			return
 		}
-		uid, err := authn.Parse(s.cfg.JWTSecret, strings.TrimPrefix(header, "Bearer "))
+		claims, err := authn.ParseClaims(s.cfg.JWTSecret, strings.TrimPrefix(header, "Bearer "))
 		if err != nil {
 			httpx.Error(w, r, http.StatusUnauthorized, "unauthorized", "token inválido")
 			return
 		}
-		next.ServeHTTP(w, r.WithContext(withUser(r.Context(), uid)))
+		user, err := s.authStore.UserByID(r.Context(), claims.Subject)
+		if err != nil {
+			if errors.Is(err, store.ErrNotFound) {
+				httpx.Error(w, r, http.StatusUnauthorized, "unauthorized", "sesión inválida")
+				return
+			}
+			httpx.Internal(w, r, s.log, err)
+			return
+		}
+		if user.IsDisabled() {
+			httpx.Error(w, r, http.StatusForbidden, "account_disabled", "la cuenta está deshabilitada")
+			return
+		}
+		next.ServeHTTP(w, r.WithContext(withAuth(r.Context(), user, claims)))
 	})
 }
 
@@ -179,7 +264,7 @@ func (s *Server) issueTokens(ctx context.Context, userID string) (tokenPair, err
 	if err != nil {
 		return tokenPair{}, err
 	}
-	if err := s.store.CreateRefresh(ctx, userID, hash, time.Now().Add(s.cfg.RefreshTTL)); err != nil {
+	if err := s.authStore.CreateRefresh(ctx, userID, hash, time.Now().Add(s.cfg.RefreshTTL)); err != nil {
 		return tokenPair{}, err
 	}
 	return tokenPair{
@@ -188,6 +273,25 @@ func (s *Server) issueTokens(ctx context.Context, userID string) (tokenPair, err
 		TokenType:    "Bearer",
 		ExpiresIn:    int(s.cfg.AccessTTL.Seconds()),
 	}, nil
+}
+
+// audit registra un evento mínimo sin PII aplicando HMAC-SHA256 sobre la IP.
+func (s *Server) audit(ctx context.Context, actorID, action, resource string, r *http.Request, detail map[string]any) {
+	if s.authStore == nil {
+		return
+	}
+	s.authStore.Audit(ctx, actorID, action, resource, hashAuditIP(s.cfg.JWTSecret, httpx.ClientIP(r)), detail)
+}
+
+func hashAuditIP(secret []byte, ip string) string {
+	ip = strings.TrimSpace(ip)
+	if ip == "" {
+		return ""
+	}
+	key := sha256.Sum256(append(append([]byte(nil), secret...), "|audit-ip"...))
+	mac := hmac.New(sha256.New, key[:])
+	_, _ = mac.Write([]byte(ip))
+	return hex.EncodeToString(mac.Sum(nil))
 }
 
 func newRefreshToken() (raw, hash string, err error) {

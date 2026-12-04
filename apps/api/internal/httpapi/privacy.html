@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de Privacidad — MedNexo</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem;
+    }
+    h1, h2 { line-height: 1.25; }
+    .badge {
+      display: inline-block;
+      font-size: 0.85rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: #0e7c86;
+      color: #fff;
+      margin-bottom: 1rem;
+    }
+    .box {
+      border-left: 4px solid #0e7c86;
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      background: rgba(14, 124, 134, 0.08);
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+</head>
+<body>
+  <span class="badge">Arquitectura Local-First · Cero PII Clínica en Servidor</span>
+  <h1>Política de Privacidad de MedNexo</h1>
+  <p><strong>Última actualización:</strong> versión MVP (beta cerrada)</p>
+
+  <div class="box">
+    <strong>Principio fundamental:</strong> MedNexo <strong>no recibe, procesa ni almacena en el servidor</strong>
+    historias clínicas, notas médicas, nombres, cédulas ni datos identificables de pacientes. Toda la información
+    clínica reside únicamente en el dispositivo del profesional, cifrada con SQLCipher v4 y clave en Android Keystore.
+  </div>
+
+  <h2>1. Qué datos trata el servidor</h2>
+  <ul>
+    <li><strong>Cuenta del profesional:</strong> correo electrónico y credenciales de acceso (contraseña hasheada con Argon2id o identificador de proveedor OAuth cuando esté habilitado), además de tokens de sesión revocables.</li>
+    <li><strong>Métricas técnicas de uso (solo con opt-in explícito):</strong> eventos de catálogo cerrado sin texto libre (por ejemplo apertura de la app o uso de una calculadora oficial), sin títulos de notas, búsquedas ni resultados clínicos. Retención máxima: 90 días.</li>
+    <li><strong>Reportes técnicos de fallos (interruptor independiente):</strong> código interno de error, tipo de excepción y <em>stack trace</em> sanitizado sin mensajes crudos ni rutas locales. Retención máxima: 60 días.</li>
+  </ul>
+
+  <h2>2. Qué datos NO salen nunca del dispositivo</h2>
+  <ul>
+    <li>Notas clínicas, evoluciones, títulos, valores de campos y plantillas personalizadas.</li>
+    <li>Nombres, cédulas, teléfonos, correos o cualquier identificador de pacientes.</li>
+    <li>Entradas o resultados de calculadoras médicas, búsquedas locales, audios, imágenes o PDFs.</li>
+    <li>Claves de cifrado local (DEK) ni backups portables cifrados (<code>.mnx</code>).</li>
+  </ul>
+
+  <h2>3. Control del usuario y eliminación de cuenta</h2>
+  <ul>
+    <li>Puedes eliminar tu cuenta desde la aplicación (<code>DELETE /v1/me</code>). Esto elimina tu usuario y sesiones activas y desvincula cualquier métrica técnica previa (<code>user_id = NULL</code>).</li>
+    <li>Si desinstalas la app o pierdes el dispositivo sin un respaldo exportado, la información clínica local no es recuperable por MedNexo.</li>
+  </ul>
+
+  <h2>4. Aviso clínico</h2>
+  <p>MedNexo es una herramienta de apoyo administrativo para documentación clínica y no sustituye el criterio médico profesional.</p>
+</body>
+</html>

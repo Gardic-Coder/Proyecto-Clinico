@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mednexo.local/schemas/telemetry-errors.v1.schema.json",
+  "title": "MedNexo Telemetry Error Report v1 (PII-Free)",
+  "description": "Contrato cerrado para POST /v1/telemetry/errors (ADR 0007 / Issue #12). Sin exception.message crudo ni user_id en body.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "error_id",
+    "occurred_at",
+    "app_version",
+    "build_number",
+    "os_version",
+    "device_model",
+    "screen_route",
+    "error_code",
+    "exception_type",
+    "stack_trace"
+  ],
+  "properties": {
+    "error_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "app_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[A-Za-z0-9.]+)?$",
+      "maxLength": 32
+    },
+    "build_number": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000000
+    },
+    "os_version": {
+      "type": "string",
+      "pattern": "^\\d{1,3}(?:\\.\\d{1,3}){0,2}$",
+      "maxLength": 16
+    },
+    "device_model": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9 _.\\-]{1,64}$",
+      "maxLength": 64
+    },
+    "screen_route": {
+      "type": "string",
+      "pattern": "^/[a-z0-9_/:.\\-]{0,95}$",
+      "maxLength": 96
+    },
+    "error_code": {
+      "type": "string",
+      "enum": [
+        "storage_decryption_failed",
+        "storage_keystore_error",
+        "storage_migration_failed",
+        "storage_io_error",
+        "storage_integrity_error",
+        "auth_refresh_failed",
+        "auth_session_expired",
+        "network_timeout",
+        "network_unreachable",
+        "api_unexpected_status",
+        "template_validation_failed",
+        "note_save_failed",
+        "note_search_failed",
+        "calculator_eval_failed",
+        "pdf_export_failed",
+        "pdf_import_failed",
+        "backup_export_failed",
+        "backup_restore_failed",
+        "ai_asr_failed",
+        "ai_ocr_failed",
+        "ai_mapping_failed",
+        "ui_render_error",
+        "unhandled_exception"
+      ]
+    },
+    "exception_type": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_.$]{0,95}$",
+      "maxLength": 96
+    },
+    "stack_trace": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  }
+}

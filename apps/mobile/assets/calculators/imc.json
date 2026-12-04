@@ -1,0 +1,110 @@
+{
+  "contract_version": 1,
+  "id": "imc",
+  "version": 1,
+  "origin": "official",
+  "title": "Índice de Masa Corporal (IMC)",
+  "short_title": "IMC",
+  "category": "antropometria",
+  "tags": ["bmi", "peso", "talla", "nutricion", "obesidad"],
+  "description": "Calcula el índice de masa corporal (kg/m²) y clasifica el estado nutricional en adultos según la OMS.",
+  "clinical_note": "Clasificación orientativa para adultos (>= 18 años). No sustituye la valoración clínica integral ni percentiles pediátricos.",
+  "references": [
+    {
+      "label": "OMS — Clasificación del IMC en adultos",
+      "citation": "WHO Consultation on Obesity, Geneva 2000"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "peso",
+      "label": "Peso",
+      "type": "number",
+      "required": true,
+      "hint": "Ej. 70",
+      "unit_dimension": "mass",
+      "canonical_unit": "kg",
+      "default_unit": "kg",
+      "allowed_units": ["kg", "lb"],
+      "range": {
+        "min": 0.5,
+        "max": 500,
+        "warning_min": 2,
+        "warning_max": 250
+      }
+    },
+    {
+      "key": "talla",
+      "label": "Talla",
+      "type": "number",
+      "required": true,
+      "hint": "Ej. 170",
+      "unit_dimension": "length",
+      "canonical_unit": "m",
+      "default_unit": "cm",
+      "allowed_units": ["cm", "m", "in"],
+      "range": {
+        "min": 0.3,
+        "max": 2.8,
+        "warning_min": 0.5,
+        "warning_max": 2.4
+      }
+    }
+  ],
+  "steps": [
+    {
+      "key": "talla_m2",
+      "label": "Talla al cuadrado",
+      "expression": "pow(talla, 2)",
+      "unit": "m²",
+      "decimals": 4,
+      "visible": true
+    }
+  ],
+  "outputs": [
+    {
+      "key": "imc",
+      "label": "IMC",
+      "type": "number",
+      "expression": "peso / talla_m2",
+      "unit": "kg/m²",
+      "rounding": {
+        "decimals": 1,
+        "mode": "half_up"
+      },
+      "primary": true,
+      "interpretations": [
+        {
+          "condition": "value < 18.5",
+          "label": "Bajo peso",
+          "severity": "warning"
+        },
+        {
+          "condition": "value >= 18.5 && value < 25",
+          "label": "Peso normal",
+          "severity": "normal"
+        },
+        {
+          "condition": "value >= 25 && value < 30",
+          "label": "Sobrepeso",
+          "severity": "warning"
+        },
+        {
+          "condition": "value >= 30 && value < 35",
+          "label": "Obesidad grado I",
+          "severity": "critical"
+        },
+        {
+          "condition": "value >= 35 && value < 40",
+          "label": "Obesidad grado II",
+          "severity": "critical"
+        },
+        {
+          "condition": "value >= 40",
+          "label": "Obesidad grado III",
+          "severity": "critical"
+        }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -11,22 +12,84 @@ import (
 
 	"github.com/proyectoclinico/mednexo/apps/api/internal/aiclient"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/config"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/authn"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/blob"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/mailer"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
+// AuthStore desacopla los handlers de autenticación y ciclo de vida de cuenta
+// respecto a Postgres, facilitando pruebas unitarias y la futura integración OAuth (#53).
+type AuthStore interface {
+	CreateUser(ctx context.Context, email, passwordHash string) (domain.User, error)
+	FindOrCreateOAuthUser(ctx context.Context, provider, subject, email string) (domain.User, bool, error)
+	UserByEmail(ctx context.Context, email string) (domain.User, error)
+	UserByID(ctx context.Context, id string) (domain.User, error)
+	CreateRefresh(ctx context.Context, userID, tokenHash string, expires time.Time) error
+	RotateRefresh(ctx context.Context, oldHash, newHash string, expires time.Time) (string, error)
+	RevokeRefresh(ctx context.Context, hash string) error
+	RevokeAllForUser(ctx context.Context, userID string) error
+	UpdatePasswordAndRevokeRefresh(ctx context.Context, userID, newPasswordHash, newRefreshHash string, newRefreshExpires time.Time) error
+	CreatePasswordResetToken(ctx context.Context, userID, tokenHash string, expires time.Time) error
+	ConsumePasswordResetAndUpdatePassword(ctx context.Context, email, tokenHash, newPasswordHash string) (string, error)
+	DeleteUser(ctx context.Context, userID, ipHash, authType string, collectJobObjects bool) ([]string, error)
+	Audit(ctx context.Context, actorID, action, resource, ipHash string, detail map[string]any)
+}
+
+var _ AuthStore = (*store.Store)(nil)
+
 type Server struct {
-	cfg   config.Config
-	log   *slog.Logger
-	store *store.Store
-	blob  *blob.Store
-	queue *asynq.Client
-	ai    *aiclient.Client
+	cfg                    config.Config
+	log                    *slog.Logger
+	store                  *store.Store
+	authStore              AuthStore
+	telemetryStore         TelemetryStore
+	googleVerifier         authn.OAuthVerifier
+	mailer                 mailer.Mailer
+	blob                   *blob.Store
+	queue                  *asynq.Client
+	ai                     *aiclient.Client
+	authRateLimit          func(http.Handler) http.Handler
+	oauthRateLimit         func(http.Handler) http.Handler
+	passwordResetRateLimit func(http.Handler) http.Handler
+	telemetryRateLimit     func(http.Handler) http.Handler
 }
 
 func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q *asynq.Client, ai *aiclient.Client) *Server {
-	return &Server{cfg: cfg, log: log, store: st, blob: bl, queue: q, ai: ai}
+	var (
+		authSt      AuthStore
+		telemetrySt TelemetryStore
+		googleVer   authn.OAuthVerifier
+	)
+	if st != nil {
+		authSt = st
+		telemetrySt = st
+	}
+	if cfg.GoogleOAuthEnabled() {
+		googleVer = authn.NewGoogleVerifier(cfg.GoogleOAuthClientIDs)
+	}
+	return &Server{
+		cfg:                    cfg,
+		log:                    log,
+		store:                  st,
+		authStore:              authSt,
+		telemetryStore:         telemetrySt,
+		googleVerifier:         googleVer,
+		mailer:                 mailer.NewFromConfig(cfg.Mail),
+		blob:                   bl,
+		queue:                  q,
+		ai:                     ai,
+		authRateLimit:          httpx.RateLimit(5, 10),
+		oauthRateLimit:         httpx.RateLimit(5, 10),
+		passwordResetRateLimit: httpx.RateLimit(3, 5),
+		telemetryRateLimit:     httpx.RateLimit(10, 20),
+	}
+}
+
+func (s *Server) serverAIActive() bool {
+	return s.cfg.ServerAIEnabled && s.blob != nil && s.queue != nil && s.ai != nil
 }
 
 func (s *Server) Router() http.Handler {
@@ -34,7 +97,8 @@ func (s *Server) Router() http.Handler {
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP)
 	r.Use(httpx.Recover(s.log))
-	r.Use(httpx.Log(s.log))
+	r.Use(httpx.SecurityHeaders)
+	r.Use(httpx.LogWithIPSecret(s.log, s.cfg.JWTSecret))
 	r.Use(httpx.CORS(nil))
 	r.Use(httpx.RateLimit(20, 40))
 
@@ -42,21 +106,54 @@ func (s *Server) Router() http.Handler {
 		httpx.JSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 	r.Get("/readyz", s.readyz)
+	r.Get("/privacy", s.privacy)
 
 	r.Route("/v1", func(r chi.Router) {
-		r.Post("/auth/register", s.register)
-		r.Post("/auth/login", s.login)
-		r.Post("/auth/refresh", s.refresh)
+		r.Get("/auth/providers", s.authProviders)
+		r.Group(func(r chi.Router) {
+			if s.authRateLimit != nil {
+				r.Use(s.authRateLimit)
+			}
+			r.Post("/auth/register", s.register)
+			r.Post("/auth/login", s.login)
+			r.Post("/auth/refresh", s.refresh)
+		})
+		r.Group(func(r chi.Router) {
+			if s.oauthRateLimit != nil {
+				r.Use(s.oauthRateLimit)
+			}
+			r.Post("/auth/oauth/google", s.oauthGoogle)
+		})
+		r.Group(func(r chi.Router) {
+			if s.passwordResetRateLimit != nil {
+				r.Use(s.passwordResetRateLimit)
+			}
+			r.Post("/auth/password-reset/request", s.requestPasswordReset)
+			r.Post("/auth/password-reset/confirm", s.confirmPasswordReset)
+		})
 		r.Post("/auth/logout", s.logout)
 
 		r.Group(func(r chi.Router) {
 			r.Use(s.authenticate)
 			r.Get("/me", s.me)
+			r.Delete("/me", s.deleteAccount)
+			r.Post("/auth/change-password", s.changePassword)
 			r.Get("/capabilities", s.capabilities)
-			r.Post("/deid/scan", s.deidScan)
-			r.Post("/jobs", s.createJob)
-			r.Get("/jobs/{id}", s.getJob)
-			r.Delete("/jobs/{id}", s.deleteJob)
+			r.Group(func(r chi.Router) {
+				if s.telemetryRateLimit != nil {
+					r.Use(s.telemetryRateLimit)
+				}
+				r.Post("/telemetry/events", s.ingestTelemetryEvents)
+				r.Post("/telemetry/errors", s.ingestTelemetryError)
+			})
+			// En MVP (SERVER_AI_ENABLED=false) las rutas clínicas permanecen apagadas.
+			// Siguiente ruta MVP pendiente: #53 (OAuth Google).
+			if s.serverAIActive() {
+				r.Post("/deid/scan", s.deidScan)
+				r.Post("/jobs", s.createJob)
+				r.Get("/jobs/{id}", s.getJob)
+				r.Delete("/jobs/{id}", s.deleteJob)
+			}
 		})
 	})
 	return r
@@ -73,6 +170,17 @@ func (s *Server) readyz(w http.ResponseWriter, r *http.Request) {
 	} else {
 		checks["postgres"] = "ok"
 	}
+
+	if !s.serverAIActive() {
+		checks["server_ai"] = "disabled"
+		httpx.JSON(w, status, map[string]any{
+			"mode":          "mvp",
+			"status":        checks,
+			"ram_budget_mb": 640,
+		})
+		return
+	}
+
 	if err := s.blob.Healthy(ctx); err != nil {
 		checks["minio"] = "down"
 		status = http.StatusServiceUnavailable
@@ -101,7 +209,11 @@ func (s *Server) readyz(w http.ResponseWriter, r *http.Request) {
 		checks["ai_deid"] = "ok"
 	}
 
-	httpx.JSON(w, status, map[string]any{"status": checks, "ram_budget_mb": 4096})
+	httpx.JSON(w, status, map[string]any{
+		"mode":          "server-ai",
+		"status":        checks,
+		"ram_budget_mb": 4096,
+	})
 }
 
 type capabilityState struct {
@@ -110,6 +222,15 @@ type capabilityState struct {
 }
 
 func (s *Server) capabilities(w http.ResponseWriter, r *http.Request) {
+	if !s.serverAIActive() {
+		disabled := capabilityState{Enabled: false, Healthy: false}
+		httpx.JSON(w, http.StatusOK, map[string]capabilityState{
+			"ocr":  disabled,
+			"asr":  disabled,
+			"deid": disabled,
+		})
+		return
+	}
 	ctx := r.Context()
 	check := func(url string) capabilityState {
 		if url == "" {
@@ -126,13 +247,26 @@ func (s *Server) capabilities(w http.ResponseWriter, r *http.Request) {
 
 type ctxKey string
 
-const userIDKey ctxKey = "user_id"
+const (
+	authUserKey   ctxKey = "auth_user"
+	authClaimsKey ctxKey = "auth_claims"
+)
 
-func userID(ctx context.Context) string {
-	v, _ := ctx.Value(userIDKey).(string)
+func authUser(ctx context.Context) domain.User {
+	v, _ := ctx.Value(authUserKey).(domain.User)
 	return v
 }
 
-func withUser(ctx context.Context, uid string) context.Context {
-	return context.WithValue(ctx, userIDKey, uid)
+func authClaims(ctx context.Context) authn.Claims {
+	v, _ := ctx.Value(authClaimsKey).(authn.Claims)
+	return v
+}
+
+func userID(ctx context.Context) string {
+	return authUser(ctx).ID
+}
+
+func withAuth(ctx context.Context, user domain.User, claims authn.Claims) context.Context {
+	ctx = context.WithValue(ctx, authUserKey, user)
+	return context.WithValue(ctx, authClaimsKey, claims)
 }
