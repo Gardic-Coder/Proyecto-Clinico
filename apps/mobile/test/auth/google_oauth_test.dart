@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mednexo/ai/ai_settings.dart';
@@ -212,6 +213,36 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Continuar con Google'), findsNothing);
+      expect(find.textContaining('Servidor:'), findsNothing);
+    });
+
+    test('mapGoogleSignInException distingue cancelación voluntaria vs fallo Credential Manager',
+        () {
+      final voluntary = GoogleSignInClient.mapGoogleSignInException(
+        const GoogleSignInException(
+          code: GoogleSignInExceptionCode.canceled,
+          description: 'activity is cancelled by the user.',
+        ),
+      );
+      expect(voluntary, isA<GoogleAuthCancelledException>());
+
+      final configFail = GoogleSignInClient.mapGoogleSignInException(
+        const GoogleSignInException(
+          code: GoogleSignInExceptionCode.canceled,
+          description: '[28444] Developer console is not set up correctly',
+        ),
+      );
+      expect(configFail, isA<GoogleAuthException>());
+      expect(configFail.toString(), contains('SHA-1'));
+
+      final clientConfig = GoogleSignInClient.mapGoogleSignInException(
+        const GoogleSignInException(
+          code: GoogleSignInExceptionCode.clientConfigurationError,
+          description: 'Invalid serverClientId',
+        ),
+      );
+      expect(clientConfig, isA<GoogleAuthException>());
+      expect(clientConfig.toString(), contains('Web Client ID'));
     });
 
     testWidgets(

@@ -33,6 +33,24 @@ void main() {
     expect(find.widgetWithText(TextFormField, 'Correo'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'Contraseña'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);
+    expect(find.textContaining('Servidor:'), findsNothing);
+  });
+
+  testWidgets('muestra selector de servidor solo cuando allowServerOverride=true',
+      (tester) async {
+    final session = Session(client: ApiClient(httpClient: MockClient((_) async {
+      return http.Response('{}', 500);
+    })));
+
+    await tester.pumpWidget(
+      SessionScope(
+        session: session,
+        child: const MaterialApp(
+          home: LoginScreen(allowServerOverride: true),
+        ),
+      ),
+    );
+
     expect(find.textContaining('Servidor:'), findsOneWidget);
   });
 

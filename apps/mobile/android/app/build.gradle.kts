@@ -37,6 +37,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // En CI, si KEYSTORE_PATH está presente (secret ANDROID_KEYSTORE_BASE64),
+            // firmamos también la APK debug con el keystore fijo para mantener un
+            // SHA-1 estable compatible con Google Sign-In / Credential Manager (#103).
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
+        }
         release {
             signingConfig = signingConfigs.findByName("release")
                 ?: signingConfigs.getByName("debug")

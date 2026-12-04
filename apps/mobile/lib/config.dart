@@ -22,6 +22,15 @@ class AppConfig {
     defaultValue: '',
   );
 
+  /// Permite mostrar el selector manual de URL del servidor en la pantalla de
+  /// inicio de sesión. Apagado por defecto para la beta cerrada y producción;
+  /// activar únicamente en desarrollo local con
+  /// `--dart-define=ALLOW_SERVER_OVERRIDE=true`.
+  static const bool allowServerOverride = bool.fromEnvironment(
+    'ALLOW_SERVER_OVERRIDE',
+    defaultValue: false,
+  );
+
   /// Habilita el botón de funciones de IA (foto/audio) dentro de Notas y
   /// los ajustes de IA. Apagado por defecto hasta la integración de Ola 3.
   static const bool enableAiCapture = bool.fromEnvironment(

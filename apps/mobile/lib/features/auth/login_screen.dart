@@ -4,6 +4,7 @@ import '../../api/api_client.dart';
 import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../app/state/session.dart';
+import '../../config.dart';
 import '../../design_system/design_system.dart';
 import 'auth_validators.dart';
 import 'google_auth_client.dart';
@@ -14,11 +15,16 @@ class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
     this.externalAuthSlot,
+    this.allowServerOverride = AppConfig.allowServerOverride,
   });
 
   /// Punto de extensión para proveedores externos (ej. botón "Continuar con
   /// Google" en #54) sin duplicar la pantalla de acceso.
   final Widget? externalAuthSlot;
+
+  /// Muestra el botón inferior para cambiar la URL del servidor. Oculto por
+  /// defecto en beta cerrada y producción (#103).
+  final bool allowServerOverride;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -411,15 +417,17 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextButton.icon(
-                    onPressed: _busy ? null : _openServerDialog,
-                    icon: const Icon(Icons.dns_outlined, size: 18),
-                    label: Text(
-                      'Servidor: ${session.serverUrl}',
-                      overflow: TextOverflow.ellipsis,
+                  if (widget.allowServerOverride) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    TextButton.icon(
+                      onPressed: _busy ? null : _openServerDialog,
+                      icon: const Icon(Icons.dns_outlined, size: 18),
+                      label: Text(
+                        'Servidor: ${session.serverUrl}',
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
