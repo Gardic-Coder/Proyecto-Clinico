@@ -33,6 +33,9 @@ Aplicación móvil **local-first** de MedNexo para médicos y estudiantes de med
 - **Motor y catálogo de calculadoras clínicas (`lib/calculators/` y `assets/calculators/`):**
   - Motor declarativo JSON `v1` 100 % offline con conversión de unidades, validación de rangos y redondeo determinista (ADR 0011).
   - **Catálogo oficial inicial (7 calculadoras):** IMC (`imc`), Superficie Corporal Mosteller/Du Bois (`superficie_corporal`), Aclaramiento de Creatinina Cockcroft-Gault (`cockcroft_gault`), TFG CKD-EPI 2021 (`ckd_epi_2021`), Dosis por Peso (`dosis_peso`), Edad Gestacional y FPP FUM/Naegele (`edad_gestacional`) y Sodio Corregido Katz/Hillier (`sodio_corregido`), cubiertas con tests de valores clínicos de referencia.
+- **UI de calculadoras clínicas (`lib/features/calculators/`):**
+  - `CalculatorsScreen`: catálogo offline con búsqueda sin tildes, filtros por categoría y favoritos persistentes (`CalculatorFavoritesController` en `SharedPreferences`).
+  - `CalculatorDetailScreen`: formulario dinámico dirigido por `CalculatorDefinition` (`number` con unidades, `select`, `boolean`, `date`), resultados con unidades intercambiables, interpretaciones semánticas, alertas no bloqueantes, copia al portapapeles y panel desplegable de pasos y conversiones.
 - **Privacidad y validación DeID:**
   - Muestra el texto íntegro en local por defecto, con interruptor **«Vista anonimizada (validar DeID)»** para verificar qué identificadores detecta el motor local (`local_deid.dart`) y botón opcional para validar también contra `spaCy` del servidor sin guardar el texto.
 

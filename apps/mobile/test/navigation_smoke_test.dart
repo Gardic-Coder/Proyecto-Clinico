@@ -133,7 +133,10 @@ void main() {
     );
     await tester.pump();
     expect(navigation.currentTab, AppTab.calculators);
-    expect(find.text('Calculadoras médicas'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('calculators-search-field')),
+      findsOneWidget,
+    );
 
     await tester.tap(
       find.descendant(
