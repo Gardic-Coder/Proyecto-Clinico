@@ -90,6 +90,7 @@ class AppRouter {
           builder: (_) => NoteEditorScreen(
             noteId: editorArgs.noteId,
             templateId: editorArgs.templateId,
+            resumeAutosaveDraft: editorArgs.resumeAutosaveDraft,
           ),
         );
 
