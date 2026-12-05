@@ -116,6 +116,14 @@ cerrado si falta el modelo.
 El espejo privado de MinIO se ignora (`*mednexo-minio*`) porque Dependabot no
 puede autenticarse contra GHCR; se actualizará al resolver #167.
 
+También se mantienen retenidas actualizaciones incompatibles con el stack
+actual hasta una migración planificada:
+
+- `python >=3.14` (la imagen y `requires-python` están en 3.13).
+- `av >=19` (rompe faster-whisper 1.2).
+- `opencv-python-headless >=5` (salto major de OCR).
+- `sqlite3 >=3.6` (requiere meta >=1.19; Flutter 3.44.6 pinnea 1.18).
+
 Para habilitar alertas y security updates (requiere admin del repo):
 
 1. Settings → Code security → Dependabot alerts: **Enable**.
