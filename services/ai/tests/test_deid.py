@@ -137,3 +137,54 @@ def test_yo_soy_and_phone_closer_context() -> None:
     by_val = {s.value: s.type for s in spans}
     assert by_val.get("234 56 78") == "TELEFONO"
     assert by_val.get("25.340.128") == "CEDULA"
+
+
+@pytest.mark.parametrize(
+    "text,secrets",
+    [
+        ("Paciente: María\nRodríguez, C.I. V-9876543", ["María", "Rodríguez", "V-9876543"]),
+        ("Paciente: mArÍa RoDrÍgUeZ refiere cefalea.", ["mArÍa", "RoDrÍgUeZ"]),
+        ("Paciente:   María    Rodríguez refiere cefalea.", ["María", "Rodríguez"]),
+        ("Paciente MARÍA RODRÍGUEZ refiere dolor.", ["MARÍA", "RODRÍGUEZ"]),
+        ("Dr. LUIS GÓMEZ indica control.", ["LUIS GÓMEZ"]),
+    ],
+)
+def test_fragmented_names_are_redacted(text: str, secrets: list[str]) -> None:
+    redacted, spans, mapping = deid.redact(text, "display")
+    for secret in secrets:
+        assert secret not in redacted, f"quedó {secret!r} en {redacted!r}"
+    assert spans, "debía detectar al menos una entidad"
+    assert deid.scan(redacted, "display") == []
+
+
+def test_redact_many_shares_tokens_and_scans_every_text() -> None:
+    texts = [
+        "Paciente: Ana Pérez",
+        "Paciente: ANA PÉREZ",
+        "Dr. Luis Gómez",
+    ]
+    redacted, spans, mapping = deid.redact_many(texts, "display")
+
+    assert len(redacted) == len(texts)
+    assert "[PACIENTE_1]" in redacted[0]
+    assert "[PACIENTE_1]" in redacted[1], "la variante en mayúsculas debe compartir token"
+    assert "[PACIENTE_2]" in redacted[2]
+    assert "Ana Pérez" not in redacted[0]
+    assert "ANA PÉREZ" not in redacted[1]
+    assert "Luis Gómez" not in redacted[2]
+    assert mapping["[PACIENTE_1]"] == "Ana Pérez"
+    assert all(deid.scan(t, "display") == [] for t in redacted)
+    assert spans
+
+
+def test_redact_many_fails_closed_on_residual(monkeypatch) -> None:
+    original_scan = deid.scan
+
+    def fake_scan(text: str, mode: str = "display"):
+        if "[PACIENTE_1]" in text or "[REDACTED_" in text:
+            return [deid.Span(0, 3, "PERSON", "Ana", "ner")]
+        return original_scan(text, mode)
+
+    monkeypatch.setattr(deid, "scan", fake_scan)
+    with pytest.raises(deid.ResidualPII):
+        deid.redact_many(["Paciente: Ana Pérez", "Paciente: Otra Persona"], "display")

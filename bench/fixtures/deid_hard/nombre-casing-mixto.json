@@ -1,0 +1,13 @@
+{
+ "id": "nombre-casing-mixto",
+ "kind": "narrative",
+ "text": "Paciente: mArÍa RoDrÍgUeZ refiere cefalea.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 10,
+   "end": 25,
+   "value": "mArÍa RoDrÍgUeZ"
+  }
+ ]
+}

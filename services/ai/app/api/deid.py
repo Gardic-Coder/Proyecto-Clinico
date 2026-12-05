@@ -4,9 +4,18 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from ..adapters import deid
 from ..core.security import require_internal_token
-from ..schemas import DeIDRequest, DeIDResponse, DeIDSpan, EntityCount
+from ..schemas import (
+    DeIDBatchRequest,
+    DeIDBatchResponse,
+    DeIDRequest,
+    DeIDResponse,
+    DeIDSpan,
+    EntityCount,
+)
 
 router = APIRouter(prefix="/v1", tags=["deid"], dependencies=[Depends(require_internal_token)])
+
+MAX_BATCH_CHARS = 500_000
 
 
 @router.post("/deid/scan", response_model=DeIDResponse)
@@ -16,7 +25,7 @@ async def scan(req: DeIDRequest) -> DeIDResponse:
         redacted, spans, mapping = deid.redact(req.text, req.mode)
     except deid.ResidualPII as exc:
         # Fail-closed: nunca devolvemos texto que aún contenga PII.
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        raise HTTPException(status_code=500, detail="residual_pii") from exc
 
     latency_ms = int((time.perf_counter() - started) * 1000)
     return DeIDResponse(
@@ -42,6 +51,34 @@ async def scan(req: DeIDRequest) -> DeIDResponse:
             "version": deid.model_version(),
             "latency_ms": latency_ms,
             "mode": req.mode,
+            "spans": len(spans),
+        },
+    )
+
+
+@router.post("/deid/scan-multi", response_model=DeIDBatchResponse)
+async def scan_multi(req: DeIDBatchRequest) -> DeIDBatchResponse:
+    """Redacta texto agregado + bloques/segmentos con tokens compartidos."""
+    if sum(len(text) for text in req.texts) > MAX_BATCH_CHARS:
+        raise HTTPException(status_code=422, detail="batch demasiado grande")
+
+    started = time.perf_counter()
+    try:
+        redacted, spans, mapping = deid.redact_many(req.texts, req.mode)
+    except deid.ResidualPII as exc:
+        raise HTTPException(status_code=500, detail="residual_pii") from exc
+
+    latency_ms = int((time.perf_counter() - started) * 1000)
+    return DeIDBatchResponse(
+        texts=redacted,
+        entities=[EntityCount(**e) for e in deid.entity_counts(spans)],
+        mapping=mapping if req.mode == "display" else {},
+        meta={
+            "engine": "regex+spacy",
+            "version": deid.model_version(),
+            "latency_ms": latency_ms,
+            "mode": req.mode,
+            "texts": len(redacted),
             "spans": len(spans),
         },
     )

@@ -1,0 +1,19 @@
+{
+ "id": "nombre-ocr-espaciado",
+ "kind": "narrative",
+ "text": "Paciente:   María    Rodríguez\nC.I. V-12345678",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 12,
+   "end": 30,
+   "value": "María    Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 36,
+   "end": 46,
+   "value": "V-12345678"
+  }
+ ]
+}

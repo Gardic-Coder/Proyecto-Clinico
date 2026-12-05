@@ -58,6 +58,57 @@ def test_deid_display_roundtrip() -> None:
     assert body["entities"]
 
 
+def test_deid_batch_requires_internal_token() -> None:
+    r = client().post("/v1/deid/scan-multi", json={"texts": ["Paciente: Ana Pérez"]})
+    assert r.status_code == 401
+
+
+def test_deid_batch_redacts_all_texts_with_shared_tokens() -> None:
+    r = client().post(
+        "/v1/deid/scan-multi",
+        json={
+            "texts": [
+                "Paciente: Ana Pérez, C.I. V-9876543",
+                "Bloque OCR: ANA PÉREZ, cédula V-9876543",
+            ],
+            "mode": "display",
+        },
+        headers=TOKEN,
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert len(body["texts"]) == 2
+    assert "Ana Pérez" not in body["texts"][0]
+    assert "ANA PÉREZ" not in body["texts"][1]
+    assert "[PACIENTE_1]" in body["texts"][0]
+    assert "[PACIENTE_1]" in body["texts"][1]
+    assert "[CEDULA_1]" in body["texts"][0]
+    assert "[CEDULA_1]" in body["texts"][1]
+    assert body["mapping"]["[PACIENTE_1]"] == "Ana Pérez"
+    assert body["meta"]["texts"] == 2
+
+
+def test_deid_batch_rejects_empty_and_oversized() -> None:
+    empty = client().post("/v1/deid/scan-multi", json={"texts": []}, headers=TOKEN)
+    assert empty.status_code == 422
+
+    oversized = client().post(
+        "/v1/deid/scan-multi",
+        json={"texts": ["x" * 200_001 for _ in range(3)]},
+        headers=TOKEN,
+    )
+    assert oversized.status_code == 422
+
+
+def test_deid_batch_rejects_unknown_fields() -> None:
+    r = client().post(
+        "/v1/deid/scan-multi",
+        json={"texts": ["Paciente: Ana Pérez"], "patient_name": "Ana"},
+        headers=TOKEN,
+    )
+    assert r.status_code == 422
+
+
 def test_ocr_rejects_unknown_format() -> None:
     r = client().post(
         "/v1/ocr",
