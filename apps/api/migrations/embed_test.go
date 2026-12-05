@@ -93,6 +93,23 @@ func TestCorePasswordResetMigration(t *testing.T) {
 	}
 }
 
+func TestCorePasswordResetAttemptsMigration(t *testing.T) {
+	raw, err := fs.ReadFile(migrations.CoreFS(), "0005_password_reset_attempts.sql")
+	if err != nil {
+		t.Fatalf("leer 0005_password_reset_attempts.sql: %v", err)
+	}
+	sql := strings.ToLower(string(raw))
+	for _, want := range []string{
+		"alter table password_reset_tokens",
+		"add column if not exists attempts",
+		"default 0",
+	} {
+		if !strings.Contains(sql, want) {
+			t.Errorf("0005_password_reset_attempts.sql debe contener %q", want)
+		}
+	}
+}
+
 func TestServerAIMigrationsContainDormantTables(t *testing.T) {
 	raw, err := fs.ReadFile(migrations.ServerAIFS(), "0001_server_ai.sql")
 	if err != nil {

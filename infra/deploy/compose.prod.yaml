@@ -35,6 +35,9 @@ services:
       API_ADDR: :8080
       SERVER_AI_ENABLED: "${SERVER_AI_ENABLED:-false}"
       MEDNEXO_ENV: "${MEDNEXO_ENV:-production}"
+      # Cloudflare Tunnel y Caddy llegan desde la red Docker interna. Solo esas
+      # conexiones pueden aportar CF-Connecting-IP / X-Forwarded-For.
+      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-172.16.0.0/12}"
       POSTGRES_URL: postgres://mednexo:${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD en .env}@postgres:5432/mednexo?sslmode=disable
       JWT_SECRET: ${JWT_SECRET:?Configura JWT_SECRET (32+ bytes) en .env}
       # Secretos de IA: solo obligatorios si SERVER_AI_ENABLED=true. Si faltan

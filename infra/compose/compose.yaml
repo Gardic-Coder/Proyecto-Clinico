@@ -83,6 +83,8 @@ services:
       API_ADDR: :8080
       SERVER_AI_ENABLED: ${SERVER_AI_ENABLED:-false}
       MEDNEXO_ENV: ${MEDNEXO_ENV:-dev}
+      # En desarrollo la API se expone directamente: no se confía en cabeceras.
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       POSTGRES_URL: postgres://mednexo:${POSTGRES_PASSWORD:-CAMBIAR_POSTGRES_PASSWORD}@postgres:5432/mednexo?sslmode=disable
       REDIS_ADDR: redis:6379
       MINIO_ENDPOINT: minio:9000

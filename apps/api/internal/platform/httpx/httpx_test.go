@@ -3,6 +3,7 @@ package httpx
 import (
 	"bytes"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -116,16 +117,87 @@ func TestLogHashesIPAndRotatesDaily(t *testing.T) {
 	}
 }
 
-func TestClientIPPrefersCFConnectingIP(t *testing.T) {
+func TestClientIPPrefersCFConnectingIPFromTrustedProxy(t *testing.T) {
+	trusted := mustCIDRs(t, "172.18.0.0/16")
 	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
 	req.RemoteAddr = "172.18.0.5:43210"
 	req.Header.Set("X-Forwarded-For", "198.51.100.10, 172.18.0.5")
 	req.Header.Set("X-Real-IP", "198.51.100.20")
 	req.Header.Set("CF-Connecting-IP", "203.0.113.99")
 
-	if got := ClientIP(req); got != "203.0.113.99" {
+	if got := ClientIPWithProxies(req, trusted); got != "203.0.113.99" {
 		t.Fatalf("esperado CF-Connecting-IP 203.0.113.99, got %q", got)
 	}
+}
+
+func TestClientIPIgnoresSpoofedHeadersFromUntrustedPeer(t *testing.T) {
+	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
+	req.RemoteAddr = "203.0.113.7:43210"
+	req.Header.Set("X-Forwarded-For", "198.51.100.10")
+	req.Header.Set("X-Real-IP", "198.51.100.20")
+	req.Header.Set("CF-Connecting-IP", "203.0.113.99")
+
+	for _, got := range []string{
+		ClientIP(req),
+		ClientIPWithProxies(req, mustCIDRs(t, "172.18.0.0/16")),
+	} {
+		if got != "203.0.113.7" {
+			t.Fatalf("esperado RemoteAddr 203.0.113.7, got %q", got)
+		}
+	}
+}
+
+func TestClientIPUsesRightmostUntrustedForwardedFor(t *testing.T) {
+	trusted := mustCIDRs(t, "172.18.0.0/16")
+	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
+	req.RemoteAddr = "172.18.0.5:43210"
+	// El cliente intenta inyectar 198.51.100.10; el proxy añade la IP real al final.
+	req.Header.Set("X-Forwarded-For", "198.51.100.10, 203.0.113.50")
+
+	if got := ClientIPWithProxies(req, trusted); got != "203.0.113.50" {
+		t.Fatalf("esperado 203.0.113.50, got %q", got)
+	}
+}
+
+func TestAttemptLimiterLocksAndResets(t *testing.T) {
+	now := time.Date(2026, 12, 5, 12, 0, 0, 0, time.UTC)
+	limiter := NewAttemptLimiter(3, time.Minute, 10*time.Minute)
+	limiter.now = func() time.Time { return now }
+
+	for i := 0; i < 3; i++ {
+		if _, ok := limiter.Allow("doc@mednexo.local"); !ok {
+			t.Fatalf("intento %d debía permitirse", i+1)
+		}
+		limiter.Fail("doc@mednexo.local")
+	}
+	retry, ok := limiter.Allow("doc@mednexo.local")
+	if ok || retry <= 0 {
+		t.Fatalf("se esperaba bloqueo con retry > 0, ok=%v retry=%v", ok, retry)
+	}
+
+	now = now.Add(11 * time.Minute)
+	if _, ok := limiter.Allow("doc@mednexo.local"); !ok {
+		t.Fatal("tras el lockout debía permitirse de nuevo")
+	}
+
+	limiter.Fail("doc@mednexo.local")
+	limiter.Reset("doc@mednexo.local")
+	if _, ok := limiter.Allow("doc@mednexo.local"); !ok {
+		t.Fatal("Reset debía limpiar el estado")
+	}
+}
+
+func mustCIDRs(t *testing.T, values ...string) []*net.IPNet {
+	t.Helper()
+	var networks []*net.IPNet
+	for _, value := range values {
+		_, network, err := net.ParseCIDR(value)
+		if err != nil {
+			t.Fatalf("CIDR inválido %q: %v", value, err)
+		}
+		networks = append(networks, network)
+	}
+	return networks
 }
 
 func TestSecurityHeadersMiddleware(t *testing.T) {

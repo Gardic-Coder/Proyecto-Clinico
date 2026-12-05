@@ -126,6 +126,11 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, http.StatusUnauthorized, "invalid_credentials", "credenciales inválidas")
 		return
 	}
+	if retryAfter, ok := s.loginAttempts.Allow(email); !ok {
+		httpx.SetRetryAfter(w, retryAfter)
+		httpx.Error(w, r, http.StatusTooManyRequests, "rate_limited", "demasiados intentos; inténtalo más tarde")
+		return
+	}
 
 	user, err := s.authStore.UserByEmail(r.Context(), email)
 	if err != nil {
@@ -134,6 +139,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		// Mismo mensaje para usuario inexistente y contraseña incorrecta.
+		s.loginAttempts.Fail(email)
 		s.audit(r.Context(), "", "user.login_failed", "user", r, map[string]any{"reason": "invalid_credentials"})
 		httpx.Error(w, r, http.StatusUnauthorized, "invalid_credentials", "credenciales inválidas")
 		return
@@ -145,6 +151,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	}
 	if !user.HasPassword || user.PasswordHash == "" {
 		// Cuenta OAuth-only (#53): no revelar el método de autenticación en login por contraseña.
+		s.loginAttempts.Fail(email)
 		s.audit(r.Context(), user.ID, "user.login_failed", "user", r, map[string]any{"reason": "invalid_credentials"})
 		httpx.Error(w, r, http.StatusUnauthorized, "invalid_credentials", "credenciales inválidas")
 		return
@@ -152,10 +159,12 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 
 	ok, err := authn.Verify(user.PasswordHash, in.Password)
 	if err != nil || !ok {
+		s.loginAttempts.Fail(email)
 		s.audit(r.Context(), user.ID, "user.login_failed", "user", r, map[string]any{"reason": "invalid_credentials"})
 		httpx.Error(w, r, http.StatusUnauthorized, "invalid_credentials", "credenciales inválidas")
 		return
 	}
+	s.loginAttempts.Reset(email)
 
 	tokens, err := s.issueTokens(r.Context(), user.ID)
 	if err != nil {
@@ -280,7 +289,7 @@ func (s *Server) audit(ctx context.Context, actorID, action, resource string, r 
 	if s.authStore == nil {
 		return
 	}
-	s.authStore.Audit(ctx, actorID, action, resource, hashAuditIP(s.cfg.JWTSecret, httpx.ClientIP(r)), detail)
+	s.authStore.Audit(ctx, actorID, action, resource, hashAuditIP(s.cfg.JWTSecret, httpx.ClientIPWithProxies(r, s.cfg.TrustedProxies)), detail)
 }
 
 func hashAuditIP(secret []byte, ip string) string {

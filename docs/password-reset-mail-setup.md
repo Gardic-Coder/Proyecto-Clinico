@@ -13,10 +13,11 @@ Además, **puedes dejar ambos configurados al mismo tiempo** en `/opt/mednexo/.e
 
 - El usuario solicita recuperación en la app (`POST /v1/auth/password-reset/request`).
 - El servidor **nunca revela** si el correo existe o si la cuenta es solo de Google (siempre responde `202 Accepted` con el mismo mensaje genérico).
-- Si la cuenta existe y tiene contraseña local (`has_password = true`), se genera un **código numérico criptográfico de 8 dígitos** válido por **30 minutos** (`PASSWORD_RESET_TTL=30m`), de **un solo uso**.
-- En PostgreSQL **nunca se guarda el código en claro**, sino su `HMAC-SHA256` derivado de `JWT_SECRET`.
+- Si la cuenta existe y tiene contraseña local (`has_password = true`), se genera un **token criptográfico de 256 bits** (base64url, 43 caracteres) válido por **30 minutos** (`PASSWORD_RESET_TTL=30m`), de **un solo uso**.
+- En PostgreSQL **nunca se guarda el token en claro**, sino su `HMAC-SHA256` derivado de `JWT_SECRET`.
+- El token admite **5 intentos fallidos**; al quinto se invalida, se audita `user.password_reset_locked` y la API responde `429` con `Retry-After`. La solicitud de reset también está limitada a **5 solicitudes por cuenta cada 15 minutos**.
 - Al confirmar (`POST /v1/auth/password-reset/confirm`), se actualiza el hash Argon2id y se **revocan todos los `refresh_tokens` activos** en otros dispositivos.
-- En los logs del servidor y en `audit_log` **no se registran correos ni códigos** (cero PII).
+- En los logs del servidor y en `audit_log` **no se registran correos ni tokens** (cero PII).
 - Si ningún proveedor está configurado (o `MAIL_PROVIDER=disabled`), la API arranca normalmente, reporta `"password_reset": false` en `GET /v1/auth/providers` y la app muestra automáticamente el aviso de *«Disponible próximamente»*. En cuanto habilitas un proveedor y reinicias `api`, la app detecta `"password_reset": true` **sin necesidad de recompilar la APK**.
 
 ---
@@ -150,4 +151,4 @@ docker compose -f compose.prod.yaml up -d api
 3. **Probar el flujo real desde la app:**
    - En la pantalla de inicio de sesión pulsa **«¿Olvidaste tu contraseña?»**.
    - El formulario se habilitará automáticamente al detectar `"password_reset": true`.
-   - Ingresa un correo registrado con contraseña, revisa tu bandeja de entrada (o Spam), escribe el código de 8 dígitos y define una nueva contraseña.
+   - Ingresa un correo registrado con contraseña, revisa tu bandeja de entrada (o Spam), copia el token de recuperación y pégalo en la app; después define una nueva contraseña.

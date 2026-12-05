@@ -167,8 +167,8 @@ Más detalles de la app móvil en [`apps/mobile/README.md`](apps/mobile/README.m
 | `POST` | `/v1/auth/register` | No | Registro email + password (mín. 10 caracteres; respeta allowlist si `DEMO_MODE=true`) |
 | `POST` | `/v1/auth/login` | No | Emite access token (15 min) + refresh token (30 d) |
 | `POST` | `/v1/auth/oauth/google` | No | Verifica `id_token` de Google (JWKS, `iss`/`aud`/`exp`/`iat`, `email_verified`) sin auto-link y emite tokens propios |
-| `POST` | `/v1/auth/password-reset/request` | No | Solicita código temporal de 8 dígitos por correo (sin enumeración de cuentas; requiere Resend o SMTP activo) |
-| `POST` | `/v1/auth/password-reset/confirm` | No | Valida código de un solo uso, actualiza contraseña y revoca todos los refresh tokens activos |
+| `POST` | `/v1/auth/password-reset/request` | No | Solicita un token temporal de 256 bits por correo (sin enumeración de cuentas; requiere Resend o SMTP activo) |
+| `POST` | `/v1/auth/password-reset/confirm` | No | Valida el token de un solo uso (máx. 5 intentos), actualiza contraseña y revoca todos los refresh tokens activos |
 | `POST` | `/v1/auth/refresh` | No | Rotación transaccional de refresh token |
 | `POST` | `/v1/auth/logout` | No | Revoca refresh token |
 | `POST` | `/v1/auth/change-password` | Bearer | Cambia contraseña (`10..128` chars), revoca sesiones previas y emite nuevos tokens (`409` en cuentas OAuth-only) |

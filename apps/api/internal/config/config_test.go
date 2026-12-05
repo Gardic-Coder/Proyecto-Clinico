@@ -1,6 +1,7 @@
 package config
 
 import (
+	"net"
 	"strings"
 	"testing"
 )
@@ -31,6 +32,7 @@ func setBaseEnv(t *testing.T) {
 	t.Setenv("DEMO_ALLOWED_EMAILS", "")
 	t.Setenv("DEMO_ALLOWED_DOMAINS", "")
 	t.Setenv("GOOGLE_OAUTH_CLIENT_IDS", "")
+	t.Setenv("TRUSTED_PROXIES", "")
 }
 
 func TestLoadDefaultsToMVPWithoutServerAI(t *testing.T) {
@@ -267,6 +269,40 @@ func TestLoadDemoModeFailFastWhenAllowlistEmpty(t *testing.T) {
 
 	if _, err := Load(); err == nil {
 		t.Fatal("DEMO_MODE=true sin allowlist debía fallar al arrancar")
+	}
+}
+
+func TestLoadTrustedProxies(t *testing.T) {
+	setBaseEnv(t)
+	t.Setenv("TRUSTED_PROXIES", "172.18.0.0/16, 10.1.2.3, ::1")
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Load() devolvió error inesperado: %v", err)
+	}
+	if len(cfg.TrustedProxies) != 3 {
+		t.Fatalf("se esperaban 3 redes de confianza, got %d", len(cfg.TrustedProxies))
+	}
+	if !cfg.TrustedProxies[0].Contains(net.ParseIP("172.18.4.5")) {
+		t.Error("172.18.0.0/16 debía contener 172.18.4.5")
+	}
+	if !cfg.TrustedProxies[1].Contains(net.ParseIP("10.1.2.3")) {
+		t.Error("la IP suelta debía convertirse en /32")
+	}
+	if !cfg.TrustedProxies[2].Contains(net.ParseIP("::1")) {
+		t.Error("la IPv6 suelta debía convertirse en /128")
+	}
+}
+
+func TestLoadRejectsInvalidTrustedProxies(t *testing.T) {
+	for _, value := range []string{"no-es-ip", "10.0.0.0/33", "10.0.0.0/8, 999.1.1.1"} {
+		t.Run(value, func(t *testing.T) {
+			setBaseEnv(t)
+			t.Setenv("TRUSTED_PROXIES", value)
+			if _, err := Load(); err == nil {
+				t.Fatalf("se esperaba error con TRUSTED_PROXIES=%q", value)
+			}
+		})
 	}
 }
 

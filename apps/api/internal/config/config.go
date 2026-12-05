@@ -3,6 +3,7 @@ package config
 import (
 	"crypto/sha256"
 	"fmt"
+	"net"
 	"os"
 	"strconv"
 	"strings"
@@ -95,6 +96,7 @@ type Config struct {
 	MinIO                MinIO
 	JWTSecret            []byte
 	MappingKey           []byte
+	TrustedProxies       []*net.IPNet
 	AccessTTL            time.Duration
 	RefreshTTL           time.Duration
 	MaxUploadBytes       int64
@@ -205,8 +207,51 @@ func parseMappingKey(raw string) ([]byte, error) {
 	return key, nil
 }
 
+// parseTrustedProxies acepta una lista separada por comas de IPs o CIDRs. Solo
+// estas redes pueden aportar CF-Connecting-IP / X-Real-IP / X-Forwarded-For.
+func parseTrustedProxies(raw string) ([]*net.IPNet, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil, nil
+	}
+
+	var networks []*net.IPNet
+	for _, part := range strings.Split(raw, ",") {
+		value := strings.TrimSpace(part)
+		if value == "" {
+			continue
+		}
+		if strings.Contains(value, "/") {
+			_, network, err := net.ParseCIDR(value)
+			if err != nil {
+				return nil, fmt.Errorf("TRUSTED_PROXIES contiene un CIDR inválido %q: %w", value, err)
+			}
+			networks = append(networks, network)
+			continue
+		}
+		ip := net.ParseIP(value)
+		if ip == nil {
+			return nil, fmt.Errorf("TRUSTED_PROXIES contiene una IP inválida %q", value)
+		}
+		bits := 128
+		if ip.To4() != nil {
+			bits = 32
+		}
+		_, network, err := net.ParseCIDR(fmt.Sprintf("%s/%d", ip.String(), bits))
+		if err != nil {
+			return nil, fmt.Errorf("TRUSTED_PROXIES contiene una IP inválida %q: %w", value, err)
+		}
+		networks = append(networks, network)
+	}
+	return networks, nil
+}
+
 func Load() (Config, error) {
 	environment, err := resolveEnvironment()
+	if err != nil {
+		return Config{}, err
+	}
+	trustedProxies, err := parseTrustedProxies(env("TRUSTED_PROXIES", ""))
 	if err != nil {
 		return Config{}, err
 	}
@@ -214,6 +259,7 @@ func Load() (Config, error) {
 	c := Config{
 		Environment:          environment,
 		Addr:                 env("API_ADDR", ":8080"),
+		TrustedProxies:       trustedProxies,
 		ServerAIEnabled:      envBool("SERVER_AI_ENABLED", false),
 		AccessTTL:            envDuration("ACCESS_TTL", 15*time.Minute),
 		RefreshTTL:           envDuration("REFRESH_TTL", 30*24*time.Hour),
