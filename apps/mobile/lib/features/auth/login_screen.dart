@@ -157,24 +157,25 @@ class _LoginScreenState extends State<LoginScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             Future<void> testConnection() async {
-              final candidate = ApiClient.normalizeBaseUrl(controller.text);
-              if (candidate.isEmpty) {
-                setDialogState(() {
-                  statusOk = false;
-                  statusMsg = 'Ingresa una URL válida';
-                });
-                return;
-              }
               setDialogState(() {
                 testing = true;
                 statusMsg = null;
               });
-              final probe = ApiClient(baseUrl: candidate);
+              ApiClient? probe;
               try {
+                probe = ApiClient(
+                  baseUrl: ApiClient.normalizeBaseUrl(controller.text),
+                );
                 await probe.healthCheck();
                 setDialogState(() {
                   statusOk = true;
                   statusMsg = 'Conexión exitosa';
+                });
+              } on FormatException {
+                setDialogState(() {
+                  statusOk = false;
+                  statusMsg =
+                      'URL no permitida: usa https o un host local en debug';
                 });
               } on ApiException catch (e) {
                 setDialogState(() {
@@ -187,7 +188,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   statusMsg = 'Error: $e';
                 });
               } finally {
-                probe.close();
+                probe?.close();
                 setDialogState(() => testing = false);
               }
             }
@@ -203,7 +204,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     keyboardType: TextInputType.url,
                     decoration: const InputDecoration(
                       labelText: 'URL de la API',
-                      hintText: 'http://192.168.1.10:8080',
+                      hintText: 'http://10.0.2.2:8080',
+                      helperText: 'Emulador: 10.0.2.2 · Dispositivo: adb reverse',
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -236,7 +238,16 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 FilledButton(
                   onPressed: () async {
-                    await session.updateServerUrl(controller.text);
+                    try {
+                      await session.updateServerUrl(controller.text);
+                    } on FormatException {
+                      setDialogState(() {
+                        statusOk = false;
+                        statusMsg =
+                            'URL no permitida: usa https o un host local en debug';
+                      });
+                      return;
+                    }
                     _loadedProvidersForUrl = session.serverUrl;
                     await _loadAuthProviders(session);
                     if (dialogContext.mounted) {

@@ -1,17 +1,24 @@
+import 'package:flutter/foundation.dart';
+
+import 'api/server_url.dart';
+
 /// Configuración de compilación.
 ///
 /// Por defecto apunta al servidor público de la beta cerrada
-/// (`https://mednexo-api.gardic-coder.dev`). Cualquier desarrollador puede
-/// sobreescribir la URL para pruebas locales pasando `--dart-define`:
+/// (`https://mednexo-api.gardic-coder.dev`). En builds debug se puede apuntar
+/// a un emulador o a un túnel local:
 ///
 ///   `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080`
-///   `flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8080`
+///   `adb reverse tcp:8080 tcp:8080` + `http://127.0.0.1:8080`
+///
+/// En release solo se acepta `https` contra el dominio de producción; un
+/// `--dart-define` con otro host o `http` se ignora y se usa el default (#124).
 class AppConfig {
   const AppConfig._();
 
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://mednexo-api.gardic-coder.dev',
+    defaultValue: ServerUrl.productionBaseUrl,
   );
 
   /// Client ID del cliente **Web** en Google Cloud OAuth (`serverClientId`
@@ -23,13 +30,14 @@ class AppConfig {
   );
 
   /// Permite mostrar el selector manual de URL del servidor en la pantalla de
-  /// inicio de sesión. Apagado por defecto para la beta cerrada y producción;
-  /// activar únicamente en desarrollo local con
-  /// `--dart-define=ALLOW_SERVER_OVERRIDE=true`.
-  static const bool allowServerOverride = bool.fromEnvironment(
-    'ALLOW_SERVER_OVERRIDE',
-    defaultValue: false,
-  );
+  /// inicio de sesión. Solo puede activarse en builds debug: en release la
+  /// constante [kDebugMode] es `false` y `--dart-define` no tiene efecto.
+  static const bool allowServerOverride =
+      kDebugMode &&
+      bool.fromEnvironment(
+        'ALLOW_SERVER_OVERRIDE',
+        defaultValue: false,
+      );
 
   /// Habilita el botón de funciones de IA (foto/audio) dentro de Notas y
   /// los ajustes de IA. Apagado por defecto hasta la integración de Ola 3.

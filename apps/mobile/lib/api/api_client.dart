@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../config.dart';
 import 'models.dart';
+import 'server_url.dart';
 
 class ApiException implements Exception {
   ApiException(this.statusCode, this.code, this.message);
@@ -27,7 +28,7 @@ class ApiClient {
     String? baseUrl,
     this.onTokensUpdated,
   })  : _http = httpClient ?? http.Client(),
-        _baseUrl = normalizeBaseUrl(baseUrl ?? AppConfig.apiBaseUrl);
+        _baseUrl = ServerUrl.resolveOrDefault(baseUrl ?? AppConfig.apiBaseUrl);
 
   static const Duration _requestTimeout = Duration(seconds: 15);
   static const Duration _uploadTimeout = Duration(seconds: 60);
@@ -43,19 +44,14 @@ class ApiClient {
   String get baseUrl => _baseUrl;
   String? get refreshToken => _refreshToken;
 
-  static String normalizeBaseUrl(String raw) {
-    var trimmed = raw.trim();
-    while (trimmed.endsWith('/')) {
-      trimmed = trimmed.substring(0, trimmed.length - 1);
-    }
-    return trimmed;
-  }
+  /// Normaliza y valida la URL base. Lanza [FormatException] si el esquema,
+  /// el host o el formato no están permitidos (#124, SEC-03).
+  static String normalizeBaseUrl(String raw) => ServerUrl.normalize(raw);
 
+  /// Aplica una URL base ya validada. Lanza [FormatException] si es inválida y
+  /// deja intacta la URL actual.
   void setBaseUrl(String url) {
-    final normalized = normalizeBaseUrl(url);
-    if (normalized.isNotEmpty) {
-      _baseUrl = normalized;
-    }
+    _baseUrl = ServerUrl.normalize(url);
   }
 
   void restore({String? accessToken, String? refreshToken}) {
@@ -69,6 +65,14 @@ class ApiClient {
   }
 
   Uri _uri(String path) => Uri.parse('$_baseUrl$path');
+
+  /// Origen sin credenciales ni ruta para mensajes de error.
+  String get _safeOrigin {
+    final uri = Uri.tryParse(_baseUrl);
+    if (uri == null) return ServerUrl.productionHost;
+    final origin = ServerUrl.safeOrigin(uri);
+    return origin.isEmpty ? ServerUrl.productionHost : origin;
+  }
 
   Map<String, String> _headers({bool json = true}) => {
         if (json) 'Content-Type': 'application/json',
@@ -85,25 +89,25 @@ class ApiClient {
       throw ApiException(
         0,
         'timeout',
-        'Tiempo de espera agotado al conectar con $_baseUrl',
+        'Tiempo de espera agotado al conectar con $_safeOrigin',
       );
     } on SocketException {
       throw ApiException(
         0,
         'network_unreachable',
-        'No se pudo conectar al servidor ($_baseUrl). Verifica la IP y tu Wi-Fi.',
+        'No se pudo conectar al servidor ($_safeOrigin). Verifica tu conexión.',
       );
     } on http.ClientException {
       throw ApiException(
         0,
         'network_error',
-        'Error de conexión con el servidor ($_baseUrl).',
+        'Error de conexión con el servidor ($_safeOrigin).',
       );
     } on FormatException {
       throw ApiException(
         0,
         'invalid_url',
-        'URL del servidor inválida: $_baseUrl',
+        'URL del servidor no permitida',
       );
     }
   }

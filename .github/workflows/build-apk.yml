@@ -114,6 +114,13 @@ jobs:
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
              build/app/outputs/flutter-apk/mednexo-${{ steps.ver.outputs.tag }}-arm64.apk
 
+      - name: Verificar APK release sin tráfico claro
+        if: steps.mode.outputs.is_release == 'true'
+        working-directory: apps/mobile
+        run: |
+          bash ../../scripts/check-apk-cleartext.sh \
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+
       - name: Compilar APK debug (develop — solo arm64-v8a)
         if: steps.mode.outputs.is_release != 'true'
         working-directory: apps/mobile
@@ -131,6 +138,13 @@ jobs:
             --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
           cp build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk \
              build/app/outputs/flutter-apk/mednexo-develop-arm64.apk
+
+      - name: Verificar APK debug sin tráfico claro global
+        if: steps.mode.outputs.is_release != 'true'
+        working-directory: apps/mobile
+        run: |
+          bash ../../scripts/check-apk-cleartext.sh \
+            build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk
 
       - name: Guardar nueva versión y tag en master
         if: steps.mode.outputs.is_release == 'true' && steps.ver.outputs.bump_kind != 'none'

@@ -4,7 +4,7 @@ Aplicación móvil **local-first** de MedNexo para médicos y estudiantes de med
 
 ## Capacidades Actuales
 
-- **Conexión flexible al servidor:** URL editable desde la pantalla de inicio de sesión con botón **«Probar conexión»** (`/healthz`), sin necesidad de recompilar si cambia la IP LAN.
+- **Conexión al servidor con HTTPS obligatorio:** la URL base solo acepta `https` contra `mednexo-api.gardic-coder.dev`; en builds debug se permite `http` únicamente contra `localhost`, `127.0.0.1`, `::1` y `10.0.2.2` (emulador). El selector manual de URL existe solo en debug (`ALLOW_SERVER_OVERRIDE` + `kDebugMode`) y la URL persistida se valida al restaurar la sesión (#124).
 - **Autenticación y gestión de cuenta (`lib/features/auth/` y `lib/features/account/`):**
   - **Acceso, registro y recuperación:** `LoginScreen` (incluye **«Continuar con Google»** dinámico según `GET /v1/auth/providers` y `--dart-define=GOOGLE_SERVER_CLIENT_ID=<Web Client ID>`, manejando `403 not_invited`, `409 account_exists` y cancelación), `RegisterScreen` con confirmación y reglas en vivo, y `PasswordRecoveryScreen` alineada al contrato `packages/contracts/schemas/auth-password-recovery.v1.schema.json` (presentada como *próximamente* hasta activar `ENABLE_PASSWORD_RECOVERY=true` cuando aterrice `#97` en el backend).
   - **Gestión de cuenta (`Ajustes → Cuenta`):** perfil (`has_password`, fecha de alta), cambio de contraseña (`POST /v1/auth/change-password`) con rotación y persistencia inmediata de tokens en Keystore, y eliminación permanente de cuenta (`DELETE /v1/me`) con verificación de identidad, confirmación explícita y borrado opcional (*crypto-shredding*) de los datos locales cifrados.
@@ -64,6 +64,24 @@ Detén Docker (`make down`) antes de compilar en equipos de 8 GB RAM:
 flutter build apk --release \
   --target-platform android-arm64 \
   --split-per-abi \
-  --dart-define=API_BASE_URL=http://<IP-LAN-PC>:8080
+  --dart-define=API_BASE_URL=https://mednexo-api.gardic-coder.dev
 ```
 El APK queda en `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`.
+
+> **Release solo habla HTTPS con el dominio oficial.** Un `--dart-define` con
+> `http://` u otro host se ignora y se usa el default de producción (#124).
+>
+> Para probar contra la API local usa un build **debug**:
+>
+> ```bash
+> # Emulador Android
+> flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
+>
+> # Dispositivo físico por USB
+> adb reverse tcp:8080 tcp:8080
+> flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8080
+> ```
+>
+> El tráfico claro está permitido en Android solo en debug y solo para esos
+> hosts (`android/app/src/debug/res/xml/network_security_config.xml`). Las IPs
+> LAN (`192.168.x.x`) ya no están permitidas; el flujo soportado es `adb reverse`.

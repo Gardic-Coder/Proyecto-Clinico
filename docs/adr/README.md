@@ -16,3 +16,4 @@
 | [0010](0010-ocr-on-device-y-mapeo-heuristico.md) | OCR on-device (`ML Kit`) y mapeo heurístico a campos | Aceptado |
 | [0011](0011-motor-calculadoras-declarativo.md) | Motor declarativo de calculadoras basado en JSON `v1` | Aceptado |
 | [0012](0012-oauth-google-allowlist-demo-cerrada.md) | OAuth con Google, allowlist y demo cerrada | Aceptado |
+| [0014](0014-tls-trust-store.md) | Confianza TLS: trust store del sistema, pinning diferido a Ola 4 (#151) | Aceptado / pinning pendiente |

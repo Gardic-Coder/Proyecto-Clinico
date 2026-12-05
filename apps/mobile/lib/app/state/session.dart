@@ -57,7 +57,16 @@ class Session extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final savedUrl = prefs.getString(_kServerUrl);
       if (savedUrl != null && savedUrl.trim().isNotEmpty) {
-        api.setBaseUrl(savedUrl);
+        try {
+          api.setBaseUrl(savedUrl);
+          if (api.baseUrl != savedUrl) {
+            await prefs.setString(_kServerUrl, api.baseUrl);
+          }
+        } on FormatException {
+          // URL persistida inválida (http, host ajeno o credenciales):
+          // se descarta y se mantiene el default de producción (#124).
+          await prefs.remove(_kServerUrl);
+        }
       }
 
       var access = await _secureStore.read(_kAccess);
@@ -104,9 +113,10 @@ class Session extends ChangeNotifier {
     }
   }
 
+  /// Cambia el servidor solo si la URL pasa la validación de #124. Lanza
+  /// [FormatException] y no persiste nada si es inválida.
   Future<void> updateServerUrl(String url) async {
     final normalized = ApiClient.normalizeBaseUrl(url);
-    if (normalized.isEmpty) return;
     api.setBaseUrl(normalized);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kServerUrl, normalized);
