@@ -30,12 +30,15 @@ def norm(text: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:8001/v1/ocr")
-    parser.add_argument("--token", default="dev-internal-token")
+    parser.add_argument("--token", default=os.environ.get("AI_TOKEN", ""))
     parser.add_argument("--dir", default=os.path.join(HERE, "fixtures", "ocr"))
     parser.add_argument("--out", default=os.path.join(HERE, "results"))
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--psm", type=int, default=6)
     args = parser.parse_args()
+    if not args.token:
+        print("[run_ocr] falta --token o la variable AI_TOKEN", file=sys.stderr)
+        return 1
 
     cases = sorted(glob.glob(os.path.join(args.dir, "*.json")))
     if args.limit:

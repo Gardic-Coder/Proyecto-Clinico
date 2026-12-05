@@ -51,6 +51,11 @@ resolve_flutter() {
   return 1
 }
 
+# 0. Secretos de ejemplo
+step "Secretos de ejemplo y placeholders"
+bash "$ROOT/scripts/check-secrets.sh"
+ok "sin secretos de ejemplo en el árbol versionado"
+
 # 1. Scripts shell y fixtures JSON
 step "Scripts shell y fixtures JSON"
 for script in "$ROOT"/scripts/*.sh "$ROOT"/infra/deploy/*.sh; do

@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(populate_by_name=True, extra="ignore")
 
     role: str = Field("all", validation_alias="AI_ROLE")
-    internal_token: str = Field("dev-internal-token", validation_alias="AI_TOKEN")
+    internal_token: str = Field("", validation_alias="AI_TOKEN")
     max_upload_mb: int = Field(50, validation_alias="MAX_UPLOAD_MB")
 
     tesseract_cmd: str = Field("tesseract", validation_alias="TESSERACT_CMD")
