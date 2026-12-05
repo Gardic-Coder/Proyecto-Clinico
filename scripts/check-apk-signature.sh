@@ -52,18 +52,19 @@ if ! "$APKSIGNER" verify --print-certs "$APK" >"$CERTS_FILE" 2>&1; then
   fail "el APK no tiene una firma válida: $APK"
 fi
 
-SIGNERS="$(grep -Eo 'Signer #[0-9]+' "$CERTS_FILE" 2>/dev/null | sort -u | wc -l | tr -d ' ' || true)"
-SIGNERS="${SIGNERS:-0}"
-if [[ "$SIGNERS" -ne 1 ]]; then
-  cat "$CERTS_FILE" >&2
-  fail "se esperaba exactamente un firmante, encontrados: $SIGNERS"
-fi
-
-ACTUAL="$(grep -m1 -Ei 'SHA-256 digest:' "$CERTS_FILE" 2>/dev/null \
+DIGESTS="$(grep -Ei 'SHA-256 digest:' "$CERTS_FILE" 2>/dev/null \
   | sed -E 's/.*SHA-256 digest:[[:space:]]*//' \
   | tr -d ':\r\n ' \
-  | tr '[:upper:]' '[:lower:]' || true)"
-ACTUAL="${ACTUAL:-}"
+  | tr '[:upper:]' '[:lower:]' \
+  | sort -u || true)"
+DIGEST_COUNT="$(printf '%s\n' "$DIGESTS" | sed '/^$/d' | wc -l | tr -d ' ' || true)"
+DIGEST_COUNT="${DIGEST_COUNT:-0}"
+if [[ "$DIGEST_COUNT" -ne 1 ]]; then
+  cat "$CERTS_FILE" >&2
+  fail "se esperaba exactamente un certificado de firma, encontrados: $DIGEST_COUNT"
+fi
+
+ACTUAL="$(printf '%s\n' "$DIGESTS" | sed '/^$/d' | head -n 1)"
 
 if [[ ! "$ACTUAL" =~ ^[0-9a-f]{64}$ ]]; then
   cat "$CERTS_FILE" >&2
