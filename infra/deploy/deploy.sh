@@ -39,6 +39,12 @@ step() { printf '\n\033[36m==> %s\033[0m\n' "$1"; }
 ok()   { printf '  \033[32m✓\033[0m %s\n' "$1"; }
 fail() { printf '  \033[31m✗\033[0m %s\n' "$1" >&2; exit 1; }
 
+# SEC-23 / #144: reafirma permisos seguros del directorio de despliegue.
+# Solo actua como root y si el script existe; nunca sale de $DIR.
+if [[ "$(id -u)" -eq 0 && -f "$DIR/harden-permissions.sh" ]]; then
+  bash "$DIR/harden-permissions.sh" >/dev/null || true
+fi
+
 [[ -f "$ENV_FILE" ]] || fail "No existe $ENV_FILE. Copia .env.prod.example a .env y completa los secretos."
 
 # Cargar variables de .env de forma segura para validaciones previas.
