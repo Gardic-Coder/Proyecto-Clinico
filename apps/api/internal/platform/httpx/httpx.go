@@ -19,6 +19,8 @@ import (
 
 	"github.com/go-chi/chi/v5/middleware"
 	"golang.org/x/time/rate"
+
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/ratelimit"
 )
 
 type errorEnvelope struct {
@@ -220,6 +222,25 @@ func RateLimitWithProxies(rps float64, burst int, trusted []*net.IPNet) func(htt
 	}
 }
 
+// SharedRateLimit limita por la IP resuelta contra un contador compartido
+// (Postgres en producción), de modo que el límite se respeta entre réplicas.
+// Devuelve Retry-After cuando se supera la ventana.
+func SharedRateLimit(counter ratelimit.Counter, scope string, limit int, window time.Duration, trusted []*net.IPNet) func(http.Handler) http.Handler {
+	limiter := ratelimit.NewLimiter(counter, scope, limit, window)
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ip := ClientIPWithProxies(r, trusted)
+			if retryAfter, ok := limiter.Allow(r.Context(), ip); !ok {
+				SetRetryAfter(w, retryAfter)
+				Error(w, r, http.StatusTooManyRequests, "rate_limited", "demasiadas solicitudes")
+				return
+			}
+			limiter.Fail(r.Context(), ip)
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
 // SetRetryAfter escribe Retry-After en segundos, con un mínimo de 1.
 func SetRetryAfter(w http.ResponseWriter, d time.Duration) {
 	seconds := int(math.Ceil(d.Seconds()))
@@ -227,106 +248,6 @@ func SetRetryAfter(w http.ResponseWriter, d time.Duration) {
 		seconds = 1
 	}
 	w.Header().Set("Retry-After", strconv.Itoa(seconds))
-}
-
-type attemptEntry struct {
-	failures    int
-	windowStart time.Time
-	lockedUntil time.Time
-}
-
-// AttemptLimiter bloquea temporalmente una clave tras N fallos dentro de una
-// ventana. Se usa para limitar por cuenta (login y solicitud de reset), no solo
-// por IP. Es en memoria y por proceso; para varias réplicas hace falta Redis.
-type AttemptLimiter struct {
-	mu      sync.Mutex
-	max     int
-	window  time.Duration
-	lockout time.Duration
-	entries map[string]*attemptEntry
-	now     func() time.Time
-}
-
-func NewAttemptLimiter(max int, window, lockout time.Duration) *AttemptLimiter {
-	if max < 1 {
-		max = 1
-	}
-	return &AttemptLimiter{
-		max:     max,
-		window:  window,
-		lockout: lockout,
-		entries: map[string]*attemptEntry{},
-		now:     time.Now,
-	}
-}
-
-// Allow indica si la clave puede intentarlo. Si está bloqueada devuelve el
-// tiempo restante para reintentar.
-func (l *AttemptLimiter) Allow(key string) (time.Duration, bool) {
-	if l == nil {
-		return 0, true
-	}
-	l.mu.Lock()
-	defer l.mu.Unlock()
-
-	now := l.now()
-	entry, ok := l.entries[key]
-	if !ok {
-		return 0, true
-	}
-	if !entry.lockedUntil.IsZero() {
-		if now.Before(entry.lockedUntil) {
-			return entry.lockedUntil.Sub(now), false
-		}
-		delete(l.entries, key)
-		return 0, true
-	}
-	if now.Sub(entry.windowStart) > l.window {
-		delete(l.entries, key)
-	}
-	return 0, true
-}
-
-// Fail registra un fallo y bloquea la clave al alcanzar el máximo.
-func (l *AttemptLimiter) Fail(key string) {
-	if l == nil {
-		return
-	}
-	l.mu.Lock()
-	defer l.mu.Unlock()
-
-	now := l.now()
-	entry, ok := l.entries[key]
-	if ok && !entry.lockedUntil.IsZero() {
-		if now.Before(entry.lockedUntil) {
-			return
-		}
-		// Lockout expirado: reinicia la ventana antes de contar el fallo.
-		entry.lockedUntil = time.Time{}
-		entry.failures = 0
-		entry.windowStart = now
-	}
-	if !ok || now.Sub(entry.windowStart) > l.window {
-		if len(l.entries) > 10000 {
-			l.entries = map[string]*attemptEntry{}
-		}
-		entry = &attemptEntry{windowStart: now}
-		l.entries[key] = entry
-	}
-	entry.failures++
-	if entry.failures >= l.max {
-		entry.lockedUntil = now.Add(l.lockout)
-	}
-}
-
-// Reset limpia el estado de una clave tras un intento correcto.
-func (l *AttemptLimiter) Reset(key string) {
-	if l == nil {
-		return
-	}
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	delete(l.entries, key)
 }
 
 // SecurityHeaders añade cabeceras defensivas estándar a todas las respuestas HTTP.

@@ -390,14 +390,14 @@ void main() {
         find.widgetWithText(TextFormField, 'Correo registrado'),
         'medico@mednexo.local',
       );
-      await tester.tap(find.text('Enviar código de recuperación'));
+      await tester.tap(find.text('Enviar token de recuperación'));
       await tester.pumpAndSettle();
 
       expect(requested, {'email': 'medico@mednexo.local'});
       expect(find.text('Revisa tu correo para continuar.'), findsOneWidget);
 
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Código de verificación'),
+        find.widgetWithText(TextFormField, 'Token de recuperación'),
         '123456',
       );
       await tester.enterText(
@@ -446,7 +446,7 @@ void main() {
                 jsonEncode({
                   'accepted': true,
                   'expires_in_seconds': 1800,
-                  'message': 'Código enviado.',
+                  'message': 'Token enviado.',
                 }),
                 202,
               );
@@ -468,17 +468,17 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Disponible próximamente'), findsNothing);
-      expect(find.text('Enviar código de recuperación'), findsOneWidget);
+      expect(find.text('Enviar token de recuperación'), findsOneWidget);
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Correo registrado'),
         'medico@mednexo.local',
       );
-      await tester.tap(find.text('Enviar código de recuperación'));
+      await tester.tap(find.text('Enviar token de recuperación'));
       await tester.pumpAndSettle();
 
       expect(requested, isTrue);
-      expect(find.text('Código enviado.'), findsOneWidget);
+      expect(find.text('Token enviado.'), findsOneWidget);
     });
 
     testWidgets(

@@ -2,6 +2,8 @@ package httpx
 
 import (
 	"bytes"
+	"encoding/json"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -9,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/ratelimit"
 )
 
 type payload struct {
@@ -159,31 +163,73 @@ func TestClientIPUsesRightmostUntrustedForwardedFor(t *testing.T) {
 	}
 }
 
-func TestAttemptLimiterLocksAndResets(t *testing.T) {
-	now := time.Date(2026, 12, 5, 12, 0, 0, 0, time.UTC)
-	limiter := NewAttemptLimiter(3, time.Minute, 10*time.Minute)
-	limiter.now = func() time.Time { return now }
+func TestSharedRateLimitIgnoresRotatedForwardedFor(t *testing.T) {
+	counter := ratelimit.NewMemoryCounter([]byte("test-secret"))
+	h := SharedRateLimit(counter, "test-ip", 3, time.Minute, mustCIDRs(t, "172.18.0.0/16"))(
+		http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusNoContent)
+		}),
+	)
+
+	limited := 0
+	for i := 0; i < 10; i++ {
+		req := httptest.NewRequest(http.MethodPost, "/v1/auth/login", nil)
+		req.RemoteAddr = "203.0.113.42:54321"
+		req.Header.Set("X-Forwarded-For", fmt.Sprintf("198.51.100.%d", i))
+		req.Header.Set("X-Real-IP", fmt.Sprintf("192.0.2.%d", i))
+		req.Header.Set("CF-Connecting-IP", fmt.Sprintf("203.0.113.%d", i))
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code == http.StatusTooManyRequests {
+			limited++
+			if rec.Header().Get("Retry-After") == "" {
+				t.Fatalf("petición %d: 429 sin Retry-After", i+1)
+			}
+		}
+	}
+	if limited != 7 {
+		t.Fatalf("con límite 3 y 10 peticiones se esperaban 7 bloqueos, got %d", limited)
+	}
+}
+
+func TestLogIPHashStableWithSpoofedHeaders(t *testing.T) {
+	var buf bytes.Buffer
+	logger := slog.New(slog.NewJSONHandler(&buf, nil))
+	h := LogWithIPSecretWithProxies(logger, []byte("secret"), nil)(
+		http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusNoContent)
+		}),
+	)
 
 	for i := 0; i < 3; i++ {
-		if _, ok := limiter.Allow("doc@mednexo.local"); !ok {
-			t.Fatalf("intento %d debía permitirse", i+1)
+		req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
+		req.RemoteAddr = "203.0.113.42:54321"
+		req.Header.Set("X-Forwarded-For", fmt.Sprintf("198.51.100.%d", i))
+		req.Header.Set("X-Real-IP", fmt.Sprintf("192.0.2.%d", i))
+		req.Header.Set("CF-Connecting-IP", fmt.Sprintf("203.0.113.%d", i))
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+	}
+
+	lines := strings.Split(strings.TrimSpace(buf.String()), "\n")
+	if len(lines) != 3 {
+		t.Fatalf("se esperaban 3 líneas de log, got %d", len(lines))
+	}
+	var first string
+	for _, line := range lines {
+		var entry map[string]any
+		if err := json.Unmarshal([]byte(line), &entry); err != nil {
+			t.Fatalf("log inválido: %v", err)
 		}
-		limiter.Fail("doc@mednexo.local")
-	}
-	retry, ok := limiter.Allow("doc@mednexo.local")
-	if ok || retry <= 0 {
-		t.Fatalf("se esperaba bloqueo con retry > 0, ok=%v retry=%v", ok, retry)
-	}
-
-	now = now.Add(11 * time.Minute)
-	if _, ok := limiter.Allow("doc@mednexo.local"); !ok {
-		t.Fatal("tras el lockout debía permitirse de nuevo")
-	}
-
-	limiter.Fail("doc@mednexo.local")
-	limiter.Reset("doc@mednexo.local")
-	if _, ok := limiter.Allow("doc@mednexo.local"); !ok {
-		t.Fatal("Reset debía limpiar el estado")
+		hash, _ := entry["ip_hash"].(string)
+		if hash == "" {
+			t.Fatalf("log sin ip_hash: %s", line)
+		}
+		if first == "" {
+			first = hash
+		} else if hash != first {
+			t.Fatalf("ip_hash cambió con cabeceras falsas: %q != %q", hash, first)
+		}
 	}
 }
 

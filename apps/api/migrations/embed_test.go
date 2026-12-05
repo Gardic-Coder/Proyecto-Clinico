@@ -110,6 +110,28 @@ func TestCorePasswordResetAttemptsMigration(t *testing.T) {
 	}
 }
 
+func TestCoreRateLimitCountersMigration(t *testing.T) {
+	raw, err := fs.ReadFile(migrations.CoreFS(), "0006_rate_limit_counters.sql")
+	if err != nil {
+		t.Fatalf("leer 0006_rate_limit_counters.sql: %v", err)
+	}
+	sql := strings.ToLower(string(raw))
+	for _, want := range []string{
+		"create table if not exists rate_limit_counters",
+		"bucket       text primary key",
+		"expires_at",
+	} {
+		if !strings.Contains(sql, want) {
+			t.Errorf("0006_rate_limit_counters.sql debe contener %q", want)
+		}
+	}
+	for _, forbidden := range []string{" email ", " ip_address ", " token "} {
+		if strings.Contains(sql, forbidden) {
+			t.Errorf("0006_rate_limit_counters.sql no debe almacenar %q en claro", forbidden)
+		}
+	}
+}
+
 func TestServerAIMigrationsContainDormantTables(t *testing.T) {
 	raw, err := fs.ReadFile(migrations.ServerAIFS(), "0001_server_ai.sql")
 	if err != nil {

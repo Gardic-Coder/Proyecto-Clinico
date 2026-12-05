@@ -75,7 +75,7 @@ abstract final class AuthValidators {
   static String? validateResetToken(String? value) {
     final v = value?.trim() ?? '';
     if (v.length < 6) {
-      return 'Ingresa el código recibido por correo';
+      return 'Ingresa el token recibido por correo';
     }
     return null;
   }
@@ -113,9 +113,7 @@ abstract final class AuthValidators {
       'reauth_required' =>
         'Por seguridad, cierra sesión y vuelve a entrar antes de eliminar la cuenta.',
       'invalid_or_expired_token' =>
-        'El código es incorrecto o ha caducado. Solicita uno nuevo.',
-      'password_reset_locked' =>
-        'Demasiados intentos con este código. Solicita uno nuevo más tarde.',
+        'El token es incorrecto o ha caducado. Solicita uno nuevo.',
       'rate_limited' =>
         'Demasiados intentos seguidos. Espera un momento e inténtalo de nuevo.',
       'service_unavailable' =>
