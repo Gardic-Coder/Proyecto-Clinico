@@ -164,18 +164,28 @@ Los tres están en `ci/required`, junto con `mobile-release`.
 
 1. Build amd64 local + `trivy image` antes de publicar.
 2. Build multi-arch con `provenance: mode=max` y `sbom: true`.
-3. `actions/attest-build-provenance` con `push-to-registry`.
-4. `gh attestation verify` y escaneo de la imagen publicada por digest.
+3. Verifica que el índice publicado contenga SLSA/SPDX.
+4. Escanea la imagen publicada por digest.
 
 Verificación manual:
 
 ```bash
 docker login ghcr.io
-gh attestation verify oci://ghcr.io/gardic-coder/mednexo-api@sha256:<digest> \
-  -R Gardic-Coder/Proyecto-Clinico
+docker buildx imagetools inspect \
+  ghcr.io/gardic-coder/mednexo-api@sha256:<digest> \
+  --format '{{json .Provenance}}'
+docker buildx imagetools inspect \
+  ghcr.io/gardic-coder/mednexo-api@sha256:<digest> \
+  --format '{{json .SBOM}}'
 ```
 
 Producción debe desplegar un tag `sha-<short>` o el digest, no `develop`/`latest`.
+
+> **Limitación:** las attestations nativas de GitHub
+> (`actions/attest-build-provenance` / `gh attestation verify`) no están
+> disponibles para repos privados user-owned. Se usa la procedencia/SBOM de
+> BuildKit en el registro y se registra la excepción **EX-130-04**. Si el repo
+> pasa a una organización o se hace público, añadir la atestación nativa.
 
 ## 9. Limitación de plataforma
 

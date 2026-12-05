@@ -43,9 +43,13 @@ bloqueo técnico de merge.
    actualizaciones semanales agrupadas. Los PRs de Dependabot pasan por los
    mismos checks.
 7. **Procedencia.** `docker/build-push-action` con `provenance: mode=max` y
-   `sbom: true`, más `actions/attest-build-provenance` con
-   `push-to-registry`. La imagen publicada se escanea con `trivy image` y se
-   verifica con `gh attestation verify`.
+   `sbom: true`. El pipeline verifica que el índice publicado contenga las
+   atestaciones SLSA y SPDX con `docker buildx imagetools inspect`. La imagen se
+   escanea con `trivy image` antes de publicar y por digest después.
+   Las attestations nativas de GitHub (`actions/attest-build-provenance` +
+   `gh attestation verify`) no están disponibles para repositorios privados
+   user-owned; se registran como excepción temporal (EX-130-04) y se reevalúan
+   si el repo pasa a una organización o se hace público.
 
 ## MinIO
 
