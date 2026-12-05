@@ -22,13 +22,14 @@ concurrency:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   verify:
     name: Verificar API Go
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     defaults:
       run:
         working-directory: apps/api
@@ -49,7 +50,12 @@ jobs:
     name: Compilar y publicar en GHCR (multi-arch)
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
     env:
       REGISTRY: ghcr.io
       IMAGE_NAME: ghcr.io/gardic-coder/mednexo-api
@@ -57,6 +63,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Instalar trivy
+        run: bash scripts/security/install-tools.sh fs
 
       - name: Configurar Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
@@ -82,7 +91,22 @@ jobs:
           labels: |
             org.opencontainers.image.source=https://github.com/Gardic-Coder/Proyecto-Clinico
 
+      - name: Construir imagen amd64 para escaneo
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: infra/docker/api.Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: mednexo-api:scan
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Escanear imagen antes de publicar
+        run: bash scripts/security/scan-image.sh mednexo-api:scan
+
       - name: Compilar y subir imagen multi-arch (amd64 + arm64)
+        id: build
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
@@ -91,5 +115,33 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Atestiguar procedencia de la imagen
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+      - name: Verificar atestación
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          for _ in 1 2 3 4 5 6; do
+            if gh attestation verify "oci://${IMAGE_NAME}@${DIGEST}" -R "${{ github.repository }}"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::No se pudo verificar la atestación de la imagen"
+          exit 1
+
+      - name: Escanear imagen publicada
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: bash scripts/security/scan-image.sh "${IMAGE_NAME}@${DIGEST}"
