@@ -52,16 +52,18 @@ if ! "$APKSIGNER" verify --print-certs "$APK" >"$CERTS_FILE" 2>&1; then
   fail "el APK no tiene una firma válida: $APK"
 fi
 
-SIGNERS="$(grep -Eo '^Signer #[0-9]+' "$CERTS_FILE" | sort -u | wc -l | tr -d ' ')"
+SIGNERS="$(grep -Eo 'Signer #[0-9]+' "$CERTS_FILE" 2>/dev/null | sort -u | wc -l | tr -d ' ' || true)"
+SIGNERS="${SIGNERS:-0}"
 if [[ "$SIGNERS" -ne 1 ]]; then
   cat "$CERTS_FILE" >&2
   fail "se esperaba exactamente un firmante, encontrados: $SIGNERS"
 fi
 
-ACTUAL="$(grep -m1 -Ei 'SHA-256 digest:' "$CERTS_FILE" \
+ACTUAL="$(grep -m1 -Ei 'SHA-256 digest:' "$CERTS_FILE" 2>/dev/null \
   | sed -E 's/.*SHA-256 digest:[[:space:]]*//' \
   | tr -d ':\r\n ' \
-  | tr '[:upper:]' '[:lower:]')"
+  | tr '[:upper:]' '[:lower:]' || true)"
+ACTUAL="${ACTUAL:-}"
 
 if [[ ! "$ACTUAL" =~ ^[0-9a-f]{64}$ ]]; then
   cat "$CERTS_FILE" >&2
