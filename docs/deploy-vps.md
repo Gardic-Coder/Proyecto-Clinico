@@ -27,7 +27,7 @@ El workflow [`.github/workflows/publish-api.yml`](../.github/workflows/publish-a
    - **Domain:** `gardic-coder.dev`
    - **Service Type:** `HTTP`
    - **URL:** `api:8080` *(nombre interno del contenedor en `compose.prod.yaml`)*
-4. En **SSL/TLS** del dominio `gardic-coder.dev`, asegúrate de tener **Always Use HTTPS** activado y **Minimum TLS Version = 1.2**.
+4. El endurecimiento del **edge** (HTTPS, HSTS, TLS >= 1.2, cabeceras defensivas, rate limiting y limpieza de cabeceras de IP falsificables) se aplica **solo al hostname de MedNexo** mediante reglas con `http.host eq "mednexo-api.gardic-coder.dev"`. No se modifican los ajustes *zone-wide* porque `gardic-coder.dev` aloja otros hostnames. Detalle, IDs y verificación: [`docs/deploy/cloudflare-edge-hardening.md`](deploy/cloudflare-edge-hardening.md).
 
 ---
 
@@ -44,11 +44,11 @@ scp mednexo-vps-deploy.tar.gz <usuario>@<IP-VPS>:/tmp/
 ### En la VPS
 ```bash
 sudo mkdir -p /opt/mednexo
-sudo chown -R "$USER":"$USER" /opt/mednexo
-tar -xzf /tmp/mednexo-vps-deploy.tar.gz -C /opt/mednexo --strip-components=1
+sudo tar -xzf /tmp/mednexo-vps-deploy.tar.gz -C /opt/mednexo --strip-components=1
 rm -f /tmp/mednexo-vps-deploy.tar.gz
 cd /opt/mednexo
-chmod +x deploy.sh backup-postgres.sh restore-postgres.sh
+sudo chmod +x deploy.sh backup-postgres.sh restore-postgres.sh harden-permissions.sh
+sudo ./harden-permissions.sh
 ```
 
 1. **Autenticar Docker en GHCR** (una sola vez, con tu token de solo lectura `read:packages`):
@@ -85,6 +85,11 @@ Qué hace `./deploy.sh` automáticamente:
 3. Recrea el contenedor `api` conservando el volumen `pgdata`.
 4. Verifica `/healthz`, `/readyz` (`mode=mvp`, `postgres=ok`), `/privacy` (`200`), rutas clínicas dormidas (`/v1/jobs` → `404`/`401`) y el endpoint público HTTPS.
 5. Limpia imágenes huérfanas para no llenar el disco.
+
+> **Permisos (SEC-23):** los scripts y el `compose.prod.yaml` deben ser propiedad de
+> `root` y no escribibles por otros usuarios. `deploy.sh` invoca
+> `harden-permissions.sh` cuando corre como root; verificación manual:
+> `sudo ./harden-permissions.sh --verify`.
 
 Para hacer **rollback** a un commit anterior concreto:
 ```bash
