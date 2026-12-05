@@ -182,8 +182,8 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
         ),
         const SizedBox(height: AppSpacing.xxs),
         Text(
-          'Ingresa tu correo registrado para recibir un código temporal de '
-          'verificación y definir una nueva contraseña.',
+          'Ingresa tu correo registrado para recibir un token temporal de '
+          'recuperación y definir una nueva contraseña.',
           style: theme.textTheme.bodyMedium?.copyWith(
             color: scheme.onSurfaceVariant,
           ),
@@ -194,7 +194,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
             tone: AppBannerTone.info,
             title: 'Disponible próximamente',
             message:
-                'El envío automático de códigos por correo se activará en la '
+                'El envío automático de tokens por correo se activará en la '
                 'próxima actualización del servidor. Tus notas clínicas '
                 'permanecen cifradas de forma segura en este dispositivo.',
           ),
@@ -241,7 +241,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
                         )
                       : Text(
                           enabled
-                              ? 'Enviar código de recuperación'
+                              ? 'Enviar token de recuperación'
                               : 'Recuperación próximamente',
                         ),
                 ),
@@ -264,7 +264,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Ingresa tu código y nueva contraseña',
+          'Ingresa tu token y nueva contraseña',
           style: theme.textTheme.headlineSmall,
         ),
         const SizedBox(height: AppSpacing.md),
@@ -286,8 +286,8 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
                   controller: _token,
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
-                    labelText: 'Código de verificación',
-                    prefixIcon: Icon(Icons.pin_outlined),
+                    labelText: 'Token de recuperación',
+                    prefixIcon: Icon(Icons.vpn_key_outlined),
                   ),
                   validator: AuthValidators.validateResetToken,
                 ),

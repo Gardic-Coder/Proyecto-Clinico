@@ -18,6 +18,7 @@ import (
 	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/authn"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/ratelimit"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
@@ -486,9 +487,11 @@ func TestRegisterValidationAndAuditPIIFree(t *testing.T) {
 	}
 }
 
-func TestLoginPerAccountLockoutWithRotatedForwardedFor(t *testing.T) {
+func TestLoginPerAccountAndIPLockoutWithRotatedForwardedFor(t *testing.T) {
 	srv, _, h := newTestAuthServer(t)
 	srv.authRateLimit = nil
+	// Aísla el límite estricto cuenta+IP del tope amplio por cuenta.
+	srv.loginAccount = nil
 	h = srv.Router()
 
 	login := func(ip string) *httptest.ResponseRecorder {
@@ -506,6 +509,45 @@ func TestLoginPerAccountLockoutWithRotatedForwardedFor(t *testing.T) {
 	}
 
 	for i := 0; i < 5; i++ {
+		rec := login("203.0.113.10")
+		if rec.Code != http.StatusUnauthorized {
+			t.Fatalf("intento %d: esperado 401, got %d (%s)", i+1, rec.Code, rec.Body.String())
+		}
+	}
+
+	// Las cabeceras falsas no cambian la IP: el 6.º intento desde la misma
+	// conexión sigue bloqueado.
+	blocked := login("203.0.113.10")
+	if blocked.Code != http.StatusTooManyRequests {
+		t.Fatalf("el 6.º intento debía bloquearse por cuenta+IP, got %d (%s)", blocked.Code, blocked.Body.String())
+	}
+	if blocked.Header().Get("Retry-After") == "" {
+		t.Fatal("429 debía incluir Retry-After")
+	}
+}
+
+func TestLoginBroadPerAccountCapWithRotatedIPs(t *testing.T) {
+	srv, _, h := newTestAuthServer(t)
+	srv.authRateLimit = nil
+	// Aísla el tope amplio por cuenta del límite estricto cuenta+IP.
+	srv.loginAccountIP = nil
+	srv.loginAccount = ratelimit.NewLimiter(
+		ratelimit.NewMemoryCounter(srv.cfg.JWTSecret), "test-login-account", 5, 15*time.Minute,
+	)
+	h = srv.Router()
+
+	login := func(ip string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, "/v1/auth/login", strings.NewReader(
+			`{"email":"victima@mednexo.local","password":"clave-incorrecta-123"}`,
+		))
+		req.RemoteAddr = ip + ":43210"
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec
+	}
+
+	for i := 0; i < 5; i++ {
 		rec := login(fmt.Sprintf("203.0.113.%d", i+10))
 		if rec.Code != http.StatusUnauthorized {
 			t.Fatalf("intento %d: esperado 401, got %d (%s)", i+1, rec.Code, rec.Body.String())
@@ -514,7 +556,7 @@ func TestLoginPerAccountLockoutWithRotatedForwardedFor(t *testing.T) {
 
 	blocked := login("203.0.113.200")
 	if blocked.Code != http.StatusTooManyRequests {
-		t.Fatalf("el 6.º intento debía bloquearse por cuenta, got %d (%s)", blocked.Code, blocked.Body.String())
+		t.Fatalf("el 6.º intento desde otra IP debía topar por cuenta, got %d (%s)", blocked.Code, blocked.Body.String())
 	}
 	if blocked.Header().Get("Retry-After") == "" {
 		t.Fatal("429 debía incluir Retry-After")
@@ -524,7 +566,8 @@ func TestLoginPerAccountLockoutWithRotatedForwardedFor(t *testing.T) {
 func TestAuditIPHashIgnoresSpoofedForwardedHeaders(t *testing.T) {
 	srv, fake, h := newTestAuthServer(t)
 	srv.authRateLimit = nil
-	srv.loginAttempts = nil
+	srv.loginAccountIP = nil
+	srv.loginAccount = nil
 	h = srv.Router()
 
 	for i := 0; i < 10; i++ {
@@ -556,7 +599,8 @@ func TestAuditIPHashIgnoresSpoofedForwardedHeaders(t *testing.T) {
 
 func TestRateLimitWithRotatedForwardedForUsesPeerIP(t *testing.T) {
 	srv, _, _ := newTestAuthServer(t)
-	srv.loginAttempts = nil
+	srv.loginAccountIP = nil
+	srv.loginAccount = nil
 	srv.authRateLimit = httpx.RateLimit(1, 3)
 	h := srv.Router()
 

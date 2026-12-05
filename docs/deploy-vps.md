@@ -102,21 +102,31 @@ La regla de Transform del edge ya elimina `X-Real-IP`/`X-Forwarded-For`
 aportados por el cliente, y la API prioriza `CF-Connecting-IP`. Si tu red Docker
 usa otro rango, ajusta `TRUSTED_PROXIES` en `.env` (por ejemplo `10.0.0.0/8`).
 
-Límites activos (por proceso; `429` incluye `Retry-After`):
+Límites activos (`429` incluye `Retry-After`):
 
-- Global: 20 req/s con ráfaga de 40 por IP.
-- Login/registro/refresh: 5 req/s con ráfaga de 10 por IP.
-- Login: 5 fallos por cuenta en 15 min → bloqueo temporal de 15 min.
+- Global (en memoria, por proceso): 20 req/s con ráfaga de 40 por IP.
+- Compartidos en Postgres (tabla `rate_limit_counters`, claves hasheadas):
+  - Login/registro/refresh: 30 peticiones por minuto y por IP.
+  - OAuth Google: 20 peticiones por minuto y por IP.
+  - Solicitud/confirmación de reset: 20 peticiones cada 15 minutos por IP.
+  - Telemetría: 60 peticiones por minuto y por IP.
+- Login: 5 fallos por **cuenta + IP** en 15 min → bloqueo temporal de 15 min.
+  Además, un tope amplio de 50 fallos por **cuenta** en 15 min frena un ataque
+  distribuido sin que un solo atacante pueda bloquear a un usuario legítimo.
 - Solicitud de reset: 5 solicitudes por cuenta en 15 min.
-- Confirmación de reset: 5 intentos fallidos por token; al quinto se invalida
-  el token, se emite `user.password_reset_locked` y se responde `429`.
+- Confirmación de reset: 10 fallos por cuenta en 15 min (además del contador
+  por token). Cada token admite 5 intentos fallidos; al quinto se invalida el
+  token y se emite `user.password_reset_locked`. La respuesta al usuario es
+  siempre `400 invalid_or_expired_token`, sin `Retry-After`, para no revelar que
+  el token existía.
 - El token de reset es aleatorio de 256 bits (base64url); en BD solo queda su
   HMAC.
 
-> **Varias réplicas:** los límites por IP/cuenta son en memoria y por proceso.
-> El contador de intentos del reset sí es compartido porque vive en Postgres.
-> Si en el futuro escalas la API horizontalmente, mueve los limitadores a Redis
-> (o usa afinidad por IP) para que el límite sea global.
+> **Varias réplicas:** los límites de autenticación viven en Postgres y se
+> comparten entre réplicas. Solo el límite global de 20 req/s es local a cada
+> proceso. La tabla se limpia de buckets expirados de forma oportunista.
+> Redis se evaluará como evolución en el [ADR 0013](adr/0013-rate-limiting-postgres-y-redis.md);
+> la justificación y las señales para abrir esa issue están ahí.
 
 3. **Lanzar el primer despliegue:**
    ```bash

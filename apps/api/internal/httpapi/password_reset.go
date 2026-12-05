@@ -60,14 +60,14 @@ func (s *Server) requestPasswordReset(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, http.StatusBadRequest, "invalid_email", "email inválido")
 		return
 	}
-	if retryAfter, ok := s.resetRequestAttempts.Allow(email); !ok {
+	if retryAfter, ok := s.resetRequestAttempts.Allow(r.Context(), email); !ok {
 		httpx.SetRetryAfter(w, retryAfter)
 		httpx.Error(w, r, http.StatusTooManyRequests, "rate_limited", "demasiadas solicitudes; inténtalo más tarde")
 		return
 	}
 	// Cuenta también los correos inexistentes para que el límite no permita
 	// enumerar cuentas ni usar el endpoint como amplificador de correo.
-	s.resetRequestAttempts.Fail(email)
+	s.resetRequestAttempts.Fail(r.Context(), email)
 
 	ttl := s.passwordResetTTL()
 	genericResp := map[string]any{
@@ -152,6 +152,11 @@ func (s *Server) confirmPasswordReset(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, http.StatusBadRequest, code, msg)
 		return
 	}
+	if retryAfter, ok := s.resetConfirmAttempts.Allow(r.Context(), email); !ok {
+		httpx.SetRetryAfter(w, retryAfter)
+		httpx.Error(w, r, http.StatusTooManyRequests, "rate_limited", "demasiados intentos; inténtalo más tarde")
+		return
+	}
 
 	newHash, err := authn.Hash(in.NewPassword)
 	if err != nil {
@@ -162,12 +167,15 @@ func (s *Server) confirmPasswordReset(w http.ResponseWriter, r *http.Request) {
 	tokenHash := hashPasswordResetCode(s.cfg.JWTSecret, email, token)
 	uid, err := s.authStore.ConsumePasswordResetAndUpdatePassword(r.Context(), email, tokenHash, newHash)
 	if errors.Is(err, store.ErrResetLocked) {
+		// Respuesta genérica: no revelamos que el token existía ni que quedó
+		// bloqueado. El evento de auditoría conserva la evidencia para el SOC.
+		s.resetConfirmAttempts.Fail(r.Context(), email)
 		s.audit(r.Context(), uid, "user.password_reset_locked", "user", r, map[string]any{"reason": "too_many_attempts"})
-		httpx.SetRetryAfter(w, 15*time.Minute)
-		httpx.Error(w, r, http.StatusTooManyRequests, "password_reset_locked", "demasiados intentos; solicita un nuevo código")
+		httpx.Error(w, r, http.StatusBadRequest, "invalid_or_expired_token", "el código es incorrecto o ha caducado")
 		return
 	}
 	if errors.Is(err, store.ErrTokenInvalid) {
+		s.resetConfirmAttempts.Fail(r.Context(), email)
 		s.audit(r.Context(), uid, "user.password_reset_failed", "user", r, map[string]any{"reason": "invalid_or_expired_token"})
 		httpx.Error(w, r, http.StatusBadRequest, "invalid_or_expired_token", "el código es incorrecto o ha caducado")
 		return
@@ -183,6 +191,7 @@ func (s *Server) confirmPasswordReset(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.audit(r.Context(), uid, "user.password_reset_completed", "user", r, map[string]any{"sessions_revoked": true})
+	s.resetConfirmAttempts.Reset(r.Context(), email)
 	httpx.JSON(w, http.StatusOK, map[string]bool{"reset": true})
 }
 

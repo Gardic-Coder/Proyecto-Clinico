@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/proyectoclinico/mednexo/apps/api/internal/config"
-	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/ratelimit"
 )
 
 type sentResetMail struct {
@@ -207,16 +207,14 @@ func TestPasswordResetLocksAfterFiveFailedAttempts(t *testing.T) {
 			"token":        strings.Repeat("A", 43),
 			"new_password": "clave-nueva-segura-99",
 		})
-		if i < 4 && rec.Code != http.StatusBadRequest {
-			t.Fatalf("intento %d: esperado 400, got %d (%s)", i+1, rec.Code, rec.Body.String())
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("intento %d: esperado 400 genérico, got %d (%s)", i+1, rec.Code, rec.Body.String())
 		}
-		if i == 4 {
-			if rec.Code != http.StatusTooManyRequests {
-				t.Fatalf("5.º intento: esperado 429, got %d (%s)", rec.Code, rec.Body.String())
-			}
-			if rec.Header().Get("Retry-After") == "" {
-				t.Fatal("el bloqueo debía incluir Retry-After")
-			}
+		if !strings.Contains(rec.Body.String(), "invalid_or_expired_token") {
+			t.Fatalf("intento %d: se esperaba invalid_or_expired_token, got %s", i+1, rec.Body.String())
+		}
+		if rec.Header().Get("Retry-After") != "" {
+			t.Fatalf("intento %d: el bloqueo no debe revelar Retry-After", i+1)
 		}
 	}
 
@@ -244,7 +242,9 @@ func TestPasswordResetLocksAfterFiveFailedAttempts(t *testing.T) {
 
 func TestPasswordResetRequestPerEmailLimit(t *testing.T) {
 	srv, _, _ := newPasswordResetTestServer(&fakeMailer{provider: "resend"})
-	srv.resetRequestAttempts = httpx.NewAttemptLimiter(3, time.Hour, time.Hour)
+	srv.resetRequestAttempts = ratelimit.NewLimiter(
+		ratelimit.NewMemoryCounter(srv.cfg.JWTSecret), "test-reset-request", 3, time.Hour,
+	)
 	router := srv.Router()
 
 	for i := 0; i < 3; i++ {
@@ -260,6 +260,37 @@ func TestPasswordResetRequestPerEmailLimit(t *testing.T) {
 	})
 	if blocked.Code != http.StatusTooManyRequests {
 		t.Fatalf("4.ª solicitud: esperado 429, got %d (%s)", blocked.Code, blocked.Body.String())
+	}
+	if blocked.Header().Get("Retry-After") == "" {
+		t.Fatal("429 debía incluir Retry-After")
+	}
+}
+
+func TestPasswordResetConfirmPerAccountLimit(t *testing.T) {
+	srv, _, _ := newPasswordResetTestServer(&fakeMailer{provider: "resend"})
+	srv.resetConfirmAttempts = ratelimit.NewLimiter(
+		ratelimit.NewMemoryCounter(srv.cfg.JWTSecret), "test-reset-confirm", 2, 15*time.Minute,
+	)
+	router := srv.Router()
+
+	for i := 0; i < 2; i++ {
+		rec := doJSON(router, http.MethodPost, "/v1/auth/password-reset/confirm", "", map[string]string{
+			"email":        "confirm@mednexo.local",
+			"token":        strings.Repeat("A", 43),
+			"new_password": "clave-nueva-segura-99",
+		})
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("intento %d: esperado 400, got %d (%s)", i+1, rec.Code, rec.Body.String())
+		}
+	}
+
+	blocked := doJSON(router, http.MethodPost, "/v1/auth/password-reset/confirm", "", map[string]string{
+		"email":        "confirm@mednexo.local",
+		"token":        strings.Repeat("A", 43),
+		"new_password": "clave-nueva-segura-99",
+	})
+	if blocked.Code != http.StatusTooManyRequests {
+		t.Fatalf("3.er intento: esperado 429, got %d (%s)", blocked.Code, blocked.Body.String())
 	}
 	if blocked.Header().Get("Retry-After") == "" {
 		t.Fatal("429 debía incluir Retry-After")

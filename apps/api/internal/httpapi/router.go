@@ -17,6 +17,7 @@ import (
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/blob"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/mailer"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/ratelimit"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
@@ -55,9 +56,37 @@ type Server struct {
 	oauthRateLimit         func(http.Handler) http.Handler
 	passwordResetRateLimit func(http.Handler) http.Handler
 	telemetryRateLimit     func(http.Handler) http.Handler
-	loginAttempts          *httpx.AttemptLimiter
-	resetRequestAttempts   *httpx.AttemptLimiter
+	loginAccountIP         *ratelimit.Limiter
+	loginAccount           *ratelimit.Limiter
+	resetRequestAttempts   *ratelimit.Limiter
+	resetConfirmAttempts   *ratelimit.Limiter
 }
+
+// Límites de autenticación (#123). Los contadores viven en Postgres para que
+// todas las réplicas compartan el mismo estado; Redis se evalúa en el ADR 0013.
+const (
+	authIPLimit          = 30
+	authIPWindow         = time.Minute
+	oauthIPLimit         = 20
+	oauthIPWindow        = time.Minute
+	resetIPLimit         = 20
+	resetIPWindow        = 15 * time.Minute
+	telemetryIPLimit     = 60
+	telemetryIPWindow    = time.Minute
+	loginAccountIPLimit  = 5
+	loginAccountIPWindow = 15 * time.Minute
+	// Tope amplio por cuenta: frena un ataque distribuido sin permitir que un
+	// solo atacante bloquee la cuenta de un usuario legítimo.
+	loginAccountLimit         = 50
+	loginAccountWindow        = 15 * time.Minute
+	resetRequestAccountLimit  = 5
+	resetRequestAccountWindow = 15 * time.Minute
+	// Tope por cuenta para confirmaciones fallidas: complementa el contador
+	// atómico por token (>5 fallos invalidan el token) cuando se piden tokens
+	// nuevos para seguir probando.
+	resetConfirmAccountLimit  = 10
+	resetConfirmAccountWindow = 15 * time.Minute
+)
 
 func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q *asynq.Client, ai *aiclient.Client) *Server {
 	var (
@@ -72,6 +101,12 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 	if cfg.GoogleOAuthEnabled() {
 		googleVer = authn.NewGoogleVerifier(cfg.GoogleOAuthClientIDs)
 	}
+	// Postgres es el backend compartido del rate limiting en el MVP. En pruebas
+	// unitarias sin store se usa un contador en memoria con la misma semántica.
+	var counter ratelimit.Counter = ratelimit.NewMemoryCounter(cfg.JWTSecret)
+	if st != nil {
+		counter = ratelimit.NewPostgresCounter(st.Pool(), cfg.JWTSecret)
+	}
 	return &Server{
 		cfg:                    cfg,
 		log:                    log,
@@ -83,12 +118,14 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		blob:                   bl,
 		queue:                  q,
 		ai:                     ai,
-		authRateLimit:          httpx.RateLimitWithProxies(5, 10, cfg.TrustedProxies),
-		oauthRateLimit:         httpx.RateLimitWithProxies(5, 10, cfg.TrustedProxies),
-		passwordResetRateLimit: httpx.RateLimitWithProxies(3, 5, cfg.TrustedProxies),
-		telemetryRateLimit:     httpx.RateLimitWithProxies(10, 20, cfg.TrustedProxies),
-		loginAttempts:          httpx.NewAttemptLimiter(5, 15*time.Minute, 15*time.Minute),
-		resetRequestAttempts:   httpx.NewAttemptLimiter(5, 15*time.Minute, 15*time.Minute),
+		authRateLimit:          httpx.SharedRateLimit(counter, "auth-ip", authIPLimit, authIPWindow, cfg.TrustedProxies),
+		oauthRateLimit:         httpx.SharedRateLimit(counter, "oauth-ip", oauthIPLimit, oauthIPWindow, cfg.TrustedProxies),
+		passwordResetRateLimit: httpx.SharedRateLimit(counter, "reset-ip", resetIPLimit, resetIPWindow, cfg.TrustedProxies),
+		telemetryRateLimit:     httpx.SharedRateLimit(counter, "telemetry-ip", telemetryIPLimit, telemetryIPWindow, cfg.TrustedProxies),
+		loginAccountIP:         ratelimit.NewLimiter(counter, "login-account-ip", loginAccountIPLimit, loginAccountIPWindow),
+		loginAccount:           ratelimit.NewLimiter(counter, "login-account", loginAccountLimit, loginAccountWindow),
+		resetRequestAttempts:   ratelimit.NewLimiter(counter, "reset-request-account", resetRequestAccountLimit, resetRequestAccountWindow),
+		resetConfirmAttempts:   ratelimit.NewLimiter(counter, "reset-confirm-account", resetConfirmAccountLimit, resetConfirmAccountWindow),
 	}
 }
 
