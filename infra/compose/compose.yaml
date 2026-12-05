@@ -7,7 +7,7 @@ x-logging: &logging
     max-file: "3"
 
 x-ai-env: &ai-env
-  AI_TOKEN: ${AI_TOKEN:-dev-internal-token}
+  AI_TOKEN: ${AI_TOKEN:-}
   WHISPER_MODEL: ${WHISPER_MODEL:-small}
   WHISPER_MODEL_DIR: /models/whisper-${WHISPER_MODEL:-small}
   WHISPER_COMPUTE_TYPE: ${WHISPER_COMPUTE_TYPE:-int8}
@@ -19,7 +19,7 @@ services:
     image: pgvector/pgvector:pg18
     environment:
       POSTGRES_USER: mednexo
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mednexo_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CAMBIAR_POSTGRES_PASSWORD}
       POSTGRES_DB: mednexo
     volumes:
       # Postgres 18+ espera el volumen en /var/lib/postgresql.
@@ -63,7 +63,7 @@ services:
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-mednexo}
-      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-mednexo_dev_secret}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-CAMBIAR_MINIO_SECRET_KEY}
     volumes:
       - miniodata:/data
     ports:
@@ -82,21 +82,22 @@ services:
     environment:
       API_ADDR: :8080
       SERVER_AI_ENABLED: ${SERVER_AI_ENABLED:-false}
-      POSTGRES_URL: postgres://mednexo:${POSTGRES_PASSWORD:-mednexo_dev}@postgres:5432/mednexo?sslmode=disable
+      MEDNEXO_ENV: ${MEDNEXO_ENV:-dev}
+      POSTGRES_URL: postgres://mednexo:${POSTGRES_PASSWORD:-CAMBIAR_POSTGRES_PASSWORD}@postgres:5432/mednexo?sslmode=disable
       REDIS_ADDR: redis:6379
       MINIO_ENDPOINT: minio:9000
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-mednexo}
-      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-mednexo_dev_secret}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-CAMBIAR_MINIO_SECRET_KEY}
       MINIO_BUCKET: ${MINIO_BUCKET:-mednexo-uploads}
       MINIO_USE_SSL: "false"
-      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-please-32-bytes-min}
+      JWT_SECRET: ${JWT_SECRET:-CAMBIAR_JWT_SECRET}
       MAPPING_KEY: ${MAPPING_KEY:-}
       ACCESS_TTL: ${ACCESS_TTL:-15m}
       REFRESH_TTL: ${REFRESH_TTL:-720h}
       AI_OCR_URL: ${AI_OCR_URL-http://ai-ocr:8000}
       AI_ASR_URL: ${AI_ASR_URL-http://ai-asr:8000}
       AI_DEID_URL: ${AI_DEID_URL-}
-      AI_TOKEN: ${AI_TOKEN:-dev-internal-token}
+      AI_TOKEN: ${AI_TOKEN:-}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
       GOOGLE_OAUTH_CLIENT_IDS: ${GOOGLE_OAUTH_CLIENT_IDS:-}
       DEMO_MODE: ${DEMO_MODE:-false}
@@ -138,19 +139,20 @@ services:
     entrypoint: ["/app/worker"]
     environment:
       SERVER_AI_ENABLED: ${SERVER_AI_ENABLED:-true}
-      POSTGRES_URL: postgres://mednexo:${POSTGRES_PASSWORD:-mednexo_dev}@postgres:5432/mednexo?sslmode=disable
+      MEDNEXO_ENV: ${MEDNEXO_ENV:-dev}
+      POSTGRES_URL: postgres://mednexo:${POSTGRES_PASSWORD:-CAMBIAR_POSTGRES_PASSWORD}@postgres:5432/mednexo?sslmode=disable
       REDIS_ADDR: redis:6379
       MINIO_ENDPOINT: minio:9000
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-mednexo}
-      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-mednexo_dev_secret}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-CAMBIAR_MINIO_SECRET_KEY}
       MINIO_BUCKET: ${MINIO_BUCKET:-mednexo-uploads}
       MINIO_USE_SSL: "false"
-      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-please-32-bytes-min}
+      JWT_SECRET: ${JWT_SECRET:-CAMBIAR_JWT_SECRET}
       MAPPING_KEY: ${MAPPING_KEY:-}
       AI_OCR_URL: ${AI_OCR_URL-http://ai-ocr:8000}
       AI_ASR_URL: ${AI_ASR_URL-http://ai-asr:8000}
       AI_DEID_URL: ${AI_DEID_URL-}
-      AI_TOKEN: ${AI_TOKEN:-dev-internal-token}
+      AI_TOKEN: ${AI_TOKEN:-}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
       GOOGLE_OAUTH_CLIENT_IDS: ${GOOGLE_OAUTH_CLIENT_IDS:-}
       DEMO_MODE: ${DEMO_MODE:-false}

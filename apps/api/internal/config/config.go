@@ -73,7 +73,21 @@ func (m Mail) ActiveProvider() string {
 	}
 }
 
+// Environment identifica el modo de ejecución. Fuera de dev se exigen
+// secretos reales y MAPPING_KEY nunca se deriva de JWT_SECRET.
+type Environment string
+
+const (
+	EnvDev        Environment = "dev"
+	EnvStaging    Environment = "staging"
+	EnvProduction Environment = "production"
+)
+
+// IsDev indica si el entorno es de desarrollo local.
+func (e Environment) IsDev() bool { return e == EnvDev }
+
 type Config struct {
+	Environment          Environment
 	Addr                 string
 	DatabaseURL          string
 	ServerAIEnabled      bool
@@ -91,6 +105,9 @@ type Config struct {
 	DemoAllowedEmails    map[string]struct{}
 	DemoAllowedDomains   map[string]struct{}
 }
+
+// IsDev indica si la configuración corresponde a un entorno de desarrollo.
+func (c Config) IsDev() bool { return c.Environment.IsDev() }
 
 // GoogleOAuthEnabled indica si hay al menos un Client ID de Google configurado.
 func (c Config) GoogleOAuthEnabled() bool {
@@ -125,10 +142,78 @@ func (c Config) IsEmailAllowed(email string) bool {
 	return ok
 }
 
+const minSecretBytes = 32
+
+// weakSecretPrefixes son valores de ejemplo o de baja entropía que no deben
+// aceptarse en un despliegue real.
+var weakSecretPrefixes = []string{
+	"reemplazar",
+	"cambiar",
+	"changeme",
+	"change-me",
+	"dev-only-",
+	"mednexo_dev",
+	"dev-internal-token",
+	"test-secret",
+	"example",
+	"placeholder",
+}
+
+func isWeakSecret(s string) bool {
+	trimmed := strings.TrimSpace(s)
+	if trimmed == "" {
+		return true
+	}
+	lower := strings.ToLower(trimmed)
+	for _, prefix := range weakSecretPrefixes {
+		if strings.HasPrefix(lower, prefix) {
+			return true
+		}
+	}
+	// Rechaza cadenas como "aaaaaaaa..." que pasan la longitud pero no aportan entropía.
+	for i := 1; i < len(trimmed); i++ {
+		if trimmed[i] != trimmed[0] {
+			return false
+		}
+	}
+	return true
+}
+
+func resolveEnvironment() (Environment, error) {
+	raw := strings.ToLower(strings.TrimSpace(env("MEDNEXO_ENV", string(EnvProduction))))
+	switch raw {
+	case "dev", "development", "local":
+		return EnvDev, nil
+	case "staging", "stage":
+		return EnvStaging, nil
+	case "prod", "production":
+		return EnvProduction, nil
+	default:
+		return "", fmt.Errorf("MEDNEXO_ENV inválido %q: usa dev, staging o production", raw)
+	}
+}
+
+func parseMappingKey(raw string) ([]byte, error) {
+	raw = strings.TrimSpace(raw)
+	if len(raw) != 64 {
+		return nil, fmt.Errorf("MAPPING_KEY debe ser hex de 32 bytes (64 caracteres)")
+	}
+	key, err := hexDecode(raw)
+	if err != nil {
+		return nil, fmt.Errorf("MAPPING_KEY inválida: %w", err)
+	}
+	return key, nil
+}
+
 func Load() (Config, error) {
+	environment, err := resolveEnvironment()
+	if err != nil {
+		return Config{}, err
+	}
+
 	c := Config{
+		Environment:          environment,
 		Addr:                 env("API_ADDR", ":8080"),
-		DatabaseURL:          env("POSTGRES_URL", "postgres://mednexo:mednexo_dev@localhost:5432/mednexo?sslmode=disable"),
 		ServerAIEnabled:      envBool("SERVER_AI_ENABLED", false),
 		AccessTTL:            envDuration("ACCESS_TTL", 15*time.Minute),
 		RefreshTTL:           envDuration("REFRESH_TTL", 30*24*time.Hour),
@@ -152,9 +237,25 @@ func Load() (Config, error) {
 		},
 	}
 
+	c.DatabaseURL = env("POSTGRES_URL", "")
+	if c.DatabaseURL == "" {
+		if !environment.IsDev() {
+			return c, fmt.Errorf("POSTGRES_URL es obligatoria cuando MEDNEXO_ENV=%s", environment)
+		}
+		c.DatabaseURL = "postgres://mednexo:mednexo_dev@localhost:5432/mednexo?sslmode=disable"
+	}
+	if !environment.IsDev() && (strings.Contains(c.DatabaseURL, "mednexo_dev") ||
+		strings.Contains(c.DatabaseURL, "CAMBIAR_") ||
+		strings.Contains(c.DatabaseURL, "REEMPLAZAR_")) {
+		return c, fmt.Errorf("POSTGRES_URL no debe usar credenciales de ejemplo fuera de dev")
+	}
+
 	secret := env("JWT_SECRET", "")
-	if len(secret) < 16 {
-		return c, fmt.Errorf("JWT_SECRET debe tener al menos 16 caracteres")
+	if len([]byte(secret)) < minSecretBytes {
+		return c, fmt.Errorf("JWT_SECRET debe tener al menos %d bytes", minSecretBytes)
+	}
+	if isWeakSecret(secret) {
+		return c, fmt.Errorf("JWT_SECRET usa un valor de ejemplo o de baja entropía; genera uno con `openssl rand -hex 32`")
 	}
 	c.JWTSecret = []byte(secret)
 
@@ -167,32 +268,55 @@ func Load() (Config, error) {
 	}
 
 	c.RedisAddr = env("REDIS_ADDR", "localhost:6379")
+
+	// MAPPING_KEY solo se exige con la IA activa. En dev se permite derivarla
+	// del JWT; fuera de dev nunca se deriva.
+	if raw := env("MAPPING_KEY", ""); raw != "" {
+		key, err := parseMappingKey(raw)
+		if err != nil {
+			return c, err
+		}
+		c.MappingKey = key
+	} else {
+		if !environment.IsDev() {
+			return c, fmt.Errorf("MAPPING_KEY es obligatoria cuando SERVER_AI_ENABLED=true y MEDNEXO_ENV=%s", environment)
+		}
+		sum := sha256.Sum256([]byte(secret + "|mapping"))
+		c.MappingKey = sum[:]
+	}
+
+	minioSecret := env("MINIO_SECRET_KEY", "")
+	if minioSecret == "" {
+		return c, fmt.Errorf("MINIO_SECRET_KEY es obligatoria cuando SERVER_AI_ENABLED=true")
+	}
+	if len([]byte(minioSecret)) < 16 {
+		return c, fmt.Errorf("MINIO_SECRET_KEY debe tener al menos 16 bytes")
+	}
+	if isWeakSecret(minioSecret) {
+		return c, fmt.Errorf("MINIO_SECRET_KEY usa un valor de ejemplo o de baja entropía")
+	}
 	c.MinIO = MinIO{
 		Endpoint:  env("MINIO_ENDPOINT", "localhost:9000"),
 		AccessKey: env("MINIO_ACCESS_KEY", "mednexo"),
-		SecretKey: env("MINIO_SECRET_KEY", "mednexo_dev_secret"),
+		SecretKey: minioSecret,
 		Bucket:    env("MINIO_BUCKET", "mednexo-uploads"),
 		UseSSL:    envBool("MINIO_USE_SSL", false),
 	}
 	c.AI.OCRURL = envOptionalURL("AI_OCR_URL", "http://localhost:8001")
 	c.AI.ASRURL = envOptionalURL("AI_ASR_URL", "http://localhost:8002")
 	c.AI.DeIDURL = envOptionalURL("AI_DEID_URL", "")
-	c.AI.Token = env("AI_TOKEN", "dev-internal-token")
-
-	if raw := env("MAPPING_KEY", ""); raw != "" {
-		if len(raw) != 64 {
-			return c, fmt.Errorf("MAPPING_KEY debe ser hex de 32 bytes (64 caracteres)")
-		}
-		key, err := hexDecode(raw)
-		if err != nil {
-			return c, fmt.Errorf("MAPPING_KEY inválida: %w", err)
-		}
-		c.MappingKey = key
-	} else {
-		// Derivación de desarrollo. En producción MAPPING_KEY debe venir de un secreto propio.
-		sum := sha256.Sum256([]byte(secret + "|mapping"))
-		c.MappingKey = sum[:]
+	aiToken := env("AI_TOKEN", "")
+	if aiToken == "" {
+		return c, fmt.Errorf("AI_TOKEN es obligatoria cuando SERVER_AI_ENABLED=true")
 	}
+	if len([]byte(aiToken)) < minSecretBytes {
+		return c, fmt.Errorf("AI_TOKEN debe tener al menos %d bytes", minSecretBytes)
+	}
+	if isWeakSecret(aiToken) {
+		return c, fmt.Errorf("AI_TOKEN usa un valor de ejemplo o de baja entropía")
+	}
+	c.AI.Token = aiToken
+
 	// Fallback automático de DeID: si AI_DEID_URL no fue fijado explícitamente
 	// (ni deshabilitado), usa OCRURL o en su defecto ASRURL.
 	if _, explicit := os.LookupEnv("AI_DEID_URL"); !explicit || strings.TrimSpace(os.Getenv("AI_DEID_URL")) == "" {

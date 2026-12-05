@@ -18,6 +18,10 @@ LATENCY = Histogram("ai_http_request_seconds", "Latencia HTTP", ["path"])
 
 
 def create_app() -> FastAPI:
+    if not settings.internal_token:
+        raise RuntimeError(
+            "AI_TOKEN es obligatorio: el servicio de IA no arranca sin token interno"
+        )
     app = FastAPI(
         title="MedNexo AI Service",
         version="0.1.0",

@@ -19,17 +19,50 @@ info() { printf '\033[36m[dev]\033[0m %s\n' "$1"; }
 ok()   { printf '\033[32m[ok]\033[0m  %s\n' "$1"; }
 fail() { printf '\033[31m[err]\033[0m %s\n' "$1" >&2; exit 1; }
 
+gen_hex() {
+  local bytes="$1"
+  if command -v openssl >/dev/null 2>&1; then
+    openssl rand -hex "$bytes"
+  else
+    od -An -N "$bytes" -tx1 /dev/urandom | tr -d ' \n'
+  fi
+}
+
 command -v docker >/dev/null 2>&1 || fail "docker no está instalado o no está en PATH"
 docker compose version >/dev/null 2>&1 || fail "se requiere Docker Compose v2 (docker compose)"
 command -v curl >/dev/null 2>&1 || fail "curl no está instalado"
 
 cd "$ROOT"
 
-if [[ ! -f "$ROOT/.env" ]]; then
-  cp "$ROOT/.env.example" "$ROOT/.env"
-  ok "creado .env desde .env.example"
+ENV_FILE="$ROOT/.env"
+
+if [[ ! -f "$ENV_FILE" ]]; then
+  cp "$ROOT/.env.example" "$ENV_FILE"
+  postgres_password="$(gen_hex 16)"
+  jwt_secret="$(gen_hex 32)"
+  mapping_key="$(gen_hex 32)"
+  minio_secret="$(gen_hex 16)"
+  ai_token="$(gen_hex 32)"
+  sed -i \
+    -e "s|CAMBIAR_POSTGRES_PASSWORD|${postgres_password}|g" \
+    -e "s|CAMBIAR_JWT_SECRET|${jwt_secret}|g" \
+    -e "s|CAMBIAR_MINIO_SECRET_KEY|${minio_secret}|g" \
+    -e "s|^MAPPING_KEY=.*|MAPPING_KEY=${mapping_key}|" \
+    -e "s|^AI_TOKEN=.*|AI_TOKEN=${ai_token}|" \
+    "$ENV_FILE"
+  chmod 600 "$ENV_FILE"
+  ok "creado .env desde .env.example con secretos de desarrollo aleatorios"
 else
   info "usando .env existente"
+  if grep -qE '^[[:space:]]*[A-Z0-9_]+=.*(CAMBIAR_|dev-only-change-me|dev-internal-token|mednexo_dev)' "$ENV_FILE"; then
+    fail "tu .env contiene secretos de ejemplo. Edita .env con valores reales o bórralo y vuelve a ejecutar 'make dev' (esto invalida sesiones y mappings existentes)."
+  fi
+  if ! grep -qE '^MEDNEXO_ENV=' "$ENV_FILE"; then
+    printf '\nMEDNEXO_ENV=dev\n' >>"$ENV_FILE"
+    info "añadido MEDNEXO_ENV=dev a .env"
+  elif ! grep -qE '^MEDNEXO_ENV=(dev|development|local)$' "$ENV_FILE"; then
+    fail "MEDNEXO_ENV debe ser dev en .env para ejecutar 'make dev'."
+  fi
 fi
 
 info "levantando stack MVP (postgres + api, SERVER_AI_ENABLED=false)…"

@@ -91,7 +91,7 @@ make dev
 make check
 
 # Modos manuales:
-make up                # solo API + Postgres (SERVER_AI_ENABLED=false, ~640 MB RAM)
+make up                # solo API + Postgres (requiere .env con secretos; usa make dev la primera vez)
 make seed              # siembra idempotente de usuarios dev + smoke check MVP
 
 # Modos con IA en servidor (dormidos en MVP; requieren SERVER_AI_ENABLED=true, ver ADR 0008):
@@ -103,6 +103,10 @@ make up-asr            # solo ASR + DeID en servidor (sin ai-ocr)
 make ps
 curl -s http://127.0.0.1:8080/readyz
 ```
+
+`make dev` genera secretos aleatorios en `.env` la primera vez. `make up` no
+los genera: si el `.env` conserva placeholders o valores de ejemplo, la API
+falla al arrancar a propósito.
 
 > Usuarios de desarrollo sembrados por `make dev` / `make seed`: `medico@mednexo.local` y `estudiante@mednexo.local` (contraseña `mednexo-dev-1234`). El fixture sintético de plantillas y notas locales para tests/debug vive en [`packages/contracts/fixtures/dev-seed.json`](packages/contracts/fixtures/dev-seed.json) y nunca se envía al servidor ni se incluye en la APK release.
 

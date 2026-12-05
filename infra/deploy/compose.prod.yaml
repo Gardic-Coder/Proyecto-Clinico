@@ -33,9 +33,15 @@ services:
     image: ${API_IMAGE:-ghcr.io/gardic-coder/mednexo-api}:${IMAGE_TAG:-develop}
     environment:
       API_ADDR: :8080
-      SERVER_AI_ENABLED: "false"
+      SERVER_AI_ENABLED: "${SERVER_AI_ENABLED:-false}"
+      MEDNEXO_ENV: "${MEDNEXO_ENV:-production}"
       POSTGRES_URL: postgres://mednexo:${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD en .env}@postgres:5432/mednexo?sslmode=disable
       JWT_SECRET: ${JWT_SECRET:?Configura JWT_SECRET (32+ bytes) en .env}
+      # Secretos de IA: solo obligatorios si SERVER_AI_ENABLED=true. Si faltan
+      # con la IA activa, config.Load() impide el arranque de la API.
+      MAPPING_KEY: ${MAPPING_KEY:-}
+      AI_TOKEN: ${AI_TOKEN:-}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-}
       ACCESS_TTL: ${ACCESS_TTL:-15m}
       REFRESH_TTL: ${REFRESH_TTL:-720h}
       LOG_LEVEL: ${LOG_LEVEL:-info}

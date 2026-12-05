@@ -44,10 +44,13 @@ def overlaps(a: dict, b: dict) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:8001/v1/deid/scan")
-    parser.add_argument("--token", default="dev-internal-token")
+    parser.add_argument("--token", default=os.environ.get("AI_TOKEN", ""))
     parser.add_argument("--dir", default=os.path.join(HERE, "fixtures", "deid"))
     parser.add_argument("--out", default=os.path.join(HERE, "results"))
     args = parser.parse_args()
+    if not args.token:
+        print("[run_deid] falta --token o la variable AI_TOKEN", file=sys.stderr)
+        return 1
 
     files = sorted(glob.glob(os.path.join(args.dir, "*.json")))
     if not files:

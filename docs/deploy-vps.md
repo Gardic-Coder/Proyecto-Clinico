@@ -62,8 +62,21 @@ chmod +x deploy.sh backup-postgres.sh restore-postgres.sh
    # Generar contraseñas aleatorias para pegar en .env:
    openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 32   # -> POSTGRES_PASSWORD
    openssl rand -hex 32                                       # -> JWT_SECRET
+   openssl rand -hex 32                                       # -> MAPPING_KEY (solo con IA activa)
+   openssl rand -hex 32                                       # -> AI_TOKEN (solo con IA activa)
+   openssl rand -hex 16                                       # -> MINIO_SECRET_KEY (solo con IA activa)
    nano .env   # pegar POSTGRES_PASSWORD, JWT_SECRET y CLOUDFLARE_TUNNEL_TOKEN
    ```
+
+   Deja `MEDNEXO_ENV=production` y `SERVER_AI_ENABLED=false` mientras la IA
+   siga dormida. Si activas la IA, `MAPPING_KEY`, `AI_TOKEN` y
+   `MINIO_SECRET_KEY` pasan a ser obligatorios: `deploy.sh` y `config.Load()`
+   fallan si faltan o siguen siendo placeholders.
+
+   > **Migración de `MAPPING_KEY`:** si ya existieran `job_mappings` cifrados
+   > con la clave derivada de `JWT_SECRET`, fija `MAPPING_KEY` al hex de
+   > `sha256(JWT_SECRET + "|mapping")` para no perderlos y rótala después. En
+   > el MVP actual la IA está dormida, así que lo normal es que no haya datos.
 3. **Lanzar el primer despliegue:**
    ```bash
    ./deploy.sh

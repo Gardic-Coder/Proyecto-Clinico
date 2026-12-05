@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import os
+
 from fastapi.testclient import TestClient
 
 from app.main import app
 
-TOKEN = {"X-Internal-Token": "dev-internal-token"}
+TOKEN = {"X-Internal-Token": os.environ["AI_TOKEN"]}
 
 
 def client() -> TestClient:
@@ -19,6 +21,18 @@ def test_healthz() -> None:
 
 def test_deid_requires_internal_token() -> None:
     r = client().post("/v1/deid/scan", json={"text": "Paciente: Ana Pérez"})
+    assert r.status_code == 401
+
+
+def test_internal_token_empty_fails_closed(monkeypatch) -> None:
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "internal_token", "")
+    r = client().post(
+        "/v1/deid/scan",
+        json={"text": "x"},
+        headers={"X-Internal-Token": "cualquiera"},
+    )
     assert r.status_code == 401
 
 

@@ -52,10 +52,47 @@ if [[ -n "$TAG_OVERRIDE" ]]; then
 fi
 
 # Validar que no se estén usando placeholders ni secretos débiles.
-[[ -n "${POSTGRES_PASSWORD:-}" && "$POSTGRES_PASSWORD" != REEMPLAZAR* && "${#POSTGRES_PASSWORD}" -ge 16 ]] \
-  || fail "POSTGRES_PASSWORD inválido o de ejemplo en .env (mínimo 16 caracteres)."
-[[ -n "${JWT_SECRET:-}" && "$JWT_SECRET" != REEMPLAZAR* && "${#JWT_SECRET}" -ge 32 ]] \
-  || fail "JWT_SECRET inválido o de ejemplo en .env (mínimo 32 caracteres)."
+is_placeholder() {
+  local value="$1"
+  [[ -z "$value" ]] && return 0
+  case "$value" in
+    REEMPLAZAR*|CAMBIAR*|dev-only-*|mednexo_dev*|dev-internal-token*|changeme*|CHANGEME*) return 0 ;;
+  esac
+  return 1
+}
+
+require_secret() {
+  local name="$1" value="$2" min="$3"
+  [[ -n "$value" ]] || fail "$name falta en .env."
+  ! is_placeholder "$value" || fail "$name usa un valor de ejemplo en .env."
+  (( ${#value} >= min )) || fail "$name debe tener al menos $min caracteres."
+}
+
+deploy_env="$(printf '%s' "${MEDNEXO_ENV:-production}" | tr '[:upper:]' '[:lower:]')"
+case "$deploy_env" in
+  dev|development|local) fail "MEDNEXO_ENV no puede ser dev en un despliegue de producción." ;;
+  prod|production|stage|staging) ;;
+  *) fail "MEDNEXO_ENV inválido: usa production o staging." ;;
+esac
+
+require_secret POSTGRES_PASSWORD "${POSTGRES_PASSWORD:-}" 16
+require_secret JWT_SECRET "${JWT_SECRET:-}" 32
+
+ai_enabled="$(printf '%s' "${SERVER_AI_ENABLED:-false}" | tr '[:upper:]' '[:lower:]')"
+if [[ "$ai_enabled" == "true" ]]; then
+  require_secret MAPPING_KEY "${MAPPING_KEY:-}" 64
+  [[ "${MAPPING_KEY}" =~ ^[0-9a-fA-F]{64}$ ]] \
+    || fail "MAPPING_KEY debe ser hex de 32 bytes (64 caracteres) en .env."
+  require_secret AI_TOKEN "${AI_TOKEN:-}" 32
+  require_secret MINIO_SECRET_KEY "${MINIO_SECRET_KEY:-}" 16
+else
+  if [[ -n "${AI_TOKEN:-}" ]]; then
+    require_secret AI_TOKEN "${AI_TOKEN:-}" 32
+  fi
+  if [[ -n "${MINIO_SECRET_KEY:-}" ]]; then
+    require_secret MINIO_SECRET_KEY "${MINIO_SECRET_KEY:-}" 16
+  fi
+fi
 if grep -qE '^[[:space:]]*cloudflared:' "$COMPOSE_FILE"; then
   [[ -n "${CLOUDFLARE_TUNNEL_TOKEN:-}" && "$CLOUDFLARE_TUNNEL_TOKEN" != REEMPLAZAR* ]] \
     || fail "CLOUDFLARE_TUNNEL_TOKEN falta o sigue con valor de ejemplo en .env."
