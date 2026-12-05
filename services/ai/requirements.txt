@@ -10,7 +10,7 @@ faster-whisper>=1.2,<2
 huggingface-hub>=0.30,<3
 # PyAV 19 quitó el argumento metadata_errors que usa faster-whisper 1.2.
 # Ver: https://github.com/SYSTRAN/faster-whisper (decode_audio).
-av>=14,<19
+av>=19.0.2,<20
 spacy>=3.8,<4
 rapidocr>=3.0,<4
 onnxruntime>=1.20,<2
