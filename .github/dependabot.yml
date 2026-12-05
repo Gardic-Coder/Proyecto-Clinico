@@ -88,6 +88,10 @@ updates:
     labels:
       - "dependencies"
       - "type/infra"
+    ignore:
+      # Espejo privado temporal de MinIO (#167); Dependabot no puede
+      # autenticarse contra GHCR para comprobar el digest.
+      - dependency-name: "*mednexo-minio*"
 
   - package-ecosystem: "docker-compose"
     directory: "/infra/deploy"
