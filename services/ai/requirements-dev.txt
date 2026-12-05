@@ -1,5 +1,5 @@
 # Dependencias para desarrollo, tests y CI (incluye las de producción).
 -r requirements.txt
-pytest>=9.0.3,<10
+pytest>=9.2.0,<10
 httpx>=0.29.0,<1.0
 ruff>=0.17.6,<1.0
