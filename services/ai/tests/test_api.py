@@ -127,6 +127,94 @@ def test_ocr_rejects_heic_format() -> None:
     assert r.status_code == 415
 
 
+def test_correlation_id_is_echoed() -> None:
+    r = client().get("/healthz", headers={"X-Correlation-ID": "corr-test-123"})
+    assert r.status_code == 200
+    assert r.headers["X-Correlation-ID"] == "corr-test-123"
+
+
+def test_correlation_id_is_generated_when_missing() -> None:
+    r = client().get("/healthz")
+    assert r.status_code == 200
+    assert r.headers.get("X-Correlation-ID")
+
+
+def test_ocr_failure_is_generic_and_scrubbed(monkeypatch, caplog) -> None:
+    from app.api import ocr as ocr_api
+
+    def boom(*args, **kwargs):
+        raise RuntimeError(
+            "Paciente Ana Pérez C.I. V-12345678 /tmp/nota.png http://ai-ocr:8000"
+        )
+
+    monkeypatch.setattr(ocr_api.ocr_rapid, "extract", boom)
+    caplog.set_level("ERROR", logger="mednexo.ai")
+
+    r = client().post(
+        "/v1/ocr",
+        files={"file": ("foto.png", b"fake", "image/png")},
+        headers=TOKEN,
+    )
+
+    assert r.status_code == 500
+    assert r.json()["detail"] == "ocr_failed"
+    for forbidden in ["Paciente", "Ana", "V-12345678", "/tmp", "ai-ocr"]:
+        assert forbidden not in r.text
+        assert forbidden not in caplog.text
+    assert "ocr_failed" in caplog.text
+    assert "correlation_id=" in caplog.text
+
+
+def test_asr_failure_is_generic_and_scrubbed(monkeypatch, caplog) -> None:
+    from app.api import asr as asr_api
+
+    def boom(*args, **kwargs):
+        raise RuntimeError(
+            "Paciente Ana Pérez C.I. V-12345678 /tmp/audio.wav http://ai-asr:8000"
+        )
+
+    monkeypatch.setattr(asr_api.asr_whisper, "transcribe", boom)
+    caplog.set_level("ERROR", logger="mednexo.ai")
+
+    r = client().post(
+        "/v1/asr",
+        files={"file": ("audio.wav", b"fake", "audio/wav")},
+        headers=TOKEN,
+    )
+
+    assert r.status_code == 500
+    assert r.json()["detail"] == "asr_failed"
+    for forbidden in ["Paciente", "Ana", "V-12345678", "/tmp", "ai-asr"]:
+        assert forbidden not in r.text
+        assert forbidden not in caplog.text
+    assert "asr_failed" in caplog.text
+
+
+def test_deid_failure_is_generic_and_scrubbed(monkeypatch, caplog) -> None:
+    from app.api import deid as deid_api
+
+    def boom(*args, **kwargs):
+        raise deid_api.deid.ResidualPII(
+            "Paciente Ana Pérez C.I. V-12345678 /tmp/nota.png"
+        )
+
+    monkeypatch.setattr(deid_api.deid, "redact", boom)
+    caplog.set_level("ERROR", logger="mednexo.ai")
+
+    r = client().post(
+        "/v1/deid/scan",
+        json={"text": "x", "mode": "display"},
+        headers=TOKEN,
+    )
+
+    assert r.status_code == 500
+    assert r.json()["detail"] == "deid_failed"
+    for forbidden in ["Paciente", "Ana", "V-12345678", "/tmp"]:
+        assert forbidden not in r.text
+        assert forbidden not in caplog.text
+    assert "deid_failed" in caplog.text
+
+
 def test_ocr_preprocess_scales_both_directions() -> None:
     import cv2
     import numpy as np

@@ -1,8 +1,10 @@
+import logging
 import time
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..adapters import deid
+from ..core.redact import scrub_for_log
 from ..core.security import require_internal_token
 from ..schemas import (
     DeIDBatchRequest,
@@ -13,19 +15,34 @@ from ..schemas import (
     EntityCount,
 )
 
+logger = logging.getLogger("mednexo.ai")
 router = APIRouter(prefix="/v1", tags=["deid"], dependencies=[Depends(require_internal_token)])
 
 MAX_BATCH_CHARS = 500_000
 
 
 @router.post("/deid/scan", response_model=DeIDResponse)
-async def scan(req: DeIDRequest) -> DeIDResponse:
+async def scan(request: Request, req: DeIDRequest) -> DeIDResponse:
     started = time.perf_counter()
     try:
         redacted, spans, mapping = deid.redact(req.text, req.mode)
     except deid.ResidualPII as exc:
         # Fail-closed: nunca devolvemos texto que aún contenga PII.
-        raise HTTPException(status_code=500, detail="residual_pii") from exc
+        logger.error(
+            "deid_failed correlation_id=%s error_type=%s detail=%s",
+            getattr(request.state, "correlation_id", ""),
+            type(exc).__name__,
+            scrub_for_log(exc),
+        )
+        raise HTTPException(status_code=500, detail="deid_failed") from exc
+    except Exception as exc:  # noqa: BLE001
+        logger.error(
+            "deid_failed correlation_id=%s error_type=%s detail=%s",
+            getattr(request.state, "correlation_id", ""),
+            type(exc).__name__,
+            scrub_for_log(exc),
+        )
+        raise HTTPException(status_code=500, detail="deid_failed") from exc
 
     latency_ms = int((time.perf_counter() - started) * 1000)
     return DeIDResponse(
@@ -57,7 +74,7 @@ async def scan(req: DeIDRequest) -> DeIDResponse:
 
 
 @router.post("/deid/scan-multi", response_model=DeIDBatchResponse)
-async def scan_multi(req: DeIDBatchRequest) -> DeIDBatchResponse:
+async def scan_multi(request: Request, req: DeIDBatchRequest) -> DeIDBatchResponse:
     """Redacta texto agregado + bloques/segmentos con tokens compartidos."""
     if sum(len(text) for text in req.texts) > MAX_BATCH_CHARS:
         raise HTTPException(status_code=422, detail="batch demasiado grande")
@@ -66,7 +83,22 @@ async def scan_multi(req: DeIDBatchRequest) -> DeIDBatchResponse:
     try:
         redacted, spans, mapping = deid.redact_many(req.texts, req.mode)
     except deid.ResidualPII as exc:
+        logger.error(
+            "deid_residual_pii correlation_id=%s error_type=%s detail=%s",
+            getattr(request.state, "correlation_id", ""),
+            type(exc).__name__,
+            scrub_for_log(exc),
+        )
+        # Código estable que el worker traduce a deid_residual_pii.
         raise HTTPException(status_code=500, detail="residual_pii") from exc
+    except Exception as exc:  # noqa: BLE001
+        logger.error(
+            "deid_failed correlation_id=%s error_type=%s detail=%s",
+            getattr(request.state, "correlation_id", ""),
+            type(exc).__name__,
+            scrub_for_log(exc),
+        )
+        raise HTTPException(status_code=500, detail="deid_failed") from exc
 
     latency_ms = int((time.perf_counter() - started) * 1000)
     return DeIDBatchResponse(

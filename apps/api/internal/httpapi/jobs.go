@@ -108,18 +108,18 @@ func (s *Server) createJob(w http.ResponseWriter, r *http.Request) {
 	}
 
 	job := domain.Job{
-		ID:           jobID,
-		UserID:       uid,
-		Kind:         kind,
-		Status:       domain.StatusQueued,
-		Ext:          ext,
-		ContentType:  contentType,
-		SizeBytes:    header.Size,
-		ObjectKey:    objectKey,
-		Options:      json.RawMessage(options),
-		CreatedAt:    time.Now(),
-		UpdatedAt:    time.Now(),
-		ExpiresAt:    time.Now().Add(time.Hour),
+		ID:          jobID,
+		UserID:      uid,
+		Kind:        kind,
+		Status:      domain.StatusQueued,
+		Ext:         ext,
+		ContentType: contentType,
+		SizeBytes:   header.Size,
+		ObjectKey:   objectKey,
+		Options:     json.RawMessage(options),
+		CreatedAt:   time.Now(),
+		UpdatedAt:   time.Now(),
+		ExpiresAt:   time.Now().Add(time.Hour),
 	}
 	if err := s.store.CreateJob(r.Context(), job); err != nil {
 		_ = s.blob.Delete(r.Context(), objectKey)
@@ -134,7 +134,7 @@ func (s *Server) createJob(w http.ResponseWriter, r *http.Request) {
 		asynq.MaxRetry(1),
 		asynq.Timeout(taskTimeout(kind)),
 	); err != nil {
-		_ = s.store.SetJobStatus(r.Context(), jobID, domain.StatusFailed, "no se pudo encolar")
+		_ = s.store.SetJobStatus(r.Context(), jobID, domain.StatusFailed, domain.JobErrorQueueUnavailable)
 		httpx.Error(w, r, http.StatusServiceUnavailable, "queue_unavailable", "cola no disponible")
 		return
 	}
@@ -152,6 +152,9 @@ func (s *Server) getJob(w http.ResponseWriter, r *http.Request) {
 	}
 
 	resp := jobResponse{Job: job}
+	// Defensa en lectura: una fila antigua pudo guardar un mensaje crudo. La API
+	// solo expone códigos públicos, nunca texto clínico, rutas ni hosts.
+	resp.Error = domain.PublicJobError(job.Error)
 	if ct, err := s.store.Mapping(r.Context(), job.ID); err == nil {
 		if plain, err := cryptox.Open(s.cfg.MappingKey, ct); err == nil {
 			var mapping map[string]string

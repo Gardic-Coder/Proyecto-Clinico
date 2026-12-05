@@ -132,6 +132,26 @@ func TestCoreRateLimitCountersMigration(t *testing.T) {
 	}
 }
 
+func TestServerAIJobErrorMigrationSanitizesLegacyRows(t *testing.T) {
+	raw, err := fs.ReadFile(migrations.ServerAIFS(), "0002_sanitize_job_errors.sql")
+	if err != nil {
+		t.Fatalf("leer 0002_sanitize_job_errors.sql: %v", err)
+	}
+	sql := strings.ToLower(string(raw))
+	for _, want := range []string{
+		"update jobs",
+		"set error = 'job_failed'",
+		"ocr_failed",
+		"deid_residual_pii",
+		"deid_invalid_response",
+		"queue_unavailable",
+	} {
+		if !strings.Contains(sql, want) {
+			t.Errorf("0002_sanitize_job_errors.sql debe contener %q", want)
+		}
+	}
+}
+
 func TestServerAIMigrationsContainDormantTables(t *testing.T) {
 	raw, err := fs.ReadFile(migrations.ServerAIFS(), "0001_server_ai.sql")
 	if err != nil {

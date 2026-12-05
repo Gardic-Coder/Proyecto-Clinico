@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -260,12 +261,63 @@ func TestPublicErrorUsesStableCodes(t *testing.T) {
 	if got := publicError(aiclient.ErrResidualPII); got != "deid_residual_pii" {
 		t.Fatalf("publicError = %q", got)
 	}
-	long := strings.Repeat("e", 500)
-	if got := publicError(errString(long)); len(got) > 200 {
-		t.Fatalf("publicError devolvió %d caracteres", len(got))
+}
+
+func TestPublicErrorReturnsStableCodes(t *testing.T) {
+	cases := []struct {
+		name string
+		err  error
+		want string
+	}{
+		{
+			name: "ocr upstream",
+			err:  jobErr(domain.JobErrorOCRFailed, &aiclient.UpstreamError{Service: aiclient.ServiceOCR, StatusCode: 500}),
+			want: domain.JobErrorOCRFailed,
+		},
+		{
+			name: "asr upstream",
+			err:  jobErr(domain.JobErrorASRFailed, &aiclient.UpstreamError{Service: aiclient.ServiceASR, StatusCode: 500}),
+			want: domain.JobErrorASRFailed,
+		},
+		{
+			name: "deid upstream",
+			err:  jobErr(domain.JobErrorDeIDFailed, &aiclient.UpstreamError{Service: aiclient.ServiceDeID, StatusCode: 500}),
+			want: domain.JobErrorDeIDFailed,
+		},
+		{
+			name: "direct upstream",
+			err:  &aiclient.UpstreamError{Service: aiclient.ServiceOCR, StatusCode: 502},
+			want: domain.JobErrorOCRFailed,
+		},
+		{
+			name: "desconocido",
+			err:  fmt.Errorf("fallo raro"),
+			want: domain.JobErrorGeneric,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := publicError(tc.err); got != tc.want {
+				t.Fatalf("publicError = %q, quiero %q", got, tc.want)
+			}
+		})
 	}
 }
 
-type errString string
+func TestPublicErrorNeverLeaksClinicalText(t *testing.T) {
+	raw := fmt.Errorf("Paciente Ana Pérez C.I. V-12345678 /tmp/nota.png http://ai-ocr:8000")
+	got := publicError(jobErr(domain.JobErrorOCRFailed, raw))
+	if got != domain.JobErrorOCRFailed {
+		t.Fatalf("publicError = %q, quiero %q", got, domain.JobErrorOCRFailed)
+	}
+	if strings.Contains(got, "Ana") || strings.Contains(got, "V-12345678") || strings.Contains(got, "/tmp") {
+		t.Fatalf("publicError filtró texto clínico: %q", got)
+	}
+}
 
-func (e errString) Error() string { return string(e) }
+func TestPublicErrorNil(t *testing.T) {
+	if got := publicError(nil); got != "" {
+		t.Fatalf("publicError(nil) = %q", got)
+	}
+}

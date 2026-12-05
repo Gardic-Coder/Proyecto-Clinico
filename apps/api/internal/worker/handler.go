@@ -16,6 +16,7 @@ import (
 	"github.com/proyectoclinico/mednexo/apps/api/internal/aiclient"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/cryptox"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/telemetry"
 )
 
 // ErrResidualPII indica que algún texto (agregado, bloque o segmento) aún
@@ -79,19 +80,37 @@ func (h *Handler) Process(ctx context.Context, t *asynq.Task) error {
 	result, model, version, err := h.run(ctx, job)
 	if err != nil {
 		// No reintentamos: ASR es caro y el cliente puede reenviar el archivo.
-		h.log.Error("job failed", "job_id", job.ID, "kind", string(job.Kind), "error", err)
-		_ = h.store.SetJobStatus(ctx, job.ID, domain.StatusFailed, publicError(err))
+		code := publicError(err)
+		h.log.Error("job failed",
+			"job_id", job.ID,
+			"kind", string(job.Kind),
+			"error_code", code,
+			"correlation_id", job.ID,
+			"detail", telemetry.SanitizeForLog(err.Error()),
+		)
+		_ = h.store.SetJobStatus(ctx, job.ID, domain.StatusFailed, code)
 		_ = h.blob.Delete(ctx, job.ObjectKey)
 		return nil
 	}
 
 	body, err := json.Marshal(result)
 	if err != nil {
-		_ = h.store.SetJobStatus(ctx, job.ID, domain.StatusFailed, "resultado inválido")
+		h.log.Error("resultado inválido",
+			"job_id", job.ID,
+			"error_code", domain.JobErrorResultInvalid,
+			"correlation_id", job.ID,
+			"detail", telemetry.SanitizeForLog(err.Error()),
+		)
+		_ = h.store.SetJobStatus(ctx, job.ID, domain.StatusFailed, domain.JobErrorResultInvalid)
 		return nil
 	}
 	if err := h.store.FinishJob(ctx, job.ID, body, model, version, int(time.Since(start).Milliseconds())); err != nil {
-		h.log.Error("no se pudo guardar el resultado", "job_id", job.ID, "error", err)
+		h.log.Error("no se pudo guardar el resultado",
+			"job_id", job.ID,
+			"error_code", domain.JobErrorResultInvalid,
+			"correlation_id", job.ID,
+			"detail", telemetry.SanitizeForLog(err.Error()),
+		)
 		return err
 	}
 	_ = h.blob.Delete(ctx, job.ObjectKey)
@@ -100,15 +119,17 @@ func (h *Handler) Process(ctx context.Context, t *asynq.Task) error {
 }
 
 func (h *Handler) run(ctx context.Context, job domain.Job) (map[string]any, string, string, error) {
+	ctx = aiclient.WithCorrelationID(ctx, job.ID)
+
 	rc, err := h.blob.Get(ctx, job.ObjectKey)
 	if err != nil {
-		return nil, "", "", fmt.Errorf("leer artefacto: %w", err)
+		return nil, "", "", jobErr(domain.JobErrorArtifactUnavailable, fmt.Errorf("leer artefacto: %w", err))
 	}
 	defer rc.Close()
 
 	data, err := io.ReadAll(io.LimitReader(rc, 60<<20))
 	if err != nil {
-		return nil, "", "", fmt.Errorf("leer artefacto: %w", err)
+		return nil, "", "", jobErr(domain.JobErrorArtifactUnavailable, fmt.Errorf("leer artefacto: %w", err))
 	}
 
 	filename := "upload." + job.Ext
@@ -130,7 +151,7 @@ func (h *Handler) run(ctx context.Context, job domain.Job) (map[string]any, stri
 		_ = json.Unmarshal(job.Options, &opts)
 		res, err := h.ai.OCR(ctx, filename, job.ContentType, data, opts.Lang, opts.PSM, opts.Engine, opts.Preprocess)
 		if err != nil {
-			return nil, "", "", fmt.Errorf("ocr: %w", err)
+			return nil, "", "", jobErr(domain.JobErrorOCRFailed, err)
 		}
 		text = res.Text
 		result["blocks"] = res.Blocks
@@ -139,7 +160,7 @@ func (h *Handler) run(ctx context.Context, job domain.Job) (map[string]any, stri
 	case domain.KindASR:
 		res, err := h.ai.ASR(ctx, filename, job.ContentType, data, "es")
 		if err != nil {
-			return nil, "", "", fmt.Errorf("asr: %w", err)
+			return nil, "", "", jobErr(domain.JobErrorASRFailed, err)
 		}
 		text = res.Text
 		result["segments"] = res.Segments
@@ -148,7 +169,7 @@ func (h *Handler) run(ctx context.Context, job domain.Job) (map[string]any, stri
 		result["meta"] = json.RawMessage(res.Meta)
 		_ = json.Unmarshal(res.Meta, &meta)
 	default:
-		return nil, "", "", fmt.Errorf("kind no soportado: %s", job.Kind)
+		return nil, "", "", jobErr(domain.JobErrorUnsupportedKind, fmt.Errorf("kind no soportado: %s", job.Kind))
 	}
 
 	// Puerta 2: si la redacción falla, el job falla. Nunca se guarda texto crudo.
@@ -169,17 +190,17 @@ func (h *Handler) run(ctx context.Context, job domain.Job) (map[string]any, stri
 	deid, err := h.ai.DeIDBatch(ctx, texts, "display")
 	if err != nil {
 		if errors.Is(err, aiclient.ErrResidualPII) {
-			return nil, "", "", ErrResidualPII
+			return nil, "", "", jobErr(domain.JobErrorDeIDResidualPII, err)
 		}
-		return nil, "", "", fmt.Errorf("deid: %w", err)
+		return nil, "", "", jobErr(domain.JobErrorDeIDFailed, err)
 	}
 	if len(deid.Texts) != len(texts) {
-		return nil, "", "", ErrInvalidDeIDResponse
+		return nil, "", "", jobErr(domain.JobErrorDeIDInvalidResponse, ErrInvalidDeIDResponse)
 	}
 	// Defensa en profundidad: aunque el motor no detecte una variante, ningún
 	// original del mapping puede sobrevivir en ningún texto redactado.
 	if err := verifyNoResidual(deid.Texts, deid.Mapping); err != nil {
-		return nil, "", "", err
+		return nil, "", "", jobErr(domain.JobErrorDeIDResidualPII, err)
 	}
 
 	result["text"] = deid.Texts[0]
@@ -249,16 +270,53 @@ func normalizeForScan(s string) string {
 	return strings.ToLower(strings.Join(strings.Fields(s), " "))
 }
 
+type jobError struct {
+	code string
+	err  error
+}
+
+func (e *jobError) Error() string {
+	if e.err == nil {
+		return e.code
+	}
+	return e.code + ": " + e.err.Error()
+}
+
+func (e *jobError) Unwrap() error { return e.err }
+
+func jobErr(code string, err error) error {
+	return &jobError{code: code, err: err}
+}
+
+// publicError devuelve exclusivamente un código estable. Nunca usa el texto
+// del error: el detalle técnico solo va al log con el scrubber de PII.
 func publicError(err error) string {
+	if err == nil {
+		return ""
+	}
 	if errors.Is(err, ErrResidualPII) || errors.Is(err, aiclient.ErrResidualPII) {
-		return "deid_residual_pii"
+		return domain.JobErrorDeIDResidualPII
 	}
 	if errors.Is(err, ErrInvalidDeIDResponse) {
-		return "deid_invalid_response"
+		return domain.JobErrorDeIDInvalidResponse
 	}
-	msg := err.Error()
-	if len(msg) > 200 {
-		msg = msg[:200]
+
+	var je *jobError
+	if errors.As(err, &je) {
+		return domain.PublicJobError(je.code)
 	}
-	return msg
+
+	var up *aiclient.UpstreamError
+	if errors.As(err, &up) {
+		switch up.Service {
+		case aiclient.ServiceOCR:
+			return domain.JobErrorOCRFailed
+		case aiclient.ServiceASR:
+			return domain.JobErrorASRFailed
+		case aiclient.ServiceDeID:
+			return domain.JobErrorDeIDFailed
+		}
+	}
+
+	return domain.JobErrorGeneric
 }

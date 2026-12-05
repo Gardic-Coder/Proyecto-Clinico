@@ -121,7 +121,7 @@ func (c *Client) OCR(ctx context.Context, filename, contentType string, data []b
 	if preprocessMode != "" {
 		fields["preprocess"] = preprocessMode
 	}
-	err := c.postFile(ctx, c.ocrURL+"/v1/ocr", filename, contentType, data, fields, 3*time.Minute, &out)
+	err := c.postFile(ctx, ServiceOCR, c.ocrURL+"/v1/ocr", filename, contentType, data, fields, 3*time.Minute, &out)
 	return out, err
 }
 
@@ -134,7 +134,7 @@ func (c *Client) ASR(ctx context.Context, filename, contentType string, data []b
 	if language != "" {
 		fields["language"] = language
 	}
-	err := c.postFile(ctx, c.asrURL+"/v1/asr", filename, contentType, data, fields, 20*time.Minute, &out)
+	err := c.postFile(ctx, ServiceASR, c.asrURL+"/v1/asr", filename, contentType, data, fields, 20*time.Minute, &out)
 	return out, err
 }
 
@@ -155,24 +155,37 @@ func (c *Client) DeID(ctx context.Context, text, mode string, debug bool) (DeIDR
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
+	correlationID := CorrelationIDFromContext(ctx)
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.deidURL+"/v1/deid/scan", bytes.NewReader(body))
 	if err != nil {
-		return out, err
+		return out, &UpstreamError{Service: ServiceDeID, Reason: ReasonRequest, CorrelationID: correlationID}
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Internal-Token", c.token)
+	setCorrelationID(req, correlationID)
 
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return out, err
+		return out, &UpstreamError{Service: ServiceDeID, Reason: ReasonTransport, CorrelationID: correlationID}
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return out, fmt.Errorf("deid: status %d: %s", resp.StatusCode, readSnippet(resp.Body))
+		return out, &UpstreamError{
+			Service:       ServiceDeID,
+			Reason:        ReasonStatus,
+			StatusCode:    resp.StatusCode,
+			CorrelationID: responseCorrelationID(resp, correlationID),
+		}
 	}
-	err = json.NewDecoder(resp.Body).Decode(&out)
-	return out, err
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		return out, &UpstreamError{
+			Service:       ServiceDeID,
+			Reason:        ReasonDecode,
+			CorrelationID: responseCorrelationID(resp, correlationID),
+		}
+	}
+	return out, nil
 }
 
 type deidBatchRequest struct {
@@ -197,35 +210,49 @@ func (c *Client) DeIDBatch(ctx context.Context, texts []string, mode string) (De
 	}
 	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
+	correlationID := CorrelationIDFromContext(ctx)
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.deidURL+"/v1/deid/scan-multi", bytes.NewReader(body))
 	if err != nil {
-		return out, err
+		return out, &UpstreamError{Service: ServiceDeID, Reason: ReasonRequest, CorrelationID: correlationID}
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Internal-Token", c.token)
+	setCorrelationID(req, correlationID)
 
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return out, err
+		return out, &UpstreamError{Service: ServiceDeID, Reason: ReasonTransport, CorrelationID: correlationID}
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
+		// El snippet solo se usa para reconocer el sentinel de PII residual;
+		// nunca se propaga ni se registra.
 		snippet := readSnippet(resp.Body)
 		if resp.StatusCode == http.StatusInternalServerError && strings.Contains(snippet, "residual_pii") {
 			return out, ErrResidualPII
 		}
-		return out, fmt.Errorf("deid: status %d: %s", resp.StatusCode, snippet)
+		return out, &UpstreamError{
+			Service:       ServiceDeID,
+			Reason:        ReasonStatus,
+			StatusCode:    resp.StatusCode,
+			CorrelationID: responseCorrelationID(resp, correlationID),
+		}
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		return out, err
+		return out, &UpstreamError{
+			Service:       ServiceDeID,
+			Reason:        ReasonDecode,
+			CorrelationID: responseCorrelationID(resp, correlationID),
+		}
 	}
 	return out, nil
 }
 
-func (c *Client) postFile(ctx context.Context, url, filename, contentType string, data []byte, fields map[string]string, timeout time.Duration, out any) error {
+func (c *Client) postFile(ctx context.Context, service, url, filename, contentType string, data []byte, fields map[string]string, timeout time.Duration, out any) error {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
+	correlationID := CorrelationIDFromContext(ctx)
 
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)
@@ -247,20 +274,33 @@ func (c *Client) postFile(ctx context.Context, url, filename, contentType string
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, &buf)
 	if err != nil {
-		return err
+		return &UpstreamError{Service: service, Reason: ReasonRequest, CorrelationID: correlationID}
 	}
 	req.Header.Set("Content-Type", mw.FormDataContentType())
 	req.Header.Set("X-Internal-Token", c.token)
+	setCorrelationID(req, correlationID)
 
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return err
+		return &UpstreamError{Service: service, Reason: ReasonTransport, CorrelationID: correlationID}
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("ai: status %d: %s", resp.StatusCode, readSnippet(resp.Body))
+		return &UpstreamError{
+			Service:       service,
+			Reason:        ReasonStatus,
+			StatusCode:    resp.StatusCode,
+			CorrelationID: responseCorrelationID(resp, correlationID),
+		}
 	}
-	return json.NewDecoder(resp.Body).Decode(out)
+	if err := json.NewDecoder(resp.Body).Decode(out); err != nil {
+		return &UpstreamError{
+			Service:       service,
+			Reason:        ReasonDecode,
+			CorrelationID: responseCorrelationID(resp, correlationID),
+		}
+	}
+	return nil
 }
 
 func (c *Client) Healthy(ctx context.Context, baseURL string) error {
@@ -281,7 +321,40 @@ func (c *Client) Healthy(ctx context.Context, baseURL string) error {
 	return nil
 }
 
+func setCorrelationID(req *http.Request, correlationID string) {
+	if correlationID != "" {
+		req.Header.Set("X-Correlation-ID", correlationID)
+	}
+}
+
+func responseCorrelationID(resp *http.Response, fallback string) string {
+	id := strings.TrimSpace(resp.Header.Get("X-Correlation-ID"))
+	if id != "" && validCorrelationID(id) {
+		return id
+	}
+	return fallback
+}
+
+// readSnippet solo se usa para reconocer el sentinel interno "residual_pii".
+// El resultado nunca se incluye en un error, ni se registra en logs.
 func readSnippet(r io.Reader) string {
 	b, _ := io.ReadAll(io.LimitReader(r, 512))
 	return strings.TrimSpace(string(b))
+}
+
+func validCorrelationID(id string) bool {
+	if id == "" || len(id) > 64 {
+		return false
+	}
+	for _, r := range id {
+		switch {
+		case r >= 'a' && r <= 'z':
+		case r >= 'A' && r <= 'Z':
+		case r >= '0' && r <= '9':
+		case r == '.', r == '_', r == ':', r == '-':
+		default:
+			return false
+		}
+	}
+	return true
 }

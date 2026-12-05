@@ -1,10 +1,15 @@
 package httpapi
 
 import (
+	"errors"
 	"net/http"
 	"strings"
 
+	"github.com/go-chi/chi/v5/middleware"
+
+	"github.com/proyectoclinico/mednexo/apps/api/internal/aiclient"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/telemetry"
 )
 
 type deidScanRequest struct {
@@ -38,11 +43,26 @@ func (s *Server) deidScan(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res, err := s.ai.DeID(r.Context(), in.Text, mode, false)
+	correlationID := middleware.GetReqID(r.Context())
+	ctx := aiclient.WithCorrelationID(r.Context(), correlationID)
+	res, err := s.ai.DeID(ctx, in.Text, mode, false)
 	if err != nil {
+		upstreamStatus := 0
+		var up *aiclient.UpstreamError
+		if errors.As(err, &up) {
+			upstreamStatus = up.StatusCode
+			if up.CorrelationID != "" {
+				correlationID = up.CorrelationID
+			}
+		}
+		s.log.Warn("deid upstream failed",
+			"request_id", middleware.GetReqID(r.Context()),
+			"correlation_id", correlationID,
+			"upstream_status", upstreamStatus,
+			"detail", telemetry.SanitizeForLog(err.Error()),
+		)
 		httpx.Error(w, r, http.StatusBadGateway, "deid_failed", "no se pudo ejecutar la anonimización")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, res)
 }
-
