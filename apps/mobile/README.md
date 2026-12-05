@@ -53,20 +53,50 @@ flutter test
 Al aceptar (mergear) una Pull Request hacia `master`, el workflow `.github/workflows/build-apk.yml`:
 1. Incrementa automáticamente `version:` en `pubspec.yaml` (`MAJOR.MINOR.PATCH+BUILD_NUMBER`).
 2. Ejecuta `flutter analyze` y `flutter test`.
-3. Compila `app-arm64-v8a-release.apk` (`--split-per-abi`).
-4. Publica el APK como **GitHub Release** (`vX.Y.Z`) y como Artifact.
+3. Compila `app-arm64-v8a-release.apk` (`--split-per-abi`) con la URL fija de producción.
+4. Verifica que el APK esté firmado con el certificado esperado (`ANDROID_CERT_SHA256`).
+5. Publica el APK como **GitHub Release** (`vX.Y.Z`) y como Artifact.
 
-> **Firma persistente opcional:** para actualizar la app en el teléfono sin tener que desinstalar la versión anterior, configura los secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD` en GitHub (**Settings → Secrets and variables → Actions**).
+> **Firma release obligatoria (#125):** el build `--release` falla si no están definidos `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` y `KEY_PASSWORD`. Ya **no** se usa la clave debug como fallback.
+>
+> En GitHub configura los secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`, y la variable `ANDROID_CERT_SHA256` con el SHA-256 del certificado de firma. El workflow no permite inyectar una URL de API desde `workflow_dispatch`; el release siempre apunta a `https://mednexo-api.gardic-coder.dev`.
+
+#### Obtener el SHA-256 del certificado
+
+```bash
+keytool -list -v \
+  -keystore /ruta/a/mednexo-release.jks \
+  -alias "$ANDROID_KEY_ALIAS" \
+  -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+  | grep -i 'SHA256:'
+```
+
+Copia el valor sin `:` y en minúsculas en **Settings → Secrets and variables → Actions → Variables → `ANDROID_CERT_SHA256`**. Si rotas el keystore, actualiza también el SHA-1 en Google Cloud y este SHA-256.
+
+El workflow verifica la firma dos veces: antes de subir el artifact y de nuevo antes de publicar el Release. Para comprobarla manualmente:
+
+```bash
+bash scripts/check-apk-signature.sh \
+  apps/mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
+  "$ANDROID_CERT_SHA256"
+```
 
 ### En local (consumo reducido de RAM)
-Detén Docker (`make down`) antes de compilar en equipos de 8 GB RAM:
+Detén Docker (`make down`) antes de compilar en equipos de 8 GB RAM. El build release exige el keystore de release en el entorno:
+
 ```bash
+export KEYSTORE_PATH=/ruta/a/mednexo-release.jks
+export KEYSTORE_PASSWORD='...'
+export KEY_ALIAS='...'
+export KEY_PASSWORD='...'
+
 flutter build apk --release \
   --target-platform android-arm64 \
   --split-per-abi \
   --dart-define=API_BASE_URL=https://mednexo-api.gardic-coder.dev
 ```
-El APK queda en `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`.
+
+El APK queda en `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`. Sin esas variables el comando falla con un mensaje explícito.
 
 > **Release solo habla HTTPS con el dominio oficial.** Un `--dart-define` con
 > `http://` u otro host se ignora y se usa el default de producción (#124).

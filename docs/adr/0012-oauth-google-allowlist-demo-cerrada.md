@@ -137,7 +137,8 @@ Antes de liberar una compilación con Google Sign-In a testers:
 - [ ] **Google Cloud Console — Clientes Android:** crear credencial(es) tipo *Android* con paquete `com.proyectoclinico.mednexo` y la huella **SHA-1** del keystore usado en CI (`ANDROID_KEYSTORE_BASE64`) y, si aplica, del keystore debug local.
 - [ ] **GitHub Secrets (`build-apk.yml`):**
   - `GOOGLE_SERVER_CLIENT_ID_DEBUG` y `GOOGLE_SERVER_CLIENT_ID_RELEASE` con el **Web Client ID** (nunca el Android Client ID).
-  - `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD` configurados para garantizar SHA-1 estable tanto en `develop` como en `master` (`#103`).
+  - `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD` configurados para garantizar SHA-1 estable tanto en `develop` como en `master` (`#103`). En `master` son obligatorios: el build release falla sin ellos (`#125`).
+  - Variable `ANDROID_CERT_SHA256` con el SHA-256 del certificado de release; el workflow la compara antes de publicar el APK (`#125`).
 - [ ] **VPS (`/opt/mednexo/.env`):**
   - `GOOGLE_OAUTH_CLIENT_IDS=<WEB_CLIENT_ID>`
   - `DEMO_MODE=true` + `DEMO_ALLOWED_EMAILS` / `DEMO_ALLOWED_DOMAINS`

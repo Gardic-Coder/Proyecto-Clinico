@@ -289,9 +289,17 @@ El release es un PR de `develop` → `master` que abre el release captain cuando
 3. Al mergear, [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml):
    - calcula la siguiente versión SemVer en `apps/mobile/pubspec.yaml`;
    - corre `flutter analyze` y `flutter test`;
-   - compila el APK release `arm64-v8a`;
+   - compila el APK release `arm64-v8a` con la URL fija de producción;
+   - verifica la firma con `apksigner` y el SHA-256 esperado (`ANDROID_CERT_SHA256`)
+     antes de subir el artifact y de nuevo antes de publicar;
    - commitea `pubspec.yaml` en `master` con `[skip ci]`, crea el tag `vX.Y.Z` y publica el GitHub
      Release con el `.apk` adjunto.
+
+> **Firma release obligatoria (#125):** sin los secrets `ANDROID_KEYSTORE_BASE64`,
+> `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`, y sin la
+> variable `ANDROID_CERT_SHA256`, el release falla. El build `--release` tampoco cae
+> a la clave debug. `workflow_dispatch` solo genera release cuando se ejecuta sobre
+> `master`; el resto de ramas compila un APK debug sin publicar.
 
 Cómo se decide el bump:
 
