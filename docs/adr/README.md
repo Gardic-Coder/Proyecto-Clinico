@@ -18,3 +18,4 @@
 | [0012](0012-oauth-google-allowlist-demo-cerrada.md) | OAuth con Google, allowlist y demo cerrada | Aceptado |
 | [0013](0013-rate-limiting-postgres-y-redis.md) | Rate limiting compartido: Postgres ahora, Redis como evolución | Aceptado / recomendación abierta |
 | [0014](0014-tls-trust-store.md) | Confianza TLS: trust store del sistema, pinning diferido a Ola 4 (#151) | Aceptado / pinning pendiente |
+| [0015](0015-validacion-uploads-y-sandbox-ia.md) | Validación de uploads y sandbox de OCR/ASR | Aceptado |

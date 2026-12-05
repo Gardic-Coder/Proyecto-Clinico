@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import io
 import os
+import wave
 
 from fastapi.testclient import TestClient
 
@@ -11,6 +13,24 @@ TOKEN = {"X-Internal-Token": os.environ["AI_TOKEN"]}
 
 def client() -> TestClient:
     return TestClient(app)
+
+
+def tiny_png() -> bytes:
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (2, 2), "white").save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def tiny_wav() -> bytes:
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(16000)
+        out.writeframes(b"\x00\x00" * 160)
+    return buf.getvalue()
 
 
 def test_healthz() -> None:
@@ -147,12 +167,12 @@ def test_ocr_failure_is_generic_and_scrubbed(monkeypatch, caplog) -> None:
             "Paciente Ana Pérez C.I. V-12345678 /tmp/nota.png http://ai-ocr:8000"
         )
 
-    monkeypatch.setattr(ocr_api.ocr_rapid, "extract_path", boom)
+    monkeypatch.setattr(ocr_api.ocr_rapid, "extract_image", boom)
     caplog.set_level("ERROR", logger="mednexo.ai")
 
     r = client().post(
         "/v1/ocr",
-        files={"file": ("foto.png", b"fake", "image/png")},
+        files={"file": ("foto.png", tiny_png(), "image/png")},
         headers=TOKEN,
     )
 
@@ -178,7 +198,7 @@ def test_asr_failure_is_generic_and_scrubbed(monkeypatch, caplog) -> None:
 
     r = client().post(
         "/v1/asr",
-        files={"file": ("audio.wav", b"fake", "audio/wav")},
+        files={"file": ("audio.wav", tiny_wav(), "audio/wav")},
         headers=TOKEN,
     )
 

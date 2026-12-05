@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import io
+import os
 import subprocess
 import tempfile
 import threading
@@ -17,6 +18,9 @@ import cv2
 import numpy as np
 
 from ..core.config import settings
+from ..core.image_validation import load_image
+
+cv2.setNumThreads(1)
 
 _version_lock = threading.Lock()
 _version: str | None = None
@@ -97,10 +101,7 @@ def preprocess(data: bytes, mode: str = "auto") -> np.ndarray:
 
 
 def preprocess_path(path: str, mode: str = "auto") -> np.ndarray:
-    img = cv2.imread(path, cv2.IMREAD_COLOR)
-    if img is None:
-        raise ValueError("no se pudo decodificar la imagen")
-    return _preprocess_image(img, mode)
+    return _preprocess_image(load_image(path), mode)
 
 
 def _parse_tsv(tsv: str) -> tuple[str, list[dict]]:
@@ -160,14 +161,21 @@ def _parse_tsv(tsv: str) -> tuple[str, list[dict]]:
 
 
 def _run_tesseract(img: np.ndarray, lang: str, psm: int) -> tuple[str, list[dict]]:
-    with tempfile.NamedTemporaryFile(suffix=".png") as tmp:
-        if not cv2.imwrite(tmp.name, img):
+    with tempfile.TemporaryDirectory(prefix="mednexo-tesseract-") as tmpdir:
+        tmp_path = os.path.join(tmpdir, "input.png")
+        if not cv2.imwrite(tmp_path, img):
             raise ValueError("no se pudo escribir la imagen temporal")
+
+        env = {
+            **os.environ,
+            "OMP_THREAD_LIMIT": "1",
+            "TMPDIR": tmpdir,
+        }
 
         def run(config: str) -> subprocess.CompletedProcess:
             cmd = [
                 settings.tesseract_cmd,
-                tmp.name,
+                tmp_path,
                 "stdout",
                 "-l",
                 lang,
@@ -176,7 +184,13 @@ def _run_tesseract(img: np.ndarray, lang: str, psm: int) -> tuple[str, list[dict
             ]
             if config:
                 cmd.append(config)
-            return subprocess.run(cmd, capture_output=True, timeout=120)
+            return subprocess.run(
+                cmd,
+                capture_output=True,
+                timeout=settings.ocr_subprocess_timeout_s,
+                env=env,
+                cwd=tmpdir,
+            )
 
         proc = run("tsv")
         if proc.returncode != 0:
@@ -279,6 +293,18 @@ def extract(
     return _extract_image(img, lang, psm, engine, preprocess_mode, start)
 
 
+def extract_image(
+    img: np.ndarray,
+    lang: str = "spa+eng",
+    psm: int = 6,
+    engine: str = "tesseract",
+    preprocess_mode: str = "auto",
+) -> dict:
+    start = time.perf_counter()
+    prepared = _preprocess_image(img, mode=preprocess_mode)
+    return _extract_image(prepared, lang, psm, engine, preprocess_mode, start)
+
+
 def extract_path(
     path: str,
     lang: str = "spa+eng",
@@ -286,6 +312,10 @@ def extract_path(
     engine: str = "tesseract",
     preprocess_mode: str = "auto",
 ) -> dict:
-    start = time.perf_counter()
-    img = preprocess_path(path, mode=preprocess_mode)
-    return _extract_image(img, lang, psm, engine, preprocess_mode, start)
+    return extract_image(
+        load_image(path),
+        lang=lang,
+        psm=psm,
+        engine=engine,
+        preprocess_mode=preprocess_mode,
+    )
