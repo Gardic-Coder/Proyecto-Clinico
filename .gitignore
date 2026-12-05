@@ -7,6 +7,9 @@ apps/api/bin/
 apps/api/tmp/
 coverage.out
 
+# Herramientas locales de seguridad
+.tools/
+
 # Python
 __pycache__/
 *.py[cod]
