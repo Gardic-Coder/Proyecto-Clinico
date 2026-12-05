@@ -35,10 +35,18 @@ class Settings(BaseSettings):
     enable_paddle: bool = Field(False, validation_alias="AI_ENABLE_PADDLE")
 
     whisper_model: str = Field("small", validation_alias="WHISPER_MODEL")
+    whisper_model_repo: str = Field(
+        "Systran/faster-whisper-small", validation_alias="WHISPER_MODEL_REPO"
+    )
+    whisper_model_revision: str = Field(
+        "536b0662742c02347bc0e980a01041f333bce120",
+        validation_alias="WHISPER_MODEL_REVISION",
+    )
     whisper_model_dir: str = Field("", validation_alias="WHISPER_MODEL_DIR")
     whisper_compute_type: str = Field("int8", validation_alias="WHISPER_COMPUTE_TYPE")
     whisper_cpu_threads: int = Field(2, validation_alias="WHISPER_CPU_THREADS")
     whisper_vad: bool = Field(True, validation_alias="WHISPER_VAD")
+    allow_model_download: bool = Field(True, validation_alias="AI_ALLOW_MODEL_DOWNLOAD")
 
     spacy_model: str = Field("es_core_news_md", validation_alias="SPACY_MODEL")
 
