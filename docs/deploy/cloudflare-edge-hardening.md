@@ -64,8 +64,9 @@ curl -sSI https://mednexo-api.gardic-coder.dev/healthz  # Strict-Transport-Secur
 
 ## Relación con otras issues
 
-- #123 (SEC-02): rate limiting del edge y limpieza de cabeceras son defensa en
-  profundidad; el límite por cuenta/token y `TRUSTED_PROXIES` siguen pendientes.
+- #123 (SEC-02): el rate limiting del edge y la limpieza de cabeceras son defensa
+  en profundidad. La API ya valida `TRUSTED_PROXIES`, limita por cuenta y por
+  token de reset, y devuelve `Retry-After`; ver `docs/deploy-vps.md`.
 - #124 (SEC-03): complementa el forzado de HTTPS en la app.
 - #131 (SEC-10): HSTS y cabeceras a nivel de edge.
 - #144 (SEC-23): hardening de permisos en la VPS.

@@ -141,7 +141,7 @@ func (s *Server) deleteAccount(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	ipHash := hashAuditIP(s.cfg.JWTSecret, httpx.ClientIP(r))
+	ipHash := hashAuditIP(s.cfg.JWTSecret, httpx.ClientIPWithProxies(r, s.cfg.TrustedProxies))
 	keys, err := s.authStore.DeleteUser(r.Context(), user.ID, ipHash, authType, s.serverAIActive())
 	if errors.Is(err, store.ErrNotFound) {
 		httpx.Error(w, r, http.StatusUnauthorized, "unauthorized", "sesión inválida")

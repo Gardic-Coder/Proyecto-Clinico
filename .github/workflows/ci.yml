@@ -73,6 +73,22 @@ jobs:
     defaults:
       run:
         working-directory: apps/api
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_USER: mednexo
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: mednexo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mednexo -d mednexo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      TEST_POSTGRES_URL: postgres://mednexo:test_password@localhost:5432/mednexo?sslmode=disable
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7

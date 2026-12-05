@@ -17,6 +17,7 @@ import (
 	"github.com/proyectoclinico/mednexo/apps/api/internal/config"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/authn"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
@@ -38,6 +39,7 @@ type fakePasswordResetRow struct {
 	userID    string
 	expiresAt time.Time
 	usedAt    *time.Time
+	attempts  int
 }
 
 type fakeAuthStore struct {
@@ -255,18 +257,46 @@ func (f *fakeAuthStore) CreatePasswordResetToken(_ context.Context, userID, toke
 func (f *fakeAuthStore) ConsumePasswordResetAndUpdatePassword(_ context.Context, email, tokenHash, newPasswordHash string) (string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	row, ok := f.resetTokens[tokenHash]
+
+	uid, ok := f.byEmail[strings.ToLower(email)]
 	if !ok {
 		return "", store.ErrTokenInvalid
 	}
-	u, ok := f.users[row.userID]
-	if !ok || !strings.EqualFold(u.Email, email) {
+	u, ok := f.users[uid]
+	if !ok {
 		return "", store.ErrTokenInvalid
 	}
 	if u.DisabledAt != nil {
 		return u.ID, store.ErrUserDisabled
 	}
-	if !u.HasPassword || row.usedAt != nil || time.Now().After(row.expiresAt) {
+	if !u.HasPassword {
+		return u.ID, store.ErrTokenInvalid
+	}
+
+	// Simula el token activo más reciente del usuario.
+	var activeHash string
+	var row *fakePasswordResetRow
+	for hash, candidate := range f.resetTokens {
+		if candidate.userID == u.ID && candidate.usedAt == nil {
+			activeHash, row = hash, candidate
+			break
+		}
+	}
+	if row == nil {
+		return "", store.ErrTokenInvalid
+	}
+	if row.attempts >= 5 {
+		now := time.Now().UTC()
+		row.usedAt = &now
+		return u.ID, store.ErrResetLocked
+	}
+	if tokenHash != activeHash || time.Now().After(row.expiresAt) {
+		row.attempts++
+		if row.attempts >= 5 {
+			now := time.Now().UTC()
+			row.usedAt = &now
+			return u.ID, store.ErrResetLocked
+		}
 		return u.ID, store.ErrTokenInvalid
 	}
 
@@ -453,6 +483,103 @@ func TestRegisterValidationAndAuditPIIFree(t *testing.T) {
 	rawDetail, _ := json.Marshal(ev.detail)
 	if strings.Contains(string(rawDetail), "mednexo.local") || strings.Contains(string(rawDetail), "clave-segura") {
 		t.Fatalf("detail de auditoría filtró PII: %s", string(rawDetail))
+	}
+}
+
+func TestLoginPerAccountLockoutWithRotatedForwardedFor(t *testing.T) {
+	srv, _, h := newTestAuthServer(t)
+	srv.authRateLimit = nil
+	h = srv.Router()
+
+	login := func(ip string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, "/v1/auth/login", strings.NewReader(
+			`{"email":"victima@mednexo.local","password":"clave-incorrecta-123"}`,
+		))
+		req.RemoteAddr = ip + ":43210"
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-Forwarded-For", "198.51.100.77")
+		req.Header.Set("X-Real-IP", "198.51.100.88")
+		req.Header.Set("CF-Connecting-IP", "198.51.100.99")
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec
+	}
+
+	for i := 0; i < 5; i++ {
+		rec := login(fmt.Sprintf("203.0.113.%d", i+10))
+		if rec.Code != http.StatusUnauthorized {
+			t.Fatalf("intento %d: esperado 401, got %d (%s)", i+1, rec.Code, rec.Body.String())
+		}
+	}
+
+	blocked := login("203.0.113.200")
+	if blocked.Code != http.StatusTooManyRequests {
+		t.Fatalf("el 6.º intento debía bloquearse por cuenta, got %d (%s)", blocked.Code, blocked.Body.String())
+	}
+	if blocked.Header().Get("Retry-After") == "" {
+		t.Fatal("429 debía incluir Retry-After")
+	}
+}
+
+func TestAuditIPHashIgnoresSpoofedForwardedHeaders(t *testing.T) {
+	srv, fake, h := newTestAuthServer(t)
+	srv.authRateLimit = nil
+	srv.loginAttempts = nil
+	h = srv.Router()
+
+	for i := 0; i < 10; i++ {
+		req := httptest.NewRequest(http.MethodPost, "/v1/auth/login", strings.NewReader(
+			`{"email":"nadie@mednexo.local","password":"clave-incorrecta-123"}`,
+		))
+		req.RemoteAddr = "203.0.113.42:54321"
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-Forwarded-For", fmt.Sprintf("198.51.100.%d", i))
+		req.Header.Set("X-Real-IP", fmt.Sprintf("192.0.2.%d", i))
+		req.Header.Set("CF-Connecting-IP", fmt.Sprintf("203.0.113.%d", i))
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+	}
+
+	want := hashAuditIP(srv.cfg.JWTSecret, "203.0.113.42")
+	if want == "" {
+		t.Fatal("hash esperado vacío")
+	}
+	if len(fake.audits) != 10 {
+		t.Fatalf("esperados 10 eventos de auditoría, got %d", len(fake.audits))
+	}
+	for i, ev := range fake.audits {
+		if ev.ipHash != want {
+			t.Fatalf("evento %d: ip_hash cambió con cabeceras falsas: got %q want %q", i, ev.ipHash, want)
+		}
+	}
+}
+
+func TestRateLimitWithRotatedForwardedForUsesPeerIP(t *testing.T) {
+	srv, _, _ := newTestAuthServer(t)
+	srv.loginAttempts = nil
+	srv.authRateLimit = httpx.RateLimit(1, 3)
+	h := srv.Router()
+
+	limited := 0
+	for i := 0; i < 10; i++ {
+		req := httptest.NewRequest(http.MethodPost, "/v1/auth/login", strings.NewReader(
+			`{"email":"nadie@mednexo.local","password":"clave-incorrecta-123"}`,
+		))
+		req.RemoteAddr = "203.0.113.42:54321"
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-Forwarded-For", fmt.Sprintf("198.51.100.%d", i))
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code == http.StatusTooManyRequests {
+			limited++
+			if rec.Header().Get("Retry-After") == "" {
+				t.Fatalf("petición %d: 429 sin Retry-After", i+1)
+			}
+		}
+	}
+
+	if limited < 7 {
+		t.Fatalf("con 10 peticiones y burst 3 se esperaban >=7 bloqueos, got %d", limited)
 	}
 }
 

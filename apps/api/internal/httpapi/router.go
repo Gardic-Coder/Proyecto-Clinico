@@ -55,6 +55,8 @@ type Server struct {
 	oauthRateLimit         func(http.Handler) http.Handler
 	passwordResetRateLimit func(http.Handler) http.Handler
 	telemetryRateLimit     func(http.Handler) http.Handler
+	loginAttempts          *httpx.AttemptLimiter
+	resetRequestAttempts   *httpx.AttemptLimiter
 }
 
 func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q *asynq.Client, ai *aiclient.Client) *Server {
@@ -81,10 +83,12 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		blob:                   bl,
 		queue:                  q,
 		ai:                     ai,
-		authRateLimit:          httpx.RateLimit(5, 10),
-		oauthRateLimit:         httpx.RateLimit(5, 10),
-		passwordResetRateLimit: httpx.RateLimit(3, 5),
-		telemetryRateLimit:     httpx.RateLimit(10, 20),
+		authRateLimit:          httpx.RateLimitWithProxies(5, 10, cfg.TrustedProxies),
+		oauthRateLimit:         httpx.RateLimitWithProxies(5, 10, cfg.TrustedProxies),
+		passwordResetRateLimit: httpx.RateLimitWithProxies(3, 5, cfg.TrustedProxies),
+		telemetryRateLimit:     httpx.RateLimitWithProxies(10, 20, cfg.TrustedProxies),
+		loginAttempts:          httpx.NewAttemptLimiter(5, 15*time.Minute, 15*time.Minute),
+		resetRequestAttempts:   httpx.NewAttemptLimiter(5, 15*time.Minute, 15*time.Minute),
 	}
 }
 
@@ -95,12 +99,14 @@ func (s *Server) serverAIActive() bool {
 func (s *Server) Router() http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
-	r.Use(middleware.RealIP)
+	// No usamos middleware.RealIP: reescribe RemoteAddr con cabeceras que el
+	// cliente puede falsificar. La IP se resuelve en httpx.ClientIPWithProxies
+	// solo si la conexión inmediata pertenece a TRUSTED_PROXIES.
 	r.Use(httpx.Recover(s.log))
 	r.Use(httpx.SecurityHeaders)
-	r.Use(httpx.LogWithIPSecret(s.log, s.cfg.JWTSecret))
+	r.Use(httpx.LogWithIPSecretWithProxies(s.log, s.cfg.JWTSecret, s.cfg.TrustedProxies))
 	r.Use(httpx.CORS(nil))
-	r.Use(httpx.RateLimit(20, 40))
+	r.Use(httpx.RateLimitWithProxies(20, 40, s.cfg.TrustedProxies))
 
 	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		httpx.JSON(w, http.StatusOK, map[string]string{"status": "ok"})

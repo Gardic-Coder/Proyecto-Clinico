@@ -15,5 +15,9 @@
 	reverse_proxy api:8080 {
 		health_uri /healthz
 		health_interval 15s
+		# La API prioriza CF-Connecting-IP: no dejes que el cliente lo falsifique
+		# a través de Caddy. X-Forwarded-For lo añade Caddy con la IP real.
+		header_up -CF-Connecting-IP
+		header_up -X-Real-IP
 	}
 }

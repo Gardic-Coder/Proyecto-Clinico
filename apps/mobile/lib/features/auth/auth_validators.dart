@@ -114,6 +114,8 @@ abstract final class AuthValidators {
         'Por seguridad, cierra sesión y vuelve a entrar antes de eliminar la cuenta.',
       'invalid_or_expired_token' =>
         'El código es incorrecto o ha caducado. Solicita uno nuevo.',
+      'password_reset_locked' =>
+        'Demasiados intentos con este código. Solicita uno nuevo más tarde.',
       'rate_limited' =>
         'Demasiados intentos seguidos. Espera un momento e inténtalo de nuevo.',
       'service_unavailable' =>

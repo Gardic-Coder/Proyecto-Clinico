@@ -41,13 +41,14 @@ func buildResetMessage(code string, expiresIn time.Duration) (subject, textBody 
 	if mins < 1 {
 		mins = 30
 	}
-	subject = "Código de recuperación de MedNexo"
+	subject = "Recuperación de contraseña de MedNexo"
 	textBody = fmt.Sprintf(
 		"Hola,\n\n"+
 			"Recibimos una solicitud para restablecer la contraseña de tu cuenta en MedNexo.\n\n"+
-			"Tu código de verificación es:\n\n"+
+			"Tu código de recuperación es (cópialo y pégalo en la app):\n\n"+
 			"    %s\n\n"+
-			"Este código caduca en %d minutos y es de un solo uso.\n\n"+
+			"Este código caduca en %d minutos y es de un solo uso. Tras 5 intentos\n"+
+			"fallidos se invalida y deberás solicitar uno nuevo.\n\n"+
 			"Si no solicitaste este cambio, puedes ignorar este correo de forma segura.\n"+
 			"MedNexo nunca te pedirá datos clínicos ni contraseñas por correo.\n",
 		code,

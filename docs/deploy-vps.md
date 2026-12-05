@@ -77,6 +77,47 @@ sudo ./harden-permissions.sh
    > con la clave derivada de `JWT_SECRET`, fija `MAPPING_KEY` al hex de
    > `sha256(JWT_SECRET + "|mapping")` para no perderlos y rótala después. En
    > el MVP actual la IA está dormida, así que lo normal es que no haya datos.
+
+### IP real, rate limiting y proxies de confianza
+
+`TRUSTED_PROXIES` es una lista de IPs/CIDR separada por comas. La API solo
+acepta `CF-Connecting-IP`, `X-Real-IP` o `X-Forwarded-For` cuando la conexión
+inmediata (`RemoteAddr`) pertenece a esa lista; en cualquier otro caso usa
+`RemoteAddr`. Así un cliente no puede falsificar su IP ni envenenar
+`audit_log.ip_hash` ni los límites por IP.
+
+| Despliegue | Valor recomendado | Cabecera que se usa |
+|---|---|---|
+| Cloudflare Tunnel (por defecto) | `172.16.0.0/12` | `CF-Connecting-IP` |
+| Caddy en Docker | CIDR de la red interna (p. ej. `172.16.0.0/12`) | `X-Forwarded-For` |
+| API expuesta directamente | vacío | `RemoteAddr` |
+
+> Con Caddy, elimina en el proxy las cabeceras `CF-Connecting-IP` y `X-Real-IP`
+> que envíe el cliente (`header_up -CF-Connecting-IP` / `header_up -X-Real-IP`),
+> porque la API prioriza `CF-Connecting-IP`. Si no lo haces, un cliente podría
+> falsificar su IP a través de Caddy.
+
+Con Cloudflare Tunnel, `cloudflared` y `api` comparten la red Docker interna.
+La regla de Transform del edge ya elimina `X-Real-IP`/`X-Forwarded-For`
+aportados por el cliente, y la API prioriza `CF-Connecting-IP`. Si tu red Docker
+usa otro rango, ajusta `TRUSTED_PROXIES` en `.env` (por ejemplo `10.0.0.0/8`).
+
+Límites activos (por proceso; `429` incluye `Retry-After`):
+
+- Global: 20 req/s con ráfaga de 40 por IP.
+- Login/registro/refresh: 5 req/s con ráfaga de 10 por IP.
+- Login: 5 fallos por cuenta en 15 min → bloqueo temporal de 15 min.
+- Solicitud de reset: 5 solicitudes por cuenta en 15 min.
+- Confirmación de reset: 5 intentos fallidos por token; al quinto se invalida
+  el token, se emite `user.password_reset_locked` y se responde `429`.
+- El token de reset es aleatorio de 256 bits (base64url); en BD solo queda su
+  HMAC.
+
+> **Varias réplicas:** los límites por IP/cuenta son en memoria y por proceso.
+> El contador de intentos del reset sí es compartido porque vive en Postgres.
+> Si en el futuro escalas la API horizontalmente, mueve los limitadores a Redis
+> (o usa afinidad por IP) para que el límite sea global.
+
 3. **Lanzar el primer despliegue:**
    ```bash
    ./deploy.sh
