@@ -8,6 +8,10 @@ x-logging: &logging
 
 x-ai-env: &ai-env
   AI_TOKEN: ${AI_TOKEN:-}
+  MEDNEXO_ENV: ${MEDNEXO_ENV:-dev}
+  MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
+  AI_RATE_LIMIT_RPM: ${AI_RATE_LIMIT_RPM:-120}
+  AI_RATE_LIMIT_IP_RPM: ${AI_RATE_LIMIT_IP_RPM:-120}
   WHISPER_MODEL: ${WHISPER_MODEL:-small}
   WHISPER_MODEL_DIR: /models/whisper-${WHISPER_MODEL:-small}
   WHISPER_COMPUTE_TYPE: ${WHISPER_COMPUTE_TYPE:-int8}
@@ -129,7 +133,8 @@ services:
     cpus: 1.0
     restart: unless-stopped
     logging: *logging
-    networks: [internal]
+    # internal: cloudflared/postgres/redis/minio; ai: solo servicios de IA.
+    networks: [internal, ai]
 
   worker:
     profiles: ["ocr", "asr", "all"]
@@ -180,7 +185,7 @@ services:
     cpus: 1.0
     restart: unless-stopped
     logging: *logging
-    networks: [internal]
+    networks: [internal, ai]
 
   ai-ocr:
     profiles: ["ocr", "all"]
@@ -194,9 +199,6 @@ services:
       AI_ENABLE_PADDLE: "false"
     volumes:
       - ./infra/models:/models:ro
-    ports:
-      # Solo para benchmarks locales; requiere X-Internal-Token.
-      - "127.0.0.1:8001:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
       interval: 10s
@@ -208,7 +210,7 @@ services:
     cpus: 1.5
     restart: unless-stopped
     logging: *logging
-    networks: [internal]
+    networks: [ai]
 
   ai-asr:
     profiles: ["asr", "all"]
@@ -220,9 +222,6 @@ services:
       AI_ROLE: asr
     volumes:
       - ./infra/models:/models:ro
-    ports:
-      # Solo para benchmarks locales; requiere X-Internal-Token.
-      - "127.0.0.1:8002:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
       interval: 10s
@@ -234,7 +233,7 @@ services:
     cpus: 2.5
     restart: unless-stopped
     logging: *logging
-    networks: [internal]
+    networks: [ai]
 
   models:
     profiles: ["tools"]
@@ -258,6 +257,10 @@ services:
 networks:
   internal:
     driver: bridge
+  # Red dedicada API/worker <-> IA. Sin egress ni acceso desde cloudflared.
+  ai:
+    driver: bridge
+    internal: true
 
 volumes:
   pgdata:

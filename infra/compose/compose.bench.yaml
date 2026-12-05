@@ -1,0 +1,16 @@
+# Override solo para benchmarks locales. Publica los servicios de IA en
+# loopback (127.0.0.1) para que bench/*.py pueda alcanzarlos desde el host.
+#
+# Uso:
+#   docker compose -f infra/compose/compose.yaml -f infra/compose/compose.bench.yaml \
+#     --profile all up -d
+#
+# En operación normal NO se usa este archivo: ai-ocr/ai-asr solo viven en la
+# red interna `ai` y no publican puertos.
+services:
+  ai-ocr:
+    ports:
+      - "127.0.0.1:8001:8000"
+  ai-asr:
+    ports:
+      - "127.0.0.1:8002:8000"

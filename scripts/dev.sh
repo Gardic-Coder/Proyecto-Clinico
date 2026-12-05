@@ -63,6 +63,17 @@ else
   elif ! grep -qE '^MEDNEXO_ENV=(dev|development|local)$' "$ENV_FILE"; then
     fail "MEDNEXO_ENV debe ser dev en .env para ejecutar 'make dev'."
   fi
+  # El servicio de IA exige >=32 bytes; regenera tokens viejos o de ejemplo.
+  ai_token_current="$(sed -n 's/^AI_TOKEN=//p' "$ENV_FILE" | head -n 1)"
+  if [[ ${#ai_token_current} -lt 32 ]]; then
+    ai_token="$(gen_hex 32)"
+    if grep -qE '^AI_TOKEN=' "$ENV_FILE"; then
+      sed -i "s|^AI_TOKEN=.*|AI_TOKEN=${ai_token}|" "$ENV_FILE"
+    else
+      printf '\nAI_TOKEN=%s\n' "$ai_token" >>"$ENV_FILE"
+    fi
+    info "AI_TOKEN regenerado con al menos 32 bytes en .env"
+  fi
 fi
 
 info "levantando stack MVP (postgres + api, SERVER_AI_ENABLED=false)…"

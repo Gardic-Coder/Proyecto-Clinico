@@ -147,7 +147,7 @@ def test_ocr_failure_is_generic_and_scrubbed(monkeypatch, caplog) -> None:
             "Paciente Ana Pérez C.I. V-12345678 /tmp/nota.png http://ai-ocr:8000"
         )
 
-    monkeypatch.setattr(ocr_api.ocr_rapid, "extract", boom)
+    monkeypatch.setattr(ocr_api.ocr_rapid, "extract_path", boom)
     caplog.set_level("ERROR", logger="mednexo.ai")
 
     r = client().post(
@@ -173,7 +173,7 @@ def test_asr_failure_is_generic_and_scrubbed(monkeypatch, caplog) -> None:
             "Paciente Ana Pérez C.I. V-12345678 /tmp/audio.wav http://ai-asr:8000"
         )
 
-    monkeypatch.setattr(asr_api.asr_whisper, "transcribe", boom)
+    monkeypatch.setattr(asr_api.asr_whisper, "transcribe_path", boom)
     caplog.set_level("ERROR", logger="mednexo.ai")
 
     r = client().post(
@@ -232,3 +232,94 @@ def test_ocr_preprocess_scales_both_directions() -> None:
     assert ok_large
     out_large = preprocess(buf_large.tobytes())
     assert max(out_large.shape[:2]) == 2400
+
+
+def test_health_endpoints_are_minimal() -> None:
+    for path in ("/healthz", "/readyz"):
+        r = client().get(path)
+        assert r.status_code == 200
+        assert r.json() == {"status": "ok"}
+
+
+def test_debug_rejected_outside_dev(monkeypatch) -> None:
+    from app.core.config import settings
+    from app.main import create_app
+
+    monkeypatch.setattr(settings, "environment", "production")
+    prod_app = create_app()
+    r = TestClient(prod_app).post(
+        "/v1/deid/scan",
+        json={"text": "Paciente: Ana Pérez", "debug": True},
+        headers=TOKEN,
+    )
+    assert r.status_code == 403
+    assert "Ana Pérez" not in r.text
+
+
+def test_debug_allowed_in_dev() -> None:
+    r = client().post(
+        "/v1/deid/scan",
+        json={"text": "Paciente: Ana Pérez", "debug": True},
+        headers=TOKEN,
+    )
+    assert r.status_code == 200
+    assert r.json()["spans"]
+
+
+def test_rate_limit_by_ip(monkeypatch) -> None:
+    from app.core.config import settings
+    from app.main import create_app
+
+    monkeypatch.setattr(settings, "rate_limit_ip_rpm", 2)
+    monkeypatch.setattr(settings, "rate_limit_rpm", 1000)
+    limited = TestClient(create_app())
+
+    assert limited.get("/healthz").status_code == 200
+    assert limited.get("/healthz").status_code == 200
+    blocked = limited.get("/healthz")
+    assert blocked.status_code == 429
+    assert blocked.headers.get("Retry-After")
+
+
+def test_rate_limit_by_token(monkeypatch) -> None:
+    from app.core.config import settings
+    from app.main import create_app
+
+    monkeypatch.setattr(settings, "rate_limit_ip_rpm", 1000)
+    monkeypatch.setattr(settings, "rate_limit_rpm", 2)
+    limited = TestClient(create_app())
+
+    for _ in range(2):
+        assert (
+            limited.post(
+                "/v1/deid/scan", json={"text": "texto"}, headers=TOKEN
+            ).status_code
+            == 200
+        )
+    blocked = limited.post("/v1/deid/scan", json={"text": "texto"}, headers=TOKEN)
+    assert blocked.status_code == 429
+    assert blocked.headers.get("Retry-After")
+
+
+def test_upload_rejects_payload_over_quota(monkeypatch) -> None:
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "max_upload_mb", 1)
+    r = client().post(
+        "/v1/ocr",
+        files={"file": ("foto.png", b"x" * (1024 * 1024 + 1), "image/png")},
+        headers=TOKEN,
+    )
+    assert r.status_code == 413
+
+
+def test_upload_requires_content_length(monkeypatch) -> None:
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "max_upload_mb", 1)
+    r = client().post(
+        "/v1/ocr",
+        files={"file": ("foto.png", b"x", "image/png")},
+        headers={**TOKEN, "Content-Length": str(3 * 1024 * 1024)},
+    )
+    assert r.status_code == 413

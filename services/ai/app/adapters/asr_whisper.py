@@ -54,29 +54,24 @@ def _get_model():
     return _model
 
 
-def transcribe(data: bytes, suffix: str, language: str = "es") -> dict:
+def _transcribe_file(path: str, language: str = "es") -> dict:
     start = time.perf_counter()
-    suffix = "." + suffix.lstrip(".") if suffix else ".wav"
 
-    with tempfile.NamedTemporaryFile(suffix=suffix) as tmp:
-        tmp.write(data)
-        tmp.flush()
-
-        model = _get_model()
-        kwargs = dict(
-            language=language or None,
-            beam_size=1,
-            condition_on_previous_text=False,
-            initial_prompt=MEDICAL_PROMPT,
-            word_timestamps=False,
-        )
-        try:
-            segments_iter, info = model.transcribe(tmp.name, vad_filter=settings.whisper_vad, **kwargs)
-            segments = list(segments_iter)
-        except Exception:
-            # Si el VAD no está disponible (sin red para descargarlo), reintenta sin VAD.
-            segments_iter, info = model.transcribe(tmp.name, vad_filter=False, **kwargs)
-            segments = list(segments_iter)
+    model = _get_model()
+    kwargs = dict(
+        language=language or None,
+        beam_size=1,
+        condition_on_previous_text=False,
+        initial_prompt=MEDICAL_PROMPT,
+        word_timestamps=False,
+    )
+    try:
+        segments_iter, info = model.transcribe(path, vad_filter=settings.whisper_vad, **kwargs)
+        segments = list(segments_iter)
+    except Exception:
+        # Si el VAD no está disponible (sin red para descargarlo), reintenta sin VAD.
+        segments_iter, info = model.transcribe(path, vad_filter=False, **kwargs)
+        segments = list(segments_iter)
 
     segments_out = [
         {"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip()}
@@ -103,6 +98,20 @@ def transcribe(data: bytes, suffix: str, language: str = "es") -> dict:
             "segments": len(segments_out),
         },
     }
+
+
+def transcribe(data: bytes, suffix: str, language: str = "es") -> dict:
+    suffix = "." + suffix.lstrip(".") if suffix else ".wav"
+
+    with tempfile.NamedTemporaryFile(suffix=suffix) as tmp:
+        tmp.write(data)
+        tmp.flush()
+        return _transcribe_file(tmp.name, language)
+
+
+def transcribe_path(path: str, language: str = "es") -> dict:
+    """Transcribe directamente un archivo ya validado y volcado a disco."""
+    return _transcribe_file(path, language)
 
 
 def _fw_version() -> str:

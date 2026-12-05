@@ -67,8 +67,7 @@ def _deskew(img: np.ndarray) -> np.ndarray:
     return cv2.warpAffine(img, m, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 
 
-def preprocess(data: bytes, mode: str = "auto") -> np.ndarray:
-    img = _decode(data)
+def _preprocess_image(img: np.ndarray, mode: str = "auto") -> np.ndarray:
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     h, w = gray.shape
     longest = max(h, w)
@@ -91,6 +90,17 @@ def preprocess(data: bytes, mode: str = "auto") -> np.ndarray:
     # Modo por defecto suave (CLAHE): preserva caracteres en fotos con sombras sin destruirlos.
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
     return clahe.apply(gray)
+
+
+def preprocess(data: bytes, mode: str = "auto") -> np.ndarray:
+    return _preprocess_image(_decode(data), mode)
+
+
+def preprocess_path(path: str, mode: str = "auto") -> np.ndarray:
+    img = cv2.imread(path, cv2.IMREAD_COLOR)
+    if img is None:
+        raise ValueError("no se pudo decodificar la imagen")
+    return _preprocess_image(img, mode)
 
 
 def _parse_tsv(tsv: str) -> tuple[str, list[dict]]:
@@ -222,15 +232,14 @@ def _run_paddle(img: np.ndarray) -> tuple[str, list[dict]]:
     return "\n".join(b["text"] for b in blocks), blocks
 
 
-def extract(
-    data: bytes,
-    lang: str = "spa+eng",
-    psm: int = 6,
-    engine: str = "tesseract",
-    preprocess_mode: str = "auto",
+def _extract_image(
+    img: np.ndarray,
+    lang: str,
+    psm: int,
+    engine: str,
+    preprocess_mode: str,
+    start: float,
 ) -> dict:
-    start = time.perf_counter()
-    img = preprocess(data, mode=preprocess_mode)
     height, width = img.shape[:2]
 
     if engine == "paddle":
@@ -256,3 +265,27 @@ def extract(
             "blocks": len(blocks),
         },
     }
+
+
+def extract(
+    data: bytes,
+    lang: str = "spa+eng",
+    psm: int = 6,
+    engine: str = "tesseract",
+    preprocess_mode: str = "auto",
+) -> dict:
+    start = time.perf_counter()
+    img = preprocess(data, mode=preprocess_mode)
+    return _extract_image(img, lang, psm, engine, preprocess_mode, start)
+
+
+def extract_path(
+    path: str,
+    lang: str = "spa+eng",
+    psm: int = 6,
+    engine: str = "tesseract",
+    preprocess_mode: str = "auto",
+) -> dict:
+    start = time.perf_counter()
+    img = preprocess_path(path, mode=preprocess_mode)
+    return _extract_image(img, lang, psm, engine, preprocess_mode, start)
