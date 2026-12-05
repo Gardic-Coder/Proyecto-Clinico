@@ -13,6 +13,10 @@ import time
 import cv2
 import numpy as np
 
+from ..core.image_validation import load_image
+
+cv2.setNumThreads(1)
+
 _engine = None
 _engine_version = "rapidocr/unknown"
 _engine_lock = threading.Lock()
@@ -210,12 +214,14 @@ def extract(data: bytes, preprocess_mode: str = "auto") -> dict:
     return _extract_image(img, preprocess_mode, start)
 
 
-def extract_path(path: str, preprocess_mode: str = "auto") -> dict:
-    """Igual que `extract`, pero lee la imagen desde disco (sin cargarla en RAM)."""
+def extract_image(img: np.ndarray, preprocess_mode: str = "auto") -> dict:
+    """Procesa una imagen ya validada y acotada por `load_image`."""
     start = time.perf_counter()
-    img = cv2.imread(path, cv2.IMREAD_COLOR)
-    if img is None:
-        raise ValueError("no se pudo decodificar la imagen")
-    img = _prepare_image(img, preprocess_mode)
-    return _extract_image(img, preprocess_mode, start)
+    prepared = _prepare_image(img, preprocess_mode)
+    return _extract_image(prepared, preprocess_mode, start)
+
+
+def extract_path(path: str, preprocess_mode: str = "auto") -> dict:
+    """Valida la imagen con Pillow y luego la procesa desde píxeles."""
+    return extract_image(load_image(path), preprocess_mode)
 

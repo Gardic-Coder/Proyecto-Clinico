@@ -1,13 +1,16 @@
+import asyncio
 import logging
 import time
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from starlette.concurrency import run_in_threadpool
 
 from ..adapters import asr_whisper
+from ..core.audio_validation import AudioTooLong, InvalidAudio, probe_audio
 from ..core.config import settings
 from ..core.redact import scrub_for_log
 from ..core.security import require_internal_token
-from ..core.uploads import save_upload_with_quota
+from ..core.uploads import check_declared_file_size, save_upload_with_quota
 from ..schemas import ASRResponse
 
 logger = logging.getLogger("mednexo.ai")
@@ -27,14 +30,35 @@ async def asr(
         raise HTTPException(status_code=415, detail="formato no permitido")
     if file.size is not None and file.size > settings.max_upload_bytes:
         raise HTTPException(status_code=413, detail="archivo demasiado grande")
+    check_declared_file_size(request.headers, settings.max_upload_bytes)
 
     path = await save_upload_with_quota(
         file, settings.max_upload_bytes, suffix or "wav"
     )
+    started = time.perf_counter()
     try:
-        started = time.perf_counter()
+        language = (language or "").strip().lower()
+        if language not in {"es"}:
+            raise HTTPException(status_code=422, detail="invalid_options")
+
         try:
-            result = asr_whisper.transcribe_path(str(path), language=language)
+            await run_in_threadpool(
+                probe_audio, str(path), settings.max_audio_seconds
+            )
+        except AudioTooLong as exc:
+            raise HTTPException(status_code=413, detail="audio_too_long") from exc
+        except InvalidAudio as exc:
+            raise HTTPException(status_code=400, detail="invalid_audio") from exc
+
+        try:
+            result = await asyncio.wait_for(
+                run_in_threadpool(
+                    asr_whisper.transcribe_path, str(path), language
+                ),
+                timeout=settings.asr_timeout_s,
+            )
+        except TimeoutError as exc:
+            raise HTTPException(status_code=504, detail="asr_timeout") from exc
         except Exception as exc:  # noqa: BLE001
             logger.error(
                 "asr_failed correlation_id=%s error_type=%s detail=%s",

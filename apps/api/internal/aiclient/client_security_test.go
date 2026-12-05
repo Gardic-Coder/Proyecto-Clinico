@@ -1,6 +1,7 @@
 package aiclient
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io"
@@ -32,7 +33,7 @@ func TestUpstreamErrorsDoNotLeakResponseBody(t *testing.T) {
 			name:    "ocr",
 			service: ServiceOCR,
 			call: func() error {
-				_, err := c.OCR(ctx, "foto.png", "image/png", []byte("x"), "", 0, "", "")
+				_, err := c.OCR(ctx, testFile("foto.png", "image/png", "x"), "", 0, "", "")
 				return err
 			},
 		},
@@ -40,7 +41,7 @@ func TestUpstreamErrorsDoNotLeakResponseBody(t *testing.T) {
 			name:    "asr",
 			service: ServiceASR,
 			call: func() error {
-				_, err := c.ASR(ctx, "audio.wav", "audio/wav", []byte("x"), "es")
+				_, err := c.ASR(ctx, testFile("audio.wav", "audio/wav", "x"), "es")
 				return err
 			},
 		},
@@ -133,10 +134,10 @@ func TestAIClientSendsCorrelationID(t *testing.T) {
 	c := New(srv.URL, srv.URL, srv.URL, "test-token")
 	ctx := WithCorrelationID(context.Background(), correlationID)
 
-	if _, err := c.OCR(ctx, "foto.png", "image/png", []byte("x"), "", 0, "", ""); err != nil {
+	if _, err := c.OCR(ctx, testFile("foto.png", "image/png", "x"), "", 0, "", ""); err != nil {
 		t.Fatalf("OCR: %v", err)
 	}
-	if _, err := c.ASR(ctx, "audio.wav", "audio/wav", []byte("x"), "es"); err != nil {
+	if _, err := c.ASR(ctx, testFile("audio.wav", "audio/wav", "x"), "es"); err != nil {
 		t.Fatalf("ASR: %v", err)
 	}
 	if _, err := c.DeID(ctx, "texto", "display", false); err != nil {
@@ -156,7 +157,7 @@ func TestAIClientIgnoresUnsafeCorrelationID(t *testing.T) {
 
 	c := New(srv.URL, srv.URL, srv.URL, "test-token")
 	ctx := WithCorrelationID(context.Background(), "corr-1")
-	_, err := c.OCR(ctx, "foto.png", "image/png", []byte("x"), "", 0, "", "")
+	_, err := c.OCR(ctx, testFile("foto.png", "image/png", "x"), "", 0, "", "")
 	if err == nil {
 		t.Fatal("se esperaba error")
 	}
@@ -175,11 +176,15 @@ func TestAIClientTransportErrorHidesURL(t *testing.T) {
 	srv.Close()
 
 	c := New(baseURL, baseURL, baseURL, "test-token")
-	_, err := c.OCR(context.Background(), "foto.png", "image/png", []byte("x"), "", 0, "", "")
+	_, err := c.OCR(context.Background(), testFile("foto.png", "image/png", "x"), "", 0, "", "")
 	if err == nil {
 		t.Fatal("se esperaba error de transporte")
 	}
 	if strings.Contains(err.Error(), "127.0.0.1") || strings.Contains(err.Error(), "http://") {
 		t.Fatalf("el error filtró la URL/host: %q", err.Error())
 	}
+}
+
+func testFile(name, contentType, body string) File {
+	return File{Name: name, ContentType: contentType, Size: int64(len(body)), Reader: bytes.NewReader([]byte(body))}
 }

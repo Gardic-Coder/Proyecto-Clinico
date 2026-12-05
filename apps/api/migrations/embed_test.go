@@ -144,6 +144,7 @@ func TestServerAIJobErrorMigrationSanitizesLegacyRows(t *testing.T) {
 		"ocr_failed",
 		"deid_residual_pii",
 		"deid_invalid_response",
+		"invalid_options",
 		"queue_unavailable",
 	} {
 		if !strings.Contains(sql, want) {

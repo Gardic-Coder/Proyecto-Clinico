@@ -15,6 +15,7 @@ import (
 
 	"github.com/proyectoclinico/mednexo/apps/api/internal/aiclient"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/jobopts"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/cryptox"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/telemetry"
 )
@@ -127,12 +128,12 @@ func (h *Handler) run(ctx context.Context, job domain.Job) (map[string]any, stri
 	}
 	defer rc.Close()
 
-	data, err := io.ReadAll(io.LimitReader(rc, 60<<20))
-	if err != nil {
-		return nil, "", "", jobErr(domain.JobErrorArtifactUnavailable, fmt.Errorf("leer artefacto: %w", err))
+	file := aiclient.File{
+		Name:        "upload." + job.Ext,
+		ContentType: job.ContentType,
+		Size:        job.SizeBytes,
+		Reader:      rc,
 	}
-
-	filename := "upload." + job.Ext
 	result := map[string]any{"kind": string(job.Kind)}
 
 	var (
@@ -142,14 +143,11 @@ func (h *Handler) run(ctx context.Context, job domain.Job) (map[string]any, stri
 
 	switch job.Kind {
 	case domain.KindOCR:
-		var opts struct {
-			Lang       string `json:"lang"`
-			PSM        int    `json:"psm"`
-			Engine     string `json:"engine"`
-			Preprocess string `json:"preprocess"`
+		opts, err := jobopts.ParseOCR(job.Options)
+		if err != nil {
+			return nil, "", "", jobErr(domain.JobErrorInvalidOptions, err)
 		}
-		_ = json.Unmarshal(job.Options, &opts)
-		res, err := h.ai.OCR(ctx, filename, job.ContentType, data, opts.Lang, opts.PSM, opts.Engine, opts.Preprocess)
+		res, err := h.ai.OCR(ctx, file, opts.Lang, opts.PSM, opts.Engine, opts.Preprocess)
 		if err != nil {
 			return nil, "", "", jobErr(domain.JobErrorOCRFailed, err)
 		}
@@ -158,7 +156,10 @@ func (h *Handler) run(ctx context.Context, job domain.Job) (map[string]any, stri
 		result["meta"] = json.RawMessage(res.Meta)
 		_ = json.Unmarshal(res.Meta, &meta)
 	case domain.KindASR:
-		res, err := h.ai.ASR(ctx, filename, job.ContentType, data, "es")
+		if _, err := jobopts.Parse(domain.KindASR, string(job.Options)); err != nil {
+			return nil, "", "", jobErr(domain.JobErrorInvalidOptions, err)
+		}
+		res, err := h.ai.ASR(ctx, file, "es")
 		if err != nil {
 			return nil, "", "", jobErr(domain.JobErrorASRFailed, err)
 		}

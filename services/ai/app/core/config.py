@@ -20,6 +20,13 @@ class Settings(BaseSettings):
     )
     internal_token: str = Field("", validation_alias="AI_TOKEN")
     max_upload_mb: int = Field(50, validation_alias="MAX_UPLOAD_MB")
+    max_image_pixels: int = Field(16_000_000, validation_alias="MAX_IMAGE_PIXELS")
+    max_audio_seconds: int = Field(900, validation_alias="MAX_AUDIO_SECONDS")
+    ocr_timeout_s: float = Field(60.0, validation_alias="OCR_TIMEOUT_S")
+    ocr_subprocess_timeout_s: float = Field(
+        30.0, validation_alias="OCR_SUBPROCESS_TIMEOUT_S"
+    )
+    asr_timeout_s: float = Field(1200.0, validation_alias="ASR_TIMEOUT_S")
     rate_limit_rpm: int = Field(120, validation_alias="AI_RATE_LIMIT_RPM")
     rate_limit_ip_rpm: int = Field(120, validation_alias="AI_RATE_LIMIT_IP_RPM")
 

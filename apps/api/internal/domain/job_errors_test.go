@@ -11,6 +11,7 @@ func TestPublicJobErrorAllowsKnownCodes(t *testing.T) {
 		JobErrorDeIDInvalidResponse,
 		JobErrorArtifactUnavailable,
 		JobErrorUnsupportedKind,
+		JobErrorInvalidOptions,
 		JobErrorResultInvalid,
 		JobErrorQueueUnavailable,
 		JobErrorGeneric,

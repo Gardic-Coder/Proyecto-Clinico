@@ -13,6 +13,21 @@ CHUNK_SIZE = 64 * 1024
 UPLOAD_PATHS = frozenset({"/v1/ocr", "/v1/asr"})
 
 
+def check_declared_file_size(headers: Mapping[str, str], max_bytes: int) -> None:
+    """Valida X-File-Size (tamaño exacto del archivo) antes de leerlo."""
+    raw = headers.get("x-file-size")
+    if raw is None:
+        return
+    try:
+        size = int(raw)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail="x-file-size inválido") from exc
+    if size < 0:
+        raise HTTPException(status_code=400, detail="x-file-size inválido")
+    if size > max_bytes:
+        raise HTTPException(status_code=413, detail="archivo demasiado grande")
+
+
 def check_content_length(headers: Mapping[str, str], max_body_bytes: int) -> int:
     """Valida Content-Length antes de que Starlette parsee el multipart.
 

@@ -13,6 +13,7 @@ where error is not null
     'deid_invalid_response',
     'artifact_unavailable',
     'unsupported_kind',
+    'invalid_options',
     'result_invalid',
     'queue_unavailable',
     'job_failed'

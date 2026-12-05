@@ -15,6 +15,7 @@ const (
 	ReasonTransport = "transport"
 	ReasonRequest   = "request"
 	ReasonDecode    = "decode"
+	ReasonUpload    = "upload"
 )
 
 // UpstreamError es el error seguro que devuelve el cliente de IA. Deliberadamente
