@@ -9,6 +9,8 @@ import (
 	"io"
 	"mime/multipart"
 	"net/http"
+	"net/textproto"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -103,7 +105,7 @@ type asrOptions struct {
 	Model    string `json:"model,omitempty"`
 }
 
-func (c *Client) OCR(ctx context.Context, filename, contentType string, data []byte, lang string, psm int, engine, preprocessMode string) (OCRResult, error) {
+func (c *Client) OCR(ctx context.Context, file File, lang string, psm int, engine, preprocessMode string) (OCRResult, error) {
 	var out OCRResult
 	if c.ocrURL == "" {
 		return out, fmt.Errorf("módulo OCR deshabilitado")
@@ -121,11 +123,11 @@ func (c *Client) OCR(ctx context.Context, filename, contentType string, data []b
 	if preprocessMode != "" {
 		fields["preprocess"] = preprocessMode
 	}
-	err := c.postFile(ctx, ServiceOCR, c.ocrURL+"/v1/ocr", filename, contentType, data, fields, 3*time.Minute, &out)
+	err := c.postFile(ctx, ServiceOCR, c.ocrURL+"/v1/ocr", file, fields, 3*time.Minute, &out)
 	return out, err
 }
 
-func (c *Client) ASR(ctx context.Context, filename, contentType string, data []byte, language string) (ASRResult, error) {
+func (c *Client) ASR(ctx context.Context, file File, language string) (ASRResult, error) {
 	var out ASRResult
 	if c.asrURL == "" {
 		return out, fmt.Errorf("módulo ASR deshabilitado")
@@ -134,7 +136,7 @@ func (c *Client) ASR(ctx context.Context, filename, contentType string, data []b
 	if language != "" {
 		fields["language"] = language
 	}
-	err := c.postFile(ctx, ServiceASR, c.asrURL+"/v1/asr", filename, contentType, data, fields, 20*time.Minute, &out)
+	err := c.postFile(ctx, ServiceASR, c.asrURL+"/v1/asr", file, fields, 20*time.Minute, &out)
 	return out, err
 }
 
@@ -249,42 +251,64 @@ func (c *Client) DeIDBatch(ctx context.Context, texts []string, mode string) (De
 	return out, nil
 }
 
-func (c *Client) postFile(ctx context.Context, service, url, filename, contentType string, data []byte, fields map[string]string, timeout time.Duration, out any) error {
+func (c *Client) postFile(ctx context.Context, service, url string, file File, fields map[string]string, timeout time.Duration, out any) error {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	correlationID := CorrelationIDFromContext(ctx)
 
-	var buf bytes.Buffer
-	mw := multipart.NewWriter(&buf)
-	part, err := mw.CreateFormFile("file", filename)
-	if err != nil {
-		return err
-	}
-	if _, err := part.Write(data); err != nil {
-		return err
-	}
-	for k, v := range fields {
-		if err := mw.WriteField(k, v); err != nil {
-			return err
-		}
-	}
-	if err := mw.Close(); err != nil {
-		return err
+	if file.Reader == nil || file.Size <= 0 {
+		return &UpstreamError{Service: service, Reason: ReasonUpload, CorrelationID: correlationID}
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, &buf)
+	boundary, contentLength, err := multipartLayout(file, fields)
 	if err != nil {
+		return &UpstreamError{Service: service, Reason: ReasonUpload, CorrelationID: correlationID}
+	}
+
+	pr, pw := io.Pipe()
+	mw := multipart.NewWriter(pw)
+	if err := mw.SetBoundary(boundary); err != nil {
+		_ = pr.CloseWithError(err)
+		return &UpstreamError{Service: service, Reason: ReasonUpload, CorrelationID: correlationID}
+	}
+	writeErr := make(chan error, 1)
+	go func() {
+		err := writeMultipart(mw, file, fields)
+		if err != nil {
+			_ = pw.CloseWithError(err)
+		} else {
+			_ = pw.Close()
+		}
+		writeErr <- err
+	}()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, pr)
+	if err != nil {
+		_ = pr.CloseWithError(err)
 		return &UpstreamError{Service: service, Reason: ReasonRequest, CorrelationID: correlationID}
 	}
+	req.ContentLength = contentLength
 	req.Header.Set("Content-Type", mw.FormDataContentType())
 	req.Header.Set("X-Internal-Token", c.token)
+	req.Header.Set("X-File-Size", strconv.FormatInt(file.Size, 10))
+	req.Header.Set("X-File-Content-Type", file.ContentType)
 	setCorrelationID(req, correlationID)
 
 	resp, err := c.http.Do(req)
 	if err != nil {
+		_ = pr.CloseWithError(err)
+		select {
+		case we := <-writeErr:
+			if we != nil {
+				return &UpstreamError{Service: service, Reason: ReasonUpload, CorrelationID: correlationID}
+			}
+		default:
+		}
 		return &UpstreamError{Service: service, Reason: ReasonTransport, CorrelationID: correlationID}
 	}
 	defer resp.Body.Close()
+	defer pr.Close()
+
 	if resp.StatusCode != http.StatusOK {
 		return &UpstreamError{
 			Service:       service,
@@ -301,6 +325,71 @@ func (c *Client) postFile(ctx context.Context, service, url, filename, contentTy
 		}
 	}
 	return nil
+}
+
+func multipartLayout(file File, fields map[string]string) (string, int64, error) {
+	boundary := multipart.NewWriter(io.Discard).Boundary()
+	envelope, err := buildEnvelope(boundary, file, fields)
+	if err != nil {
+		return "", 0, err
+	}
+	return boundary, int64(envelope.Len()) + file.Size, nil
+}
+
+func buildEnvelope(boundary string, file File, fields map[string]string) (*bytes.Buffer, error) {
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	if err := mw.SetBoundary(boundary); err != nil {
+		return nil, err
+	}
+	if err := writeFields(mw, fields); err != nil {
+		return nil, err
+	}
+	if _, err := mw.CreatePart(filePartHeader(file)); err != nil {
+		return nil, err
+	}
+	if err := mw.Close(); err != nil {
+		return nil, err
+	}
+	return &buf, nil
+}
+
+func writeMultipart(mw *multipart.Writer, file File, fields map[string]string) error {
+	if err := writeFields(mw, fields); err != nil {
+		_ = mw.Close()
+		return err
+	}
+	part, err := mw.CreatePart(filePartHeader(file))
+	if err != nil {
+		_ = mw.Close()
+		return err
+	}
+	n, err := io.Copy(part, io.LimitReader(file.Reader, file.Size))
+	if err != nil {
+		_ = mw.Close()
+		return err
+	}
+	if n != file.Size {
+		_ = mw.Close()
+		return io.ErrUnexpectedEOF
+	}
+	return mw.Close()
+}
+
+func writeFields(mw *multipart.Writer, fields map[string]string) error {
+	for k, v := range fields {
+		if err := mw.WriteField(k, v); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func filePartHeader(file File) textproto.MIMEHeader {
+	h := make(textproto.MIMEHeader)
+	h.Set("Content-Disposition", fmt.Sprintf(`form-data; name="file"; filename="%s"`, file.Name))
+	h.Set("Content-Type", file.ContentType)
+	return h
 }
 
 func (c *Client) Healthy(ctx context.Context, baseURL string) error {

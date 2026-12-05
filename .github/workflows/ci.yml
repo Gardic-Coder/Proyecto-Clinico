@@ -99,6 +99,8 @@ jobs:
         run: go vet ./...
       - name: go test
         run: go test -race ./...
+      - name: fuzz uploads
+        run: go test ./internal/uploads -run=^$ -fuzz=FuzzDetect -fuzztime=10s
 
   ai:
     name: Servicio IA

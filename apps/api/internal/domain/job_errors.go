@@ -11,6 +11,7 @@ const (
 	JobErrorDeIDInvalidResponse = "deid_invalid_response"
 	JobErrorArtifactUnavailable = "artifact_unavailable"
 	JobErrorUnsupportedKind     = "unsupported_kind"
+	JobErrorInvalidOptions      = "invalid_options"
 	JobErrorResultInvalid       = "result_invalid"
 	JobErrorQueueUnavailable    = "queue_unavailable"
 	JobErrorGeneric             = "job_failed"
@@ -24,6 +25,7 @@ var publicJobErrors = map[string]struct{}{
 	JobErrorDeIDInvalidResponse: {},
 	JobErrorArtifactUnavailable: {},
 	JobErrorUnsupportedKind:     {},
+	JobErrorInvalidOptions:      {},
 	JobErrorResultInvalid:       {},
 	JobErrorQueueUnavailable:    {},
 	JobErrorGeneric:             {},

@@ -94,6 +94,7 @@ func newTestHandler(t *testing.T, ocrJSON, deidJSON string) (*Handler, *fakeJobS
 		Status:      domain.StatusQueued,
 		Ext:         "png",
 		ContentType: "image/png",
+		SizeBytes:   16,
 		ObjectKey:   "jobs/job-1.png",
 	}}
 	blobs := &fakeBlobStore{data: []byte("imagen-sintetica")}
