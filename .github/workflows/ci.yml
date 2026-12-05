@@ -109,6 +109,39 @@ jobs:
       - name: fuzz uploads
         run: go test ./internal/uploads -run=^$ -fuzz=FuzzDetect -fuzztime=10s
 
+  api-security:
+    name: Seguridad API Go
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/api/go.mod
+          cache-dependency-path: apps/api/go.sum
+      - name: Instalar herramientas de seguridad
+        run: bash scripts/security/install-tools.sh go,fs
+      - name: govulncheck + gosec
+        run: bash scripts/security/scan-go.sh
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - name: Construir imagen API para escaneo
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: infra/docker/api.Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: mednexo-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Escanear imagen API
+        run: bash scripts/security/scan-image.sh mednexo-api:ci
+
   ai:
     name: Servicio IA
     needs: changes
@@ -139,6 +172,24 @@ jobs:
         run: ruff check app tests
       - name: pytest
         run: python -m pytest -q
+
+  ai-security:
+    name: Seguridad IA
+    needs: changes
+    if: needs.changes.outputs.ai == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Instalar herramientas de seguridad
+        run: bash scripts/security/install-tools.sh python
+      - name: pip-audit + bandit
+        run: bash scripts/security/scan-python.sh
 
   mobile:
     name: App Flutter
@@ -225,7 +276,7 @@ jobs:
             build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 
   secrets:
-    name: Secretos y pins de supply chain
+    name: Secretos de ejemplo
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -234,10 +285,39 @@ jobs:
           persist-credentials: false
       - name: Escanear secretos de ejemplo y placeholders
         run: bash scripts/check-secrets.sh
-      - name: Verificar actions por SHA e imágenes por digest
+
+  security:
+    name: Seguridad de supply chain
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Instalar herramientas de seguridad
+        run: bash scripts/security/install-tools.sh secrets,fs,python
+      - name: Verificar pins de actions e imágenes
         run: |
           bash scripts/security/check-action-pins.sh
           bash scripts/security/check-image-pins.sh
+      - name: gitleaks
+        run: bash scripts/security/scan-secrets.sh
+      - name: trivy fs
+        run: bash scripts/security/scan-fs.sh
+      - name: Validar manifiesto de modelos
+        run: cd services/ai && python -m app.core.models check
+      - name: Self-test de pip-audit
+        run: bash scripts/security/selftest.sh all
+      - name: shellcheck
+        run: |
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck scripts/*.sh scripts/security/*.sh infra/deploy/*.sh
+          else
+            echo "shellcheck no disponible; se omite"
+          fi
 
   infra:
     name: Infra y Scripts
@@ -271,7 +351,7 @@ jobs:
   # un job omitido por filtro de rutas no deje el PR esperando para siempre.
   required:
     name: ci/required
-    needs: [changes, api, ai, mobile, infra, secrets]
+    needs: [changes, api, ai, mobile, mobile-release, infra, secrets, security, api-security, ai-security]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -281,15 +361,19 @@ jobs:
           echo "api=${{ needs.api.result }}"
           echo "ai=${{ needs.ai.result }}"
           echo "mobile=${{ needs.mobile.result }}"
+          echo "mobile-release=${{ needs.mobile-release.result }}"
           echo "infra=${{ needs.infra.result }}"
           echo "secrets=${{ needs.secrets.result }}"
+          echo "security=${{ needs.security.result }}"
+          echo "api-security=${{ needs.api-security.result }}"
+          echo "ai-security=${{ needs.ai-security.result }}"
 
           if [ "${{ needs.changes.result }}" != "success" ]; then
             echo "::error::La detección de cambios falló."
             exit 1
           fi
 
-          for result in "${{ needs.api.result }}" "${{ needs.ai.result }}" "${{ needs.mobile.result }}" "${{ needs.infra.result }}" "${{ needs.secrets.result }}"; do
+          for result in "${{ needs.api.result }}" "${{ needs.ai.result }}" "${{ needs.mobile.result }}" "${{ needs.mobile-release.result }}" "${{ needs.infra.result }}" "${{ needs.secrets.result }}" "${{ needs.security.result }}" "${{ needs.api-security.result }}" "${{ needs.ai-security.result }}"; do
             if [ "$result" = "failure" ] || [ "$result" = "cancelled" ]; then
               echo "::error::Un job requerido falló o fue cancelado."
               exit 1

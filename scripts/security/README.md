@@ -7,6 +7,25 @@ Estos scripts implementan los checks de la issue #130.
 | `check-action-pins.sh` | Falla si una action de `.github/workflows` no está fijada por SHA de 40 hex. |
 | `check-image-pins.sh` | Falla si una imagen de Docker/Compose/CI no tiene `@sha256` o usa `:latest`. |
 | `compile-locks.sh` | Regenera `requirements*.lock` con hashes usando Python 3.13 en Docker. |
+| `install-tools.sh` | Instala gitleaks, trivy, pip-audit, bandit, govulncheck y gosec en `.tools/` con checksums. |
+| `scan.sh` | Ejecuta todos los controles en local. |
+| `scan-secrets.sh` | gitleaks sobre el árbol actual. |
+| `scan-fs.sh` | trivy fs (vulnerabilidades + misconfig). |
+| `scan-python.sh` | pip-audit + bandit + self-test. |
+| `selftest.sh` | Comprueba que pip-audit y gitleaks detectan fixtures vulnerables/falsos. |
+| `scan-go.sh` | go mod verify/tidy-diff + govulncheck + gosec. |
+| `scan-image.sh` | trivy image sobre una imagen/tag/digest. |
+
+## Uso rápido
+
+```bash
+make security          # instala .tools y ejecuta todos los escáneres
+make security-pins     # solo pins + manifiesto (sin red)
+scripts/security/install-tools.sh secrets,fs
+scripts/security/scan-image.sh mednexo-api:test
+```
+
+`.tools/` está en `.gitignore`. Los jobs de CI usan los mismos scripts.
 
 ## Actualizar una action
 
@@ -40,6 +59,14 @@ make test-ai
 ```
 
 Dependabot actualiza `requirements.txt`; el lock debe regenerarse en el mismo PR.
+
+## Actualizar herramientas
+
+Las versiones y checksums viven en `scripts/security/versions.env`; las
+dependencias Python de las herramientas en `requirements-tools.txt` (regenerar
+con pip-compile en Python 3.13 y commitear `requirements-tools.lock`). Tras
+cambiar una versión, borra la herramienta de `.tools/` y vuelve a ejecutar
+`install-tools.sh`.
 
 ## Modelos
 

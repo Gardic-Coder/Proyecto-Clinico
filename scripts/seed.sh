@@ -99,7 +99,7 @@ cap_code="${cap_resp##*$'\n'}"
 [[ "$cap_code" == "200" ]] || fail "/v1/capabilities devolvió HTTP $cap_code"
 ok "/v1/capabilities OK"
 
-if printf '%s' "$ready_body" | grep -Eq '"mode"[[:space:]]*:[[:space:]]*"mvp"'; then
+if grep -Eq '"mode"[[:space:]]*:[[:space:]]*"mvp"' <<<"$ready_body"; then
   jobs_code="$(curl -sS -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $PRIMARY_TOKEN" "$API_URL/v1/jobs" || echo "000")"
   [[ "$jobs_code" == "404" ]] || fail "en modo MVP POST /v1/jobs debe devolver 404, devolvió $jobs_code"
   ok "frontera MVP verificada (POST /v1/jobs -> 404)"

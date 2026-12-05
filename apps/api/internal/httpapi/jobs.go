@@ -35,6 +35,7 @@ func (s *Server) createJob(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, s.cfg.MaxUploadBytes+multipartOverhead)
+	// #nosec G120 -- MaxBytesReader acota el cuerpo antes de parsear.
 	if err := r.ParseMultipartForm(1 << 20); err != nil {
 		httpx.Error(w, r, http.StatusRequestEntityTooLarge, "invalid_upload", "archivo demasiado grande o formulario inválido")
 		return
