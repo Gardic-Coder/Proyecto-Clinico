@@ -2,7 +2,7 @@ SHELL := /bin/bash
 COMPOSE := docker compose --project-directory . -f infra/compose/compose.yaml
 GO ?= $(shell command -v go1.27.4 2>/dev/null || ([ -x "$(HOME)/sdk/go1.27.4/bin/go" ] && echo "$(HOME)/sdk/go1.27.4/bin/go") || echo go)
 
-.PHONY: help dev seed check up up-core up-ai up-ocr up-asr down ps logs build models test test-go test-ai test-flutter e2e \
+.PHONY: help dev seed check security locks models-check up up-core up-ai up-ocr up-asr down ps logs build models test test-go test-ai test-flutter e2e \
         bench-deid bench-deid-hard bench-ocr bench-audio bench-dataset fmt lint clean apk-arm64 deploy-bundle
 
 help:
@@ -16,6 +16,17 @@ seed: ## Siembra usuarios de desarrollo (idempotente) y verifica smoke check MVP
 
 check: ## Corre los checks base de CI en local (Go, compose, scripts, JSON y opcionales)
 	bash scripts/check.sh
+
+security: ## Verifica pins de actions/imágenes y manifiesto de modelos
+	bash scripts/security/check-action-pins.sh
+	bash scripts/security/check-image-pins.sh
+	cd services/ai && python -m app.core.models check
+
+locks: ## Regenera requirements*.lock con hashes (requiere Docker)
+	bash scripts/security/compile-locks.sh
+
+models-check: ## Verifica los checksums de los modelos descargados
+	cd services/ai && python -m app.core.models check
 
 up: ## Levanta el stack MVP (solo API + Postgres, sin IA de servidor ni PII clínica)
 	SERVER_AI_ENABLED=false $(COMPOSE) up -d --build
