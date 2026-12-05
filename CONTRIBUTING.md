@@ -69,7 +69,7 @@ git switch develop
 
 make dev                      # crea .env, levanta API + Postgres (MVP) y siembra usuarios dev
 make check                    # checks base de CI en local (Go, compose, scripts, JSON y opcionales)
-make security                 # pins de actions/imágenes y manifiesto de modelos
+make security                 # escaneos de supply chain (pins, secretos, deps, SAST)
 ```
 
 Atajos útiles:

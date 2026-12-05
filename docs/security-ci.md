@@ -3,10 +3,6 @@
 Este documento es el runbook de los controles que protegen el pipeline y las
 imágenes. Complementa el [ADR 0016](adr/0016-supply-chain-ci.md).
 
-> **Alcance de esta primera PR de #130:** pins de actions/imágenes, lockfiles,
-> modelos verificados y Dependabot. Los jobs de escaneo (`security`,
-> `api-security`, `ai-security`) se añaden en la segunda PR de #130.
-
 ## 1. Actions fijadas por SHA
 
 Todas las actions de `.github/workflows/*.yml` deben usar el SHA completo del
@@ -125,7 +121,63 @@ Para habilitar alertas y security updates (requiere admin del repo):
 En plan free no hay GHAS, así que no se usa `dependency-review-action`; el gate
 son los jobs de auditoría de CI.
 
-## 7. Limitación de plataforma
+## 7. Escáneres
+
+Las herramientas se instalan en `.tools/` con versiones y checksums fijados en
+`scripts/security/versions.env` y `scripts/security/requirements-tools.lock`:
+
+| Herramienta | Uso | Umbral |
+|---|---|---|
+| `gitleaks` | secretos en el árbol actual | cualquier hallazgo |
+| `trivy fs` | dependencias + misconfig de Docker/Compose | HIGH/CRITICAL con fix |
+| `trivy image` | imagen API publicada | HIGH/CRITICAL con fix |
+| `pip-audit` | lock de producción de IA | cualquier CVE conocido |
+| `bandit` | código Python | severidad media |
+| `govulncheck` | dependencias Go alcanzables | cualquier vulnerabilidad |
+| `gosec` | código Go | severidad media |
+
+Comandos:
+
+```bash
+make security                 # instala .tools y ejecuta todo
+make security-pins            # solo pins + manifiesto (rápido)
+scripts/security/scan.sh      # equivalente a make security
+scripts/security/scan-image.sh mednexo-api:test
+```
+
+El self-test de `pip-audit` usa
+`scripts/security/fixtures/vulnerable-requirements.txt` y falla si el escáner
+no detecta la dependencia vulnerable. Las excepciones van en
+[`security-exceptions.md`](security-exceptions.md) con caducidad.
+
+Jobs de CI:
+
+- `security` (siempre): pins, gitleaks, trivy fs, manifiesto y self-test.
+- `api-security` (si cambia API): govulncheck, gosec, trivy image amd64.
+- `ai-security` (si cambia IA): pip-audit + bandit.
+
+Los tres están en `ci/required`, junto con `mobile-release`.
+
+## 8. Procedencia de la imagen GHCR
+
+`publish-api` hace:
+
+1. Build amd64 local + `trivy image` antes de publicar.
+2. Build multi-arch con `provenance: mode=max` y `sbom: true`.
+3. `actions/attest-build-provenance` con `push-to-registry`.
+4. `gh attestation verify` y escaneo de la imagen publicada por digest.
+
+Verificación manual:
+
+```bash
+docker login ghcr.io
+gh attestation verify oci://ghcr.io/gardic-coder/mednexo-api@sha256:<digest> \
+  -R Gardic-Coder/Proyecto-Clinico
+```
+
+Producción debe desplegar un tag `sha-<short>` o el digest, no `develop`/`latest`.
+
+## 9. Limitación de plataforma
 
 Sin GitHub Pro/Team no se puede activar branch protection ni rulesets en un
 repo privado. `ci/required` es el único check agregador y hoy es **advisory**:
