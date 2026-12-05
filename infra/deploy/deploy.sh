@@ -105,7 +105,7 @@ if grep -qE '^[[:space:]]*cloudflared:' "$COMPOSE_FILE"; then
 fi
 
 # 1. Backup preventivo si Postgres ya está corriendo.
-if [[ "$SKIP_BACKUP" -eq 0 ]] && docker compose -f "$COMPOSE_FILE" ps --status running --services 2>/dev/null | grep -qx "postgres"; then
+if [[ "$SKIP_BACKUP" -eq 0 ]] && grep -qx "postgres" <<<"$(docker compose -f "$COMPOSE_FILE" ps --status running --services 2>/dev/null)"; then
   step "Backup preventivo de Postgres antes de actualizar"
   "$DIR/backup-postgres.sh"
 fi

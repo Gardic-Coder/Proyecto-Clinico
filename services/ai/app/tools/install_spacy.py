@@ -20,11 +20,17 @@ def install(manifest_path: Path | None = None) -> int:
     url = model["url"]
     expected = model["sha256"]
 
+    parsed = urlparse(url)
+    if parsed.scheme != "https":
+        print(f"✗ URL de modelo no HTTPS: {url}", file=sys.stderr)
+        return 1
+
     with tempfile.TemporaryDirectory(prefix="mednexo-spacy-") as tmp:
-        filename = Path(urlparse(url).path).name or "model.whl"
+        filename = Path(parsed.path).name or "model.whl"
         wheel = Path(tmp) / filename
         print(f"Descargando modelo spaCy desde {url}", file=sys.stderr)
-        with urllib.request.urlopen(url, timeout=120) as response:
+        # URL validada arriba: solo https.
+        with urllib.request.urlopen(url, timeout=120) as response:  # nosec B310
             with wheel.open("wb") as fh:
                 shutil.copyfileobj(response, fh)
 

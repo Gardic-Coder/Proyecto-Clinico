@@ -62,8 +62,11 @@ func Verify(encoded, password string) (bool, error) {
 	if err != nil {
 		return false, ErrInvalidHash
 	}
+	if len(want) != argonKeyLen {
+		return false, ErrInvalidHash
+	}
 
-	got := argon2.IDKey([]byte(password), salt, iterations, memory, parallelism, uint32(len(want)))
+	got := argon2.IDKey([]byte(password), salt, iterations, memory, parallelism, argonKeyLen)
 	return subtle.ConstantTimeCompare(got, want) == 1, nil
 }
 
