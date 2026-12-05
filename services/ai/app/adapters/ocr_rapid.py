@@ -85,12 +85,7 @@ def _get_engine():
     return _engine, _engine_version
 
 
-def _decode_and_resize(data: bytes, preprocess_mode: str = "auto") -> np.ndarray:
-    arr = np.frombuffer(data, dtype=np.uint8)
-    img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
-    if img is None:
-        raise ValueError("no se pudo decodificar la imagen")
-
+def _prepare_image(img: np.ndarray, preprocess_mode: str = "auto") -> np.ndarray:
     h, w = img.shape[:2]
     longest = max(h, w)
     if longest > 2400:
@@ -108,6 +103,14 @@ def _decode_and_resize(data: bytes, preprocess_mode: str = "auto") -> np.ndarray
         img = cv2.cvtColor(cv2.merge((l_ch, a_ch, b_ch)), cv2.COLOR_LAB2BGR)
 
     return img
+
+
+def _decode_and_resize(data: bytes, preprocess_mode: str = "auto") -> np.ndarray:
+    arr = np.frombuffer(data, dtype=np.uint8)
+    img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    if img is None:
+        raise ValueError("no se pudo decodificar la imagen")
+    return _prepare_image(img, preprocess_mode)
 
 
 def _order_reading_blocks(raw_items: list[dict]) -> tuple[str, list[dict]]:
@@ -151,9 +154,9 @@ def _order_reading_blocks(raw_items: list[dict]) -> tuple[str, list[dict]]:
     return "\n".join(lines_text), blocks
 
 
-def extract(data: bytes, preprocess_mode: str = "auto") -> dict:
-    start = time.perf_counter()
-    img = _decode_and_resize(data, preprocess_mode=preprocess_mode)
+def _extract_image(
+    img: np.ndarray, preprocess_mode: str, start: float
+) -> dict:
     height, width = img.shape[:2]
 
     engine, version = _get_engine()
@@ -199,4 +202,20 @@ def extract(data: bytes, preprocess_mode: str = "auto") -> dict:
             "blocks": len(blocks),
         },
     }
+
+
+def extract(data: bytes, preprocess_mode: str = "auto") -> dict:
+    start = time.perf_counter()
+    img = _decode_and_resize(data, preprocess_mode=preprocess_mode)
+    return _extract_image(img, preprocess_mode, start)
+
+
+def extract_path(path: str, preprocess_mode: str = "auto") -> dict:
+    """Igual que `extract`, pero lee la imagen desde disco (sin cargarla en RAM)."""
+    start = time.perf_counter()
+    img = cv2.imread(path, cv2.IMREAD_COLOR)
+    if img is None:
+        raise ValueError("no se pudo decodificar la imagen")
+    img = _prepare_image(img, preprocess_mode)
+    return _extract_image(img, preprocess_mode, start)
 

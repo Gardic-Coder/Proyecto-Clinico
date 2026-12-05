@@ -4,6 +4,7 @@ import time
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..adapters import deid
+from ..core.config import settings
 from ..core.redact import scrub_for_log
 from ..core.security import require_internal_token
 from ..schemas import (
@@ -23,6 +24,8 @@ MAX_BATCH_CHARS = 500_000
 
 @router.post("/deid/scan", response_model=DeIDResponse)
 async def scan(request: Request, req: DeIDRequest) -> DeIDResponse:
+    if req.debug and not settings.debug_allowed:
+        raise HTTPException(status_code=403, detail="debug no permitido")
     started = time.perf_counter()
     try:
         redacted, spans, mapping = deid.redact(req.text, req.mode)

@@ -5,6 +5,7 @@ ruedas para 3.14. Ver docs/adr/0004.
 """
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -14,8 +15,13 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(populate_by_name=True, extra="ignore")
 
     role: str = Field("all", validation_alias="AI_ROLE")
+    environment: Literal["dev", "staging", "production"] = Field(
+        "production", validation_alias="MEDNEXO_ENV"
+    )
     internal_token: str = Field("", validation_alias="AI_TOKEN")
     max_upload_mb: int = Field(50, validation_alias="MAX_UPLOAD_MB")
+    rate_limit_rpm: int = Field(120, validation_alias="AI_RATE_LIMIT_RPM")
+    rate_limit_ip_rpm: int = Field(120, validation_alias="AI_RATE_LIMIT_IP_RPM")
 
     tesseract_cmd: str = Field("tesseract", validation_alias="TESSERACT_CMD")
     ocr_engine: str = Field("rapidocr", validation_alias="OCR_ENGINE")
@@ -32,6 +38,15 @@ class Settings(BaseSettings):
     @property
     def max_upload_bytes(self) -> int:
         return self.max_upload_mb * 1024 * 1024
+
+    @property
+    def max_body_bytes(self) -> int:
+        """Margen para el envoltorio multipart sobre el archivo."""
+        return self.max_upload_bytes + (1 << 20)
+
+    @property
+    def debug_allowed(self) -> bool:
+        return self.environment == "dev"
 
 
 @lru_cache

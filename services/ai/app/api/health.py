@@ -1,27 +1,18 @@
 from fastapi import APIRouter, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
-from ..adapters import asr_whisper, deid
-from ..core.config import settings
-
 router = APIRouter()
 
 
 @router.get("/healthz")
 async def healthz() -> dict:
-    return {"status": "ok", "role": settings.role}
+    # Sin rol, modelos ni detalles internos: solo liveness.
+    return {"status": "ok"}
 
 
 @router.get("/readyz")
 async def readyz() -> dict:
-    return {
-        "status": "ok",
-        "role": settings.role,
-        "models": {
-            "asr_loaded": asr_whisper.is_loaded(),
-            "deid_loaded": deid.is_loaded(),
-        },
-    }
+    return {"status": "ok"}
 
 
 @router.get("/metrics")
