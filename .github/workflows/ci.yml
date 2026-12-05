@@ -182,11 +182,29 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-
       - run: flutter pub get
+      # El release real exige el keystore oficial (#125). Para el smoke test de
+      # R8 generamos un keystore efímero: nunca se publica este APK.
+      - name: Generar keystore efímero para el smoke test
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/ci-release.jks" \
+            -storepass ci-only-store-pass -keypass ci-only-store-pass \
+            -alias ci-release -keyalg RSA -keysize 2048 -validity 1 \
+            -dname "CN=CI Release, OU=MedNexo, O=MedNexo, C=VE"
       - name: flutter build apk --release (smoke test de R8)
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/ci-release.jks
+          KEYSTORE_PASSWORD: ci-only-store-pass
+          KEY_ALIAS: ci-release
+          KEY_PASSWORD: ci-only-store-pass
         run: flutter build apk --release --target-platform android-arm64 --split-per-abi
       - name: Verificar APK release sin tráfico claro
         run: |
           bash ../../scripts/check-apk-cleartext.sh \
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+      - name: Verificar firma del APK de smoke test
+        run: |
+          bash ../../scripts/check-apk-signature.sh \
             build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 
   secrets:
