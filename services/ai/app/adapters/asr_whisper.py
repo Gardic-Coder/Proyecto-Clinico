@@ -10,8 +10,10 @@ import os
 import tempfile
 import threading
 import time
+from pathlib import Path
 
 from ..core.config import settings
+from ..core.models import load_manifest, verify_whisper
 
 MEDICAL_PROMPT = (
     "Entrevista médica en español. El paciente refiere dolor, fiebre, tos, disnea. "
@@ -29,11 +31,33 @@ def is_loaded() -> bool:
     return _model is not None
 
 
+def _verify_or_raise(path: Path) -> None:
+    errors = verify_whisper(path, load_manifest())
+    if errors:
+        raise RuntimeError("modelo Whisper inválido: " + "; ".join(errors))
+
+
 def _resolved_path() -> tuple[str, bool]:
     directory = settings.whisper_model_dir
     if directory and os.path.isdir(directory) and os.listdir(directory):
+        _verify_or_raise(Path(directory))
         return directory, True
-    return settings.whisper_model, False
+
+    if not settings.allow_model_download:
+        raise RuntimeError(
+            "modelo Whisper no predescargado y AI_ALLOW_MODEL_DOWNLOAD=false; "
+            "ejecuta `make models` antes de arrancar el servicio"
+        )
+
+    # Descarga fijada a una revisión concreta del Hub; nunca "latest".
+    from huggingface_hub import snapshot_download
+
+    path = snapshot_download(
+        repo_id=settings.whisper_model_repo,
+        revision=settings.whisper_model_revision,
+    )
+    _verify_or_raise(Path(path))
+    return path, True
 
 
 def _get_model():

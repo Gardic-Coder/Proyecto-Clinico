@@ -51,6 +51,7 @@ make test-flutter
 - [ ] CI verde (`ci/required`).
 - [ ] Tests nuevos o actualizados para el comportamiento que cambia.
 - [ ] `go vet` / `ruff` / `flutter analyze` limpios en lo que toco.
+- [ ] `make security` limpio y, si toco dependencias, lockfiles regenerados.
 - [ ] Docs o ADR actualizados si cambia el comportamiento o una decisión.
 - [ ] El diff no incluye secretos, tokens, rutas locales ni datos reales de pacientes.
 - [ ] PR pequeño y de un solo carril (o justificado abajo).

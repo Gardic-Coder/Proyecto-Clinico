@@ -68,7 +68,8 @@ cd Proyecto-Clinico
 git switch develop
 
 make dev                      # crea .env, levanta API + Postgres (MVP) y siembra usuarios dev
-make check                    # corre checks base de CI en local (Go, compose, scripts, JSON y opcionales)
+make check                    # checks base de CI en local (Go, compose, scripts, JSON y opcionales)
+make security                 # pins de actions/imágenes y manifiesto de modelos
 ```
 
 Atajos útiles:
@@ -84,6 +85,7 @@ make test-go       # Go: vet + tests (-race)
 make test-ai       # Python: pytest
 make test-flutter  # Flutter: analyze + tests
 make lint          # go vet + ruff
+make locks         # regenera requirements*.lock con hashes (Docker)
 make fmt           # go fmt + ruff format
 make e2e           # flujo E2E completo (requiere make up-ai)
 make down          # baja el stack
@@ -93,9 +95,14 @@ Los tests de Go y de Flutter **no necesitan** servicios externos. Los de Python 
 primera vez y el DeID usa `es_core_news_md`; si lo necesitas en local:
 
 ```bash
-pip install -r services/ai/requirements-dev.txt   # producción + ruff
-python -m spacy download es_core_news_md
+cd services/ai
+python -m pip install --require-hashes --no-deps -r requirements-dev.lock
+python -m app.tools.install_spacy   # modelo verificado por SHA-256
 ```
+
+No edites `requirements*.lock` a mano: se generan con `make locks`. Si cambias
+`requirements.txt`, incluye el lock regenerado en el mismo PR. Dependabot
+actualiza las dependencias directas y tú regeneras el lock.
 
 ## 4. Flujo de ramas
 

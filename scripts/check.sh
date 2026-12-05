@@ -56,9 +56,15 @@ step "Secretos de ejemplo y placeholders"
 bash "$ROOT/scripts/check-secrets.sh"
 ok "sin secretos de ejemplo en el árbol versionado"
 
+# 0b. Supply chain: actions por SHA e imágenes por digest
+step "Pins de supply chain"
+bash "$ROOT/scripts/security/check-action-pins.sh"
+bash "$ROOT/scripts/security/check-image-pins.sh"
+ok "actions e imágenes fijadas por SHA/digest"
+
 # 1. Scripts shell y fixtures JSON
 step "Scripts shell y fixtures JSON"
-for script in "$ROOT"/scripts/*.sh "$ROOT"/infra/deploy/*.sh; do
+for script in "$ROOT"/scripts/*.sh "$ROOT"/scripts/security/*.sh "$ROOT"/infra/deploy/*.sh; do
   [[ -e "$script" ]] || continue
   bash -n "$script"
 done

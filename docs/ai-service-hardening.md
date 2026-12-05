@@ -95,3 +95,20 @@ docker compose exec api wget -qO- http://ai-ocr:8000/healthz
 # No debe resolver: cloudflared no está en la red ai
 docker compose exec cloudflared wget -qO- http://ai-ocr:8000/healthz
 ```
+
+## 7. Dependencias y modelos verificados (#130)
+
+- `services/ai/requirements.lock` y `requirements-dev.lock` fijan todas las
+  dependencias Python con hashes. La imagen y CI instalan con
+  `pip install --require-hashes --no-deps`.
+- `services/ai/models.lock.json` fija URL/revisión y SHA-256 de:
+  - spaCy `es_core_news_md` 3.8.0;
+  - Whisper `Systran/faster-whisper-small` en una revisión concreta;
+  - ONNX de RapidOCR `PP-OCRv5` (detección, clasificación y reconocimiento latin).
+- `python -m app.tools.install_spacy` descarga y verifica la rueda de spaCy.
+- `python -m app.core.models check|whisper|rapidocr|spacy-wheel` verifica el
+  manifiesto y los archivos instalados.
+- `AI_ALLOW_MODEL_DOWNLOAD=true` permite la descarga fijada en desarrollo. En
+  staging/producción debe ser `false`: el servicio falla cerrado si el modelo no
+  está predescargado y verificado (`make models`).
+- Los manifests se actualizan solo junto con el lockfile y se revisan en PR.
