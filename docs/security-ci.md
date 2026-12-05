@@ -113,6 +113,9 @@ cerrado si falta el modelo.
 `.github/dependabot.yml` cubre `github-actions`, `gomod`, `pip`, `pub`,
 `docker` y `docker-compose`, con schedule semanal y grupos minor/patch.
 
+El espejo privado de MinIO se ignora (`*mednexo-minio*`) porque Dependabot no
+puede autenticarse contra GHCR; se actualizará al resolver #167.
+
 Para habilitar alertas y security updates (requiere admin del repo):
 
 1. Settings → Code security → Dependabot alerts: **Enable**.
