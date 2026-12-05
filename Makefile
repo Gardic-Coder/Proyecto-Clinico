@@ -89,9 +89,9 @@ lint:
 clean:
 	$(COMPOSE) --profile all down -v
 
-apk-arm64: ## Compila APK release solo para android-arm64 (API_URL o API_BASE_URL opcional; default: beta cerrada)
+apk-arm64: ## Compila APK release solo para android-arm64 (requiere KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS y KEY_PASSWORD)
 	JAVA_HOME=/home/gardic/Android/jdk-17 ANDROID_HOME=/home/gardic/Android/Sdk \
-	  bash -c 'cd apps/mobile && /home/gardic/development/flutter/bin/flutter build apk --release --target-platform android-arm64 --split-per-abi --dart-define=API_BASE_URL=$${API_URL:-$${API_BASE_URL:-https://mednexo-api.gardic-coder.dev}} --dart-define=GOOGLE_SERVER_CLIENT_ID=$${GOOGLE_SERVER_CLIENT_ID:-}'
+	  bash -c 'cd apps/mobile && /home/gardic/development/flutter/bin/flutter build apk --release --target-platform android-arm64 --split-per-abi --dart-define=API_BASE_URL=https://mednexo-api.gardic-coder.dev --dart-define=GOOGLE_SERVER_CLIENT_ID=$${GOOGLE_SERVER_CLIENT_ID:-}'
 
 deploy-bundle: ## Empaqueta infra/deploy/ en mednexo-vps-deploy.tar.gz listo para copiar por SCP a la VPS
 	tar -czf mednexo-vps-deploy.tar.gz -C infra deploy

@@ -33,7 +33,7 @@ El proyecto se encuentra en **Fase 2 (pruebas funcionales en dispositivo Android
 - **Calibración de DeID en escenarios reales:** aunque la suite sintética y adversarial (`deid_hard`) mantiene **0 fugas**, el texto real proveniente de fotos OCR ruidosas o habla muy coloquial aún puede producir falsos positivos/negativos puntuales que se siguen refinando iterativamente.
 - **Velocidad de Whisper Small on-device:** es usable y preciso en teléfonos de 8 GB de RAM, pero más lento que en servidor; se evalúan optimizaciones futuras para equipos de 4 GB de RAM.
 - **Persistencia local-first cifrada (base en `#15`):** la base de datos clínica local (`Drift` + `SQLite3MultipleCiphers` en SQLCipher v4, DEK de 256 bits y tokens de sesión en Android Keystore, exclusión de backups del SO y migraciones versionadas) ya está implementada en `apps/mobile/lib/storage/`; el CRUD visual de notas, listado y detalle se construyen en `#16`.
-- **Endurecimiento de producción:** habilitar TLS/HTTPS, firma release fija vía Secrets y auditoría de retención.
+- **Endurecimiento de producción:** TLS/HTTPS, firma release obligatoria con verificación de certificado y auditoría de retención.
 
 ---
 
@@ -144,15 +144,19 @@ El workflow [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml)
    - Resto (`fix:`, `chore:`, `docs:`, etc.) → sube `PATCH`.
    - Incrementa siempre `+BUILD_NUMBER` (`versionCode` de Android).
 2. Ejecuta `flutter analyze` y `flutter test`.
-3. Compila el APK release optimizado solo para `android-arm64` (`--split-per-abi`).
-4. Hace commit del nuevo `pubspec.yaml` en `master` (`[skip ci]`), crea el tag `vX.Y.Z`, sube el artifact y publica un **GitHub Release** con el `.apk` adjunto listo para descargar en el teléfono.
+3. Compila el APK release optimizado solo para `android-arm64` (`--split-per-abi`) con la URL fija de producción.
+4. Verifica la firma con `apksigner` antes de subir el artifact y de nuevo antes de publicar.
+5. Hace commit del nuevo `pubspec.yaml` en `master` (`[skip ci]`), crea el tag `vX.Y.Z`, sube el artifact y publica un **GitHub Release** con el `.apk` adjunto listo para descargar en el teléfono.
 
-Para compilar localmente con consumo reducido de RAM (deteniendo Docker antes):
+> **Requisito de release (#125):** los secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`, junto con la variable `ANDROID_CERT_SHA256`, son obligatorios. Sin ellos el release falla; ya no existe fallback a la clave debug ni un input para inyectar otra URL de API.
+
+Para compilar localmente con consumo reducido de RAM (deteniendo Docker antes), usa el build **debug** contra el servidor local:
 ```bash
 make down
-make apk-arm64 API_URL=http://<IP-LAN-PC>:8080
+adb reverse tcp:8080 tcp:8080
+cd apps/mobile && flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8080
 ```
-Más detalles de la app móvil en [`apps/mobile/README.md`](apps/mobile/README.md).
+El build `--release` local exige exportar `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` y `KEY_PASSWORD`; los detalles están en [`apps/mobile/README.md`](apps/mobile/README.md).
 
 ---
 

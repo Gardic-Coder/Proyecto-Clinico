@@ -91,4 +91,10 @@ curl -s https://mednexo-api.gardic-coder.dev/v1/auth/providers
 
 - En **Settings → Secrets and variables → Actions**, tanto `GOOGLE_SERVER_CLIENT_ID_DEBUG` (usado en `develop`) como `GOOGLE_SERVER_CLIENT_ID_RELEASE` (usado en `master`) deben almacenar el **Web Client ID** (tipo *Aplicación web*), **nunca** el Android Client ID.
 - El Android Client ID no se configura en el código ni en Secrets: Android Credential Manager lo resuelve automáticamente a partir del `applicationId` (`com.proyectoclinico.mednexo`) y el `SHA-1` del certificado con el que está firmada la APK.
-- Cuando existen los secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`, `build-apk.yml` firma tanto las compilaciones de `develop` como las de `master` con el mismo keystore persistente para garantizar un `SHA-1` estable.
+- **La firma release es obligatoria (#125):** los secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD` deben existir para publicar en `master`. El build `--release` falla si faltan; ya no se usa la clave debug como fallback.
+- Configura además la variable `ANDROID_CERT_SHA256` con el SHA-256 del certificado de release (sin `:` y en minúsculas). El workflow compara ese valor con el certificado del APK antes de publicar:
+  ```bash
+  keytool -list -v -keystore /ruta/a/mednexo-release.jks -alias "$ANDROID_KEY_ALIAS" \
+    -storepass "$ANDROID_KEYSTORE_PASSWORD" | grep -i 'SHA256:'
+  ```
+  Al rotar el keystore actualiza el SHA-1 en Google Cloud y el SHA-256 en GitHub antes del siguiente release.
