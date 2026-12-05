@@ -1,12 +1,15 @@
+import logging
 import time
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 
 from ..adapters import ocr_rapid, ocr_tesseract
 from ..core.config import settings
+from ..core.redact import scrub_for_log
 from ..core.security import require_internal_token
 from ..schemas import OCRResponse
 
+logger = logging.getLogger("mednexo.ai")
 router = APIRouter(prefix="/v1", tags=["ocr"], dependencies=[Depends(require_internal_token)])
 
 ALLOWED = {"jpg", "jpeg", "png", "webp", "bmp", "tif", "tiff"}
@@ -14,6 +17,7 @@ ALLOWED = {"jpg", "jpeg", "png", "webp", "bmp", "tif", "tiff"}
 
 @router.post("/ocr", response_model=OCRResponse)
 async def ocr(
+    request: Request,
     file: UploadFile = File(...),
     lang: str = Form("spa+eng"),
     psm: int = Form(6),
@@ -44,9 +48,21 @@ async def ocr(
                 preprocess_mode=preprocess,
             )
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        logger.warning(
+            "ocr_invalid_input correlation_id=%s error_type=%s detail=%s",
+            getattr(request.state, "correlation_id", ""),
+            type(exc).__name__,
+            scrub_for_log(exc),
+        )
+        raise HTTPException(status_code=400, detail="invalid_image") from exc
     except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"ocr falló: {exc}") from exc
+        logger.error(
+            "ocr_failed correlation_id=%s error_type=%s detail=%s",
+            getattr(request.state, "correlation_id", ""),
+            type(exc).__name__,
+            scrub_for_log(exc),
+        )
+        raise HTTPException(status_code=500, detail="ocr_failed") from exc
 
     result["meta"]["total_latency_ms"] = int((time.perf_counter() - started) * 1000)
     return OCRResponse(**result)

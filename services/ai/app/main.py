@@ -1,7 +1,9 @@
 import logging
+import re
 import time
+from uuid import uuid4
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import Counter, Histogram
 
@@ -35,6 +37,20 @@ def create_app() -> FastAPI:
         allow_methods=["POST", "GET"],
         allow_headers=["*"],
     )
+
+    correlation_id_pattern = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
+
+    @app.middleware("http")
+    async def correlation_id_middleware(request: Request, call_next):
+        incoming = (request.headers.get("X-Correlation-ID") or "").strip()
+        if correlation_id_pattern.fullmatch(incoming):
+            correlation_id = incoming
+        else:
+            correlation_id = uuid4().hex
+        request.state.correlation_id = correlation_id
+        response = await call_next(request)
+        response.headers["X-Correlation-ID"] = correlation_id
+        return response
 
     @app.middleware("http")
     async def metrics_middleware(request, call_next):

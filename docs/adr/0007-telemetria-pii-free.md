@@ -58,6 +58,7 @@ Solo se aceptan eventos de este catálogo cerrado (extensible únicamente median
 5. **Privacidad en red y logs (`logx`):**
    - Prohibido almacenar direcciones IP en claro en tablas de métricas o errores (usar `ip_hash` con salt rotativo diario únicamente en `audit_log` o rate limiting en memoria).
    - `logx` nunca registra bodies HTTP, headers `Authorization`, emails de errores ni payloads de telemetría.
+   - Los errores de jobs de IA (`jobs.error`) solo persisten códigos públicos estables (`ocr_failed`, `asr_failed`, `deid_failed`, `job_failed`, etc.). El detalle técnico se registra únicamente en logs del servidor, pasado por el scrubber de PII, y correlacionado con `X-Correlation-ID`.
 6. **Retención máxima y purga automática (`#34`):**
    - Eventos crudos de actividad: **90 días** (tras los cuales se purgan, pudiendo conservar contadores agregados diarios sin `user_id`).
    - Reportes de error: **60 días**.
