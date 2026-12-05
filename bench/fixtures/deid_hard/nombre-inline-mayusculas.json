@@ -1,0 +1,13 @@
+{
+ "id": "nombre-inline-mayusculas",
+ "kind": "narrative",
+ "text": "Paciente MARÍA RODRÍGUEZ refiere dolor torácico.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 9,
+   "end": 24,
+   "value": "MARÍA RODRÍGUEZ"
+  }
+ ]
+}

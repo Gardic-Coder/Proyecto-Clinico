@@ -3,30 +3,51 @@ package worker
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/hibiken/asynq"
 
 	"github.com/proyectoclinico/mednexo/apps/api/internal/aiclient"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
-	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/blob"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/cryptox"
-	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
+// ErrResidualPII indica que algún texto (agregado, bloque o segmento) aún
+// contenía PII después de redactar. El job falla sin persistir resultado.
+var ErrResidualPII = errors.New("deid: PII residual")
+
+// ErrInvalidDeIDResponse indica que el motor DeID devolvió un lote que no
+// corresponde con lo enviado. También se trata como fallo cerrado.
+var ErrInvalidDeIDResponse = errors.New("deid: respuesta inválida")
+
+type jobStore interface {
+	JobByID(ctx context.Context, id string) (domain.Job, error)
+	SetJobStatus(ctx context.Context, id string, status domain.JobStatus, errMsg string) error
+	FinishJob(ctx context.Context, id string, result []byte, modelName, modelVersion string, latencyMS int) error
+	SaveMapping(ctx context.Context, jobID string, ciphertext []byte, expires time.Time) error
+	InsertDeidEvent(ctx context.Context, jobID, mode string, entities []byte, total, latencyMS int) error
+}
+
+type blobStore interface {
+	Get(ctx context.Context, key string) (io.ReadCloser, error)
+	Delete(ctx context.Context, key string) error
+}
+
 type Handler struct {
-	store      *store.Store
-	blob       *blob.Store
+	store      jobStore
+	blob       blobStore
 	ai         *aiclient.Client
 	log        *slog.Logger
 	mappingKey []byte
 }
 
-func NewHandler(st *store.Store, bl *blob.Store, ai *aiclient.Client, log *slog.Logger, mappingKey []byte) *Handler {
+func NewHandler(st jobStore, bl blobStore, ai *aiclient.Client, log *slog.Logger, mappingKey []byte) *Handler {
 	return &Handler{store: st, blob: bl, ai: ai, log: log, mappingKey: mappingKey}
 }
 
@@ -131,26 +152,53 @@ func (h *Handler) run(ctx context.Context, job domain.Job) (map[string]any, stri
 	}
 
 	// Puerta 2: si la redacción falla, el job falla. Nunca se guarda texto crudo.
-	deid, err := h.ai.DeID(ctx, text, "display", false)
+	// Se envía el texto agregado y cada bloque/segmento en un único lote para
+	// que el motor escanee todos y comparta tokens.
+	blocks, _ := result["blocks"].([]aiclient.Block)
+	segments, _ := result["segments"].([]aiclient.Segment)
+
+	texts := make([]string, 0, 1+len(blocks)+len(segments))
+	texts = append(texts, text)
+	for _, block := range blocks {
+		texts = append(texts, block.Text)
+	}
+	for _, segment := range segments {
+		texts = append(texts, segment.Text)
+	}
+
+	deid, err := h.ai.DeIDBatch(ctx, texts, "display")
 	if err != nil {
+		if errors.Is(err, aiclient.ErrResidualPII) {
+			return nil, "", "", ErrResidualPII
+		}
 		return nil, "", "", fmt.Errorf("deid: %w", err)
 	}
-	result["text"] = deid.Text
-	result["entities"] = deid.Entities
+	if len(deid.Texts) != len(texts) {
+		return nil, "", "", ErrInvalidDeIDResponse
+	}
+	// Defensa en profundidad: aunque el motor no detecte una variante, ningún
+	// original del mapping puede sobrevivir en ningún texto redactado.
+	if err := verifyNoResidual(deid.Texts, deid.Mapping); err != nil {
+		return nil, "", "", err
+	}
 
-	// Los bloques y segmentos también se redactan: contienen el mismo texto.
-	if blocks, ok := result["blocks"].([]aiclient.Block); ok {
-		for i := range blocks {
-			blocks[i].Text = applyMapping(deid.Mapping, blocks[i].Text)
-		}
+	result["text"] = deid.Texts[0]
+	next := 1
+	for i := range blocks {
+		blocks[i].Text = deid.Texts[next]
+		next++
+	}
+	if blocks != nil {
 		result["blocks"] = blocks
 	}
-	if segments, ok := result["segments"].([]aiclient.Segment); ok {
-		for i := range segments {
-			segments[i].Text = applyMapping(deid.Mapping, segments[i].Text)
-		}
+	for i := range segments {
+		segments[i].Text = deid.Texts[next]
+		next++
+	}
+	if segments != nil {
 		result["segments"] = segments
 	}
+	result["entities"] = deid.Entities
 
 	if len(deid.Mapping) > 0 {
 		plain, err := json.Marshal(deid.Mapping)
@@ -175,18 +223,39 @@ func (h *Handler) run(ctx context.Context, job domain.Job) (map[string]any, stri
 	return result, meta.Model, meta.Version, nil
 }
 
-// applyMapping reemplaza los valores originales por sus tokens.
-func applyMapping(mapping map[string]string, s string) string {
-	for token, original := range mapping {
-		if original == "" {
+// verifyNoResidual comprueba que ningún valor original del mapping sobreviva
+// en los textos redactados, comparando sin distinguir mayúsculas y con los
+// espacios colapsados. Se aplica a texto, bloques y segmentos.
+func verifyNoResidual(texts []string, mapping map[string]string) error {
+	normalized := make([]string, len(texts))
+	for i, text := range texts {
+		normalized[i] = normalizeForScan(text)
+	}
+	for _, original := range mapping {
+		needle := normalizeForScan(original)
+		if utf8.RuneCountInString(needle) < 4 {
 			continue
 		}
-		s = strings.ReplaceAll(s, original, token)
+		for _, text := range normalized {
+			if strings.Contains(text, needle) {
+				return ErrResidualPII
+			}
+		}
 	}
-	return s
+	return nil
+}
+
+func normalizeForScan(s string) string {
+	return strings.ToLower(strings.Join(strings.Fields(s), " "))
 }
 
 func publicError(err error) string {
+	if errors.Is(err, ErrResidualPII) || errors.Is(err, aiclient.ErrResidualPII) {
+		return "deid_residual_pii"
+	}
+	if errors.Is(err, ErrInvalidDeIDResponse) {
+		return "deid_invalid_response"
+	}
 	msg := err.Error()
 	if len(msg) > 200 {
 		msg = msg[:200]

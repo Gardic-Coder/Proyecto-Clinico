@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -11,6 +12,10 @@ import (
 	"strings"
 	"time"
 )
+
+// ErrResidualPII indica que el motor DeID no pudo garantizar la redacción.
+// El worker debe fallar el job sin persistir resultado.
+var ErrResidualPII = errors.New("deid: PII residual")
 
 type Client struct {
 	ocrURL  string
@@ -73,10 +78,19 @@ type EntityCount struct {
 }
 
 type DeIDResult struct {
-	Text     string          `json:"text"`
-	Entities []EntityCount   `json:"entities"`
+	Text     string            `json:"text"`
+	Entities []EntityCount     `json:"entities"`
 	Mapping  map[string]string `json:"mapping,omitempty"`
-	Meta     json.RawMessage `json:"meta"`
+	Meta     json.RawMessage   `json:"meta"`
+}
+
+// DeIDBatchResult es la respuesta de /v1/deid/scan-multi: un texto redactado
+// por cada entrada, con tokens compartidos y un único mapping.
+type DeIDBatchResult struct {
+	Texts    []string          `json:"texts"`
+	Entities []EntityCount     `json:"entities"`
+	Mapping  map[string]string `json:"mapping,omitempty"`
+	Meta     json.RawMessage   `json:"meta"`
 }
 
 type ocrOptions struct {
@@ -159,6 +173,54 @@ func (c *Client) DeID(ctx context.Context, text, mode string, debug bool) (DeIDR
 	}
 	err = json.NewDecoder(resp.Body).Decode(&out)
 	return out, err
+}
+
+type deidBatchRequest struct {
+	Texts []string `json:"texts"`
+	Mode  string   `json:"mode"`
+}
+
+// DeIDBatch redacta el texto agregado y sus bloques/segmentos en una sola
+// llamada, con tokens compartidos. Si el motor detecta PII residual devuelve
+// ErrResidualPII para que el worker falle cerrado.
+func (c *Client) DeIDBatch(ctx context.Context, texts []string, mode string) (DeIDBatchResult, error) {
+	var out DeIDBatchResult
+	if c.deidURL == "" {
+		return out, fmt.Errorf("módulo DeID deshabilitado")
+	}
+	if len(texts) == 0 {
+		return out, fmt.Errorf("deid: lote vacío")
+	}
+	body, err := json.Marshal(deidBatchRequest{Texts: texts, Mode: mode})
+	if err != nil {
+		return out, err
+	}
+	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+	defer cancel()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.deidURL+"/v1/deid/scan-multi", bytes.NewReader(body))
+	if err != nil {
+		return out, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Internal-Token", c.token)
+
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return out, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		snippet := readSnippet(resp.Body)
+		if resp.StatusCode == http.StatusInternalServerError && strings.Contains(snippet, "residual_pii") {
+			return out, ErrResidualPII
+		}
+		return out, fmt.Errorf("deid: status %d: %s", resp.StatusCode, snippet)
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		return out, err
+	}
+	return out, nil
 }
 
 func (c *Client) postFile(ctx context.Context, url, filename, contentType string, data []byte, fields map[string]string, timeout time.Duration, out any) error {

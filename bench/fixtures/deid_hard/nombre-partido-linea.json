@@ -1,0 +1,19 @@
+{
+ "id": "nombre-partido-linea",
+ "kind": "narrative",
+ "text": "Paciente: María\nRodríguez, C.I. V-9876543\nMotivo: cefalea.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 10,
+   "end": 25,
+   "value": "María\nRodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 32,
+   "end": 41,
+   "value": "V-9876543"
+  }
+ ]
+}
