@@ -362,6 +362,58 @@ class ApiClient {
     return ServerCapabilities.fromJson(await _decode(response));
   }
 
+  /// Consulta el catálogo del paquete DLC offline (`GET /v1/dlc/catalog`, #56/#57).
+  Future<DlcBundle> dlcCatalog() async {
+    final response = await _authed(
+      () => _http.get(_uri('/v1/dlc/catalog'), headers: _headers()),
+    );
+    return DlcBundle.fromJson(await _decode(response));
+  }
+
+  /// Abre una descarga streaming autenticada de un artefacto DLC, con soporte
+  /// de reanudación mediante cabecera `Range` (#57). Nunca usa `HF_TOKEN`.
+  Future<http.StreamedResponse> openDlcArtifactStream(
+    String downloadPath, {
+    int rangeStart = 0,
+  }) async {
+    Future<http.StreamedResponse> sendOnce() async {
+      final req = http.Request('GET', _uri(downloadPath))
+        ..headers.addAll(_headers(json: false));
+      if (rangeStart > 0) {
+        req.headers['Range'] = 'bytes=$rangeStart-';
+      }
+      try {
+        return await _http.send(req).timeout(const Duration(seconds: 45));
+      } on TimeoutException {
+        throw ApiException(
+          0,
+          'timeout',
+          'Tiempo de espera agotado al descargar el paquete DLC.',
+        );
+      } on SocketException {
+        throw ApiException(
+          0,
+          'network_unreachable',
+          'No se pudo conectar con $_safeOrigin para descargar el paquete DLC.',
+        );
+      } on http.ClientException {
+        throw ApiException(
+          0,
+          'network_error',
+          'Error de red al descargar el paquete DLC.',
+        );
+      }
+    }
+
+    var streamed = await sendOnce();
+    if (streamed.statusCode == 401) {
+      await streamed.stream.drain<void>();
+      await _refresh();
+      streamed = await sendOnce();
+    }
+    return streamed;
+  }
+
   Future<DeidScanResult> deidScan(String text, {String mode = 'display'}) async {
     final response = await _authed(
       () => _http.post(
