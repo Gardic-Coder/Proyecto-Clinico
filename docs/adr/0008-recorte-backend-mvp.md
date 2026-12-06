@@ -2,6 +2,8 @@
 
 > **Actualización 2026-12-05:** el [ADR 0019](0019-ia-servidor-seudonimizada-tee-cuotas.md) actualiza §2.3: la IA de servidor se activa por fases con texto seudonimizado, mapping local, TEE para proveedores externos, cuotas y revisión de privacidad. El gate `SERVER_AI_ENABLED` y las garantías de no retención siguen vigentes.
 
+> **Actualización 2026-12-05 (ADR 0018):** el protocolo de activación se amplía con nube ZK, media transitoria para OCR/ASR de PWA y sincronización cifrada. Ver [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md).
+
 - **Estado:** Aceptado (MVP — Olas 0 a 3)
 - **Issue:** [#5](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/5) (`0.4`)
 - **Depende de:** [ADR 0005](0005-local-first-cifrado.md), [ADR 0007](0007-telemetria-pii-free.md)

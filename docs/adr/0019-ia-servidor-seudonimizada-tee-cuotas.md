@@ -4,7 +4,8 @@
 - **Fecha:** 2026-12-05
 - **Issue:** [#199](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/199)
 - **Supersede:** [ADR 0005](0005-local-first-cifrado.md) §2.1 en lo relativo a “cero texto clínico en servidor”; [ADR 0008](0008-recorte-backend-mvp.md) §2.3 se actualiza como protocolo de activación por fases.
-- **Relacionado:** [ADR 0003](0003-anonimizacion-tres-puertas.md), [ADR 0007](0007-telemetria-pii-free.md), [ADR 0014](0014-tls-trust-store.md), [ADR 0017](0017-modelo-v2-paciente-fragmento-ancla.md), [ADR 0018](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/247) (PWA/ZK), [ADR 0020](0020-rag-clinico-licencias-dlc.md).
+- **Amendado por:** [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) §2.11 — se añade media transitoria para OCR/ASR de PWA; el flujo de texto seudonimizado no cambia.
+- **Relacionado:** [ADR 0003](0003-anonimizacion-tres-puertas.md), [ADR 0007](0007-telemetria-pii-free.md), [ADR 0014](0014-tls-trust-store.md), [ADR 0017](0017-modelo-v2-paciente-fragmento-ancla.md), [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) (PWA/ZK), [ADR 0020](0020-rag-clinico-licencias-dlc.md).
 - **Desbloquea:** #210, #227, #229, #231, #232, #136, #142.
 
 ---

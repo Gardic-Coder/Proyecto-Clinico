@@ -4,7 +4,8 @@
 - **Fecha:** 2026-12-05
 - **Issue:** [#198](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/198)
 - **Supersede:** [ADR 0006](0006-modelo-plantilla-nota-campo.md) §2.1 (la ausencia de entidad `Paciente`).
-- **Relacionado:** [ADR 0005](0005-local-first-cifrado.md), [ADR 0009](0009-eleccion-bd-local-cifrada.md), [ADR 0010](0010-ocr-on-device-y-mapeo-heuristico.md), [ADR 0019](0019-ia-servidor-seudonimizada-tee-cuotas.md), [ADR 0020](0020-rag-clinico-licencias-dlc.md).
+- **Amendado por:** [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) §2.4 — `Patient` se sincroniza como blob cifrado; deja de ser “nunca sincronizado”. §2.13 — la nube retiene blobs cifrados y tombstones, no texto plano.
+- **Relacionado:** [ADR 0005](0005-local-first-cifrado.md), [ADR 0009](0009-eleccion-bd-local-cifrada.md), [ADR 0010](0010-ocr-on-device-y-mapeo-heuristico.md), [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md), [ADR 0019](0019-ia-servidor-seudonimizada-tee-cuotas.md), [ADR 0020](0020-rag-clinico-licencias-dlc.md).
 - **Desbloquea:** #201, #203, #204, #205, #208, #239, #240, #242.
 
 ---
@@ -285,7 +286,7 @@ Si cualquier paso falla, la BD original queda intacta.
 - **Purga de paciente:** confirmación explícita; borra notas, fragmentos, valores, embeddings de esos fragmentos, encuentros y paciente en una transacción.
 - **Crypto-shredding:** al borrar todos los datos, se destruye la DEK y se eliminan los archivos `.db`, `-wal`, `-shm`.
 - **Backups:** incluyen pacientes, encuentros, notas, fragmentos, plantillas y `user_anchors`; excluyen `embeddings` regenerables.
-- **Retención:** el usuario controla; no hay retención remota.
+- **Retención:** el usuario controla. En Android/iOS sin sync no hay retención remota. Con sync/PWA hay **blobs cifrados** y tombstones en nube con retención limitada ([ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) §2.4/§2.13); nunca hay texto plano remoto.
 
 ### 2.14 Búsqueda
 
