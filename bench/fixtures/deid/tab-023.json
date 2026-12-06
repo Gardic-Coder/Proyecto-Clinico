@@ -1,0 +1,49 @@
+{
+ "id": "tab-023",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Gabriela Fernández Torres   C.I.: E-72.843.291\nTeléfono: 0422-835.86.31   Correo: gabriela.fernandez.torres@correo.com\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFecha de emisión: 25/06/2023\nAnalito | Resultado | Unidad | Referencia\nLDL | 110 | mg/dL | < 130\nPCR | 3.2 | mg/L | < 5\nSodio | 138 | mEq/L | 135 - 145\nTriglicéridos | 140 | mg/dL | < 150\nTGP (ALT) | 28 | U/L | 5 - 41\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nHematocrito | 38.2 | % | 36 - 46\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 66,
+   "value": "Gabriela Fernández Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 75,
+   "end": 87,
+   "value": "E-72.843.291"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 98,
+   "end": 112,
+   "value": "0422-835.86.31"
+  },
+  {
+   "type": "EMAIL",
+   "start": 123,
+   "end": 159,
+   "value": "gabriela.fernandez.torres@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 171,
+   "end": 224,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 243,
+   "end": 253,
+   "value": "25/06/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 570,
+   "end": 603,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

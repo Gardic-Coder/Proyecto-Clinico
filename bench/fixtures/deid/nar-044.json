@@ -1,0 +1,49 @@
+{
+ "id": "nar-044",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Daniela Castillo Silva, 85 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica omeprazol 20 mg en ayunas. Solicito laboratorio en CENTRO MÉDICO LOS CHAGUARAMOS.\nDatos de contacto: 0413-827.98.35 / daniela.castillo.silva@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 10/03/2024. Evaluado por Dra. Carla Méndez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Daniela Castillo Silva"
+  },
+  {
+   "type": "ORG",
+   "start": 242,
+   "end": 271,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 292,
+   "end": 306,
+   "value": "0413-827.98.35"
+  },
+  {
+   "type": "EMAIL",
+   "start": 309,
+   "end": 342,
+   "value": "daniela.castillo.silva@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 354,
+   "end": 411,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 426,
+   "end": 436,
+   "value": "10/03/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 451,
+   "end": 468,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

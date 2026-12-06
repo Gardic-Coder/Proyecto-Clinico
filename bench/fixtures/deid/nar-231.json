@@ -1,0 +1,43 @@
+{
+ "id": "nar-231",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Gabriela González Torres, de 85 años, C.I. E-25.484.404, teléfono 0426-644.15.39.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar omeprazol 20 mg en ayunas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 18/06/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 41,
+   "value": "Gabriela González Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 60,
+   "end": 72,
+   "value": "E-25.484.404"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 83,
+   "end": 97,
+   "value": "0426-644.15.39"
+  },
+  {
+   "type": "PERSON",
+   "start": 421,
+   "end": 438,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 462,
+   "end": 506,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 526,
+   "end": 536,
+   "value": "18/06/2024"
+  }
+ ]
+}

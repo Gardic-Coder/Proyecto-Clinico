@@ -1,0 +1,49 @@
+{
+ "id": "nar-239",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Gabriela Torres Hernández, 54 años, quien presenta fiebre intermitente y tos seca.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0424-773.93.42 / gabriela.torres.hernandez@correo.com\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 25/05/2023. Evaluado por Dra. Carla Méndez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 65,
+   "value": "Gabriela Torres Hernández"
+  },
+  {
+   "type": "ORG",
+   "start": 256,
+   "end": 289,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 310,
+   "end": 324,
+   "value": "0424-773.93.42"
+  },
+  {
+   "type": "EMAIL",
+   "start": 327,
+   "end": 363,
+   "value": "gabriela.torres.hernandez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 375,
+   "end": 428,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 443,
+   "end": 453,
+   "value": "25/05/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 468,
+   "end": 485,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

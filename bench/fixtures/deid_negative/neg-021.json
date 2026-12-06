@@ -1,0 +1,7 @@
+{
+ "id": "neg-021",
+ "kind": "negative",
+ "text": "INDICACIÓN MÉDICA\nSe administra metformina 850 mg cada 12 horas. Control en 7 días.\nDiagnóstico: diabetes mellitus tipo 2. Síntoma: dolor abdominal en fosa ilíaca derecha.",
+ "spans": [],
+ "expect_no_redaction": true
+}

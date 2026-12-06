@@ -1,0 +1,49 @@
+{
+ "id": "tab-068",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Lucía Martínez Salazar   C.I.: V-30.386.939\nTeléfono: 0419-451.25.64   Correo: lucia.martinez.salazar@outlook.es\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFecha de emisión: 09/03/2025\nAnalito | Resultado | Unidad | Referencia\nColesterol total | 185 | mg/dL | < 200\nSodio | 138 | mEq/L | 135 - 145\nTGO (AST) | 24 | U/L | 5 - 40\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nCloro | 101 | mEq/L | 98 - 107\nTriglicéridos | 140 | mg/dL | < 150\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nValidado por CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 63,
+   "value": "Lucía Martínez Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 72,
+   "end": 84,
+   "value": "V-30.386.939"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 95,
+   "end": 109,
+   "value": "0419-451.25.64"
+  },
+  {
+   "type": "EMAIL",
+   "start": 120,
+   "end": 153,
+   "value": "lucia.martinez.salazar@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 165,
+   "end": 218,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 237,
+   "end": 247,
+   "value": "09/03/2025"
+  },
+  {
+   "type": "ORG",
+   "start": 589,
+   "end": 633,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

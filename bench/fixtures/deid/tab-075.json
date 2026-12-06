@@ -1,0 +1,49 @@
+{
+ "id": "tab-075",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Beatriz Rodríguez Ramos   C.I.: E-11.416.33\nTeléfono: 0414-395.67.72   Correo: beatriz.rodriguez.ramos@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFecha de emisión: 23/11/2023\nAnalito | Resultado | Unidad | Referencia\nSodio | 138 | mEq/L | 135 - 145\nLDL | 110 | mg/dL | < 130\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nTriglicéridos | 140 | mg/dL | < 150\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 64,
+   "value": "Beatriz Rodríguez Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 73,
+   "end": 84,
+   "value": "E-11.416.33"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 95,
+   "end": 109,
+   "value": "0414-395.67.72"
+  },
+  {
+   "type": "EMAIL",
+   "start": 120,
+   "end": 154,
+   "value": "beatriz.rodriguez.ramos@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 166,
+   "end": 219,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 238,
+   "end": 248,
+   "value": "23/11/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 608,
+   "end": 638,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

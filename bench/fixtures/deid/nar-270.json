@@ -1,0 +1,43 @@
+{
+ "id": "nar-270",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Elena Mendoza González, de 34 años, C.I. E-73.201.630, teléfono 0418-408.94.61.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Ana Rojas. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 21/10/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 39,
+   "value": "Elena Mendoza González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 58,
+   "end": 70,
+   "value": "E-73.201.630"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 81,
+   "end": 95,
+   "value": "0418-408.94.61"
+  },
+  {
+   "type": "PERSON",
+   "start": 429,
+   "end": 443,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 467,
+   "end": 511,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 531,
+   "end": 541,
+   "value": "21/10/2026"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "nar-004",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Daniela Torres Rodríguez, C.I. E-23.930.95, evoluciona favorablemente. Refiere mejoría de dolor abdominal en fosa ilíaca derecha.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta omeprazol a 20 mg en ayunas. Se solicita control de laboratorio.\nFamiliar de contacto: Daniela Torres Rodríguez, teléfono 0421-564.26.85.\nCorreo para resultados: daniela.torres.rodriguez@example.org\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dra. Carla Méndez, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 43,
+   "value": "Daniela Torres Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 50,
+   "end": 61,
+   "value": "E-23.930.95"
+  },
+  {
+   "type": "PERSON",
+   "start": 300,
+   "end": 324,
+   "value": "Daniela Torres Rodríguez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 335,
+   "end": 349,
+   "value": "0421-564.26.85"
+  },
+  {
+   "type": "EMAIL",
+   "start": 375,
+   "end": 411,
+   "value": "daniela.torres.rodriguez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 434,
+   "end": 489,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 497,
+   "end": 514,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 516,
+   "end": 549,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

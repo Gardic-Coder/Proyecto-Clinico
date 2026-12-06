@@ -1,0 +1,7 @@
+{
+ "id": "neg-029",
+ "kind": "negative",
+ "text": "INDICACIÓN MÉDICA\nSe administra ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nDiagnóstico: diabetes mellitus tipo 2. Síntoma: mareos y palpitaciones.",
+ "spans": [],
+ "expect_no_redaction": true
+}

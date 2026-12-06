@@ -1,0 +1,49 @@
+{
+ "id": "nar-035",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Ricardo González Martínez, 66 años, quien presenta fiebre intermitente y tos seca.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en CENTRO MÉDICO LOS CHAGUARAMOS.\nDatos de contacto: 0415-304.58.24 / ricardo.gonzalez.martinez@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 20/02/2024. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 65,
+   "value": "Ricardo González Martínez"
+  },
+  {
+   "type": "ORG",
+   "start": 253,
+   "end": 282,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 303,
+   "end": 317,
+   "value": "0415-304.58.24"
+  },
+  {
+   "type": "EMAIL",
+   "start": 320,
+   "end": 356,
+   "value": "ricardo.gonzalez.martinez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 368,
+   "end": 421,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 436,
+   "end": 446,
+   "value": "20/02/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 461,
+   "end": 487,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

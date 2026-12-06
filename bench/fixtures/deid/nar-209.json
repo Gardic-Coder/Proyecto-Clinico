@@ -1,0 +1,49 @@
+{
+ "id": "nar-209",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Ricardo Castillo Castillo, 77 años, quien presenta mareos y palpitaciones.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica ibuprofeno 400 mg cada 8 horas. Solicito laboratorio en LABORATORIO CENTRAL DE CARACAS.\nDatos de contacto: 0417-839.89.77 / ricardo.castillo.castillo@correo.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 18/05/2024. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 65,
+   "value": "Ricardo Castillo Castillo"
+  },
+  {
+   "type": "ORG",
+   "start": 243,
+   "end": 273,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 294,
+   "end": 308,
+   "value": "0417-839.89.77"
+  },
+  {
+   "type": "EMAIL",
+   "start": 311,
+   "end": 347,
+   "value": "ricardo.castillo.castillo@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 359,
+   "end": 416,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 431,
+   "end": 441,
+   "value": "18/05/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 456,
+   "end": 482,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

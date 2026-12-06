@@ -1,0 +1,49 @@
+{
+ "id": "nar-017",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Carla Silva Torres, 31 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en CENTRO MÉDICO LOS CHAGUARAMOS.\nDatos de contacto: 0421-798.55.56 / carla.silva.torres@correo.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 05/04/2024. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 58,
+   "value": "Carla Silva Torres"
+  },
+  {
+   "type": "ORG",
+   "start": 261,
+   "end": 290,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 311,
+   "end": 325,
+   "value": "0421-798.55.56"
+  },
+  {
+   "type": "EMAIL",
+   "start": 328,
+   "end": 357,
+   "value": "carla.silva.torres@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 369,
+   "end": 424,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 439,
+   "end": 449,
+   "value": "05/04/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 464,
+   "end": 490,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

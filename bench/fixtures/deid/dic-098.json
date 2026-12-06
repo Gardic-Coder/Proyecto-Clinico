@@ -1,0 +1,49 @@
+{
+ "id": "dic-098",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es José Ramos González.\nPaciente: Alberto Pérez Torres.\nSu cédula es cuatro cinco cuatro siete siete nueve dos siete.\nTeléfono cero cuatro uno nueve nueve dos siete cuatro cinco nueve uno.\nCorreo jose.ramos.gonzalez@outlook.es.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 19/08/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 57,
+   "value": "José Ramos González"
+  },
+  {
+   "type": "PERSON",
+   "start": 69,
+   "end": 89,
+   "value": "Alberto Pérez Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 104,
+   "end": 151,
+   "value": "cuatro cinco cuatro siete siete nueve dos siete"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 162,
+   "end": 222,
+   "value": "cero cuatro uno nueve nueve dos siete cuatro cinco nueve uno"
+  },
+  {
+   "type": "EMAIL",
+   "start": 231,
+   "end": 261,
+   "value": "jose.ramos.gonzalez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 273,
+   "end": 326,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 334,
+   "end": 344,
+   "value": "19/08/2025"
+  }
+ ]
+}

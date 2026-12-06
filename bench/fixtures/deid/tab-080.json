@@ -1,0 +1,49 @@
+{
+ "id": "tab-080",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Alberto González Ramos   C.I.: V-83.904.79\nTeléfono: 0424-412.52.19   Correo: alberto.gonzalez.ramos@outlook.es\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFecha de emisión: 07/01/2025\nAnalito | Resultado | Unidad | Referencia\nHematocrito | 38.2 | % | 36 - 46\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nColesterol total | 185 | mg/dL | < 200\nTGP (ALT) | 28 | U/L | 5 - 41\nCloro | 101 | mEq/L | 98 - 107\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nHbA1c | 5.6 | % | 4.0 - 5.7\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 63,
+   "value": "Alberto González Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 72,
+   "end": 83,
+   "value": "V-83.904.79"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 94,
+   "end": 108,
+   "value": "0424-412.52.19"
+  },
+  {
+   "type": "EMAIL",
+   "start": 119,
+   "end": 152,
+   "value": "alberto.gonzalez.ramos@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 164,
+   "end": 217,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 236,
+   "end": 246,
+   "value": "07/01/2025"
+  },
+  {
+   "type": "ORG",
+   "start": 597,
+   "end": 626,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

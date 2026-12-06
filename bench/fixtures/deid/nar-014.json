@@ -1,0 +1,49 @@
+{
+ "id": "nar-014",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Alberto Mendoza Martínez, 69 años, quien presenta cefalea de tres días de evolución.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en LABORATORIO CENTRAL DE CARACAS.\nDatos de contacto: 0420-510.79.82 / alberto.mendoza.martinez@correo.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nPróxima cita: 16/03/2025. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 64,
+   "value": "Alberto Mendoza Martínez"
+  },
+  {
+   "type": "ORG",
+   "start": 255,
+   "end": 285,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 306,
+   "end": 320,
+   "value": "0420-510.79.82"
+  },
+  {
+   "type": "EMAIL",
+   "start": 323,
+   "end": 358,
+   "value": "alberto.mendoza.martinez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 370,
+   "end": 423,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 438,
+   "end": 448,
+   "value": "16/03/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 463,
+   "end": 481,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

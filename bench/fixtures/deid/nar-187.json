@@ -1,0 +1,55 @@
+{
+ "id": "nar-187",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Andrés Pérez Fernández, C.I. E-27.047.305, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta omeprazol a 20 mg en ayunas. Se solicita control de laboratorio.\nFamiliar de contacto: Andrés Pérez Fernández, teléfono 0418-151.37.13.\nCorreo para resultados: andres.perez.fernandez@correo.com\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dr. Luis Salazar, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 41,
+   "value": "Andrés Pérez Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 48,
+   "end": 60,
+   "value": "E-27.047.305"
+  },
+  {
+   "type": "PERSON",
+   "start": 283,
+   "end": 305,
+   "value": "Andrés Pérez Fernández"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 316,
+   "end": 330,
+   "value": "0418-151.37.13"
+  },
+  {
+   "type": "EMAIL",
+   "start": 356,
+   "end": 389,
+   "value": "andres.perez.fernandez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 412,
+   "end": 465,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 473,
+   "end": 489,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 491,
+   "end": 524,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

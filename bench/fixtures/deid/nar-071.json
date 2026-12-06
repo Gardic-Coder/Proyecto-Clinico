@@ -1,0 +1,49 @@
+{
+ "id": "nar-071",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Alberto Blanco Pérez, 72 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica omeprazol 20 mg en ayunas. Solicito laboratorio en LABORATORIO CENTRAL DE CARACAS.\nDatos de contacto: 0412-170.98.36 / alberto.blanco.perez@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 09/08/2024. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 60,
+   "value": "Alberto Blanco Pérez"
+  },
+  {
+   "type": "ORG",
+   "start": 256,
+   "end": 286,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 307,
+   "end": 321,
+   "value": "0412-170.98.36"
+  },
+  {
+   "type": "EMAIL",
+   "start": 324,
+   "end": 355,
+   "value": "alberto.blanco.perez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 367,
+   "end": 420,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 435,
+   "end": 445,
+   "value": "09/08/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 460,
+   "end": 474,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

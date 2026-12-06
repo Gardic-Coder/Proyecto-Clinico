@@ -1,0 +1,55 @@
+{
+ "id": "nar-244",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Camila Ochoa Pérez, C.I. E-84.848.739, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Camila Ochoa Pérez, teléfono 0422-766.80.97.\nCorreo para resultados: camila.ochoa.perez@gmail.com\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dra. Carla Méndez, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 37,
+   "value": "Camila Ochoa Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 44,
+   "end": 56,
+   "value": "E-84.848.739"
+  },
+  {
+   "type": "PERSON",
+   "start": 293,
+   "end": 311,
+   "value": "Camila Ochoa Pérez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 322,
+   "end": 336,
+   "value": "0422-766.80.97"
+  },
+  {
+   "type": "EMAIL",
+   "start": 362,
+   "end": 390,
+   "value": "camila.ochoa.perez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 413,
+   "end": 470,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 478,
+   "end": 495,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 497,
+   "end": 527,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

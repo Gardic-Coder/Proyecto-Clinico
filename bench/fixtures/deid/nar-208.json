@@ -1,0 +1,55 @@
+{
+ "id": "nar-208",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Ana Mendoza Méndez, C.I. E-31.310.835, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Ana Mendoza Méndez, teléfono 0413-749.26.65.\nCorreo para resultados: ana.mendoza.mendez@gmail.com\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dr. Juan Rodríguez, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 37,
+   "value": "Ana Mendoza Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 44,
+   "end": 56,
+   "value": "E-31.310.835"
+  },
+  {
+   "type": "PERSON",
+   "start": 292,
+   "end": 310,
+   "value": "Ana Mendoza Méndez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 321,
+   "end": 335,
+   "value": "0413-749.26.65"
+  },
+  {
+   "type": "EMAIL",
+   "start": 361,
+   "end": 389,
+   "value": "ana.mendoza.mendez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 412,
+   "end": 465,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 473,
+   "end": 491,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 493,
+   "end": 523,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "nar-262",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Andrés Hernández Ochoa, C.I. E-93.335.35, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Andrés Hernández Ochoa, teléfono 0426-458.49.49.\nCorreo para resultados: andres.hernandez.ochoa@correo.com\nDirección registrada: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFirma: Dr. Juan Rodríguez, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 41,
+   "value": "Andrés Hernández Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 48,
+   "end": 59,
+   "value": "E-93.335.35"
+  },
+  {
+   "type": "PERSON",
+   "start": 297,
+   "end": 319,
+   "value": "Andrés Hernández Ochoa"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 330,
+   "end": 344,
+   "value": "0426-458.49.49"
+  },
+  {
+   "type": "EMAIL",
+   "start": 370,
+   "end": 403,
+   "value": "andres.hernandez.ochoa@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 426,
+   "end": 479,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 487,
+   "end": 505,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 507,
+   "end": 551,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

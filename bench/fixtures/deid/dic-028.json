@@ -1,0 +1,49 @@
+{
+ "id": "dic-028",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Jorge Rodríguez Vargas.\nPaciente: Luis Silva Fernández.\nSu cédula es ocho cinco nueve cero cinco cuatro uno nueve.\nTeléfono cero cuatro dos uno seis cinco dos dos ocho cero ocho.\nCorreo jorge.rodriguez.vargas@example.org.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 18/06/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 60,
+   "value": "Jorge Rodríguez Vargas"
+  },
+  {
+   "type": "PERSON",
+   "start": 72,
+   "end": 92,
+   "value": "Luis Silva Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 107,
+   "end": 151,
+   "value": "ocho cinco nueve cero cinco cuatro uno nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 162,
+   "end": 215,
+   "value": "cero cuatro dos uno seis cinco dos dos ocho cero ocho"
+  },
+  {
+   "type": "EMAIL",
+   "start": 224,
+   "end": 258,
+   "value": "jorge.rodriguez.vargas@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 270,
+   "end": 323,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 331,
+   "end": 341,
+   "value": "18/06/2026"
+  }
+ ]
+}

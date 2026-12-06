@@ -1,0 +1,49 @@
+{
+ "id": "nar-251",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Andrés Salazar Rojas, 74 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica metformina 850 mg cada 12 horas. Solicito laboratorio en LABORATORIO CENTRAL DE CARACAS.\nDatos de contacto: 0415-430.22.66 / andres.salazar.rojas@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 12/07/2024. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 60,
+   "value": "Andrés Salazar Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 246,
+   "end": 276,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 297,
+   "end": 311,
+   "value": "0415-430.22.66"
+  },
+  {
+   "type": "EMAIL",
+   "start": 314,
+   "end": 345,
+   "value": "andres.salazar.rojas@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 357,
+   "end": 410,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 425,
+   "end": 435,
+   "value": "12/07/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 450,
+   "end": 476,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

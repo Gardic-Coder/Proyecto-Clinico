@@ -1,0 +1,55 @@
+{
+ "id": "nar-133",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Pedro Vargas Méndez, C.I. E-87.299.49, evoluciona favorablemente. Refiere mejoría de cefalea de tres días de evolución.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Pedro Vargas Méndez, teléfono 0413-965.52.63.\nCorreo para resultados: pedro.vargas.mendez@correo.com\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dr. Luis Salazar, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "Pedro Vargas Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 56,
+   "value": "E-87.299.49"
+  },
+  {
+   "type": "PERSON",
+   "start": 293,
+   "end": 312,
+   "value": "Pedro Vargas Méndez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 323,
+   "end": 337,
+   "value": "0413-965.52.63"
+  },
+  {
+   "type": "EMAIL",
+   "start": 363,
+   "end": 393,
+   "value": "pedro.vargas.mendez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 416,
+   "end": 469,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 477,
+   "end": 493,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 495,
+   "end": 528,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

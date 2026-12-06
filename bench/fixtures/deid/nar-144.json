@@ -1,0 +1,43 @@
+{
+ "id": "nar-144",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Ana Torres Pérez, de 18 años, C.I. V-90.973.565, teléfono 0422-169.58.61.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 13/04/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 33,
+   "value": "Ana Torres Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 52,
+   "end": 64,
+   "value": "V-90.973.565"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 75,
+   "end": 89,
+   "value": "0422-169.58.61"
+  },
+  {
+   "type": "PERSON",
+   "start": 420,
+   "end": 437,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 461,
+   "end": 494,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 514,
+   "end": 524,
+   "value": "13/04/2024"
+  }
+ ]
+}

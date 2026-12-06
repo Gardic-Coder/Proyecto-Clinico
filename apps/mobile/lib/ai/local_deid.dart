@@ -170,7 +170,9 @@ class LocalDeid {
     r'\b(?:(?:[Mm]e|[Mm][Ee])\s+[Ll]lamo|'
     r'(?:[Mm]i|[Mm][Ii])\s+[Nn]ombre\s+[Ee]s|'
     r'(?:[Yy]o|[Yy][Oo])\s+[Ss]oy|'
-    r'(?:[Pp]aciente|[Dd]r\.?|[Dd]ra\.?|[Dd]octor|[Dd]octora))\s*[:\-]?\s+'
+    r'(?:[Pp]aciente|[Dd]r\.?|[Dd]ra\.?|[Dd]octor|[Dd]octora|'
+    r'[Hh]ijos?|[Aa]compa[ñn]ante|[Ff]amiliar|[Cc][oó]nyuge|'
+    r'[Rr]epresentante|[Tt]utor|[Pp]areja))\s*[:\-]?\s+'
     r'([A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]{2,}(?:\s+(?:(?:de|del|la|las|los|y)\s+)?[A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]{2,}){0,3})',
   );
 
@@ -202,6 +204,23 @@ class LocalDeid {
         caseSensitive: false,
       ),
       0,
+    ),
+    (
+      'DIRECCION',
+      RegExp(
+        r'\b(?:reside|vive|domicilio|direcci[oó]n)\s*(?:en\s+|:\s*)?'
+        r'([^\n,;.]{1,80})',
+        caseSensitive: false,
+      ),
+      1,
+    ),
+    (
+      'LOC',
+      RegExp(
+        r'\bprocedente\s+de\s+([^\n,;.]{1,60})',
+        caseSensitive: false,
+      ),
+      1,
     ),
   ];
 

@@ -1,0 +1,49 @@
+{
+ "id": "tab-014",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Ana Pérez González   C.I.: V-33.733.59\nTeléfono: 0414-948.88.81   Correo: ana.perez.gonzalez@correo.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFecha de emisión: 06/11/2026\nAnalito | Resultado | Unidad | Referencia\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nLDL | 110 | mg/dL | < 130\nUrea | 32 | mg/dL | 15 - 45\nHbA1c | 5.6 | % | 4.0 - 5.7\nSodio | 138 | mEq/L | 135 - 145\nCloro | 101 | mEq/L | 98 - 107\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nTriglicéridos | 140 | mg/dL | < 150\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 59,
+   "value": "Ana Pérez González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 68,
+   "end": 79,
+   "value": "V-33.733.59"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 90,
+   "end": 104,
+   "value": "0414-948.88.81"
+  },
+  {
+   "type": "EMAIL",
+   "start": 115,
+   "end": 144,
+   "value": "ana.perez.gonzalez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 156,
+   "end": 209,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 228,
+   "end": 238,
+   "value": "06/11/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 545,
+   "end": 574,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

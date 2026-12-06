@@ -1,0 +1,49 @@
+{
+ "id": "nar-083",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Pedro Ramos Torres, 26 años, quien presenta fiebre intermitente y tos seca.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica omeprazol 20 mg en ayunas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0423-505.51.21 / pedro.ramos.torres@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 08/12/2024. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 58,
+   "value": "Pedro Ramos Torres"
+  },
+  {
+   "type": "ORG",
+   "start": 246,
+   "end": 290,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 311,
+   "end": 325,
+   "value": "0423-505.51.21"
+  },
+  {
+   "type": "EMAIL",
+   "start": 328,
+   "end": 358,
+   "value": "pedro.ramos.torres@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 370,
+   "end": 427,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 442,
+   "end": 452,
+   "value": "08/12/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 467,
+   "end": 493,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

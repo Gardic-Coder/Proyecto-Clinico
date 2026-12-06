@@ -1,0 +1,49 @@
+{
+ "id": "dic-096",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Daniela Castillo Vargas.\nPaciente: Valentina Ramos Pérez.\nSu cédula es seis nueve cinco nueve uno uno siete cero.\nTeléfono cero cuatro dos uno cinco tres uno siete cero tres cero.\nCorreo daniela.castillo.vargas@correo.com.\nDirección Calle Real de Sabana Grande, Quinta Ana María, piso 2.\nFecha 07/03/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 61,
+   "value": "Daniela Castillo Vargas"
+  },
+  {
+   "type": "PERSON",
+   "start": 73,
+   "end": 94,
+   "value": "Valentina Ramos Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 109,
+   "end": 150,
+   "value": "seis nueve cinco nueve uno uno siete cero"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 161,
+   "end": 216,
+   "value": "cero cuatro dos uno cinco tres uno siete cero tres cero"
+  },
+  {
+   "type": "EMAIL",
+   "start": 225,
+   "end": 259,
+   "value": "daniela.castillo.vargas@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 271,
+   "end": 324,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 332,
+   "end": 342,
+   "value": "07/03/2024"
+  }
+ ]
+}

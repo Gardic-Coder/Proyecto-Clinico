@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-010",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CLÍNICO SANTA ROSA\nRIF: J-17310365-5\n\nPaciente: Daniela Hernández Vargas\nC.I.: E-12.247.045\nFecha: 13/02/2026\nTeléfono: 0420-431.41.14\nEmail: daniela.hernandez.vargas@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nMédico solicitante: Dr. José Antonio Fernández\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nUrea    32    mg/dL    15 - 45\nSodio    138    mEq/L    135 - 145\nPCR    3.2    mg/L    < 5\nHemoglobina    12.5    g/dL    12.0 - 16.0\nHematocrito    38.2    %    36 - 46\nGlicemia en ayunas    92    mg/dL    70 - 100\nTGO (AST)    24    U/L    5 - 40\nLeucocitos    7.800    /mm3    4.000 - 11.000\nHbA1c    5.6    %    4.0 - 5.7\nCloro    101    mEq/L    98 - 107\nTGP (ALT)    28    U/L    5 - 41\nColesterol total    185    mg/dL    < 200\nPotasio    4.2    mEq/L    3.5 - 5.1\nLDL    110    mg/dL    < 130\nCreatinina    1.1    mg/dL    0.6 - 1.2\n\nObservaciones: muestra procesada el 13/02/2026\n\n____________________________\nDr. José Antonio Fernández\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-17310365-5"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 84,
+   "value": "Daniela Hernández Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 91,
+   "end": 103,
+   "value": "E-12.247.045"
+  },
+  {
+   "type": "FECHA",
+   "start": 111,
+   "end": 121,
+   "value": "13/02/2026"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 132,
+   "end": 146,
+   "value": "0420-431.41.14"
+  },
+  {
+   "type": "EMAIL",
+   "start": 154,
+   "end": 189,
+   "value": "daniela.hernandez.vargas@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 201,
+   "end": 258,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 279,
+   "end": 305,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "FECHA",
+   "start": 1015,
+   "end": 1025,
+   "value": "13/02/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 1056,
+   "end": 1082,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

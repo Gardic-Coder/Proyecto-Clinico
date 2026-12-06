@@ -1,0 +1,49 @@
+{
+ "id": "nar-284",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Camila Salazar Pérez, 58 años, quien presenta mareos y palpitaciones.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica ibuprofeno 400 mg cada 8 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0414-662.84.93 / camila.salazar.perez@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 28/12/2025. Evaluado por Dra. Carla Méndez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 60,
+   "value": "Camila Salazar Pérez"
+  },
+  {
+   "type": "ORG",
+   "start": 238,
+   "end": 282,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 303,
+   "end": 317,
+   "value": "0414-662.84.93"
+  },
+  {
+   "type": "EMAIL",
+   "start": 320,
+   "end": 351,
+   "value": "camila.salazar.perez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 363,
+   "end": 416,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 431,
+   "end": 441,
+   "value": "28/12/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 456,
+   "end": 473,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

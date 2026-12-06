@@ -1,0 +1,49 @@
+{
+ "id": "tab-061",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Alberto Blanco Castillo   C.I.: V-59.817.56\nTeléfono: 0416-170.68.52   Correo: alberto.blanco.castillo@correo.com\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFecha de emisión: 27/06/2023\nAnalito | Resultado | Unidad | Referencia\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nTGP (ALT) | 28 | U/L | 5 - 41\nUrea | 32 | mg/dL | 15 - 45\nTGO (AST) | 24 | U/L | 5 - 40\nTriglicéridos | 140 | mg/dL | < 150\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 64,
+   "value": "Alberto Blanco Castillo"
+  },
+  {
+   "type": "CEDULA",
+   "start": 73,
+   "end": 84,
+   "value": "V-59.817.56"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 95,
+   "end": 109,
+   "value": "0416-170.68.52"
+  },
+  {
+   "type": "EMAIL",
+   "start": 120,
+   "end": 154,
+   "value": "alberto.blanco.castillo@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 166,
+   "end": 219,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 238,
+   "end": 248,
+   "value": "27/06/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 592,
+   "end": 625,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

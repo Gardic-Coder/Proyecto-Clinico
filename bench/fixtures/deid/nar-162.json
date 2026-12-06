@@ -1,0 +1,43 @@
+{
+ "id": "nar-162",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Valentina Mendoza Salazar, de 64 años, C.I. E-32.878.592, teléfono 0419-189.25.12.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 22/09/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 42,
+   "value": "Valentina Mendoza Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 61,
+   "end": 73,
+   "value": "E-32.878.592"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 84,
+   "end": 98,
+   "value": "0419-189.25.12"
+  },
+  {
+   "type": "PERSON",
+   "start": 414,
+   "end": 430,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 454,
+   "end": 484,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 504,
+   "end": 514,
+   "value": "22/09/2025"
+  }
+ ]
+}

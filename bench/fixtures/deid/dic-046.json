@@ -1,0 +1,49 @@
+{
+ "id": "dic-046",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Luis Ramírez Torres.\nPaciente: Daniela Torres Silva.\nSu cédula es siete nueve seis cero tres seis cinco cero.\nTeléfono cero cuatro uno siete nueve nueve tres cero dos cuatro seis.\nCorreo luis.ramirez.torres@outlook.es.\nDirección Calle Real de Sabana Grande, Quinta Ana María, piso 2.\nFecha 22/12/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 57,
+   "value": "Luis Ramírez Torres"
+  },
+  {
+   "type": "PERSON",
+   "start": 69,
+   "end": 89,
+   "value": "Daniela Torres Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 104,
+   "end": 146,
+   "value": "siete nueve seis cero tres seis cinco cero"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 157,
+   "end": 216,
+   "value": "cero cuatro uno siete nueve nueve tres cero dos cuatro seis"
+  },
+  {
+   "type": "EMAIL",
+   "start": 225,
+   "end": 255,
+   "value": "luis.ramirez.torres@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 267,
+   "end": 320,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 328,
+   "end": 338,
+   "value": "22/12/2024"
+  }
+ ]
+}

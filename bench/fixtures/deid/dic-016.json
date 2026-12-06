@@ -1,0 +1,49 @@
+{
+ "id": "dic-016",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Ana Vargas Hernández.\nPaciente: Beatriz Ramos Salazar.\nSu cédula es siete tres cuatro cuatro cuatro seis cuatro ocho.\nTeléfono cero cuatro uno ocho uno nueve dos seis nueve nueve siete.\nCorreo ana.vargas.hernandez@example.org.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 02/12/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 58,
+   "value": "Ana Vargas Hernández"
+  },
+  {
+   "type": "PERSON",
+   "start": 70,
+   "end": 91,
+   "value": "Beatriz Ramos Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 106,
+   "end": 154,
+   "value": "siete tres cuatro cuatro cuatro seis cuatro ocho"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 165,
+   "end": 222,
+   "value": "cero cuatro uno ocho uno nueve dos seis nueve nueve siete"
+  },
+  {
+   "type": "EMAIL",
+   "start": 231,
+   "end": 263,
+   "value": "ana.vargas.hernandez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 275,
+   "end": 330,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 338,
+   "end": 348,
+   "value": "02/12/2023"
+  }
+ ]
+}

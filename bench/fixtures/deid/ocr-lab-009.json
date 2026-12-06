@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-009",
+ "kind": "ocr_text",
+ "text": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO\nRIF: J-19077224-5\n\nPaciente: Ana Ochoa Hernández\nC.I.: V-24.023.44\nFecha: 01/01/2024\nTeléfono: 0416-556.74.96\nEmail: ana.ochoa.hernandez@gmail.com\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nMédico solicitante: Dr. Juan Rodríguez\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nTGP (ALT)    28    U/L    5 - 41\nSodio    138    mEq/L    135 - 145\nTGO (AST)    24    U/L    5 - 40\nPlaquetas    245.000    /mm3    150.000 - 450.000\nTriglicéridos    140    mg/dL    < 150\nColesterol total    185    mg/dL    < 200\nHbA1c    5.6    %    4.0 - 5.7\nPotasio    4.2    mEq/L    3.5 - 5.1\nUrea    32    mg/dL    15 - 45\nHDL    48    mg/dL    > 40\nGlicemia en ayunas    92    mg/dL    70 - 100\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nTSH    2.4    mUI/L    0.4 - 4.0\nLeucocitos    7.800    /mm3    4.000 - 11.000\nHematocrito    38.2    %    36 - 46\nCreatinina    1.1    mg/dL    0.6 - 1.2\nPCR    3.2    mg/L    < 5\nCloro    101    mEq/L    98 - 107\nHemoglobina    12.5    g/dL    12.0 - 16.0\nLDL    110    mg/dL    < 130\n\nObservaciones: muestra procesada el 01/01/2024\n\n____________________________\nDr. Juan Rodríguez\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 44,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "ID",
+   "start": 50,
+   "end": 62,
+   "value": "J-19077224-5"
+  },
+  {
+   "type": "PERSON",
+   "start": 74,
+   "end": 93,
+   "value": "Ana Ochoa Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 100,
+   "end": 111,
+   "value": "V-24.023.44"
+  },
+  {
+   "type": "FECHA",
+   "start": 119,
+   "end": 129,
+   "value": "01/01/2024"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 140,
+   "end": 154,
+   "value": "0416-556.74.96"
+  },
+  {
+   "type": "EMAIL",
+   "start": 162,
+   "end": 191,
+   "value": "ana.ochoa.hernandez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 203,
+   "end": 262,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 283,
+   "end": 301,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "FECHA",
+   "start": 1160,
+   "end": 1170,
+   "value": "01/01/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 1201,
+   "end": 1219,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

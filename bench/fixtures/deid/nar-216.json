@@ -1,0 +1,43 @@
+{
+ "id": "nar-216",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Beatriz Castillo Pérez, de 26 años, C.I. V-81.302.05, teléfono 0419-486.24.59.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 04/08/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 39,
+   "value": "Beatriz Castillo Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 58,
+   "end": 69,
+   "value": "V-81.302.05"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 80,
+   "end": 94,
+   "value": "0419-486.24.59"
+  },
+  {
+   "type": "PERSON",
+   "start": 411,
+   "end": 428,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 452,
+   "end": 481,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 501,
+   "end": 511,
+   "value": "04/08/2026"
+  }
+ ]
+}

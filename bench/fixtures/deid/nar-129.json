@@ -1,0 +1,43 @@
+{
+ "id": "nar-129",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Gabriela Martínez Ramos, de 52 años, C.I. E-23.993.21, teléfono 0418-342.92.57.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar omeprazol 20 mg en ayunas. Control en 7 días.\nMédico tratante: Dr. Juan Rodríguez. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 26/12/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 40,
+   "value": "Gabriela Martínez Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 59,
+   "end": 70,
+   "value": "E-23.993.21"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 81,
+   "end": 95,
+   "value": "0418-342.92.57"
+  },
+  {
+   "type": "PERSON",
+   "start": 405,
+   "end": 423,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 447,
+   "end": 491,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 511,
+   "end": 521,
+   "value": "26/12/2024"
+  }
+ ]
+}

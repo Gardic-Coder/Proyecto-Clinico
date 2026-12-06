@@ -1,0 +1,55 @@
+{
+ "id": "nar-010",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Rosa Ramírez Torres, C.I. V-95.975.104, evoluciona favorablemente. Refiere mejoría de dolor abdominal en fosa ilíaca derecha.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Rosa Ramírez Torres, teléfono 0422-825.45.83.\nCorreo para resultados: rosa.ramirez.torres@outlook.es\nDirección registrada: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFirma: Dr. Luis Salazar, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "Rosa Ramírez Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 57,
+   "value": "V-95.975.104"
+  },
+  {
+   "type": "PERSON",
+   "start": 303,
+   "end": 322,
+   "value": "Rosa Ramírez Torres"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 333,
+   "end": 347,
+   "value": "0422-825.45.83"
+  },
+  {
+   "type": "EMAIL",
+   "start": 373,
+   "end": 403,
+   "value": "rosa.ramirez.torres@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 426,
+   "end": 479,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 487,
+   "end": 503,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 505,
+   "end": 535,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

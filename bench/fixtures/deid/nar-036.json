@@ -1,0 +1,43 @@
+{
+ "id": "nar-036",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Pedro Rojas Martínez, de 79 años, C.I. V-77.911.30, teléfono 0413-544.62.19.\nMotivo de consulta: dolor abdominal en fosa ilíaca derecha.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 11/07/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 37,
+   "value": "Pedro Rojas Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 56,
+   "end": 67,
+   "value": "V-77.911.30"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 78,
+   "end": 92,
+   "value": "0413-544.62.19"
+  },
+  {
+   "type": "PERSON",
+   "start": 438,
+   "end": 454,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 478,
+   "end": 508,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 528,
+   "end": 538,
+   "value": "11/07/2023"
+  }
+ ]
+}

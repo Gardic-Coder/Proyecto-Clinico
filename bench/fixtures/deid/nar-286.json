@@ -1,0 +1,55 @@
+{
+ "id": "nar-286",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente María Martínez Ramírez, C.I. E-78.852.80, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: María Martínez Ramírez, teléfono 0416-823.69.73.\nCorreo para resultados: maria.martinez.ramirez@correo.com\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dr. Juan Rodríguez, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 41,
+   "value": "María Martínez Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 48,
+   "end": 59,
+   "value": "E-78.852.80"
+  },
+  {
+   "type": "PERSON",
+   "start": 295,
+   "end": 317,
+   "value": "María Martínez Ramírez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 328,
+   "end": 342,
+   "value": "0416-823.69.73"
+  },
+  {
+   "type": "EMAIL",
+   "start": 368,
+   "end": 401,
+   "value": "maria.martinez.ramirez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 424,
+   "end": 483,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 491,
+   "end": 509,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 511,
+   "end": 541,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

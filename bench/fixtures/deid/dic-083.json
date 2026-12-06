@@ -1,0 +1,49 @@
+{
+ "id": "dic-083",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Daniela Torres Torres.\nPaciente: Ricardo Fernández Salazar.\nSu cédula es ocho siete seis cero nueve cuatro siete cuatro.\nTeléfono cero cuatro uno nueve cuatro cero dos cero dos tres nueve.\nCorreo daniela.torres.torres@gmail.com.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 04/12/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 59,
+   "value": "Daniela Torres Torres"
+  },
+  {
+   "type": "PERSON",
+   "start": 71,
+   "end": 96,
+   "value": "Ricardo Fernández Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 111,
+   "end": 157,
+   "value": "ocho siete seis cero nueve cuatro siete cuatro"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 168,
+   "end": 225,
+   "value": "cero cuatro uno nueve cuatro cero dos cero dos tres nueve"
+  },
+  {
+   "type": "EMAIL",
+   "start": 234,
+   "end": 265,
+   "value": "daniela.torres.torres@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 277,
+   "end": 336,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 344,
+   "end": 354,
+   "value": "04/12/2026"
+  }
+ ]
+}

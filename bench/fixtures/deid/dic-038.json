@@ -1,0 +1,49 @@
+{
+ "id": "dic-038",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Elena Rojas Salazar.\nPaciente: Luis Torres Hernández.\nSu cédula es uno cinco ocho cinco ocho tres dos nueve.\nTeléfono cero cuatro uno nueve siete seis siete cuatro cero cinco tres.\nCorreo elena.rojas.salazar@correo.com.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 03/11/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 57,
+   "value": "Elena Rojas Salazar"
+  },
+  {
+   "type": "PERSON",
+   "start": 69,
+   "end": 90,
+   "value": "Luis Torres Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 105,
+   "end": 145,
+   "value": "uno cinco ocho cinco ocho tres dos nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 156,
+   "end": 217,
+   "value": "cero cuatro uno nueve siete seis siete cuatro cero cinco tres"
+  },
+  {
+   "type": "EMAIL",
+   "start": 226,
+   "end": 256,
+   "value": "elena.rojas.salazar@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 268,
+   "end": 325,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 333,
+   "end": 343,
+   "value": "03/11/2025"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "nar-131",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Beatriz Martínez González, 64 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica metformina 850 mg cada 12 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0421-599.50.50 / beatriz.martinez.gonzalez@correo.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 05/06/2023. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 65,
+   "value": "Beatriz Martínez González"
+  },
+  {
+   "type": "ORG",
+   "start": 251,
+   "end": 284,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 305,
+   "end": 319,
+   "value": "0421-599.50.50"
+  },
+  {
+   "type": "EMAIL",
+   "start": 322,
+   "end": 358,
+   "value": "beatriz.martinez.gonzalez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 370,
+   "end": 425,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 440,
+   "end": 450,
+   "value": "05/06/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 465,
+   "end": 479,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

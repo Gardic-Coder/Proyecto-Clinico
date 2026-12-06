@@ -1,0 +1,43 @@
+{
+ "id": "nar-165",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Camila Silva Blanco, de 69 años, C.I. E-83.985.54, teléfono 0423-547.73.97.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 14/10/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 36,
+   "value": "Camila Silva Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 55,
+   "end": 66,
+   "value": "E-83.985.54"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 77,
+   "end": 91,
+   "value": "0423-547.73.97"
+  },
+  {
+   "type": "PERSON",
+   "start": 409,
+   "end": 425,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 449,
+   "end": 493,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 513,
+   "end": 523,
+   "value": "14/10/2024"
+  }
+ ]
+}

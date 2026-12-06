@@ -1,0 +1,49 @@
+{
+ "id": "nar-290",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Fernando Mendoza Hernández, 65 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en CENTRO MÉDICO LOS CHAGUARAMOS.\nDatos de contacto: 0416-357.44.23 / fernando.mendoza.hernandez@outlook.es\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 06/07/2026. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 66,
+   "value": "Fernando Mendoza Hernández"
+  },
+  {
+   "type": "ORG",
+   "start": 262,
+   "end": 291,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 312,
+   "end": 326,
+   "value": "0416-357.44.23"
+  },
+  {
+   "type": "EMAIL",
+   "start": 329,
+   "end": 366,
+   "value": "fernando.mendoza.hernandez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 378,
+   "end": 433,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 448,
+   "end": 458,
+   "value": "06/07/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 473,
+   "end": 487,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

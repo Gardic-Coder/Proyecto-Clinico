@@ -1,0 +1,49 @@
+{
+ "id": "tab-059",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Ricardo González Silva   C.I.: V-99.177.57\nTeléfono: 0412-748.47.25   Correo: ricardo.gonzalez.silva@gmail.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFecha de emisión: 20/09/2023\nAnalito | Resultado | Unidad | Referencia\nTGP (ALT) | 28 | U/L | 5 - 41\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nUrea | 32 | mg/dL | 15 - 45\nTGO (AST) | 24 | U/L | 5 - 40\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nHbA1c | 5.6 | % | 4.0 - 5.7\nPCR | 3.2 | mg/L | < 5\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 63,
+   "value": "Ricardo González Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 72,
+   "end": 83,
+   "value": "V-99.177.57"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 94,
+   "end": 108,
+   "value": "0412-748.47.25"
+  },
+  {
+   "type": "EMAIL",
+   "start": 119,
+   "end": 151,
+   "value": "ricardo.gonzalez.silva@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 163,
+   "end": 216,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 235,
+   "end": 245,
+   "value": "20/09/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 561,
+   "end": 594,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

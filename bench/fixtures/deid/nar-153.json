@@ -1,0 +1,43 @@
+{
+ "id": "nar-153",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Alberto Torres Silva, de 77 años, C.I. V-18.372.733, teléfono 0419-970.46.38.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 24/07/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 37,
+   "value": "Alberto Torres Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 56,
+   "end": 68,
+   "value": "V-18.372.733"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 79,
+   "end": 93,
+   "value": "0419-970.46.38"
+  },
+  {
+   "type": "PERSON",
+   "start": 424,
+   "end": 450,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 474,
+   "end": 507,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 527,
+   "end": 537,
+   "value": "24/07/2024"
+  }
+ ]
+}

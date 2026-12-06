@@ -1,0 +1,49 @@
+{
+ "id": "tab-004",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Alberto Mendoza Martínez   C.I.: E-49.800.742\nTeléfono: 0424-862.52.36   Correo: alberto.mendoza.martinez@gmail.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFecha de emisión: 20/05/2024\nAnalito | Resultado | Unidad | Referencia\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nUrea | 32 | mg/dL | 15 - 45\nHbA1c | 5.6 | % | 4.0 - 5.7\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nTriglicéridos | 140 | mg/dL | < 150\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nPCR | 3.2 | mg/L | < 5\nTGP (ALT) | 28 | U/L | 5 - 41\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 65,
+   "value": "Alberto Mendoza Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 74,
+   "end": 86,
+   "value": "E-49.800.742"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 97,
+   "end": 111,
+   "value": "0424-862.52.36"
+  },
+  {
+   "type": "EMAIL",
+   "start": 122,
+   "end": 156,
+   "value": "alberto.mendoza.martinez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 168,
+   "end": 221,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 240,
+   "end": 250,
+   "value": "20/05/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 578,
+   "end": 608,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

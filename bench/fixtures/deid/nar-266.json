@@ -1,0 +1,49 @@
+{
+ "id": "nar-266",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Alberto Pérez Salazar, 21 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0414-630.59.59 / alberto.perez.salazar@correo.com\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 10/04/2026. Evaluado por Dr. Luis Salazar.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 61,
+   "value": "Alberto Pérez Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 257,
+   "end": 301,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 322,
+   "end": 336,
+   "value": "0414-630.59.59"
+  },
+  {
+   "type": "EMAIL",
+   "start": 339,
+   "end": 371,
+   "value": "alberto.perez.salazar@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 383,
+   "end": 436,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 451,
+   "end": 461,
+   "value": "10/04/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 476,
+   "end": 492,
+   "value": "Dr. Luis Salazar"
+  }
+ ]
+}

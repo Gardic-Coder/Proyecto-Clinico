@@ -1,0 +1,43 @@
+{
+ "id": "nar-225",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Rosa Vargas González, de 44 años, C.I. V-80.258.199, teléfono 0423-227.67.23.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Ana Rojas. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 22/10/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 37,
+   "value": "Rosa Vargas González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 56,
+   "end": 68,
+   "value": "V-80.258.199"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 79,
+   "end": 93,
+   "value": "0423-227.67.23"
+  },
+  {
+   "type": "PERSON",
+   "start": 410,
+   "end": 424,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 448,
+   "end": 492,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 512,
+   "end": 522,
+   "value": "22/10/2025"
+  }
+ ]
+}

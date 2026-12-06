@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-013",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CENTRAL DE CARACAS\nRIF: J-39758156-1\n\nPaciente: Ricardo Rodríguez Ochoa\nC.I.: E-86.331.912\nFecha: 16/07/2023\nTeléfono: 0417-235.87.90\nEmail: ricardo.rodriguez.ochoa@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nMédico solicitante: Dra. Ana Rojas\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nHemoglobina    12.5    g/dL    12.0 - 16.0\nTGP (ALT)    28    U/L    5 - 41\nTGO (AST)    24    U/L    5 - 40\nHDL    48    mg/dL    > 40\nCloro    101    mEq/L    98 - 107\nLDL    110    mg/dL    < 130\nLeucocitos    7.800    /mm3    4.000 - 11.000\nUrea    32    mg/dL    15 - 45\nCreatinina    1.1    mg/dL    0.6 - 1.2\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nTSH    2.4    mUI/L    0.4 - 4.0\nHematocrito    38.2    %    36 - 46\nHbA1c    5.6    %    4.0 - 5.7\nPCR    3.2    mg/L    < 5\n\nObservaciones: muestra procesada el 16/07/2023\n\n____________________________\nDra. Ana Rojas\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-39758156-1"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 83,
+   "value": "Ricardo Rodríguez Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 90,
+   "end": 102,
+   "value": "E-86.331.912"
+  },
+  {
+   "type": "FECHA",
+   "start": 110,
+   "end": 120,
+   "value": "16/07/2023"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 131,
+   "end": 145,
+   "value": "0417-235.87.90"
+  },
+  {
+   "type": "EMAIL",
+   "start": 153,
+   "end": 187,
+   "value": "ricardo.rodriguez.ochoa@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 199,
+   "end": 252,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 273,
+   "end": 287,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "FECHA",
+   "start": 897,
+   "end": 907,
+   "value": "16/07/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 938,
+   "end": 952,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

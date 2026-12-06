@@ -1,0 +1,43 @@
+{
+ "id": "nar-279",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente José Torres Mendoza, de 26 años, C.I. E-56.952.87, teléfono 0418-256.42.86.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: asma bronquial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: asma bronquial descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 22/12/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 36,
+   "value": "José Torres Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 55,
+   "end": 66,
+   "value": "E-56.952.87"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 77,
+   "end": 91,
+   "value": "0418-256.42.86"
+  },
+  {
+   "type": "PERSON",
+   "start": 400,
+   "end": 416,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 440,
+   "end": 473,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 493,
+   "end": 503,
+   "value": "22/12/2023"
+  }
+ ]
+}

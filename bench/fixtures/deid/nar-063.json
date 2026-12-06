@@ -1,0 +1,43 @@
+{
+ "id": "nar-063",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Gabriela Salazar Torres, de 52 años, C.I. V-93.899.44, teléfono 0416-985.41.66.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Juan Rodríguez. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 12/01/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 40,
+   "value": "Gabriela Salazar Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 59,
+   "end": 70,
+   "value": "V-93.899.44"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 81,
+   "end": 95,
+   "value": "0416-985.41.66"
+  },
+  {
+   "type": "PERSON",
+   "start": 415,
+   "end": 433,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 457,
+   "end": 487,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 507,
+   "end": 517,
+   "value": "12/01/2025"
+  }
+ ]
+}

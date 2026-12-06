@@ -1,0 +1,49 @@
+{
+ "id": "nar-077",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Pedro Vargas Ochoa, 82 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica ibuprofeno 400 mg cada 8 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0413-319.43.78 / pedro.vargas.ochoa@correo.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nPróxima cita: 09/12/2025. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 58,
+   "value": "Pedro Vargas Ochoa"
+  },
+  {
+   "type": "ORG",
+   "start": 262,
+   "end": 295,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 316,
+   "end": 330,
+   "value": "0413-319.43.78"
+  },
+  {
+   "type": "EMAIL",
+   "start": 333,
+   "end": 362,
+   "value": "pedro.vargas.ochoa@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 374,
+   "end": 427,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 442,
+   "end": 452,
+   "value": "09/12/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 467,
+   "end": 493,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "nar-167",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Camila Hernández Mendoza, 41 años, quien presenta mareos y palpitaciones.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en LABORATORIO CLÍNICO SANTA ROSA.\nDatos de contacto: 0419-870.72.44 / camila.hernandez.mendoza@gmail.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 23/02/2024. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 64,
+   "value": "Camila Hernández Mendoza"
+  },
+  {
+   "type": "ORG",
+   "start": 250,
+   "end": 280,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 301,
+   "end": 315,
+   "value": "0419-870.72.44"
+  },
+  {
+   "type": "EMAIL",
+   "start": 318,
+   "end": 352,
+   "value": "camila.hernandez.mendoza@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 364,
+   "end": 419,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 434,
+   "end": 444,
+   "value": "23/02/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 459,
+   "end": 477,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

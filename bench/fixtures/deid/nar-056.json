@@ -1,0 +1,49 @@
+{
+ "id": "nar-056",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Gabriela Vargas Silva, 75 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en LABORATORIO CLÍNICO SANTA ROSA.\nDatos de contacto: 0422-148.89.79 / gabriela.vargas.silva@example.org\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 26/03/2025. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 61,
+   "value": "Gabriela Vargas Silva"
+  },
+  {
+   "type": "ORG",
+   "start": 255,
+   "end": 285,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 306,
+   "end": 320,
+   "value": "0422-148.89.79"
+  },
+  {
+   "type": "EMAIL",
+   "start": 323,
+   "end": 356,
+   "value": "gabriela.vargas.silva@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 368,
+   "end": 423,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 438,
+   "end": 448,
+   "value": "26/03/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 463,
+   "end": 477,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

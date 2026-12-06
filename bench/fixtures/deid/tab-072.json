@@ -1,0 +1,49 @@
+{
+ "id": "tab-072",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Luis Torres Pérez   C.I.: V-33.748.478\nTeléfono: 0416-291.12.34   Correo: luis.torres.perez@gmail.com\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFecha de emisión: 01/04/2023\nAnalito | Resultado | Unidad | Referencia\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nUrea | 32 | mg/dL | 15 - 45\nLDL | 110 | mg/dL | < 130\nHDL | 48 | mg/dL | > 40\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nCloro | 101 | mEq/L | 98 - 107\nHematocrito | 38.2 | % | 36 - 46\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 58,
+   "value": "Luis Torres Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 67,
+   "end": 79,
+   "value": "V-33.748.478"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 90,
+   "end": 104,
+   "value": "0416-291.12.34"
+  },
+  {
+   "type": "EMAIL",
+   "start": 115,
+   "end": 142,
+   "value": "luis.torres.perez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 154,
+   "end": 213,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 232,
+   "end": 242,
+   "value": "01/04/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 557,
+   "end": 590,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

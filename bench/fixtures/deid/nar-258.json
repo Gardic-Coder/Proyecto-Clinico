@@ -1,0 +1,43 @@
+{
+ "id": "nar-258",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Miguel Ochoa Méndez, de 33 años, C.I. E-31.727.12, teléfono 0423-113.59.49.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: asma bronquial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: asma bronquial descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 23/09/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 36,
+   "value": "Miguel Ochoa Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 55,
+   "end": 66,
+   "value": "E-31.727.12"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 77,
+   "end": 91,
+   "value": "0423-113.59.49"
+  },
+  {
+   "type": "PERSON",
+   "start": 409,
+   "end": 435,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 459,
+   "end": 492,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 512,
+   "end": 522,
+   "value": "23/09/2025"
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-028",
+ "kind": "ocr_text",
+ "text": "CENTRO MÉDICO LOS CHAGUARAMOS\nRIF: J-37292530-9\n\nPaciente: Pedro Hernández Rojas\nC.I.: V-10.983.26\nFecha: 03/05/2023\nTeléfono: 0420-722.92.74\nEmail: pedro.hernandez.rojas@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nMédico solicitante: Dr. José Antonio Fernández\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nTSH    2.4    mUI/L    0.4 - 4.0\nHemoglobina    12.5    g/dL    12.0 - 16.0\nHDL    48    mg/dL    > 40\nTriglicéridos    140    mg/dL    < 150\nTGO (AST)    24    U/L    5 - 40\nHematocrito    38.2    %    36 - 46\nLDL    110    mg/dL    < 130\nColesterol total    185    mg/dL    < 200\nSodio    138    mEq/L    135 - 145\nLeucocitos    7.800    /mm3    4.000 - 11.000\nPlaquetas    245.000    /mm3    150.000 - 450.000\nTGP (ALT)    28    U/L    5 - 41\nGlicemia en ayunas    92    mg/dL    70 - 100\nPotasio    4.2    mEq/L    3.5 - 5.1\nCreatinina    1.1    mg/dL    0.6 - 1.2\nHbA1c    5.6    %    4.0 - 5.7\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nUrea    32    mg/dL    15 - 45\nPCR    3.2    mg/L    < 5\n\nObservaciones: muestra procesada el 03/05/2023\n\n____________________________\nDr. José Antonio Fernández\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 29,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "ID",
+   "start": 35,
+   "end": 47,
+   "value": "J-37292530-9"
+  },
+  {
+   "type": "PERSON",
+   "start": 59,
+   "end": 80,
+   "value": "Pedro Hernández Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 87,
+   "end": 98,
+   "value": "V-10.983.26"
+  },
+  {
+   "type": "FECHA",
+   "start": 106,
+   "end": 116,
+   "value": "03/05/2023"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 127,
+   "end": 141,
+   "value": "0420-722.92.74"
+  },
+  {
+   "type": "EMAIL",
+   "start": 149,
+   "end": 182,
+   "value": "pedro.hernandez.rojas@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 194,
+   "end": 251,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 272,
+   "end": 298,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "FECHA",
+   "start": 1123,
+   "end": 1133,
+   "value": "03/05/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 1164,
+   "end": 1190,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

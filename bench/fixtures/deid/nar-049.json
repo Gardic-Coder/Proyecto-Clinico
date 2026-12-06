@@ -1,0 +1,55 @@
+{
+ "id": "nar-049",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Fernando Pérez González, C.I. E-48.216.847, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Fernando Pérez González, teléfono 0426-178.14.97.\nCorreo para resultados: fernando.perez.gonzalez@gmail.com\nDirección registrada: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFirma: Dr. José Antonio Fernández, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 42,
+   "value": "Fernando Pérez González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 49,
+   "end": 61,
+   "value": "E-48.216.847"
+  },
+  {
+   "type": "PERSON",
+   "start": 291,
+   "end": 314,
+   "value": "Fernando Pérez González"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 325,
+   "end": 339,
+   "value": "0426-178.14.97"
+  },
+  {
+   "type": "EMAIL",
+   "start": 365,
+   "end": 398,
+   "value": "fernando.perez.gonzalez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 421,
+   "end": 474,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 482,
+   "end": 508,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 510,
+   "end": 540,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

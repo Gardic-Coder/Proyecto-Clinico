@@ -1,0 +1,49 @@
+{
+ "id": "dic-047",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Alberto Ochoa Torres.\nPaciente: Beatriz Torres Ochoa.\nSu cédula es tres ocho nueve siete cero ocho uno tres.\nTeléfono cero cuatro dos cero cero tres cero siete nueve dos cuatro.\nCorreo alberto.ochoa.torres@example.org.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 02/02/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 58,
+   "value": "Alberto Ochoa Torres"
+  },
+  {
+   "type": "PERSON",
+   "start": 70,
+   "end": 90,
+   "value": "Beatriz Torres Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 105,
+   "end": 145,
+   "value": "tres ocho nueve siete cero ocho uno tres"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 156,
+   "end": 214,
+   "value": "cero cuatro dos cero cero tres cero siete nueve dos cuatro"
+  },
+  {
+   "type": "EMAIL",
+   "start": 223,
+   "end": 255,
+   "value": "alberto.ochoa.torres@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 267,
+   "end": 320,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 328,
+   "end": 338,
+   "value": "02/02/2025"
+  }
+ ]
+}

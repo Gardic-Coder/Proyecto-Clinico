@@ -1,0 +1,49 @@
+{
+ "id": "nar-299",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Rosa Torres Martínez, 84 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica metformina 850 mg cada 12 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0419-583.88.82 / rosa.torres.martinez@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 27/04/2026. Evaluado por Dra. Carla Méndez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 60,
+   "value": "Rosa Torres Martínez"
+  },
+  {
+   "type": "ORG",
+   "start": 265,
+   "end": 298,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 319,
+   "end": 333,
+   "value": "0419-583.88.82"
+  },
+  {
+   "type": "EMAIL",
+   "start": 336,
+   "end": 367,
+   "value": "rosa.torres.martinez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 379,
+   "end": 432,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 447,
+   "end": 457,
+   "value": "27/04/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 472,
+   "end": 489,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

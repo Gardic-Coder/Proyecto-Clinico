@@ -1,0 +1,43 @@
+{
+ "id": "nar-135",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Luis Ramos Rodríguez, de 28 años, C.I. E-48.567.075, teléfono 0420-801.51.82.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: asma bronquial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: asma bronquial descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Juan Rodríguez. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 14/11/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 37,
+   "value": "Luis Ramos Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 56,
+   "end": 68,
+   "value": "E-48.567.075"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 79,
+   "end": 93,
+   "value": "0420-801.51.82"
+  },
+  {
+   "type": "PERSON",
+   "start": 407,
+   "end": 425,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 449,
+   "end": 478,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 498,
+   "end": 508,
+   "value": "14/11/2024"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "nar-190",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Carla Vargas Méndez, C.I. V-93.792.92, evoluciona favorablemente. Refiere mejoría de cefalea de tres días de evolución.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Carla Vargas Méndez, teléfono 0418-542.61.46.\nCorreo para resultados: carla.vargas.mendez@correo.com\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dr. Juan Rodríguez, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "Carla Vargas Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 56,
+   "value": "V-93.792.92"
+  },
+  {
+   "type": "PERSON",
+   "start": 297,
+   "end": 316,
+   "value": "Carla Vargas Méndez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 327,
+   "end": 341,
+   "value": "0418-542.61.46"
+  },
+  {
+   "type": "EMAIL",
+   "start": 367,
+   "end": 397,
+   "value": "carla.vargas.mendez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 420,
+   "end": 473,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 481,
+   "end": 499,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 501,
+   "end": 531,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

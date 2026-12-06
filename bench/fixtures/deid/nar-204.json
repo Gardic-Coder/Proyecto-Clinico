@@ -1,0 +1,43 @@
+{
+ "id": "nar-204",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Luis Castillo Ramos, de 56 años, C.I. E-28.068.17, teléfono 0425-283.90.77.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Juan Rodríguez. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 22/11/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 36,
+   "value": "Luis Castillo Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 55,
+   "end": 66,
+   "value": "E-28.068.17"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 77,
+   "end": 91,
+   "value": "0425-283.90.77"
+  },
+  {
+   "type": "PERSON",
+   "start": 425,
+   "end": 443,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 467,
+   "end": 496,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 516,
+   "end": 526,
+   "value": "22/11/2023"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "dic-063",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Rosa Salazar Blanco.\nPaciente: María Vargas Torres.\nSu cédula es dos ocho dos ocho uno siete cero dos.\nTeléfono cero cuatro dos dos siete uno cero dos dos nueve seis.\nCorreo rosa.salazar.blanco@outlook.es.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 06/06/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 57,
+   "value": "Rosa Salazar Blanco"
+  },
+  {
+   "type": "PERSON",
+   "start": 69,
+   "end": 88,
+   "value": "María Vargas Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 103,
+   "end": 139,
+   "value": "dos ocho dos ocho uno siete cero dos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 150,
+   "end": 203,
+   "value": "cero cuatro dos dos siete uno cero dos dos nueve seis"
+  },
+  {
+   "type": "EMAIL",
+   "start": 212,
+   "end": 242,
+   "value": "rosa.salazar.blanco@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 254,
+   "end": 309,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 317,
+   "end": 327,
+   "value": "06/06/2024"
+  }
+ ]
+}

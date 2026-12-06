@@ -1,0 +1,49 @@
+{
+ "id": "tab-021",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Jorge Vargas Hernández   C.I.: E-67.675.60\nTeléfono: 0426-721.59.54   Correo: jorge.vargas.hernandez@gmail.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 14/05/2023\nAnalito | Resultado | Unidad | Referencia\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nSodio | 138 | mEq/L | 135 - 145\nPCR | 3.2 | mg/L | < 5\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nTriglicéridos | 140 | mg/dL | < 150\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nTGO (AST) | 24 | U/L | 5 - 40\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 63,
+   "value": "Jorge Vargas Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 72,
+   "end": 83,
+   "value": "E-67.675.60"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 94,
+   "end": 108,
+   "value": "0426-721.59.54"
+  },
+  {
+   "type": "EMAIL",
+   "start": 119,
+   "end": 151,
+   "value": "jorge.vargas.hernandez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 163,
+   "end": 218,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 237,
+   "end": 247,
+   "value": "14/05/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 585,
+   "end": 614,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

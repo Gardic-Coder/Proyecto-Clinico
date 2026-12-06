@@ -1,0 +1,55 @@
+{
+ "id": "nar-091",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Carla Vargas Ochoa, C.I. V-60.381.18, evoluciona favorablemente. Refiere mejoría de cefalea de tres días de evolución.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Carla Vargas Ochoa, teléfono 0419-323.15.63.\nCorreo para resultados: carla.vargas.ochoa@gmail.com\nDirección registrada: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFirma: Dr. José Antonio Fernández, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 37,
+   "value": "Carla Vargas Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 44,
+   "end": 55,
+   "value": "V-60.381.18"
+  },
+  {
+   "type": "PERSON",
+   "start": 295,
+   "end": 313,
+   "value": "Carla Vargas Ochoa"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 324,
+   "end": 338,
+   "value": "0419-323.15.63"
+  },
+  {
+   "type": "EMAIL",
+   "start": 364,
+   "end": 392,
+   "value": "carla.vargas.ochoa@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 415,
+   "end": 468,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 476,
+   "end": 502,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 504,
+   "end": 534,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

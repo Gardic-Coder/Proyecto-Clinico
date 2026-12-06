@@ -1,0 +1,49 @@
+{
+ "id": "dic-026",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Elena Méndez González.\nPaciente: Valentina González Rodríguez.\nSu cédula es uno ocho cuatro cinco cinco ocho uno nueve.\nTeléfono cero cuatro uno siete cero siete cinco nueve cinco cero tres.\nCorreo elena.mendez.gonzalez@gmail.com.\nDirección Calle Real de Sabana Grande, Quinta Ana María, piso 2.\nFecha 04/02/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 59,
+   "value": "Elena Méndez González"
+  },
+  {
+   "type": "PERSON",
+   "start": 71,
+   "end": 99,
+   "value": "Valentina González Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 114,
+   "end": 156,
+   "value": "uno ocho cuatro cinco cinco ocho uno nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 167,
+   "end": 227,
+   "value": "cero cuatro uno siete cero siete cinco nueve cinco cero tres"
+  },
+  {
+   "type": "EMAIL",
+   "start": 236,
+   "end": 267,
+   "value": "elena.mendez.gonzalez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 279,
+   "end": 332,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 340,
+   "end": 350,
+   "value": "04/02/2024"
+  }
+ ]
+}

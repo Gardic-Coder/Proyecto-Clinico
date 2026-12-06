@@ -1,0 +1,43 @@
+{
+ "id": "nar-018",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente José Martínez Rojas, de 43 años, C.I. E-31.902.711, teléfono 0418-578.64.75.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 06/07/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 36,
+   "value": "José Martínez Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 55,
+   "end": 67,
+   "value": "E-31.902.711"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 78,
+   "end": 92,
+   "value": "0418-578.64.75"
+  },
+  {
+   "type": "PERSON",
+   "start": 419,
+   "end": 436,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 460,
+   "end": 489,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 509,
+   "end": 519,
+   "value": "06/07/2026"
+  }
+ ]
+}

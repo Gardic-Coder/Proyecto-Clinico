@@ -1,0 +1,49 @@
+{
+ "id": "dic-033",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Miguel Ramírez Fernández.\nPaciente: Rosa Fernández Ramos.\nSu cédula es tres tres seis cinco siete cero seis tres.\nTeléfono cero cuatro dos cero siete seis siete uno nueve uno nueve.\nCorreo miguel.ramirez.fernandez@example.org.\nDirección Calle Real de Sabana Grande, Quinta Ana María, piso 2.\nFecha 19/06/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 62,
+   "value": "Miguel Ramírez Fernández"
+  },
+  {
+   "type": "PERSON",
+   "start": 74,
+   "end": 94,
+   "value": "Rosa Fernández Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 109,
+   "end": 150,
+   "value": "tres tres seis cinco siete cero seis tres"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 161,
+   "end": 218,
+   "value": "cero cuatro dos cero siete seis siete uno nueve uno nueve"
+  },
+  {
+   "type": "EMAIL",
+   "start": 227,
+   "end": 263,
+   "value": "miguel.ramirez.fernandez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 275,
+   "end": 328,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 336,
+   "end": 346,
+   "value": "19/06/2024"
+  }
+ ]
+}

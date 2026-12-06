@@ -1,0 +1,43 @@
+{
+ "id": "nar-219",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Fernando Silva González, de 18 años, C.I. E-17.849.27, teléfono 0420-239.24.85.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar omeprazol 20 mg en ayunas. Control en 7 días.\nMédico tratante: Dra. Ana Rojas. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 28/09/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 40,
+   "value": "Fernando Silva González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 59,
+   "end": 70,
+   "value": "E-17.849.27"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 81,
+   "end": 95,
+   "value": "0420-239.24.85"
+  },
+  {
+   "type": "PERSON",
+   "start": 412,
+   "end": 426,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 450,
+   "end": 483,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 503,
+   "end": 513,
+   "value": "28/09/2023"
+  }
+ ]
+}

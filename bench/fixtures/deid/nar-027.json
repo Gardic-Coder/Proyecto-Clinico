@@ -1,0 +1,43 @@
+{
+ "id": "nar-027",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Daniela Fernández Hernández, de 64 años, C.I. E-65.157.994, teléfono 0420-922.49.68.\nMotivo de consulta: dolor abdominal en fosa ilíaca derecha.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar omeprazol 20 mg en ayunas. Control en 7 días.\nMédico tratante: Dra. Ana Rojas. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 01/06/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 44,
+   "value": "Daniela Fernández Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 63,
+   "end": 75,
+   "value": "E-65.157.994"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 86,
+   "end": 100,
+   "value": "0420-922.49.68"
+  },
+  {
+   "type": "PERSON",
+   "start": 433,
+   "end": 447,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 471,
+   "end": 500,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 520,
+   "end": 530,
+   "value": "01/06/2026"
+  }
+ ]
+}

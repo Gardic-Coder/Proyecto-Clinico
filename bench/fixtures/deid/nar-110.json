@@ -1,0 +1,49 @@
+{
+ "id": "nar-110",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Beatriz Ramos Pérez, 52 años, quien presenta cefalea de tres días de evolución.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica ibuprofeno 400 mg cada 8 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0421-461.72.86 / beatriz.ramos.perez@example.org\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nPróxima cita: 23/11/2025. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 59,
+   "value": "Beatriz Ramos Pérez"
+  },
+  {
+   "type": "ORG",
+   "start": 258,
+   "end": 291,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 312,
+   "end": 326,
+   "value": "0421-461.72.86"
+  },
+  {
+   "type": "EMAIL",
+   "start": 329,
+   "end": 360,
+   "value": "beatriz.ramos.perez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 372,
+   "end": 431,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 446,
+   "end": 456,
+   "value": "23/11/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 471,
+   "end": 489,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

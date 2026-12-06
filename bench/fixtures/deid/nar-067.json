@@ -1,0 +1,55 @@
+{
+ "id": "nar-067",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Ana Martínez Ramos, C.I. E-88.911.767, evoluciona favorablemente. Refiere mejoría de cefalea de tres días de evolución.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Ana Martínez Ramos, teléfono 0425-493.74.39.\nCorreo para resultados: ana.martinez.ramos@example.org\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dr. Luis Salazar, CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 37,
+   "value": "Ana Martínez Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 44,
+   "end": 56,
+   "value": "E-88.911.767"
+  },
+  {
+   "type": "PERSON",
+   "start": 295,
+   "end": 313,
+   "value": "Ana Martínez Ramos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 324,
+   "end": 338,
+   "value": "0425-493.74.39"
+  },
+  {
+   "type": "EMAIL",
+   "start": 364,
+   "end": 394,
+   "value": "ana.martinez.ramos@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 417,
+   "end": 472,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 480,
+   "end": 496,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 498,
+   "end": 527,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

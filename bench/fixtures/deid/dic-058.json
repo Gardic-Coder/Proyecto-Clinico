@@ -1,0 +1,49 @@
+{
+ "id": "dic-058",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es José Martínez Castillo.\nPaciente: Carla Ramos González.\nSu cédula es tres tres siete cero cuatro ocho dos cero.\nTeléfono cero cuatro dos cero siete uno uno nueve cero nueve cuatro.\nCorreo jose.martinez.castillo@correo.com.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 04/05/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 60,
+   "value": "José Martínez Castillo"
+  },
+  {
+   "type": "PERSON",
+   "start": 72,
+   "end": 92,
+   "value": "Carla Ramos González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 107,
+   "end": 148,
+   "value": "tres tres siete cero cuatro ocho dos cero"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 159,
+   "end": 217,
+   "value": "cero cuatro dos cero siete uno uno nueve cero nueve cuatro"
+  },
+  {
+   "type": "EMAIL",
+   "start": 226,
+   "end": 259,
+   "value": "jose.martinez.castillo@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 271,
+   "end": 330,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 338,
+   "end": 348,
+   "value": "04/05/2024"
+  }
+ ]
+}

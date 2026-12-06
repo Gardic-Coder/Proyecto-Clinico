@@ -1,0 +1,43 @@
+{
+ "id": "nar-078",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Elena Ramos Rodríguez, de 22 años, C.I. E-76.565.710, teléfono 0425-643.17.30.\nMotivo de consulta: dolor abdominal en fosa ilíaca derecha.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar omeprazol 20 mg en ayunas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 11/06/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 38,
+   "value": "Elena Ramos Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 57,
+   "end": 69,
+   "value": "E-76.565.710"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 80,
+   "end": 94,
+   "value": "0425-643.17.30"
+  },
+  {
+   "type": "PERSON",
+   "start": 427,
+   "end": 453,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 477,
+   "end": 510,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 530,
+   "end": 540,
+   "value": "11/06/2026"
+  }
+ ]
+}

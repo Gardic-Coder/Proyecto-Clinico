@@ -1,0 +1,49 @@
+{
+ "id": "dic-000",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Rosa González Mendoza.\nPaciente: María Vargas Salazar.\nSu cédula es uno tres uno nueve cero siete cero tres.\nTeléfono cero cuatro uno cinco seis seis seis cero cuatro dos siete.\nCorreo rosa.gonzalez.mendoza@example.org.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 02/04/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 59,
+   "value": "Rosa González Mendoza"
+  },
+  {
+   "type": "PERSON",
+   "start": 71,
+   "end": 91,
+   "value": "María Vargas Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 106,
+   "end": 145,
+   "value": "uno tres uno nueve cero siete cero tres"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 156,
+   "end": 214,
+   "value": "cero cuatro uno cinco seis seis seis cero cuatro dos siete"
+  },
+  {
+   "type": "EMAIL",
+   "start": 223,
+   "end": 256,
+   "value": "rosa.gonzalez.mendoza@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 268,
+   "end": 325,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 333,
+   "end": 343,
+   "value": "02/04/2026"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "nar-175",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Luis Blanco Silva, C.I. E-17.619.928, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Luis Blanco Silva, teléfono 0423-664.18.86.\nCorreo para resultados: luis.blanco.silva@outlook.es\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dr. Juan Rodríguez, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 36,
+   "value": "Luis Blanco Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 43,
+   "end": 55,
+   "value": "E-17.619.928"
+  },
+  {
+   "type": "PERSON",
+   "start": 292,
+   "end": 309,
+   "value": "Luis Blanco Silva"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 320,
+   "end": 334,
+   "value": "0423-664.18.86"
+  },
+  {
+   "type": "EMAIL",
+   "start": 360,
+   "end": 388,
+   "value": "luis.blanco.silva@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 411,
+   "end": 464,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 472,
+   "end": 490,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 492,
+   "end": 536,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

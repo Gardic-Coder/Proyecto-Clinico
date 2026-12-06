@@ -1,0 +1,49 @@
+{
+ "id": "nar-224",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Luis Blanco Silva, 63 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0417-336.66.91 / luis.blanco.silva@correo.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 24/09/2026. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 57,
+   "value": "Luis Blanco Silva"
+  },
+  {
+   "type": "ORG",
+   "start": 250,
+   "end": 283,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 304,
+   "end": 318,
+   "value": "0417-336.66.91"
+  },
+  {
+   "type": "EMAIL",
+   "start": 321,
+   "end": 349,
+   "value": "luis.blanco.silva@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 361,
+   "end": 418,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 433,
+   "end": 443,
+   "value": "24/09/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 458,
+   "end": 472,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

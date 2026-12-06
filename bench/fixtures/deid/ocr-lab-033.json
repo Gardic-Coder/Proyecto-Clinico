@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-033",
+ "kind": "ocr_text",
+ "text": "CENTRO MÉDICO LOS CHAGUARAMOS\nRIF: J-10185141-3\n\nPaciente: José Méndez Silva\nC.I.: E-47.006.638\nFecha: 24/11/2026\nTeléfono: 0419-122.28.42\nEmail: jose.mendez.silva@example.org\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nMédico solicitante: Dr. Luis Salazar\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nHbA1c    5.6    %    4.0 - 5.7\nSodio    138    mEq/L    135 - 145\nCreatinina    1.1    mg/dL    0.6 - 1.2\nPlaquetas    245.000    /mm3    150.000 - 450.000\nTGO (AST)    24    U/L    5 - 40\nUrea    32    mg/dL    15 - 45\nTSH    2.4    mUI/L    0.4 - 4.0\nGlicemia en ayunas    92    mg/dL    70 - 100\nColesterol total    185    mg/dL    < 200\nHematocrito    38.2    %    36 - 46\nTGP (ALT)    28    U/L    5 - 41\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nCloro    101    mEq/L    98 - 107\nTriglicéridos    140    mg/dL    < 150\nPCR    3.2    mg/L    < 5\n\nObservaciones: muestra procesada el 24/11/2026\n\n____________________________\nDr. Luis Salazar\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 29,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "ID",
+   "start": 35,
+   "end": 47,
+   "value": "J-10185141-3"
+  },
+  {
+   "type": "PERSON",
+   "start": 59,
+   "end": 76,
+   "value": "José Méndez Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 83,
+   "end": 95,
+   "value": "E-47.006.638"
+  },
+  {
+   "type": "FECHA",
+   "start": 103,
+   "end": 113,
+   "value": "24/11/2026"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 124,
+   "end": 138,
+   "value": "0419-122.28.42"
+  },
+  {
+   "type": "EMAIL",
+   "start": 146,
+   "end": 175,
+   "value": "jose.mendez.silva@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 187,
+   "end": 240,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 261,
+   "end": 277,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "FECHA",
+   "start": 954,
+   "end": 964,
+   "value": "24/11/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 995,
+   "end": 1011,
+   "value": "Dr. Luis Salazar"
+  }
+ ]
+}

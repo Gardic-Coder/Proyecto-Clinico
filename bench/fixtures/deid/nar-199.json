@@ -1,0 +1,55 @@
+{
+ "id": "nar-199",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Lucía Martínez Blanco, C.I. V-19.480.93, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Lucía Martínez Blanco, teléfono 0421-428.98.21.\nCorreo para resultados: lucia.martinez.blanco@correo.com\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dr. José Antonio Fernández, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 40,
+   "value": "Lucía Martínez Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 47,
+   "end": 58,
+   "value": "V-19.480.93"
+  },
+  {
+   "type": "PERSON",
+   "start": 294,
+   "end": 315,
+   "value": "Lucía Martínez Blanco"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 326,
+   "end": 340,
+   "value": "0421-428.98.21"
+  },
+  {
+   "type": "EMAIL",
+   "start": 366,
+   "end": 398,
+   "value": "lucia.martinez.blanco@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 421,
+   "end": 480,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 488,
+   "end": 514,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 516,
+   "end": 546,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

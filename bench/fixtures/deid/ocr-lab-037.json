@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-037",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CENTRAL DE CARACAS\nRIF: J-27133751-7\n\nPaciente: Andrés Blanco Mendoza\nC.I.: V-55.661.250\nFecha: 07/12/2026\nTeléfono: 0421-146.97.52\nEmail: andres.blanco.mendoza@correo.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nMédico solicitante: Dr. Juan Rodríguez\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nColesterol total    185    mg/dL    < 200\nPlaquetas    245.000    /mm3    150.000 - 450.000\nLDL    110    mg/dL    < 130\nPCR    3.2    mg/L    < 5\nTGP (ALT)    28    U/L    5 - 41\nHDL    48    mg/dL    > 40\nPotasio    4.2    mEq/L    3.5 - 5.1\nTriglicéridos    140    mg/dL    < 150\nHbA1c    5.6    %    4.0 - 5.7\nGlicemia en ayunas    92    mg/dL    70 - 100\nUrea    32    mg/dL    15 - 45\nCreatinina    1.1    mg/dL    0.6 - 1.2\nCloro    101    mEq/L    98 - 107\nLeucocitos    7.800    /mm3    4.000 - 11.000\n\nObservaciones: muestra procesada el 07/12/2026\n\n____________________________\nDr. Juan Rodríguez\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-27133751-7"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 81,
+   "value": "Andrés Blanco Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 88,
+   "end": 100,
+   "value": "V-55.661.250"
+  },
+  {
+   "type": "FECHA",
+   "start": 108,
+   "end": 118,
+   "value": "07/12/2026"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 129,
+   "end": 143,
+   "value": "0421-146.97.52"
+  },
+  {
+   "type": "EMAIL",
+   "start": 151,
+   "end": 183,
+   "value": "andres.blanco.mendoza@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 195,
+   "end": 248,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 269,
+   "end": 287,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "FECHA",
+   "start": 919,
+   "end": 929,
+   "value": "07/12/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 960,
+   "end": 978,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

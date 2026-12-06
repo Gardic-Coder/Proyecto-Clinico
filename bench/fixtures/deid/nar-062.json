@@ -1,0 +1,49 @@
+{
+ "id": "nar-062",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Miguel Fernández Silva, 35 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en LABORATORIO CLÍNICO SANTA ROSA.\nDatos de contacto: 0420-152.29.18 / miguel.fernandez.silva@correo.com\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 16/01/2026. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Miguel Fernández Silva"
+  },
+  {
+   "type": "ORG",
+   "start": 258,
+   "end": 288,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 309,
+   "end": 323,
+   "value": "0420-152.29.18"
+  },
+  {
+   "type": "EMAIL",
+   "start": 326,
+   "end": 359,
+   "value": "miguel.fernandez.silva@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 371,
+   "end": 424,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 439,
+   "end": 449,
+   "value": "16/01/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 464,
+   "end": 482,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

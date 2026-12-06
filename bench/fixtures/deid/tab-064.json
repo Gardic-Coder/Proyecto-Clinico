@@ -1,0 +1,49 @@
+{
+ "id": "tab-064",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Pedro Torres Vargas   C.I.: E-80.165.92\nTeléfono: 0419-662.92.70   Correo: pedro.torres.vargas@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 12/08/2026\nAnalito | Resultado | Unidad | Referencia\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nTGP (ALT) | 28 | U/L | 5 - 41\nColesterol total | 185 | mg/dL | < 200\nCloro | 101 | mEq/L | 98 - 107\nPCR | 3.2 | mg/L | < 5\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 60,
+   "value": "Pedro Torres Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 69,
+   "end": 80,
+   "value": "E-80.165.92"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 91,
+   "end": 105,
+   "value": "0419-662.92.70"
+  },
+  {
+   "type": "EMAIL",
+   "start": 116,
+   "end": 147,
+   "value": "pedro.torres.vargas@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 159,
+   "end": 216,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 235,
+   "end": 245,
+   "value": "12/08/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 582,
+   "end": 615,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

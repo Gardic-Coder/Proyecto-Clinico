@@ -1,0 +1,55 @@
+{
+ "id": "nar-121",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Alberto Fernández Silva, C.I. V-79.120.694, evoluciona favorablemente. Refiere mejoría de dolor abdominal en fosa ilíaca derecha.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Alberto Fernández Silva, teléfono 0417-721.59.34.\nCorreo para resultados: alberto.fernandez.silva@outlook.es\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dr. Juan Rodríguez, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 42,
+   "value": "Alberto Fernández Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 49,
+   "end": 61,
+   "value": "V-79.120.694"
+  },
+  {
+   "type": "PERSON",
+   "start": 305,
+   "end": 328,
+   "value": "Alberto Fernández Silva"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 339,
+   "end": 353,
+   "value": "0417-721.59.34"
+  },
+  {
+   "type": "EMAIL",
+   "start": 379,
+   "end": 413,
+   "value": "alberto.fernandez.silva@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 436,
+   "end": 489,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 497,
+   "end": 515,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 517,
+   "end": 561,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

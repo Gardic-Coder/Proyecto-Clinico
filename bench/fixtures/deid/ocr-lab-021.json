@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-021",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CENTRAL DE CARACAS\nRIF: J-12174464-6\n\nPaciente: Daniela Vargas Silva\nC.I.: V-54.437.323\nFecha: 17/04/2023\nTeléfono: 0414-388.84.34\nEmail: daniela.vargas.silva@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nMédico solicitante: Dr. Luis Salazar\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nHematocrito    38.2    %    36 - 46\nPlaquetas    245.000    /mm3    150.000 - 450.000\nHemoglobina    12.5    g/dL    12.0 - 16.0\nTGP (ALT)    28    U/L    5 - 41\nSodio    138    mEq/L    135 - 145\nTriglicéridos    140    mg/dL    < 150\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nCreatinina    1.1    mg/dL    0.6 - 1.2\nTSH    2.4    mUI/L    0.4 - 4.0\nGlicemia en ayunas    92    mg/dL    70 - 100\nHbA1c    5.6    %    4.0 - 5.7\nPCR    3.2    mg/L    < 5\nLDL    110    mg/dL    < 130\nPotasio    4.2    mEq/L    3.5 - 5.1\nColesterol total    185    mg/dL    < 200\nHDL    48    mg/dL    > 40\nUrea    32    mg/dL    15 - 45\nTGO (AST)    24    U/L    5 - 40\nCloro    101    mEq/L    98 - 107\n\nObservaciones: muestra procesada el 17/04/2023\n\n____________________________\nDr. Luis Salazar\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-12174464-6"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 80,
+   "value": "Daniela Vargas Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 87,
+   "end": 99,
+   "value": "V-54.437.323"
+  },
+  {
+   "type": "FECHA",
+   "start": 107,
+   "end": 117,
+   "value": "17/04/2023"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 128,
+   "end": 142,
+   "value": "0414-388.84.34"
+  },
+  {
+   "type": "EMAIL",
+   "start": 150,
+   "end": 181,
+   "value": "daniela.vargas.silva@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 193,
+   "end": 246,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 267,
+   "end": 283,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "FECHA",
+   "start": 1096,
+   "end": 1106,
+   "value": "17/04/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 1137,
+   "end": 1153,
+   "value": "Dr. Luis Salazar"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "nar-166",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Lucía Hernández Fernández, C.I. V-45.108.04, evoluciona favorablemente. Refiere mejoría de cefalea de tres días de evolución.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Lucía Hernández Fernández, teléfono 0424-280.73.23.\nCorreo para resultados: lucia.hernandez.fernandez@example.org\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dra. Carla Méndez, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 44,
+   "value": "Lucía Hernández Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 51,
+   "end": 62,
+   "value": "V-45.108.04"
+  },
+  {
+   "type": "PERSON",
+   "start": 303,
+   "end": 328,
+   "value": "Lucía Hernández Fernández"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 339,
+   "end": 353,
+   "value": "0424-280.73.23"
+  },
+  {
+   "type": "EMAIL",
+   "start": 379,
+   "end": 416,
+   "value": "lucia.hernandez.fernandez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 439,
+   "end": 498,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 506,
+   "end": 523,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 525,
+   "end": 569,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

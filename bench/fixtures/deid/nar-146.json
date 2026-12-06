@@ -1,0 +1,49 @@
+{
+ "id": "nar-146",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Andrés Mendoza Mendoza, 33 años, quien presenta cefalea de tres días de evolución.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en LABORATORIO CLÍNICO SANTA ROSA.\nDatos de contacto: 0426-459.17.82 / andres.mendoza.mendoza@example.org\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 12/01/2025. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Andrés Mendoza Mendoza"
+  },
+  {
+   "type": "ORG",
+   "start": 253,
+   "end": 283,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 304,
+   "end": 318,
+   "value": "0426-459.17.82"
+  },
+  {
+   "type": "EMAIL",
+   "start": 321,
+   "end": 355,
+   "value": "andres.mendoza.mendoza@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 367,
+   "end": 420,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 435,
+   "end": 445,
+   "value": "12/01/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 460,
+   "end": 486,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

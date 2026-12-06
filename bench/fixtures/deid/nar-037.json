@@ -1,0 +1,55 @@
+{
+ "id": "nar-037",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Elena Ochoa González, C.I. V-53.547.186, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta omeprazol a 20 mg en ayunas. Se solicita control de laboratorio.\nFamiliar de contacto: Elena Ochoa González, teléfono 0420-440.47.23.\nCorreo para resultados: elena.ochoa.gonzalez@gmail.com\nDirección registrada: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFirma: Dr. Luis Salazar, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 39,
+   "value": "Elena Ochoa González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 46,
+   "end": 58,
+   "value": "V-53.547.186"
+  },
+  {
+   "type": "PERSON",
+   "start": 281,
+   "end": 301,
+   "value": "Elena Ochoa González"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 312,
+   "end": 326,
+   "value": "0420-440.47.23"
+  },
+  {
+   "type": "EMAIL",
+   "start": 352,
+   "end": 382,
+   "value": "elena.ochoa.gonzalez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 405,
+   "end": 458,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 466,
+   "end": 482,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 484,
+   "end": 528,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

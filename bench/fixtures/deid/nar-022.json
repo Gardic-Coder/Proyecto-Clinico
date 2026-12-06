@@ -1,0 +1,55 @@
+{
+ "id": "nar-022",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Camila Vargas Ramos, C.I. V-97.484.400, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Camila Vargas Ramos, teléfono 0421-143.91.30.\nCorreo para resultados: camila.vargas.ramos@example.org\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dr. Juan Rodríguez, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "Camila Vargas Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 57,
+   "value": "V-97.484.400"
+  },
+  {
+   "type": "PERSON",
+   "start": 293,
+   "end": 312,
+   "value": "Camila Vargas Ramos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 323,
+   "end": 337,
+   "value": "0421-143.91.30"
+  },
+  {
+   "type": "EMAIL",
+   "start": 363,
+   "end": 394,
+   "value": "camila.vargas.ramos@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 417,
+   "end": 470,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 478,
+   "end": 496,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 498,
+   "end": 542,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

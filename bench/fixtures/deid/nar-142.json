@@ -1,0 +1,55 @@
+{
+ "id": "nar-142",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Valentina Ochoa Mendoza, C.I. V-92.940.833, evoluciona favorablemente. Refiere mejoría de dolor abdominal en fosa ilíaca derecha.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Valentina Ochoa Mendoza, teléfono 0419-758.71.87.\nCorreo para resultados: valentina.ochoa.mendoza@outlook.es\nDirección registrada: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFirma: Dr. José Antonio Fernández, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 42,
+   "value": "Valentina Ochoa Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 49,
+   "end": 61,
+   "value": "V-92.940.833"
+  },
+  {
+   "type": "PERSON",
+   "start": 306,
+   "end": 329,
+   "value": "Valentina Ochoa Mendoza"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 340,
+   "end": 354,
+   "value": "0419-758.71.87"
+  },
+  {
+   "type": "EMAIL",
+   "start": 380,
+   "end": 414,
+   "value": "valentina.ochoa.mendoza@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 437,
+   "end": 490,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 498,
+   "end": 524,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 526,
+   "end": 556,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

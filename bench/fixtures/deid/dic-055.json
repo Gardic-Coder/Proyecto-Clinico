@@ -1,0 +1,49 @@
+{
+ "id": "dic-055",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Alberto Blanco Vargas.\nPaciente: Daniela Méndez Ramírez.\nSu cédula es nueve nueve siete siete dos dos tres dos.\nTeléfono cero cuatro dos cuatro cuatro cero dos tres siete tres ocho.\nCorreo alberto.blanco.vargas@outlook.es.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 22/11/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 59,
+   "value": "Alberto Blanco Vargas"
+  },
+  {
+   "type": "PERSON",
+   "start": 71,
+   "end": 93,
+   "value": "Daniela Méndez Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 108,
+   "end": 148,
+   "value": "nueve nueve siete siete dos dos tres dos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 159,
+   "end": 218,
+   "value": "cero cuatro dos cuatro cuatro cero dos tres siete tres ocho"
+  },
+  {
+   "type": "EMAIL",
+   "start": 227,
+   "end": 259,
+   "value": "alberto.blanco.vargas@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 271,
+   "end": 330,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 338,
+   "end": 348,
+   "value": "22/11/2024"
+  }
+ ]
+}

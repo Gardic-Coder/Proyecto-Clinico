@@ -1,0 +1,49 @@
+{
+ "id": "tab-008",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Beatriz Castillo Blanco   C.I.: E-96.290.08\nTeléfono: 0423-745.94.67   Correo: beatriz.castillo.blanco@gmail.com\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFecha de emisión: 18/09/2024\nAnalito | Resultado | Unidad | Referencia\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nSodio | 138 | mEq/L | 135 - 145\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nHematocrito | 38.2 | % | 36 - 46\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nLDL | 110 | mg/dL | < 130\nCloro | 101 | mEq/L | 98 - 107\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 64,
+   "value": "Beatriz Castillo Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 73,
+   "end": 84,
+   "value": "E-96.290.08"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 95,
+   "end": 109,
+   "value": "0423-745.94.67"
+  },
+  {
+   "type": "EMAIL",
+   "start": 120,
+   "end": 153,
+   "value": "beatriz.castillo.blanco@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 165,
+   "end": 224,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 243,
+   "end": 253,
+   "value": "18/09/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 604,
+   "end": 634,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "nar-191",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Luis Salazar Ramos, 83 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en LABORATORIO CLÍNICO SANTA ROSA.\nDatos de contacto: 0415-495.68.28 / luis.salazar.ramos@correo.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 16/10/2025. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 58,
+   "value": "Luis Salazar Ramos"
+  },
+  {
+   "type": "ORG",
+   "start": 255,
+   "end": 285,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 306,
+   "end": 320,
+   "value": "0415-495.68.28"
+  },
+  {
+   "type": "EMAIL",
+   "start": 323,
+   "end": 352,
+   "value": "luis.salazar.ramos@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 364,
+   "end": 419,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 434,
+   "end": 444,
+   "value": "16/10/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 459,
+   "end": 485,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

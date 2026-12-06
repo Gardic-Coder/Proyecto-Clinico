@@ -1,0 +1,49 @@
+{
+ "id": "tab-058",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Daniela Méndez Rojas   C.I.: V-56.499.499\nTeléfono: 0422-477.24.20   Correo: daniela.mendez.rojas@correo.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 13/04/2026\nAnalito | Resultado | Unidad | Referencia\nSodio | 138 | mEq/L | 135 - 145\nHematocrito | 38.2 | % | 36 - 46\nHDL | 48 | mg/dL | > 40\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nUrea | 32 | mg/dL | 15 - 45\nColesterol total | 185 | mg/dL | < 200\nPCR | 3.2 | mg/L | < 5\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 61,
+   "value": "Daniela Méndez Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 70,
+   "end": 82,
+   "value": "V-56.499.499"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 93,
+   "end": 107,
+   "value": "0422-477.24.20"
+  },
+  {
+   "type": "EMAIL",
+   "start": 118,
+   "end": 149,
+   "value": "daniela.mendez.rojas@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 161,
+   "end": 216,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 235,
+   "end": 245,
+   "value": "13/04/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 554,
+   "end": 587,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

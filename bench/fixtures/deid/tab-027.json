@@ -1,0 +1,49 @@
+{
+ "id": "tab-027",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Gabriela Hernández Martínez   C.I.: E-59.868.70\nTeléfono: 0422-721.75.59   Correo: gabriela.hernandez.martinez@correo.com\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFecha de emisión: 07/07/2024\nAnalito | Resultado | Unidad | Referencia\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nPCR | 3.2 | mg/L | < 5\nCloro | 101 | mEq/L | 98 - 107\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nLDL | 110 | mg/dL | < 130\nUrea | 32 | mg/dL | 15 - 45\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 68,
+   "value": "Gabriela Hernández Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 77,
+   "end": 88,
+   "value": "E-59.868.70"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 99,
+   "end": 113,
+   "value": "0422-721.75.59"
+  },
+  {
+   "type": "EMAIL",
+   "start": 124,
+   "end": 162,
+   "value": "gabriela.hernandez.martinez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 174,
+   "end": 227,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 246,
+   "end": 256,
+   "value": "07/07/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 574,
+   "end": 603,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

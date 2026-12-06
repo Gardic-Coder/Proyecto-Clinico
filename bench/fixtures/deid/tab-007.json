@@ -1,0 +1,49 @@
+{
+ "id": "tab-007",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Andrés Silva Rojas   C.I.: E-80.923.82\nTeléfono: 0418-468.51.24   Correo: andres.silva.rojas@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 02/11/2026\nAnalito | Resultado | Unidad | Referencia\nTGP (ALT) | 28 | U/L | 5 - 41\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nLDL | 110 | mg/dL | < 130\nUrea | 32 | mg/dL | 15 - 45\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nHbA1c | 5.6 | % | 4.0 - 5.7\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 59,
+   "value": "Andrés Silva Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 68,
+   "end": 79,
+   "value": "E-80.923.82"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 90,
+   "end": 104,
+   "value": "0418-468.51.24"
+  },
+  {
+   "type": "EMAIL",
+   "start": 115,
+   "end": 145,
+   "value": "andres.silva.rojas@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 157,
+   "end": 214,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 233,
+   "end": 243,
+   "value": "02/11/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 579,
+   "end": 609,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

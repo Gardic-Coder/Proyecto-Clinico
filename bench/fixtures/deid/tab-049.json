@@ -1,0 +1,49 @@
+{
+ "id": "tab-049",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Andrés Rodríguez Martínez   C.I.: V-97.019.138\nTeléfono: 0421-657.67.57   Correo: andres.rodriguez.martinez@correo.com\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFecha de emisión: 04/04/2023\nAnalito | Resultado | Unidad | Referencia\nHematocrito | 38.2 | % | 36 - 46\nCloro | 101 | mEq/L | 98 - 107\nHbA1c | 5.6 | % | 4.0 - 5.7\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nTGO (AST) | 24 | U/L | 5 - 40\nTriglicéridos | 140 | mg/dL | < 150\nHDL | 48 | mg/dL | > 40\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 66,
+   "value": "Andrés Rodríguez Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 75,
+   "end": 87,
+   "value": "V-97.019.138"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 98,
+   "end": 112,
+   "value": "0421-657.67.57"
+  },
+  {
+   "type": "EMAIL",
+   "start": 123,
+   "end": 159,
+   "value": "andres.rodriguez.martinez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 171,
+   "end": 224,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 243,
+   "end": 253,
+   "value": "04/04/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 568,
+   "end": 597,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

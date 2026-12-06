@@ -1,0 +1,49 @@
+{
+ "id": "tab-094",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Gabriela Vargas Rojas   C.I.: V-80.097.06\nTeléfono: 0415-257.65.44   Correo: gabriela.vargas.rojas@outlook.es\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFecha de emisión: 10/06/2023\nAnalito | Resultado | Unidad | Referencia\nLDL | 110 | mg/dL | < 130\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nTGO (AST) | 24 | U/L | 5 - 40\nHDL | 48 | mg/dL | > 40\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nHematocrito | 38.2 | % | 36 - 46\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 62,
+   "value": "Gabriela Vargas Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 71,
+   "end": 82,
+   "value": "V-80.097.06"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 93,
+   "end": 107,
+   "value": "0415-257.65.44"
+  },
+  {
+   "type": "EMAIL",
+   "start": 118,
+   "end": 150,
+   "value": "gabriela.vargas.rojas@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 162,
+   "end": 221,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 240,
+   "end": 250,
+   "value": "10/06/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 580,
+   "end": 610,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

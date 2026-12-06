@@ -1,0 +1,43 @@
+{
+ "id": "nar-030",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente María Torres Rodríguez, de 55 años, C.I. V-88.501.66, teléfono 0415-859.30.91.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 09/01/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 39,
+   "value": "María Torres Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 58,
+   "end": 69,
+   "value": "V-88.501.66"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 80,
+   "end": 94,
+   "value": "0415-859.30.91"
+  },
+  {
+   "type": "PERSON",
+   "start": 410,
+   "end": 436,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 460,
+   "end": 490,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 510,
+   "end": 520,
+   "value": "09/01/2026"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "nar-076",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Daniela Ramos Hernández, C.I. V-47.039.728, evoluciona favorablemente. Refiere mejoría de dolor abdominal en fosa ilíaca derecha.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Daniela Ramos Hernández, teléfono 0419-240.23.74.\nCorreo para resultados: daniela.ramos.hernandez@gmail.com\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dr. Luis Salazar, CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 42,
+   "value": "Daniela Ramos Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 49,
+   "end": 61,
+   "value": "V-47.039.728"
+  },
+  {
+   "type": "PERSON",
+   "start": 305,
+   "end": 328,
+   "value": "Daniela Ramos Hernández"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 339,
+   "end": 353,
+   "value": "0419-240.23.74"
+  },
+  {
+   "type": "EMAIL",
+   "start": 379,
+   "end": 412,
+   "value": "daniela.ramos.hernandez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 435,
+   "end": 492,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 500,
+   "end": 516,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 518,
+   "end": 547,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

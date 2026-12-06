@@ -1,0 +1,43 @@
+{
+ "id": "nar-105",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Ricardo Mendoza Salazar, de 68 años, C.I. E-88.613.439, teléfono 0418-317.93.48.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: asma bronquial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: asma bronquial descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. Juan Rodríguez. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 01/07/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 40,
+   "value": "Ricardo Mendoza Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 59,
+   "end": 71,
+   "value": "E-88.613.439"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 82,
+   "end": 96,
+   "value": "0418-317.93.48"
+  },
+  {
+   "type": "PERSON",
+   "start": 404,
+   "end": 422,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 446,
+   "end": 475,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 495,
+   "end": 505,
+   "value": "01/07/2025"
+  }
+ ]
+}

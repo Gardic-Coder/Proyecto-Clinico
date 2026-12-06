@@ -1,0 +1,49 @@
+{
+ "id": "dic-051",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Miguel Méndez González.\nPaciente: Ricardo Hernández Ramos.\nSu cédula es seis ocho nueve cero ocho uno cero siete.\nTeléfono cero cuatro dos seis nueve nueve siete cinco tres tres siete.\nCorreo miguel.mendez.gonzalez@correo.com.\nDirección Calle Real de Sabana Grande, Quinta Ana María, piso 2.\nFecha 24/06/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 60,
+   "value": "Miguel Méndez González"
+  },
+  {
+   "type": "PERSON",
+   "start": 72,
+   "end": 95,
+   "value": "Ricardo Hernández Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 110,
+   "end": 150,
+   "value": "seis ocho nueve cero ocho uno cero siete"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 161,
+   "end": 221,
+   "value": "cero cuatro dos seis nueve nueve siete cinco tres tres siete"
+  },
+  {
+   "type": "EMAIL",
+   "start": 230,
+   "end": 263,
+   "value": "miguel.mendez.gonzalez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 275,
+   "end": 328,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 336,
+   "end": 346,
+   "value": "24/06/2025"
+  }
+ ]
+}

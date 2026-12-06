@@ -1,0 +1,49 @@
+{
+ "id": "nar-179",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Andrés Mendoza Rodríguez, 38 años, quien presenta mareos y palpitaciones.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en LABORATORIO CLÍNICO SANTA ROSA.\nDatos de contacto: 0417-126.96.77 / andres.mendoza.rodriguez@gmail.com\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nPróxima cita: 12/05/2023. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 64,
+   "value": "Andrés Mendoza Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 254,
+   "end": 284,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 305,
+   "end": 319,
+   "value": "0417-126.96.77"
+  },
+  {
+   "type": "EMAIL",
+   "start": 322,
+   "end": 356,
+   "value": "andres.mendoza.rodriguez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 368,
+   "end": 427,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 442,
+   "end": 452,
+   "value": "12/05/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 467,
+   "end": 481,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

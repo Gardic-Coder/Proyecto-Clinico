@@ -1,0 +1,43 @@
+{
+ "id": "nar-276",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Elena Ochoa Vargas, de 59 años, C.I. E-70.987.824, teléfono 0421-672.91.21.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en LABORATORIO CLÍNICO SANTA ROSA.\nFecha de ingreso: 09/10/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 35,
+   "value": "Elena Ochoa Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 54,
+   "end": 66,
+   "value": "E-70.987.824"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 77,
+   "end": 91,
+   "value": "0421-672.91.21"
+  },
+  {
+   "type": "PERSON",
+   "start": 399,
+   "end": 415,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 439,
+   "end": 469,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "FECHA",
+   "start": 489,
+   "end": 499,
+   "value": "09/10/2025"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "dic-012",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es María Méndez Torres.\nPaciente: Daniela Hernández Salazar.\nSu cédula es siete cinco nueve siete uno tres nueve seis.\nTeléfono cero cuatro uno nueve seis nueve dos tres uno cinco cuatro.\nCorreo maria.mendez.torres@outlook.es.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 10/11/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 57,
+   "value": "María Méndez Torres"
+  },
+  {
+   "type": "PERSON",
+   "start": 69,
+   "end": 94,
+   "value": "Daniela Hernández Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 109,
+   "end": 152,
+   "value": "siete cinco nueve siete uno tres nueve seis"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 163,
+   "end": 221,
+   "value": "cero cuatro uno nueve seis nueve dos tres uno cinco cuatro"
+  },
+  {
+   "type": "EMAIL",
+   "start": 230,
+   "end": 260,
+   "value": "maria.mendez.torres@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 272,
+   "end": 329,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 337,
+   "end": 347,
+   "value": "10/11/2023"
+  }
+ ]
+}

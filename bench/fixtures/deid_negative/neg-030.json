@@ -1,0 +1,7 @@
+{
+ "id": "neg-030",
+ "kind": "negative",
+ "text": "RESULTADOS DE ANÁLISIS\nColesterol total: 185 mg/dL (referencia < 200).\nLeucocitos 11580/mm3, plaquetas 233449/mm3.\nSin hallazgos de alarma.",
+ "spans": [],
+ "expect_no_redaction": true
+}

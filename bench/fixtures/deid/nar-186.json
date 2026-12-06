@@ -1,0 +1,43 @@
+{
+ "id": "nar-186",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Fernando Blanco González, de 74 años, C.I. E-87.259.724, teléfono 0426-607.54.13.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Ana Rojas. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 07/05/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 41,
+   "value": "Fernando Blanco González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 60,
+   "end": 72,
+   "value": "E-87.259.724"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 83,
+   "end": 97,
+   "value": "0426-607.54.13"
+  },
+  {
+   "type": "PERSON",
+   "start": 426,
+   "end": 440,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 464,
+   "end": 493,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 513,
+   "end": 523,
+   "value": "07/05/2025"
+  }
+ ]
+}

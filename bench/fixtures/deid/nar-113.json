@@ -1,0 +1,49 @@
+{
+ "id": "nar-113",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Gabriela Blanco Rodríguez, 32 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica ibuprofeno 400 mg cada 8 horas. Solicito laboratorio en CENTRO MÉDICO LOS CHAGUARAMOS.\nDatos de contacto: 0420-536.75.81 / gabriela.blanco.rodriguez@outlook.es\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nPróxima cita: 23/11/2023. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 65,
+   "value": "Gabriela Blanco Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 257,
+   "end": 286,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 307,
+   "end": 321,
+   "value": "0420-536.75.81"
+  },
+  {
+   "type": "EMAIL",
+   "start": 324,
+   "end": 360,
+   "value": "gabriela.blanco.rodriguez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 372,
+   "end": 431,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 446,
+   "end": 456,
+   "value": "23/11/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 471,
+   "end": 497,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "nar-122",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente María Méndez González, 77 años, quien presenta fiebre intermitente y tos seca.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica omeprazol 20 mg en ayunas. Solicito laboratorio en CENTRO MÉDICO LOS CHAGUARAMOS.\nDatos de contacto: 0414-839.69.70 / maria.mendez.gonzalez@example.org\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 26/11/2024. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 61,
+   "value": "María Méndez González"
+  },
+  {
+   "type": "ORG",
+   "start": 252,
+   "end": 281,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 302,
+   "end": 316,
+   "value": "0414-839.69.70"
+  },
+  {
+   "type": "EMAIL",
+   "start": 319,
+   "end": 352,
+   "value": "maria.mendez.gonzalez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 364,
+   "end": 417,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 432,
+   "end": 442,
+   "value": "26/11/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 457,
+   "end": 483,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

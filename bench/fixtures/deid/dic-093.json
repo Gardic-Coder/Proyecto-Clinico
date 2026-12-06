@@ -1,0 +1,49 @@
+{
+ "id": "dic-093",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Elena Ochoa Ramos.\nPaciente: Miguel Torres Pérez.\nSu cédula es ocho dos tres ocho siete nueve nueve siete.\nTeléfono cero cuatro dos seis ocho cinco nueve uno tres dos cinco.\nCorreo elena.ochoa.ramos@outlook.es.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 22/07/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 55,
+   "value": "Elena Ochoa Ramos"
+  },
+  {
+   "type": "PERSON",
+   "start": 67,
+   "end": 86,
+   "value": "Miguel Torres Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 101,
+   "end": 143,
+   "value": "ocho dos tres ocho siete nueve nueve siete"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 154,
+   "end": 210,
+   "value": "cero cuatro dos seis ocho cinco nueve uno tres dos cinco"
+  },
+  {
+   "type": "EMAIL",
+   "start": 219,
+   "end": 247,
+   "value": "elena.ochoa.ramos@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 259,
+   "end": 314,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 322,
+   "end": 332,
+   "value": "22/07/2025"
+  }
+ ]
+}

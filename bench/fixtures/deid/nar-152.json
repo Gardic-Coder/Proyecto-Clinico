@@ -1,0 +1,49 @@
+{
+ "id": "nar-152",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Ana Ramos Martínez, 74 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica metformina 850 mg cada 12 horas. Solicito laboratorio en CENTRO MÉDICO LOS CHAGUARAMOS.\nDatos de contacto: 0415-543.40.88 / ana.ramos.martinez@gmail.com\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nPróxima cita: 15/02/2024. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 58,
+   "value": "Ana Ramos Martínez"
+  },
+  {
+   "type": "ORG",
+   "start": 251,
+   "end": 280,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 301,
+   "end": 315,
+   "value": "0415-543.40.88"
+  },
+  {
+   "type": "EMAIL",
+   "start": 318,
+   "end": 346,
+   "value": "ana.ramos.martinez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 358,
+   "end": 417,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 432,
+   "end": 442,
+   "value": "15/02/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 457,
+   "end": 483,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

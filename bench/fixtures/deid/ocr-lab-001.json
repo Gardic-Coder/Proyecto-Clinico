@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-001",
+ "kind": "ocr_text",
+ "text": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO\nRIF: J-39364741-5\n\nPaciente: Rosa Mendoza Salazar\nC.I.: V-77.975.432\nFecha: 03/02/2026\nTeléfono: 0413-688.48.77\nEmail: rosa.mendoza.salazar@example.org\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nMédico solicitante: Dr. Luis Salazar\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nColesterol total    185    mg/dL    < 200\nGlicemia en ayunas    92    mg/dL    70 - 100\nTGP (ALT)    28    U/L    5 - 41\nTriglicéridos    140    mg/dL    < 150\nHematocrito    38.2    %    36 - 46\nPCR    3.2    mg/L    < 5\nTSH    2.4    mUI/L    0.4 - 4.0\nHDL    48    mg/dL    > 40\nPotasio    4.2    mEq/L    3.5 - 5.1\nCloro    101    mEq/L    98 - 107\nCreatinina    1.1    mg/dL    0.6 - 1.2\nTGO (AST)    24    U/L    5 - 40\nLDL    110    mg/dL    < 130\nHbA1c    5.6    %    4.0 - 5.7\n\nObservaciones: muestra procesada el 03/02/2026\n\n____________________________\nDr. Luis Salazar\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 44,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "ID",
+   "start": 50,
+   "end": 62,
+   "value": "J-39364741-5"
+  },
+  {
+   "type": "PERSON",
+   "start": 74,
+   "end": 94,
+   "value": "Rosa Mendoza Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 101,
+   "end": 113,
+   "value": "V-77.975.432"
+  },
+  {
+   "type": "FECHA",
+   "start": 121,
+   "end": 131,
+   "value": "03/02/2026"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 142,
+   "end": 156,
+   "value": "0413-688.48.77"
+  },
+  {
+   "type": "EMAIL",
+   "start": 164,
+   "end": 196,
+   "value": "rosa.mendoza.salazar@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 208,
+   "end": 261,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 282,
+   "end": 298,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "FECHA",
+   "start": 905,
+   "end": 915,
+   "value": "03/02/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 946,
+   "end": 962,
+   "value": "Dr. Luis Salazar"
+  }
+ ]
+}

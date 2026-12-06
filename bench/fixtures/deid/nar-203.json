@@ -1,0 +1,49 @@
+{
+ "id": "nar-203",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Pedro Rodríguez González, 56 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en LABORATORIO CLÍNICO SANTA ROSA.\nDatos de contacto: 0421-230.11.82 / pedro.rodriguez.gonzalez@gmail.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nPróxima cita: 25/04/2023. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 64,
+   "value": "Pedro Rodríguez González"
+  },
+  {
+   "type": "ORG",
+   "start": 256,
+   "end": 286,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 307,
+   "end": 321,
+   "value": "0421-230.11.82"
+  },
+  {
+   "type": "EMAIL",
+   "start": 324,
+   "end": 358,
+   "value": "pedro.rodriguez.gonzalez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 370,
+   "end": 423,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 438,
+   "end": 448,
+   "value": "25/04/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 463,
+   "end": 489,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

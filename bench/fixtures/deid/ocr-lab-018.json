@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-018",
+ "kind": "ocr_text",
+ "text": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO\nRIF: J-16177532-6\n\nPaciente: Camila Mendoza Rojas\nC.I.: V-46.092.603\nFecha: 03/03/2025\nTeléfono: 0421-245.63.16\nEmail: camila.mendoza.rojas@correo.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nMédico solicitante: Dr. Juan Rodríguez\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nCreatinina    1.1    mg/dL    0.6 - 1.2\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nTGO (AST)    24    U/L    5 - 40\nHematocrito    38.2    %    36 - 46\nCloro    101    mEq/L    98 - 107\nColesterol total    185    mg/dL    < 200\nLDL    110    mg/dL    < 130\nUrea    32    mg/dL    15 - 45\nPCR    3.2    mg/L    < 5\nTriglicéridos    140    mg/dL    < 150\nSodio    138    mEq/L    135 - 145\nLeucocitos    7.800    /mm3    4.000 - 11.000\nHbA1c    5.6    %    4.0 - 5.7\nHemoglobina    12.5    g/dL    12.0 - 16.0\nHDL    48    mg/dL    > 40\n\nObservaciones: muestra procesada el 03/03/2025\n\n____________________________\nDr. Juan Rodríguez\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 44,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "ID",
+   "start": 50,
+   "end": 62,
+   "value": "J-16177532-6"
+  },
+  {
+   "type": "PERSON",
+   "start": 74,
+   "end": 94,
+   "value": "Camila Mendoza Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 101,
+   "end": 113,
+   "value": "V-46.092.603"
+  },
+  {
+   "type": "FECHA",
+   "start": 121,
+   "end": 131,
+   "value": "03/03/2025"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 142,
+   "end": 156,
+   "value": "0421-245.63.16"
+  },
+  {
+   "type": "EMAIL",
+   "start": 164,
+   "end": 195,
+   "value": "camila.mendoza.rojas@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 207,
+   "end": 260,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 281,
+   "end": 299,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "FECHA",
+   "start": 959,
+   "end": 969,
+   "value": "03/03/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 1000,
+   "end": 1018,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

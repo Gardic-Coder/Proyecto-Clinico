@@ -1,0 +1,49 @@
+{
+ "id": "dic-048",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es María Castillo Torres.\nPaciente: Fernando Salazar Rojas.\nSu cédula es siete siete ocho cuatro ocho cinco ocho uno.\nTeléfono cero cuatro dos cero seis tres uno cuatro cero ocho siete.\nCorreo maria.castillo.torres@correo.com.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 01/07/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 59,
+   "value": "María Castillo Torres"
+  },
+  {
+   "type": "PERSON",
+   "start": 71,
+   "end": 93,
+   "value": "Fernando Salazar Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 108,
+   "end": 151,
+   "value": "siete siete ocho cuatro ocho cinco ocho uno"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 162,
+   "end": 219,
+   "value": "cero cuatro dos cero seis tres uno cuatro cero ocho siete"
+  },
+  {
+   "type": "EMAIL",
+   "start": 228,
+   "end": 260,
+   "value": "maria.castillo.torres@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 272,
+   "end": 327,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 335,
+   "end": 345,
+   "value": "01/07/2025"
+  }
+ ]
+}

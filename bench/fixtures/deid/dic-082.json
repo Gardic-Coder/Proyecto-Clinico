@@ -1,0 +1,49 @@
+{
+ "id": "dic-082",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Ana Rojas Mendoza.\nPaciente: Camila Torres Rojas.\nSu cédula es siete cero cinco uno cinco tres nueve cinco.\nTeléfono cero cuatro uno tres ocho cero ocho uno seis tres cinco.\nCorreo ana.rojas.mendoza@outlook.es.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 20/12/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 55,
+   "value": "Ana Rojas Mendoza"
+  },
+  {
+   "type": "PERSON",
+   "start": 67,
+   "end": 86,
+   "value": "Camila Torres Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 101,
+   "end": 144,
+   "value": "siete cero cinco uno cinco tres nueve cinco"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 155,
+   "end": 210,
+   "value": "cero cuatro uno tres ocho cero ocho uno seis tres cinco"
+  },
+  {
+   "type": "EMAIL",
+   "start": 219,
+   "end": 247,
+   "value": "ana.rojas.mendoza@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 259,
+   "end": 316,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 324,
+   "end": 334,
+   "value": "20/12/2025"
+  }
+ ]
+}

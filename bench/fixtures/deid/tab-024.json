@@ -1,0 +1,49 @@
+{
+ "id": "tab-024",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Daniela Silva Fernández   C.I.: E-59.508.467\nTeléfono: 0418-817.42.30   Correo: daniela.silva.fernandez@correo.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFecha de emisión: 10/10/2023\nAnalito | Resultado | Unidad | Referencia\nColesterol total | 185 | mg/dL | < 200\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nSodio | 138 | mEq/L | 135 - 145\nTriglicéridos | 140 | mg/dL | < 150\nCloro | 101 | mEq/L | 98 - 107\nHbA1c | 5.6 | % | 4.0 - 5.7\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nPCR | 3.2 | mg/L | < 5\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 64,
+   "value": "Daniela Silva Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 73,
+   "end": 85,
+   "value": "E-59.508.467"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 96,
+   "end": 110,
+   "value": "0418-817.42.30"
+  },
+  {
+   "type": "EMAIL",
+   "start": 121,
+   "end": 155,
+   "value": "daniela.silva.fernandez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 167,
+   "end": 220,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 239,
+   "end": 249,
+   "value": "10/10/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 571,
+   "end": 600,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

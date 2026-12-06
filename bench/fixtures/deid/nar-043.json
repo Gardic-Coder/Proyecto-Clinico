@@ -1,0 +1,55 @@
+{
+ "id": "nar-043",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Luis Ramos Hernández, C.I. E-10.754.572, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Luis Ramos Hernández, teléfono 0426-311.35.47.\nCorreo para resultados: luis.ramos.hernandez@correo.com\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dr. José Antonio Fernández, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 39,
+   "value": "Luis Ramos Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 46,
+   "end": 58,
+   "value": "E-10.754.572"
+  },
+  {
+   "type": "PERSON",
+   "start": 295,
+   "end": 315,
+   "value": "Luis Ramos Hernández"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 326,
+   "end": 340,
+   "value": "0426-311.35.47"
+  },
+  {
+   "type": "EMAIL",
+   "start": 366,
+   "end": 397,
+   "value": "luis.ramos.hernandez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 420,
+   "end": 477,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 485,
+   "end": 511,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 513,
+   "end": 557,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

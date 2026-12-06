@@ -1,0 +1,55 @@
+{
+ "id": "nar-172",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Alberto Rojas Ochoa, C.I. E-93.134.89, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Alberto Rojas Ochoa, teléfono 0419-527.91.91.\nCorreo para resultados: alberto.rojas.ochoa@example.org\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dra. Ana Rojas, CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "Alberto Rojas Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 56,
+   "value": "E-93.134.89"
+  },
+  {
+   "type": "PERSON",
+   "start": 289,
+   "end": 308,
+   "value": "Alberto Rojas Ochoa"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 319,
+   "end": 333,
+   "value": "0419-527.91.91"
+  },
+  {
+   "type": "EMAIL",
+   "start": 359,
+   "end": 390,
+   "value": "alberto.rojas.ochoa@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 413,
+   "end": 466,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 474,
+   "end": 488,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 490,
+   "end": 519,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

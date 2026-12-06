@@ -1,0 +1,49 @@
+{
+ "id": "tab-019",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Luis Blanco Ramos   C.I.: E-70.379.263\nTeléfono: 0418-714.89.13   Correo: luis.blanco.ramos@gmail.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFecha de emisión: 04/06/2026\nAnalito | Resultado | Unidad | Referencia\nTGP (ALT) | 28 | U/L | 5 - 41\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nSodio | 138 | mEq/L | 135 - 145\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nColesterol total | 185 | mg/dL | < 200\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nCloro | 101 | mEq/L | 98 - 107\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 58,
+   "value": "Luis Blanco Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 67,
+   "end": 79,
+   "value": "E-70.379.263"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 90,
+   "end": 104,
+   "value": "0418-714.89.13"
+  },
+  {
+   "type": "EMAIL",
+   "start": 115,
+   "end": 142,
+   "value": "luis.blanco.ramos@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 154,
+   "end": 207,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 226,
+   "end": 236,
+   "value": "04/06/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 587,
+   "end": 616,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

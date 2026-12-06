@@ -1,0 +1,55 @@
+{
+ "id": "nar-013",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Carla Ramírez Pérez, C.I. V-32.728.877, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta omeprazol a 20 mg en ayunas. Se solicita control de laboratorio.\nFamiliar de contacto: Carla Ramírez Pérez, teléfono 0424-326.66.77.\nCorreo para resultados: carla.ramirez.perez@outlook.es\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dra. Carla Méndez, CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "Carla Ramírez Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 57,
+   "value": "V-32.728.877"
+  },
+  {
+   "type": "PERSON",
+   "start": 280,
+   "end": 299,
+   "value": "Carla Ramírez Pérez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 310,
+   "end": 324,
+   "value": "0424-326.66.77"
+  },
+  {
+   "type": "EMAIL",
+   "start": 350,
+   "end": 380,
+   "value": "carla.ramirez.perez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 403,
+   "end": 458,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 466,
+   "end": 483,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 485,
+   "end": 514,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

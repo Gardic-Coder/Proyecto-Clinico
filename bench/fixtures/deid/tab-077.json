@@ -1,0 +1,49 @@
+{
+ "id": "tab-077",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: María Blanco Salazar   C.I.: E-73.795.21\nTeléfono: 0415-116.14.57   Correo: maria.blanco.salazar@outlook.es\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFecha de emisión: 12/01/2026\nAnalito | Resultado | Unidad | Referencia\nHematocrito | 38.2 | % | 36 - 46\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nUrea | 32 | mg/dL | 15 - 45\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nPCR | 3.2 | mg/L | < 5\nSodio | 138 | mEq/L | 135 - 145\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 61,
+   "value": "María Blanco Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 70,
+   "end": 81,
+   "value": "E-73.795.21"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 92,
+   "end": 106,
+   "value": "0415-116.14.57"
+  },
+  {
+   "type": "EMAIL",
+   "start": 117,
+   "end": 148,
+   "value": "maria.blanco.salazar@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 160,
+   "end": 213,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 232,
+   "end": 242,
+   "value": "12/01/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 568,
+   "end": 598,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

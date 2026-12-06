@@ -1,0 +1,49 @@
+{
+ "id": "dic-014",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Luis Pérez González.\nPaciente: Lucía Vargas Mendoza.\nSu cédula es cinco tres uno nueve nueve dos dos uno.\nTeléfono cero cuatro dos tres siete seis cinco siete dos cinco cero.\nCorreo luis.perez.gonzalez@correo.com.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 02/04/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 57,
+   "value": "Luis Pérez González"
+  },
+  {
+   "type": "PERSON",
+   "start": 69,
+   "end": 89,
+   "value": "Lucía Vargas Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 104,
+   "end": 142,
+   "value": "cinco tres uno nueve nueve dos dos uno"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 153,
+   "end": 211,
+   "value": "cero cuatro dos tres siete seis cinco siete dos cinco cero"
+  },
+  {
+   "type": "EMAIL",
+   "start": 220,
+   "end": 250,
+   "value": "luis.perez.gonzalez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 262,
+   "end": 321,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 329,
+   "end": 339,
+   "value": "02/04/2023"
+  }
+ ]
+}

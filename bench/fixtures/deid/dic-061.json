@@ -1,0 +1,49 @@
+{
+ "id": "dic-061",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Camila Salazar Castillo.\nPaciente: Fernando Fernández Salazar.\nSu cédula es seis uno dos tres cero cinco nueve seis.\nTeléfono cero cuatro uno cinco uno cinco dos cinco siete uno nueve.\nCorreo camila.salazar.castillo@outlook.es.\nDirección Calle Real de Sabana Grande, Quinta Ana María, piso 2.\nFecha 06/02/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 61,
+   "value": "Camila Salazar Castillo"
+  },
+  {
+   "type": "PERSON",
+   "start": 73,
+   "end": 99,
+   "value": "Fernando Fernández Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 114,
+   "end": 153,
+   "value": "seis uno dos tres cero cinco nueve seis"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 164,
+   "end": 221,
+   "value": "cero cuatro uno cinco uno cinco dos cinco siete uno nueve"
+  },
+  {
+   "type": "EMAIL",
+   "start": 230,
+   "end": 264,
+   "value": "camila.salazar.castillo@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 276,
+   "end": 329,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 337,
+   "end": 347,
+   "value": "06/02/2024"
+  }
+ ]
+}

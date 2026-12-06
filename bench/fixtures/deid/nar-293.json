@@ -1,0 +1,49 @@
+{
+ "id": "nar-293",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Fernando Vargas González, 79 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en CENTRO MÉDICO LOS CHAGUARAMOS.\nDatos de contacto: 0420-161.77.19 / fernando.vargas.gonzalez@gmail.com\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nPróxima cita: 25/03/2024. Evaluado por Dr. Luis Salazar.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 64,
+   "value": "Fernando Vargas González"
+  },
+  {
+   "type": "ORG",
+   "start": 247,
+   "end": 276,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 297,
+   "end": 311,
+   "value": "0420-161.77.19"
+  },
+  {
+   "type": "EMAIL",
+   "start": 314,
+   "end": 348,
+   "value": "fernando.vargas.gonzalez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 360,
+   "end": 419,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 434,
+   "end": 444,
+   "value": "25/03/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 459,
+   "end": 475,
+   "value": "Dr. Luis Salazar"
+  }
+ ]
+}

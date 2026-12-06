@@ -1,0 +1,49 @@
+{
+ "id": "tab-089",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Fernando Mendoza Ramírez   C.I.: E-82.294.445\nTeléfono: 0414-440.94.87   Correo: fernando.mendoza.ramirez@gmail.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 06/02/2024\nAnalito | Resultado | Unidad | Referencia\nCloro | 101 | mEq/L | 98 - 107\nHDL | 48 | mg/dL | > 40\nTGO (AST) | 24 | U/L | 5 - 40\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nUrea | 32 | mg/dL | 15 - 45\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nLDL | 110 | mg/dL | < 130\nPCR | 3.2 | mg/L | < 5\nValidado por CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 65,
+   "value": "Fernando Mendoza Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 74,
+   "end": 86,
+   "value": "E-82.294.445"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 97,
+   "end": 111,
+   "value": "0414-440.94.87"
+  },
+  {
+   "type": "EMAIL",
+   "start": 122,
+   "end": 156,
+   "value": "fernando.mendoza.ramirez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 168,
+   "end": 225,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 244,
+   "end": 254,
+   "value": "06/02/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 549,
+   "end": 593,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

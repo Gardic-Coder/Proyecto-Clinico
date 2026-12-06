@@ -1,0 +1,55 @@
+{
+ "id": "nar-100",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Andrés Blanco Silva, C.I. E-34.155.00, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Andrés Blanco Silva, teléfono 0420-694.89.48.\nCorreo para resultados: andres.blanco.silva@example.org\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dr. José Antonio Fernández, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "Andrés Blanco Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 56,
+   "value": "E-34.155.00"
+  },
+  {
+   "type": "PERSON",
+   "start": 291,
+   "end": 310,
+   "value": "Andrés Blanco Silva"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 321,
+   "end": 335,
+   "value": "0420-694.89.48"
+  },
+  {
+   "type": "EMAIL",
+   "start": 361,
+   "end": 392,
+   "value": "andres.blanco.silva@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 415,
+   "end": 474,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 482,
+   "end": 508,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 510,
+   "end": 540,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

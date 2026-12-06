@@ -1,0 +1,49 @@
+{
+ "id": "dic-071",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Gabriela Hernández Mendoza.\nPaciente: Daniela Pérez Pérez.\nSu cédula es tres nueve ocho tres siete cuatro ocho cinco.\nTeléfono cero cuatro dos cero ocho tres cuatro cinco uno uno tres.\nCorreo gabriela.hernandez.mendoza@outlook.es.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 21/04/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 64,
+   "value": "Gabriela Hernández Mendoza"
+  },
+  {
+   "type": "PERSON",
+   "start": 76,
+   "end": 95,
+   "value": "Daniela Pérez Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 110,
+   "end": 154,
+   "value": "tres nueve ocho tres siete cuatro ocho cinco"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 165,
+   "end": 221,
+   "value": "cero cuatro dos cero ocho tres cuatro cinco uno uno tres"
+  },
+  {
+   "type": "EMAIL",
+   "start": 230,
+   "end": 267,
+   "value": "gabriela.hernandez.mendoza@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 279,
+   "end": 338,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 346,
+   "end": 356,
+   "value": "21/04/2025"
+  }
+ ]
+}

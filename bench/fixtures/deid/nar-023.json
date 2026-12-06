@@ -1,0 +1,49 @@
+{
+ "id": "nar-023",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Elena Pérez Ochoa, 51 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0413-308.16.55 / elena.perez.ochoa@gmail.com\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nPróxima cita: 12/12/2024. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 57,
+   "value": "Elena Pérez Ochoa"
+  },
+  {
+   "type": "ORG",
+   "start": 253,
+   "end": 286,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 307,
+   "end": 321,
+   "value": "0413-308.16.55"
+  },
+  {
+   "type": "EMAIL",
+   "start": 324,
+   "end": 351,
+   "value": "elena.perez.ochoa@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 363,
+   "end": 422,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 437,
+   "end": 447,
+   "value": "12/12/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 462,
+   "end": 488,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

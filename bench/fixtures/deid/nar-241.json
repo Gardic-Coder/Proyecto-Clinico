@@ -1,0 +1,55 @@
+{
+ "id": "nar-241",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Beatriz Torres Blanco, C.I. V-62.388.619, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta omeprazol a 20 mg en ayunas. Se solicita control de laboratorio.\nFamiliar de contacto: Beatriz Torres Blanco, teléfono 0413-440.51.48.\nCorreo para resultados: beatriz.torres.blanco@outlook.es\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dr. Juan Rodríguez, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 40,
+   "value": "Beatriz Torres Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 47,
+   "end": 59,
+   "value": "V-62.388.619"
+  },
+  {
+   "type": "PERSON",
+   "start": 290,
+   "end": 311,
+   "value": "Beatriz Torres Blanco"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 322,
+   "end": 336,
+   "value": "0413-440.51.48"
+  },
+  {
+   "type": "EMAIL",
+   "start": 362,
+   "end": 394,
+   "value": "beatriz.torres.blanco@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 417,
+   "end": 470,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 478,
+   "end": 496,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 498,
+   "end": 528,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

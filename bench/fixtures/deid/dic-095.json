@@ -1,0 +1,49 @@
+{
+ "id": "dic-095",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Camila Ramos Méndez.\nPaciente: Lucía Fernández Martínez.\nSu cédula es siete tres tres tres tres dos cero nueve.\nTeléfono cero cuatro uno cuatro uno dos siete seis nueve cuatro ocho.\nCorreo camila.ramos.mendez@gmail.com.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 09/03/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 57,
+   "value": "Camila Ramos Méndez"
+  },
+  {
+   "type": "PERSON",
+   "start": 69,
+   "end": 93,
+   "value": "Lucía Fernández Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 108,
+   "end": 148,
+   "value": "siete tres tres tres tres dos cero nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 159,
+   "end": 218,
+   "value": "cero cuatro uno cuatro uno dos siete seis nueve cuatro ocho"
+  },
+  {
+   "type": "EMAIL",
+   "start": 227,
+   "end": 256,
+   "value": "camila.ramos.mendez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 268,
+   "end": 325,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 333,
+   "end": 343,
+   "value": "09/03/2025"
+  }
+ ]
+}

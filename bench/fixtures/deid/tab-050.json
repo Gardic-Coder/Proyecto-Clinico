@@ -1,0 +1,49 @@
+{
+ "id": "tab-050",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: María Rodríguez Blanco   C.I.: E-37.642.88\nTeléfono: 0424-629.17.72   Correo: maria.rodriguez.blanco@example.org\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFecha de emisión: 21/01/2026\nAnalito | Resultado | Unidad | Referencia\nTGO (AST) | 24 | U/L | 5 - 40\nColesterol total | 185 | mg/dL | < 200\nHematocrito | 38.2 | % | 36 - 46\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nSodio | 138 | mEq/L | 135 - 145\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nTGP (ALT) | 28 | U/L | 5 - 41\nPCR | 3.2 | mg/L | < 5\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 63,
+   "value": "María Rodríguez Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 72,
+   "end": 83,
+   "value": "E-37.642.88"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 94,
+   "end": 108,
+   "value": "0424-629.17.72"
+  },
+  {
+   "type": "EMAIL",
+   "start": 119,
+   "end": 153,
+   "value": "maria.rodriguez.blanco@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 165,
+   "end": 218,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 237,
+   "end": 247,
+   "value": "21/01/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 571,
+   "end": 604,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

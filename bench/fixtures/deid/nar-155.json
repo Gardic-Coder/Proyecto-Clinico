@@ -1,0 +1,49 @@
+{
+ "id": "nar-155",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Pedro Mendoza Rojas, 82 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica ibuprofeno 400 mg cada 8 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0419-238.47.45 / pedro.mendoza.rojas@example.org\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 12/08/2023. Evaluado por Dra. Carla Méndez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 59,
+   "value": "Pedro Mendoza Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 251,
+   "end": 295,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 316,
+   "end": 330,
+   "value": "0419-238.47.45"
+  },
+  {
+   "type": "EMAIL",
+   "start": 333,
+   "end": 364,
+   "value": "pedro.mendoza.rojas@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 376,
+   "end": 429,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 444,
+   "end": 454,
+   "value": "12/08/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 469,
+   "end": 486,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

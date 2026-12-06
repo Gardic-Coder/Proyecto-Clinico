@@ -1,0 +1,55 @@
+{
+ "id": "nar-139",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Ana Castillo Mendoza, C.I. V-74.900.44, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Ana Castillo Mendoza, teléfono 0413-343.13.71.\nCorreo para resultados: ana.castillo.mendoza@correo.com\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dr. José Antonio Fernández, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 39,
+   "value": "Ana Castillo Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 46,
+   "end": 57,
+   "value": "V-74.900.44"
+  },
+  {
+   "type": "PERSON",
+   "start": 291,
+   "end": 311,
+   "value": "Ana Castillo Mendoza"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 322,
+   "end": 336,
+   "value": "0413-343.13.71"
+  },
+  {
+   "type": "EMAIL",
+   "start": 362,
+   "end": 393,
+   "value": "ana.castillo.mendoza@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 416,
+   "end": 475,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 483,
+   "end": 509,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 511,
+   "end": 541,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}
