@@ -99,3 +99,39 @@ declaradas, sin duplicados.
 `TemplateVersion` sigue siendo inmutable una vez referenciada por una nota. Los
 cambios de anclas, layout o `source_*` se consideran estructurales y aplican
 Copy-on-Write si la plantilla ya tiene notas.
+
+## 8. Importación/exportación y conflictos (#207)
+
+La pantalla de plantillas ofrece:
+
+- **Exportar JSON v2** en el menú de cada tarjeta. Copia el JSON al
+  portapapeles y lo muestra en un diálogo seleccionable. Sirve igual en Android,
+  iOS y PWA.
+- **Importar JSON v2** junto a la búsqueda: acepta una plantilla completa o una
+  `TemplateVersion` suelta en el portapapeles.
+
+`TemplateTransferService`:
+
+- `exportTemplate` migra a contrato v2 antes de serializar, aunque la plantilla
+  sea v1.
+- `parseImport` valida y migra todas las versiones v1 → v2; si recibe una
+  versión suelta la envuelve en una `Template` de usuario.
+- `cloneWithNewIds` genera IDs nuevos de plantilla y de versión, elimina el slug
+  y valida el resultado.
+
+Conflictos:
+
+| Caso | Comportamiento |
+|---|---|
+| ID libre | Importa directamente. |
+| Mismo ID de usuario | Ofrece **Importar como copia** o **Reemplazar** (revisión monótona). |
+| Mismo ID de semilla | Solo permite copia; las semillas no se sobrescriben. |
+| Mismo slug con otro ID | Ofrece copia con slug nuevo. |
+
+Las semillas actualizadas siguen el flujo ya existente de
+`DriftTemplateStore.syncSeedTemplates`: si el asset cambia se añade
+`version + 1` con `TemplateVersioningService.upgradeSeedTemplate`, conservando
+las versiones históricas que referencian las notas.
+
+No se registran ni exportan logs con PHI; el JSON puede contener `source_text`
+clínico y se trata como dato cifrado en tránsito local.

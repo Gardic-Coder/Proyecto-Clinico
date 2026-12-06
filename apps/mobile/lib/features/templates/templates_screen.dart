@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../design_system/design_system.dart';
 import '../../platform/storage/clinical_storage.dart';
 import '../../templates/models/template_models.dart';
+import '../../templates/transfer/template_transfer.dart';
 import 'template_editor_helpers.dart';
 import 'template_editor_screen.dart';
 
@@ -76,6 +78,139 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
     final registry = _attachedStorage?.templateRegistry;
     if (registry == null) return false;
     return registry.userTemplates(includeArchived: true).any((t) => t.isArchived);
+  }
+
+  Future<void> _importTemplateFromJson() async {
+    final registry = _attachedStorage?.templateRegistry;
+    if (registry == null) return;
+
+    final raw = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => const _ImportTemplateDialog(),
+    );
+    if (raw == null || raw.trim().isEmpty || !mounted) return;
+
+    const service = TemplateTransferService();
+    try {
+      final parsed = service.parseImport(raw);
+      final existingById = registry.byId(parsed.id);
+      final existingBySlug =
+          parsed.slug == null ? null : registry.bySlug(parsed.slug!);
+      final existing = existingById ?? existingBySlug;
+
+      if (existing == null) {
+        await registry.registerUserTemplate(
+          parsed,
+          allowOverwriteUser: false,
+        );
+        if (!mounted) return;
+        setState(() {});
+        _showTransferMessage('Plantilla importada.');
+        return;
+      }
+
+      final sameId = existingById != null;
+      final resolution = await showDialog<_ImportResolution>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('La plantilla ya existe'),
+          content: Text(
+            'Ya hay una plantilla con el mismo '
+            '${sameId ? 'ID' : 'slug'}: '
+            '"${existing.activeVersion?.title ?? existing.id}". '
+            'Puedes importarla como copia nueva'
+            '${sameId && existing.origin == TemplateOrigin.user ? ' o reemplazarla' : ''}.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton.tonal(
+              onPressed: () => Navigator.of(dialogContext)
+                  .pop(_ImportResolution.importAsCopy),
+              child: const Text('Importar como copia'),
+            ),
+            if (sameId && existing.origin == TemplateOrigin.user)
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext)
+                    .pop(_ImportResolution.replace),
+                child: const Text('Reemplazar'),
+              ),
+          ],
+        ),
+      );
+      if (resolution == null || !mounted) return;
+
+      if (resolution == _ImportResolution.replace) {
+        await registry.registerUserTemplate(
+          parsed,
+          allowOverwriteUser: true,
+        );
+        if (!mounted) return;
+        setState(() {});
+        _showTransferMessage('Plantilla reemplazada.');
+      } else {
+        final copy = service.cloneWithNewIds(parsed);
+        await registry.registerUserTemplate(copy, allowOverwriteUser: false);
+        if (!mounted) return;
+        setState(() {});
+        _showTransferMessage('Plantilla importada como copia.');
+      }
+    } catch (e) {
+      if (!mounted) return;
+      _showTransferMessage('No se pudo importar la plantilla: $e');
+    }
+  }
+
+  Future<void> _exportTemplate(Template template) async {
+    try {
+      final json = const TemplateTransferService().exportTemplate(template);
+      await Clipboard.setData(ClipboardData(text: json));
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Plantilla exportada (JSON v2)'),
+          content: SizedBox(
+            width: 520,
+            child: SingleChildScrollView(
+              child: SelectableText(
+                json,
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cerrar'),
+            ),
+            FilledButton.icon(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: json));
+                if (dialogContext.mounted) {
+                  Navigator.of(dialogContext).pop();
+                }
+              },
+              icon: const Icon(Icons.copy),
+              label: const Text('Copiar de nuevo'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      _showTransferMessage('JSON copiado al portapapeles.');
+    } catch (e) {
+      if (!mounted) return;
+      _showTransferMessage('No se pudo exportar: $e');
+    }
+  }
+
+  void _showTransferMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   Future<void> _openCreateTemplate() async {
@@ -281,6 +416,16 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        key: const ValueKey('import_template_json'),
+                        onPressed: _importTemplateFromJson,
+                        icon: const Icon(Icons.file_upload_outlined),
+                        label: const Text('Importar JSON v2'),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
@@ -376,6 +521,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                           onEdit: () => _openEditTemplate(templates[index]),
                           onDuplicate: () =>
                               _duplicateTemplate(templates[index]),
+                          onExport: () => _exportTemplate(templates[index]),
                           onArchiveOrDelete: () =>
                               _archiveOrDeleteTemplate(templates[index]),
                         ),
@@ -396,6 +542,7 @@ class _TemplateCard extends StatelessWidget {
     required this.onUseForNote,
     required this.onEdit,
     required this.onDuplicate,
+    required this.onExport,
     required this.onArchiveOrDelete,
   });
 
@@ -404,6 +551,7 @@ class _TemplateCard extends StatelessWidget {
   final VoidCallback onUseForNote;
   final VoidCallback onEdit;
   final VoidCallback onDuplicate;
+  final VoidCallback onExport;
   final VoidCallback onArchiveOrDelete;
 
   @override
@@ -507,6 +655,8 @@ class _TemplateCard extends StatelessWidget {
                       onEdit();
                     case 'duplicate':
                       onDuplicate();
+                    case 'export':
+                      onExport();
                     case 'archive':
                       onArchiveOrDelete();
                   }
@@ -530,6 +680,10 @@ class _TemplateCard extends StatelessWidget {
                     value: 'duplicate',
                     child: Text('Duplicar y personalizar'),
                   ),
+                  const PopupMenuItem<String>(
+                    value: 'export',
+                    child: Text('Exportar JSON v2'),
+                  ),
                   if (!isSeed && !template.isArchived)
                     const PopupMenuItem<String>(
                       value: 'archive',
@@ -541,6 +695,57 @@ class _TemplateCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+enum _ImportResolution { importAsCopy, replace }
+
+class _ImportTemplateDialog extends StatefulWidget {
+  const _ImportTemplateDialog();
+
+  @override
+  State<_ImportTemplateDialog> createState() => _ImportTemplateDialogState();
+}
+
+class _ImportTemplateDialogState extends State<_ImportTemplateDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Importar plantilla JSON v2'),
+      content: SizedBox(
+        width: 520,
+        child: TextField(
+          controller: _controller,
+          minLines: 8,
+          maxLines: 14,
+          autofocus: true,
+          style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+          decoration: const InputDecoration(
+            labelText: 'JSON de plantilla o versión',
+            alignLabelWithHint: true,
+            hintText: 'Pega aquí el JSON exportado…',
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: const Text('Importar'),
+        ),
+      ],
     );
   }
 }
