@@ -13,6 +13,7 @@ import '../../templates/models/note_models.dart';
 import '../../templates/models/template_models.dart';
 import '../../templates/registry/template_registry.dart';
 import 'notebook_controller.dart';
+import 'notebook_preview_screen.dart';
 import 'notebook_style.dart';
 
 /// Libreta inteligente con fragmentos coloreados, etiquetas y reasignación.
@@ -337,6 +338,66 @@ class _NotebookScreenState extends State<NotebookScreen> {
     );
   }
 
+  Future<void> _openPreview() async {
+    final controller = _controller;
+    final repository = _noteRepository;
+    if (controller == null || repository == null || _saving) return;
+
+    final reviewFields = <String>{
+      ...controller.needsReview,
+      for (final f in controller.fragments)
+        if (f.fieldKey != null && controller.fragmentNeedsReview(f))
+          f.fieldKey!,
+    };
+    final provenance = <String, String>{
+      for (final f in controller.fragments)
+        f.id: controller.provenanceLabelFor(f),
+    };
+
+    final result = await Navigator.of(context).push<NotebookPreviewResult>(
+      MaterialPageRoute(
+        builder: (_) => NotebookPreviewScreen(
+          template: controller.template,
+          initialTitle: _titleController.text,
+          initialNote: controller.note,
+          fragments: controller.fragments,
+          reviewFieldKeys: reviewFields,
+          provenanceByFragmentId: provenance,
+          onCommit: ({
+            required String title,
+            required NoteStatus status,
+            required Map<String, Object?> fieldOverrides,
+          }) async {
+            if (fieldOverrides.isNotEmpty) {
+              controller.applyFieldOverrides(fieldOverrides);
+            }
+            _autosaveTimer?.cancel();
+            await controller.save(
+              repository: repository,
+              draftStore: _draftStore,
+              title: title,
+              patientId: _patientId,
+              encounterId: _encounterId,
+              status: status,
+            );
+          },
+        ),
+      ),
+    );
+
+    if (!mounted || result == null) return;
+    if (result.title.isNotEmpty && result.title != _titleController.text) {
+      _titleController.text = result.title;
+    }
+    if (result.saved) {
+      _autosaveTimer?.cancel();
+      _dirty = false;
+      Navigator.of(context).pop(true);
+    } else if (result.fieldOverrides.isNotEmpty) {
+      controller.applyFieldOverrides(result.fieldOverrides);
+    }
+  }
+
   Future<void> _showDocument() async {
     final controller = _controller;
     if (controller == null) return;
@@ -450,6 +511,12 @@ class _NotebookScreenState extends State<NotebookScreen> {
           appBar: AppBar(
             title: const Text('Libreta inteligente'),
             actions: [
+              IconButton(
+                key: const ValueKey('notebook_preview_button'),
+                tooltip: 'Vista previa y validar',
+                onPressed: _saving ? null : _openPreview,
+                icon: const Icon(Icons.fact_check_outlined),
+              ),
               IconButton(
                 tooltip: 'Documento',
                 onPressed: _showDocument,
