@@ -314,7 +314,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.xl,
-                  vertical: AppSpacing.md,
+                  vertical: AppSpacing.sm,
                 ),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
@@ -325,14 +325,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       Center(
                         child: Container(
-                          width: 64,
-                          height: 64,
-                          padding: const EdgeInsets.all(6),
+                          width: 56,
+                          height: 56,
+                          padding: const EdgeInsets.all(5),
                           decoration: BoxDecoration(
                             color: scheme.primaryContainer.withValues(
                               alpha: isDark ? 0.35 : 0.65,
                             ),
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(18),
                           ),
                           child: Container(
                             decoration: BoxDecoration(
@@ -344,7 +344,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   scheme.primary.withValues(alpha: 0.85),
                                 ],
                               ),
-                              borderRadius: AppRadius.mdAll,
+                              borderRadius: BorderRadius.circular(13),
                               boxShadow: isDark
                                   ? null
                                   : [
@@ -358,13 +358,13 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             child: Icon(
                               Icons.health_and_safety_outlined,
-                              size: 28,
+                              size: 26,
                               color: scheme.onPrimary,
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         'MedNexo',
                         textAlign: TextAlign.center,
@@ -378,7 +378,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.sm),
                       AppSectionCard(
                         padding: const EdgeInsets.all(AppSpacing.md),
                         child: Form(
@@ -397,7 +397,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 validator: AuthValidators.validateEmail,
                               ),
-                              const SizedBox(height: AppSpacing.md),
+                              const SizedBox(height: AppSpacing.sm),
                               TextFormField(
                                 controller: _password,
                                 obscureText: _obscure,
@@ -453,7 +453,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     : const Text('Entrar'),
                               ),
                               if (effectiveAuthSlot != null) ...[
-                                const SizedBox(height: AppSpacing.md),
+                                const SizedBox(height: AppSpacing.sm),
                                 Row(
                                   children: [
                                     const Expanded(child: Divider()),
@@ -469,7 +469,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     const Expanded(child: Divider()),
                                   ],
                                 ),
-                                const SizedBox(height: AppSpacing.md),
+                                const SizedBox(height: AppSpacing.sm),
                                 effectiveAuthSlot,
                               ],
                               const SizedBox(height: AppSpacing.xs),
