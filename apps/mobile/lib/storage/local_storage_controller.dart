@@ -12,8 +12,10 @@ import 'dek_manager.dart';
 import 'mednexo_database.dart';
 import 'migrations/database_migrations.dart';
 import 'repositories/drift_calculator_store.dart';
+import 'repositories/drift_encounter_repository.dart';
 import 'repositories/drift_note_draft_store.dart';
 import 'repositories/drift_note_repository.dart';
+import 'repositories/drift_patient_repository.dart';
 import 'repositories/drift_template_store.dart';
 import 'secure_key_value_store.dart';
 import 'storage_exceptions.dart';
@@ -68,6 +70,8 @@ class LocalStorageController extends ChangeNotifier {
   DriftCalculatorStore? _calculatorStore;
   DriftNoteRepository? _noteRepository;
   DriftNoteDraftStore? _noteDraftStore;
+  DriftPatientRepository? _patientRepository;
+  DriftEncounterRepository? _encounterRepository;
   TemplateRegistry? _templateRegistry;
   CalculatorRegistry? _calculatorRegistry;
 
@@ -84,6 +88,8 @@ class LocalStorageController extends ChangeNotifier {
   DriftCalculatorStore? get calculatorStore => _calculatorStore;
   DriftNoteRepository? get noteRepository => _noteRepository;
   DriftNoteDraftStore? get noteDraftStore => _noteDraftStore;
+  DriftPatientRepository? get patientRepository => _patientRepository;
+  DriftEncounterRepository? get encounterRepository => _encounterRepository;
   TemplateRegistry? get templateRegistry => _templateRegistry;
   CalculatorRegistry? get calculatorRegistry => _calculatorRegistry;
 
@@ -123,6 +129,8 @@ class LocalStorageController extends ChangeNotifier {
       final calcStore = DriftCalculatorStore(openedDb);
       final noteRepo = DriftNoteRepository(openedDb);
       final draftStore = DriftNoteDraftStore(openedDb);
+      final patientRepo = DriftPatientRepository(openedDb);
+      final encounterRepo = DriftEncounterRepository(openedDb);
 
       final tplRegistry = TemplateRegistry(
         officialSource: _officialTemplateSource,
@@ -142,6 +150,8 @@ class LocalStorageController extends ChangeNotifier {
       _calculatorStore = calcStore;
       _noteRepository = noteRepo;
       _noteDraftStore = draftStore;
+      _patientRepository = patientRepo;
+      _encounterRepository = encounterRepo;
       _templateRegistry = tplRegistry;
       _calculatorRegistry = calcRegistry;
       _status = StorageStatus.ready;
@@ -211,6 +221,8 @@ class LocalStorageController extends ChangeNotifier {
     _calculatorStore = null;
     _noteRepository = null;
     _noteDraftStore = null;
+    _patientRepository = null;
+    _encounterRepository = null;
     _templateRegistry = null;
     _calculatorRegistry = null;
     await _safeClose(db);

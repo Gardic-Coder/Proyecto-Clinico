@@ -33,6 +33,7 @@ Future<void> _seedSampleClinicalData(MedNexoDatabase db) async {
   const verId = '01950f3a-0000-7000-8000-000000000101';
   const noteId = '01950f3a-0000-7000-8000-000000001001';
   const ts = '2026-01-10T14:00:00.000Z';
+  final isV3 = db.schemaVersion >= 3;
 
   await db.customStatement(
     '''
@@ -71,23 +72,44 @@ Future<void> _seedSampleClinicalData(MedNexoDatabase db) async {
       ts,
     ],
   );
-  await db.customStatement(
-    '''
-    INSERT INTO notes
-      (id, template_id, template_version, contract_version, title, status, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    ''',
-    [
-      noteId,
-      tplId,
-      1,
-      1,
-      'Cama 101 Hipertension Severa',
-      'finalized',
-      ts,
-      ts,
-    ],
-  );
+  if (isV3) {
+    await db.customStatement(
+      '''
+      INSERT INTO notes
+        (id, patient_id, template_id, template_version, contract_version, title, status, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ''',
+      [
+        noteId,
+        '01950f3a-0000-7000-8000-0000000000ff',
+        tplId,
+        1,
+        2,
+        'Cama 101 Hipertension Severa',
+        'finalized',
+        ts,
+        ts,
+      ],
+    );
+  } else {
+    await db.customStatement(
+      '''
+      INSERT INTO notes
+        (id, template_id, template_version, contract_version, title, status, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      ''',
+      [
+        noteId,
+        tplId,
+        1,
+        1,
+        'Cama 101 Hipertension Severa',
+        'finalized',
+        ts,
+        ts,
+      ],
+    );
+  }
   await db.customStatement(
     '''
     INSERT INTO note_field_values
@@ -267,14 +289,15 @@ void main() {
         () => db.customStatement(
           '''
           INSERT INTO notes
-            (id, template_id, template_version, contract_version, title, status, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            (id, patient_id, template_id, template_version, contract_version, title, status, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
           ''',
           [
             UuidV7.generate(),
+            '01950f3a-0000-7000-8000-0000000000ff',
             '01950f3a-0000-7000-8000-999999999999',
             1,
-            1,
+            2,
             'Nota huérfana',
             'draft',
             '2026-01-10T14:00:00Z',

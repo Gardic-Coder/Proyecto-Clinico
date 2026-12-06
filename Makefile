@@ -2,7 +2,7 @@ SHELL := /bin/bash
 COMPOSE := docker compose --project-directory . -f infra/compose/compose.yaml
 GO ?= $(shell command -v go1.27.4 2>/dev/null || ([ -x "$(HOME)/sdk/go1.27.4/bin/go" ] && echo "$(HOME)/sdk/go1.27.4/bin/go") || echo go)
 
-.PHONY: help dev seed check security security-pins locks models-check up up-core up-ai up-ocr up-asr down ps logs build models test test-go test-ai test-flutter e2e \
+.PHONY: help dev seed check contracts-check security security-pins locks models-check up up-core up-ai up-ocr up-asr down ps logs build models test test-go test-ai test-flutter e2e \
         bench-deid bench-deid-hard bench-ocr bench-audio bench-dataset fmt lint clean apk-arm64 deploy-bundle
 
 help:
@@ -16,6 +16,9 @@ seed: ## Siembra usuarios de desarrollo (idempotente) y verifica smoke check MVP
 
 check: ## Corre los checks base de CI en local (Go, compose, scripts, JSON y opcionales)
 	bash scripts/check.sh
+
+contracts-check: ## Valida JSON Schemas y fixtures de packages/contracts
+	python3 packages/contracts/validate_schemas.py
 
 security: ## Ejecuta todos los escaneos de supply chain en local
 	bash scripts/security/scan.sh

@@ -1,0 +1,74 @@
+{
+  "id": "01950f3a-0000-7000-8000-0000000000a1",
+  "slug": "evolucion_v2",
+  "origin": "user",
+  "current_version": 1,
+  "revision": 3,
+  "deleted_at": null,
+  "created_at": "2026-12-05T12:00:00Z",
+  "updated_at": "2026-12-05T12:30:00Z",
+  "versions": [
+    {
+      "id": "01950f3a-0000-7000-8000-0000000000b1",
+      "template_id": "01950f3a-0000-7000-8000-0000000000a1",
+      "version": 1,
+      "contract_version": 2,
+      "language": "es",
+      "title": "Evolución con anclas",
+      "description": "Plantilla de ejemplo para el contrato v2.",
+      "created_at": "2026-12-05T12:00:00Z",
+      "source_image_ref": "sha256:9f2c4a1b7e",
+      "source_text": "TA: 145/90 mmHg. Paciente refiere cefalea.",
+      "sections": [
+        { "key": "signos", "title": "Signos vitales", "order": 1, "style": "table" },
+        { "key": "plan", "title": "Plan", "order": 2, "style": "bullets" }
+      ],
+      "fields": [
+        {
+          "key": "ta_sistolica",
+          "label": "TA Sistólica",
+          "description": "Presión arterial sistólica",
+          "section_key": "signos",
+          "order": 1,
+          "type": "number",
+          "unit": "mmHg",
+          "validation": { "min": 40, "max": 300 }
+        },
+        {
+          "key": "plan_manejo",
+          "label": "Plan de manejo",
+          "section_key": "plan",
+          "order": 2,
+          "type": "multiline"
+        }
+      ],
+      "anchors": [
+        {
+          "id": "anchor_ta",
+          "field_key": "ta_sistolica",
+          "bbox": { "x": 0.12, "y": 0.34, "w": 0.2, "h": 0.04 },
+          "page": 1,
+          "example_text": "TA: 145/90 mmHg",
+          "vector_ref": "embedding:template_anchor:anchor_ta",
+          "order": 1
+        },
+        {
+          "id": "anchor_plan",
+          "section_key": "plan",
+          "bbox": { "x": 0.1, "y": 0.6, "w": 0.8, "h": 0.2 },
+          "page": 1,
+          "example_text": "Plan: control de presión arterial",
+          "order": 2
+        }
+      ],
+      "layout": {
+        "page": { "size": "a4", "orientation": "portrait", "margins_mm": 15 },
+        "field_colors": {
+          "ta_sistolica": "verde",
+          "plan_manejo": "violeta"
+        },
+        "section_order": ["signos", "plan"]
+      }
+    }
+  ]
+}

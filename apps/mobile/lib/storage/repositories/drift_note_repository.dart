@@ -36,6 +36,8 @@ class DriftNoteRepository {
         '''
         INSERT INTO notes (
           id,
+          patient_id,
+          encounter_id,
           template_id,
           template_version,
           contract_version,
@@ -44,8 +46,10 @@ class DriftNoteRepository {
           created_at,
           updated_at,
           deleted_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
+          patient_id = excluded.patient_id,
+          encounter_id = excluded.encounter_id,
           template_id = excluded.template_id,
           template_version = excluded.template_version,
           contract_version = excluded.contract_version,
@@ -56,6 +60,8 @@ class DriftNoteRepository {
         ''',
         [
           note.id,
+          note.patientId,
+          note.encounterId,
           note.templateId,
           note.templateVersion,
           note.contractVersion,
@@ -132,6 +138,7 @@ class DriftNoteRepository {
     bool includeDeleted = false,
     NoteStatus? status,
     String? templateId,
+    String? patientId,
     NoteSortOrder sortOrder = NoteSortOrder.updatedDesc,
     int? limit,
     int? offset,
@@ -148,6 +155,10 @@ class DriftNoteRepository {
     if (templateId != null && templateId.isNotEmpty) {
       clauses.add('template_id = ?');
       vars.add(Variable<String>(templateId));
+    }
+    if (patientId != null && patientId.isNotEmpty) {
+      clauses.add('patient_id = ?');
+      vars.add(Variable<String>(patientId));
     }
 
     final where = clauses.isEmpty ? '' : 'WHERE ${clauses.join(' AND ')}';
@@ -175,6 +186,22 @@ class DriftNoteRepository {
         .map((r) => _hydrateNote(r, valuesMap[r.read<String>('id')] ?? const []))
         .toList(growable: false);
   }
+
+  /// Lista las notas de un paciente, útil para el timeline de #208.
+  Future<List<Note>> listNotesByPatient(
+    String patientId, {
+    bool includeDeleted = false,
+    NoteSortOrder sortOrder = NoteSortOrder.updatedDesc,
+    int? limit,
+    int? offset,
+  }) =>
+      listNotes(
+        patientId: patientId,
+        includeDeleted: includeDeleted,
+        sortOrder: sortOrder,
+        limit: limit,
+        offset: offset,
+      );
 
   /// Busca notas activas usando `FTS5` (sin tildes, prefijos por palabra) dentro
   /// de la BD cifrada.
@@ -374,6 +401,8 @@ class DriftNoteRepository {
 
     return Note(
       id: row.read<String>('id'),
+      patientId: row.read<String>('patient_id'),
+      encounterId: row.readNullable<String>('encounter_id'),
       templateId: row.read<String>('template_id'),
       templateVersion: row.read<int>('template_version'),
       contractVersion: row.read<int>('contract_version'),

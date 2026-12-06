@@ -346,6 +346,10 @@ jobs:
             [ -e "$f" ] || continue
             python3 -m json.tool "$f" >/dev/null
           done
+          python3 -m venv .venv-contracts
+          . .venv-contracts/bin/activate
+          pip install -r packages/contracts/requirements.txt
+          python packages/contracts/validate_schemas.py
 
   # Único check requerido por la protección de ramas. Siempre corre para que
   # un job omitido por filtro de rutas no deje el PR esperando para siempre.

@@ -137,15 +137,8 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
     final nextStatus = note.status == NoteStatus.finalized
         ? NoteStatus.draft
         : NoteStatus.finalized;
-    final updated = Note(
-      id: note.id,
-      templateId: note.templateId,
-      templateVersion: note.templateVersion,
-      contractVersion: note.contractVersion,
-      title: note.title,
+    final updated = note.copyWith(
       status: nextStatus,
-      values: note.values,
-      createdAt: note.createdAt,
       updatedAt: DateTime.now().toUtc(),
     );
     await noteRepo.saveNote(updated);

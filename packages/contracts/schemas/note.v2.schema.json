@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mednexo.local/contracts/schemas/note.v2.schema.json",
+  "title": "MedNexo Note & NoteFieldValue Contract v2",
+  "description": "Contrato canónico local-first para notas clínicas v2: paciente obligatorio y encuentro opcional (ADR 0017).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "id",
+    "patient_id",
+    "template_id",
+    "template_version",
+    "title",
+    "status",
+    "values"
+  ],
+  "properties": {
+    "contract_version": { "const": 2 },
+    "id": { "type": "string", "minLength": 1 },
+    "patient_id": { "type": "string", "minLength": 1 },
+    "encounter_id": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "null" }
+      ]
+    },
+    "template_id": { "type": "string", "minLength": 1 },
+    "template_version": { "type": "integer", "minimum": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["draft", "finalized"] },
+    "values": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/noteFieldValue" }
+    },
+    "created_at": { "type": "string", "minLength": 10 },
+    "updated_at": { "type": "string", "minLength": 10 },
+    "deleted_at": {
+      "oneOf": [
+        { "type": "string", "minLength": 10 },
+        { "type": "null" }
+      ]
+    }
+  },
+  "$defs": {
+    "noteFieldValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field_key", "field_type", "value"],
+      "properties": {
+        "field_key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "field_type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "multiline",
+            "number",
+            "date",
+            "datetime",
+            "select",
+            "boolean",
+            "multiselect"
+          ]
+        },
+        "value": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "number" },
+            { "type": "boolean" },
+            { "type": "array", "items": { "type": "string" } },
+            { "type": "null" }
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["manual", "asr", "ocr", "pdf_import"],
+          "default": "manual"
+        }
+      }
+    }
+  }
+}

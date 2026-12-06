@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'field_definition.dart';
 import 'field_type.dart';
 import 'section_definition.dart';
+import 'template_anchor.dart';
+import 'template_layout.dart';
 
 /// Origen lógico de una plantilla dentro de MedNexo (ADR 0006 §2.2).
 enum TemplateOrigin {
@@ -39,6 +41,10 @@ class TemplateVersion {
     this.description,
     this.sections = const [],
     required this.fields,
+    this.anchors = const [],
+    this.layout = TemplateLayout.defaults,
+    this.sourceImageRef,
+    this.sourceText,
     required this.createdAt,
   });
 
@@ -52,6 +58,10 @@ class TemplateVersion {
   final String? description;
   final List<SectionDefinition> sections;
   final List<FieldDefinition> fields;
+  final List<TemplateAnchor> anchors;
+  final TemplateLayout layout;
+  final String? sourceImageRef;
+  final String? sourceText;
   final DateTime createdAt;
 
   /// Secciones ordenadas por `order` ascendente.
@@ -123,6 +133,22 @@ class TemplateVersion {
             .toList(growable: false)
         : const <FieldDefinition>[];
 
+    final anchorsRaw = json['anchors'];
+    final anchors = anchorsRaw is List
+        ? anchorsRaw
+            .map(
+              (e) => TemplateAnchor.fromJson(
+                Map<String, dynamic>.from(e as Map),
+              ),
+            )
+            .toList(growable: false)
+        : const <TemplateAnchor>[];
+
+    final layoutRaw = json['layout'];
+    final layout = layoutRaw is Map
+        ? TemplateLayout.fromJson(Map<String, dynamic>.from(layoutRaw))
+        : TemplateLayout.defaults;
+
     final createdRaw = json['created_at'] as String?;
     final createdAt = createdRaw != null && createdRaw.trim().isNotEmpty
         ? DateTime.parse(createdRaw.trim()).toUtc()
@@ -139,6 +165,10 @@ class TemplateVersion {
       description: (json['description'] as String?)?.trim(),
       sections: sections,
       fields: fields,
+      anchors: anchors,
+      layout: layout,
+      sourceImageRef: (json['source_image_ref'] as String?)?.trim(),
+      sourceText: (json['source_text'] as String?)?.trim(),
       createdAt: createdAt,
     );
   }
@@ -157,6 +187,14 @@ class TemplateVersion {
         if (sections.isNotEmpty)
           'sections': sections.map((s) => s.toJson()).toList(),
         'fields': fields.map((f) => f.toJson()).toList(),
+        if (anchors.isNotEmpty)
+          'anchors': anchors.map((a) => a.toJson()).toList(),
+        if (contractVersion >= kTemplateContractVersion)
+          'layout': layout.toJson(),
+        if (sourceImageRef != null && sourceImageRef!.isNotEmpty)
+          'source_image_ref': sourceImageRef,
+        if (sourceText != null && sourceText!.isNotEmpty)
+          'source_text': sourceText,
       };
 
   String toJsonString({bool pretty = true}) => pretty
@@ -174,6 +212,12 @@ class TemplateVersion {
     String? description,
     List<SectionDefinition>? sections,
     List<FieldDefinition>? fields,
+    List<TemplateAnchor>? anchors,
+    TemplateLayout? layout,
+    String? sourceImageRef,
+    String? sourceText,
+    bool clearSourceImageRef = false,
+    bool clearSourceText = false,
     DateTime? createdAt,
   }) =>
       TemplateVersion(
@@ -187,8 +231,20 @@ class TemplateVersion {
         description: description ?? this.description,
         sections: sections ?? this.sections,
         fields: fields ?? this.fields,
+        anchors: anchors ?? this.anchors,
+        layout: layout ?? this.layout,
+        sourceImageRef: clearSourceImageRef
+            ? null
+            : (sourceImageRef ?? this.sourceImageRef),
+        sourceText: clearSourceText ? null : (sourceText ?? this.sourceText),
         createdAt: createdAt ?? this.createdAt,
       );
+
+  /// Migra una versión v1 al contrato v2 sin alterar campos ni secciones.
+  TemplateVersion migratedToV2() {
+    if (contractVersion == kTemplateContractVersion) return this;
+    return copyWith(contractVersion: kTemplateContractVersion);
+  }
 }
 
 /// Identidad lógica de una plantilla con su historial inmutable de versiones.
@@ -199,6 +255,8 @@ class Template {
     required this.origin,
     required this.currentVersion,
     this.archivedAt,
+    this.deletedAt,
+    this.revision = 0,
     required this.createdAt,
     required this.updatedAt,
     required this.versions,
@@ -211,6 +269,12 @@ class Template {
   final TemplateOrigin origin;
   final int currentVersion;
   final DateTime? archivedAt;
+
+  /// Tombstone de borrado para sincronización. Distinto de [archivedAt].
+  final DateTime? deletedAt;
+
+  /// Contador local monótono para sincronización cifrada.
+  final int revision;
   final DateTime createdAt;
   final DateTime updatedAt;
   final List<TemplateVersion> versions;
@@ -270,6 +334,8 @@ class Template {
     final createdAt = parseOptDate('created_at') ??
         DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
     final updatedAt = parseOptDate('updated_at') ?? createdAt;
+    final revisionRaw = json['revision'];
+    final revision = revisionRaw is int && revisionRaw >= 0 ? revisionRaw : 0;
 
     return Template(
       id: (json['id'] as String? ?? '').trim(),
@@ -277,6 +343,8 @@ class Template {
       origin: origin,
       currentVersion: currentVersionRaw,
       archivedAt: parseOptDate('archived_at'),
+      deletedAt: parseOptDate('deleted_at'),
+      revision: revision,
       createdAt: createdAt,
       updatedAt: updatedAt,
       versions: versions,
@@ -290,6 +358,9 @@ class Template {
         'current_version': currentVersion,
         if (archivedAt != null)
           'archived_at': archivedAt!.toUtc().toIso8601String(),
+        if (deletedAt != null)
+          'deleted_at': deletedAt!.toUtc().toIso8601String(),
+        if (revision > 0) 'revision': revision,
         'created_at': createdAt.toUtc().toIso8601String(),
         'updated_at': updatedAt.toUtc().toIso8601String(),
         'versions': versions.map((v) => v.toJson()).toList(),
@@ -306,6 +377,9 @@ class Template {
     int? currentVersion,
     DateTime? archivedAt,
     bool clearArchivedAt = false,
+    DateTime? deletedAt,
+    bool clearDeletedAt = false,
+    int? revision,
     DateTime? createdAt,
     DateTime? updatedAt,
     List<TemplateVersion>? versions,
@@ -316,8 +390,18 @@ class Template {
         origin: origin ?? this.origin,
         currentVersion: currentVersion ?? this.currentVersion,
         archivedAt: clearArchivedAt ? null : (archivedAt ?? this.archivedAt),
+        deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
+        revision: revision ?? this.revision,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
         versions: versions ?? this.versions,
       );
+
+  /// Normaliza todas las versiones v1 al contrato v2 en memoria.
+  Template migratedToV2() {
+    final migrated = versions.map((v) => v.migratedToV2()).toList(
+          growable: false,
+        );
+    return copyWith(versions: migrated);
+  }
 }

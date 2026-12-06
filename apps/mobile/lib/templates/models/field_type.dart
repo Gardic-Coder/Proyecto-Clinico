@@ -1,5 +1,11 @@
-/// Versión actual del contrato JSON de plantillas, campos y notas (ADR 0006).
-const int kTemplateContractVersion = 1;
+/// Versión anterior del contrato, todavía aceptada para lectura/migración.
+const int kTemplateContractVersionV1 = 1;
+
+/// Versión actual del contrato JSON de plantillas y campos (ADR 0017).
+///
+/// Las notas usan su propia constante `kNoteContractVersion` para no acoplar
+/// ambos ciclos de vida.
+const int kTemplateContractVersion = 2;
 
 /// Tipos de campo del Contrato `v1` de MedNexo.
 ///

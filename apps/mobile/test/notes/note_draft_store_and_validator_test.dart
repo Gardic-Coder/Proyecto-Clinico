@@ -58,72 +58,127 @@ void main() {
       }
     });
 
-    test('migra una BD v1 real a v2 preservando notas y creando note_autosave_draft',
+    test('migra una BD v1 real a v3 preservando notas y creando note_autosave_draft',
         () async {
-      final dbFile = File(p.join(tempDir.path, 'prod_v1_to_v2.db'));
+      final dbFile = File(p.join(tempDir.path, 'prod_v1_to_v3.db'));
 
-      // 1. Crear BD en v1 y guardar una plantilla + nota.
+      // 1. Crear BD en v1 y sembrar con SQL v1 (los repositorios actuales son v3).
       final dbV1 = await MedNexoDatabase.openFile(
         dbFile,
         dekHex: _dek,
         schemaVersion: 1,
       );
-      final tplStore = DriftTemplateStore(dbV1);
-      final noteRepo = DriftNoteRepository(dbV1);
       final soap = (await _DiskSoapSource().loadSeedTemplates()).single;
-      await tplStore.syncSeedTemplates([soap]);
-
+      final version = soap.activeVersion!;
       final now = DateTime.utc(2026, 12, 4, 10, 0);
-      await noteRepo.saveNote(
-        Note(
-          id: 'note-original-1',
-          templateId: soap.id,
-          templateVersion: soap.activeVersion!.version,
-          title: 'Paciente previo v1',
-          status: NoteStatus.finalized,
-          values: const [
-            NoteFieldValue(
-              fieldKey: 'subjetivo',
-              fieldType: FieldType.multiline,
-              value: 'Dolor torácico atípico',
-            ),
-          ],
-          createdAt: now,
-          updatedAt: now,
-        ),
+      final ts = now.toIso8601String();
+
+      await dbV1.customStatement(
+        '''
+        INSERT INTO templates (id, slug, origin, current_version, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ''',
+        [soap.id, soap.slug, 'seed', 1, ts, ts],
+      );
+      await dbV1.customStatement(
+        '''
+        INSERT INTO template_versions
+          (id, template_id, version, contract_version, slug, language, title,
+           description, sections_json, fields_json, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''',
+        [
+          version.id,
+          soap.id,
+          version.version,
+          version.contractVersion,
+          soap.slug,
+          version.language,
+          version.title,
+          version.description,
+          jsonEncode(version.sections.map((s) => s.toJson()).toList()),
+          jsonEncode(version.fields.map((f) => f.toJson()).toList()),
+          ts,
+        ],
+      );
+      await dbV1.customStatement(
+        '''
+        INSERT INTO notes
+          (id, template_id, template_version, contract_version, title, status,
+           created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ''',
+        [
+          'note-original-1',
+          soap.id,
+          version.version,
+          1,
+          'Paciente previo v1',
+          'finalized',
+          ts,
+          ts,
+        ],
+      );
+      await dbV1.customStatement(
+        '''
+        INSERT INTO note_field_values
+          (note_id, field_key, field_type, value_json, searchable_text, source)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ''',
+        [
+          'note-original-1',
+          'subjetivo',
+          'multiline',
+          jsonEncode('Dolor torácico atípico'),
+          'Dolor torácico atípico',
+          'manual',
+        ],
+      );
+      await dbV1.customStatement(
+        'INSERT INTO notes_fts (note_id, title, body) VALUES (?, ?, ?)',
+        ['note-original-1', 'Paciente previo v1', 'Dolor torácico atípico'],
       );
       await dbV1.checkpointWal();
       await dbV1.close();
 
-      // 2. Reabrir con esquema de producción actual (v2).
-      final dbV2 = await MedNexoDatabase.openFile(dbFile, dekHex: _dek);
+      // 2. Reabrir con esquema de producción actual (v3).
+      final dbV3 = await MedNexoDatabase.openFile(dbFile, dekHex: _dek);
       try {
-        final settings = await dbV2.inspectCipherSettings();
-        expect(settings['user_version'], '2');
+        final settings = await dbV3.inspectCipherSettings();
+        expect(settings['user_version'], '3');
 
         final migratedNote =
-            await DriftNoteRepository(dbV2).getNoteById('note-original-1');
+            await DriftNoteRepository(dbV3).getNoteById('note-original-1');
         expect(migratedNote, isNotNull);
         expect(migratedNote!.title, 'Paciente previo v1');
+        expect(
+          migratedNote.patientId,
+          '01950f3a-0000-7000-8000-0000000000ff',
+        );
 
-        final draftStore = DriftNoteDraftStore(dbV2);
+        final draftStore = DriftNoteDraftStore(dbV3);
         expect(await draftStore.hasDraft(), isFalse);
 
         // El constraint CHECK (id = 1) impide crear un segundo slot.
         await expectLater(
-          () => dbV2.customStatement(
+          () => dbV3.customStatement(
             '''
             INSERT INTO note_autosave_draft (
-              id, source_note_id, template_id, template_version, contract_version,
-              title, status, values_json, updated_at
-            ) VALUES (2, NULL, ?, ?, 1, 'Otro', 'draft', '[]', ?)
+              id, source_note_id, patient_id, template_id, template_version,
+              contract_version, title, status, values_json, updated_at
+            ) VALUES (2, NULL, ?, ?, ?, 2, 'Otro', 'draft', '[]', ?)
             ''',
-            [soap.id, soap.activeVersion!.version, now.toIso8601String()],
+            [
+              '01950f3a-0000-7000-8000-0000000000ff',
+              soap.id,
+              version.version,
+              now.toIso8601String(),
+            ],
           ),
           throwsA(anything),
         );
       } finally {
-        await dbV2.close();
+        await dbV3.close();
       }
     });
 

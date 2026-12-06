@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/state/app_scope.dart';
 import '../../design_system/design_system.dart';
+import '../../patients/models/patient.dart';
 import '../../storage/repositories/drift_note_draft_store.dart';
 import '../../storage/uuid_v7.dart';
 import '../../templates/models/field_definition.dart';
@@ -71,6 +72,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
   Note? _existingNote;
   TemplateVersion? _templateVersion;
   NoteStatus _status = NoteStatus.draft;
+  String _patientId = kPlaceholderPatientId;
+  String? _encounterId;
 
   bool get _isEditingExisting => _existingNote != null || widget.isEditing;
 
@@ -195,6 +198,11 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
 
       _existingNote = existing;
       _templateVersion = version;
+      _patientId = draftToRestore?.patientId ??
+          existing?.patientId ??
+          kPlaceholderPatientId;
+      _encounterId =
+          draftToRestore?.encounterId ?? existing?.encounterId;
       _resumedFromDraft = draftToRestore != null;
       _status = draftToRestore?.status ?? existing?.status ?? NoteStatus.draft;
       _titleController.text = draftToRestore?.title ??
@@ -306,9 +314,11 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
       final now = DateTime.now().toUtc();
       final draft = NoteAutosaveDraft(
         sourceNoteId: _existingNote?.id,
+        patientId: _patientId,
+        encounterId: _encounterId,
         templateId: version.templateId,
         templateVersion: version.version,
-        contractVersion: version.contractVersion,
+        contractVersion: kNoteContractVersion,
         title: _titleController.text.trim(),
         status: _status,
         values: _buildFieldValues(version),
@@ -370,9 +380,11 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
       final now = DateTime.now().toUtc();
       final note = Note(
         id: _existingNote?.id ?? UuidV7.generate(),
+        patientId: _patientId,
+        encounterId: _encounterId,
         templateId: version.templateId,
         templateVersion: version.version,
-        contractVersion: version.contractVersion,
+        contractVersion: kNoteContractVersion,
         title: _titleController.text.trim(),
         status: _status,
         values: _buildFieldValues(version),

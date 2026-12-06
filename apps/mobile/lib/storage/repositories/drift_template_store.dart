@@ -4,6 +4,8 @@ import 'package:drift/drift.dart';
 
 import '../../templates/models/field_definition.dart';
 import '../../templates/models/section_definition.dart';
+import '../../templates/models/template_anchor.dart';
+import '../../templates/models/template_layout.dart';
 import '../../templates/models/template_models.dart';
 import '../../templates/registry/template_store.dart';
 import '../../templates/versioning/template_versioning.dart';
@@ -203,13 +205,16 @@ class DriftTemplateStore implements TemplateStore {
       await db.customStatement(
         '''
         INSERT INTO templates (
-          id, slug, origin, current_version, archived_at, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+          id, slug, origin, current_version, archived_at, deleted_at,
+          revision, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
           slug = excluded.slug,
           origin = excluded.origin,
           current_version = excluded.current_version,
           archived_at = excluded.archived_at,
+          deleted_at = excluded.deleted_at,
+          revision = excluded.revision,
           updated_at = excluded.updated_at
         ''',
         [
@@ -220,6 +225,8 @@ class DriftTemplateStore implements TemplateStore {
           template.origin.wireName,
           template.currentVersion,
           template.archivedAt?.toUtc().toIso8601String(),
+          template.deletedAt?.toUtc().toIso8601String(),
+          template.revision,
           template.createdAt.toUtc().toIso8601String(),
           template.updatedAt.toUtc().toIso8601String(),
         ],
@@ -239,8 +246,12 @@ class DriftTemplateStore implements TemplateStore {
             description,
             sections_json,
             fields_json,
+            anchors_json,
+            layout_json,
+            source_image_ref,
+            source_text,
             created_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(template_id, version) DO UPDATE SET
             contract_version = excluded.contract_version,
             slug = excluded.slug,
@@ -248,7 +259,11 @@ class DriftTemplateStore implements TemplateStore {
             title = excluded.title,
             description = excluded.description,
             sections_json = excluded.sections_json,
-            fields_json = excluded.fields_json
+            fields_json = excluded.fields_json,
+            anchors_json = excluded.anchors_json,
+            layout_json = excluded.layout_json,
+            source_image_ref = excluded.source_image_ref,
+            source_text = excluded.source_text
           ''',
           [
             version.id,
@@ -265,6 +280,10 @@ class DriftTemplateStore implements TemplateStore {
                 : version.description,
             jsonEncode(version.sections.map((s) => s.toJson()).toList()),
             jsonEncode(version.fields.map((f) => f.toJson()).toList()),
+            jsonEncode(version.anchors.map((a) => a.toJson()).toList()),
+            jsonEncode(version.layout.toJson()),
+            version.sourceImageRef,
+            version.sourceText,
             version.createdAt.toUtc().toIso8601String(),
           ],
         );
@@ -300,6 +319,8 @@ class DriftTemplateStore implements TemplateStore {
     final origin = TemplateOrigin.tryParse(row.read<String>('origin')) ??
         TemplateOrigin.user;
     final archivedRaw = row.readNullable<String>('archived_at');
+    final deletedRaw = row.readNullable<String>('deleted_at');
+    final revision = row.readNullable<int>('revision') ?? 0;
 
     return Template(
       id: row.read<String>('id'),
@@ -307,6 +328,8 @@ class DriftTemplateStore implements TemplateStore {
       origin: origin,
       currentVersion: row.read<int>('current_version'),
       archivedAt: archivedRaw == null ? null : DateTime.parse(archivedRaw).toUtc(),
+      deletedAt: deletedRaw == null ? null : DateTime.parse(deletedRaw).toUtc(),
+      revision: revision,
       createdAt: DateTime.parse(row.read<String>('created_at')).toUtc(),
       updatedAt: DateTime.parse(row.read<String>('updated_at')).toUtc(),
       versions: List.unmodifiable(versions),
@@ -318,6 +341,12 @@ class DriftTemplateStore implements TemplateStore {
         jsonDecode(row.read<String>('sections_json')) as List<dynamic>;
     final fieldsRaw =
         jsonDecode(row.read<String>('fields_json')) as List<dynamic>;
+    final anchorsRaw = jsonDecode(
+      row.readNullable<String>('anchors_json') ?? '[]',
+    ) as List<dynamic>;
+    final layoutRaw = jsonDecode(
+      row.readNullable<String>('layout_json') ?? '{}',
+    );
 
     return TemplateVersion(
       id: row.read<String>('id'),
@@ -342,6 +371,18 @@ class DriftTemplateStore implements TemplateStore {
             ),
           )
           .toList(growable: false),
+      anchors: anchorsRaw
+          .map(
+            (e) => TemplateAnchor.fromJson(
+              Map<String, dynamic>.from(e as Map),
+            ),
+          )
+          .toList(growable: false),
+      layout: layoutRaw is Map
+          ? TemplateLayout.fromJson(Map<String, dynamic>.from(layoutRaw))
+          : TemplateLayout.defaults,
+      sourceImageRef: row.readNullable<String>('source_image_ref'),
+      sourceText: row.readNullable<String>('source_text'),
       createdAt: DateTime.parse(row.read<String>('created_at')).toUtc(),
     );
   }

@@ -76,6 +76,14 @@ if command -v python3 >/dev/null 2>&1; then
     python3 -m json.tool "$fixture" >/dev/null
   done
   ok "JSON válido en packages/contracts/{fixtures,schemas}/*.json"
+
+  step "Contratos JSON Schema"
+  if python3 -c "import jsonschema" >/dev/null 2>&1; then
+    python3 "$ROOT/packages/contracts/validate_schemas.py"
+    ok "schemas y fixtures de contratos válidos"
+  else
+    skip "jsonschema no instalado (pip install -r packages/contracts/requirements.txt)"
+  fi
 else
   skip "validación JSON (python3 no encontrado)"
 fi
