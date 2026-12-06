@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import '../storage/secure_key_value_store.dart';
+import '../platform/secure/secure_store.dart';
 import 'zk_exceptions.dart';
 import 'zk_master_key.dart';
 
