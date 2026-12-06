@@ -1031,9 +1031,12 @@ class HeuristicFieldMapper {
     if (RegExp(r'^\d{1,3}(?:\.\d{3})+$').hasMatch(trimmed)) {
       final asThousands = int.tryParse(trimmed.replaceAll('.', ''));
       final asDecimal = double.tryParse(trimmed);
+      final preferThousands = _countContext(field);
       if (asThousands != null &&
           _inRange(field, asThousands.toDouble()) &&
-          (asDecimal == null || !_inRange(field, asDecimal))) {
+          (preferThousands ||
+              asDecimal == null ||
+              !_inRange(field, asDecimal))) {
         return asThousands;
       }
     }
@@ -1043,6 +1046,21 @@ class HeuristicFieldMapper {
       return double.tryParse(normalized);
     }
     return int.tryParse(normalized);
+  }
+
+  /// Campos de conteo (leucocitos, plaquetas, células) usan el punto como
+  /// separador de miles en reportes latinos.
+  static bool _countContext(TemplateFieldSpec field) {
+    final key = normalize('${field.key} ${field.label}');
+    final unit = normalize(field.unit ?? '');
+    return RegExp(
+      r'(leucocitos|plaquetas|eritrocitos|globulos|celulas|conteo|recuento)',
+    ).hasMatch(key) ||
+        unit.contains('/mm3') ||
+        unit.contains('/ul') ||
+        unit.contains('/µl') ||
+        unit.contains('x10') ||
+        unit.contains('cel');
   }
 
   static bool _inRange(TemplateFieldSpec field, double value) {
