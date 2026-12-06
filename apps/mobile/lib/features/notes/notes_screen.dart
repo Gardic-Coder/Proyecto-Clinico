@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../ai/field_mapping.dart';
 import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../config.dart';
@@ -271,7 +272,11 @@ class _NotesScreenState extends State<NotesScreen> {
           );
     if (trainResult == null || !mounted) return;
 
-    const coordinator = CaptureToTemplateCoordinator();
+    final ragEngine = RagEngineScope.maybeOf(context);
+    final coordinator = CaptureToTemplateCoordinator(
+      fieldMapBackend: ragEngine?.activeFieldMapBackend() ??
+          const HeuristicFieldMapBackend(),
+    );
     final ingestion = await coordinator.runFromPageTrainResult(
       result: trainResult,
       template: template,
@@ -336,7 +341,11 @@ class _NotesScreenState extends State<NotesScreen> {
           : registry?.byId(resolvedTemplateId)?.activeVersion;
 
       if (templateVersion != null) {
-        const coordinator = CaptureToTemplateCoordinator();
+        final ragEngine = RagEngineScope.maybeOf(context);
+        final coordinator = CaptureToTemplateCoordinator(
+          fieldMapBackend: ragEngine?.activeFieldMapBackend() ??
+              const HeuristicFieldMapBackend(),
+        );
         final ingestion = await coordinator.runFromDocumentImport(
           document: document,
           template: templateVersion,
@@ -810,6 +819,28 @@ class _NotesScreenState extends State<NotesScreen> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
+                          if (DlcScope.maybeOf(context) case final dlc?
+                              when dlc.isSupported) ...[
+                            ActionChip(
+                              key: const ValueKey('notes_ai_mode_chip'),
+                              avatar: Icon(
+                                dlc.isProActive
+                                    ? Icons.auto_awesome
+                                    : Icons.download_for_offline_outlined,
+                                size: 16,
+                              ),
+                              label: Text(
+                                dlc.isBusy
+                                    ? 'Descargando Pro ${(dlc.progress * 100).toStringAsFixed(0)}%'
+                                    : dlc.isProActive
+                                        ? 'IA Pro local'
+                                        : 'Modo Lite · Activar Pro',
+                              ),
+                              onPressed: () => Navigator.of(context)
+                                  .pushNamed(AppRoutes.aiProDlc),
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                          ],
                           if (_activePatient?.patient != null) ...[
                             ActionChip(
                               key: const ValueKey('open_patient_timeline'),

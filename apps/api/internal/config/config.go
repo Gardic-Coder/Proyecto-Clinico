@@ -26,6 +26,14 @@ type AI struct {
 	Timeout time.Duration
 }
 
+// DLC configura la entrega del paquete Offline Plus (RAG ligero + embeddings
+// móvil) desde disco local opcional o streaming desde Hugging Face (#56).
+type DLC struct {
+	HFToken   string
+	LocalDir  string
+	HFBaseURL string
+}
+
 // Mail configura el proveedor de correo transaccional para recuperación de
 // contraseña (#97). Permite dejar configurados Resend y SMTP simultáneamente y
 // alternar con MAIL_PROVIDER=resend|smtp|auto|disabled.
@@ -101,6 +109,7 @@ type Config struct {
 	RefreshTTL           time.Duration
 	MaxUploadBytes       int64
 	AI                   AI
+	DLC                  DLC
 	Mail                 Mail
 	GoogleOAuthClientIDs []string
 	DemoMode             bool
@@ -270,6 +279,11 @@ func Load() (Config, error) {
 		DemoAllowedDomains:   domainSet(envCSV("DEMO_ALLOWED_DOMAINS", true)),
 		AI: AI{
 			Timeout: envDuration("AI_TIMEOUT", 15*time.Minute),
+		},
+		DLC: DLC{
+			HFToken:   strings.TrimSpace(env("HF_TOKEN", "")),
+			LocalDir:  strings.TrimSpace(env("DLC_LOCAL_DIR", "")),
+			HFBaseURL: strings.TrimRight(env("HF_BASE_URL", "https://huggingface.co"), "/"),
 		},
 		Mail: Mail{
 			Provider:     env("MAIL_PROVIDER", "auto"),

@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../../ai/ai_settings.dart';
+import '../../ai/dlc/dlc_manager.dart';
+import '../../ai/rag/offline_rag_engine.dart';
 import '../../design_system/theme/theme_controller.dart';
 import '../../patients/state/active_patient_controller.dart';
 import '../../platform/storage/clinical_storage.dart';
@@ -27,6 +29,8 @@ class AppScope extends StatelessWidget {
     this.storage,
     this.storageUsage,
     this.activePatient,
+    this.dlcManager,
+    this.ragEngine,
     required this.child,
   });
 
@@ -38,6 +42,8 @@ class AppScope extends StatelessWidget {
   final ClinicalStorage? storage;
   final StorageUsage? storageUsage;
   final ActivePatientController? activePatient;
+  final DlcManager? dlcManager;
+  final OfflineRagEngine? ragEngine;
   final Widget child;
 
   @override
@@ -78,6 +84,20 @@ class AppScope extends StatelessWidget {
     if (theme != null) {
       content = ThemeScope(
         controller: theme!,
+        child: content,
+      );
+    }
+
+    if (ragEngine != null) {
+      content = RagEngineScope(
+        engine: ragEngine!,
+        child: content,
+      );
+    }
+
+    if (dlcManager != null) {
+      content = DlcScope(
+        manager: dlcManager!,
         child: content,
       );
     }
@@ -191,4 +211,38 @@ class ActivePatientScope extends InheritedNotifier<ActivePatientController> {
     assert(controller != null, 'ActivePatientScope no encontrado');
     return controller!;
   }
+}
+
+class DlcScope extends InheritedNotifier<DlcManager> {
+  const DlcScope({
+    super.key,
+    required DlcManager manager,
+    required super.child,
+  }) : super(notifier: manager);
+
+  static DlcManager? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<DlcScope>()
+        ?.notifier;
+  }
+}
+
+class RagEngineScope extends InheritedWidget {
+  const RagEngineScope({
+    super.key,
+    required this.engine,
+    required super.child,
+  });
+
+  final OfflineRagEngine engine;
+
+  static OfflineRagEngine? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<RagEngineScope>()
+        ?.engine;
+  }
+
+  @override
+  bool updateShouldNotify(RagEngineScope oldWidget) =>
+      engine != oldWidget.engine;
 }

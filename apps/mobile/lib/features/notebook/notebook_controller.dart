@@ -35,8 +35,14 @@ class NotebookController extends ChangeNotifier {
         );
 
   final TemplateVersion template;
-  final FieldMapBackend _backend;
+  FieldMapBackend _backend;
   final NoteFragmentService _service;
+
+  FieldMapBackend get backend => _backend;
+
+  void updateBackend(FieldMapBackend next) {
+    _backend = next;
+  }
   final Map<String, FieldMapSuggestion> _suggestions = {};
   final Set<String> _manualAssignments = {};
   final Map<String, bool> _serverProvenanceByFragment = {};

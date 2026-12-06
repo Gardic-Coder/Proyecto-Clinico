@@ -27,6 +27,7 @@ class AppRoutes {
   static const String pageTrain = '/capture/page-train';
   static const String imageReview = '/capture/image-review';
   static const String aiSettings = '/settings/ai';
+  static const String aiProDlc = '/settings/ai-pro';
   static const String privacySettings = '/settings/privacy';
   static const String storageSettings = '/settings/storage';
   static const String account = '/settings/account';

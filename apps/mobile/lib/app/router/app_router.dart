@@ -18,6 +18,7 @@ import '../../features/notes/note_detail_screen.dart';
 import '../../features/notes/note_editor_screen.dart';
 import '../../features/notebook/notebook_screen.dart';
 import '../../features/patients/patient_timeline_screen.dart';
+import '../../features/settings/ai_pro_dlc_screen.dart';
 import '../../features/settings/ai_settings_screen.dart';
 import '../../features/settings/privacy_settings_screen.dart';
 import '../../features/settings/storage_settings_screen.dart';
@@ -228,6 +229,12 @@ class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const AiSettingsScreen(),
+        );
+
+      case AppRoutes.aiProDlc:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const AiProDlcScreen(),
         );
 
       case AppRoutes.privacySettings:

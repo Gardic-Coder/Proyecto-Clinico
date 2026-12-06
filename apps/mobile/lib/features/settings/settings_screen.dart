@@ -19,6 +19,7 @@ class SettingsScreen extends StatelessWidget {
     final session = SessionScope.of(context);
     final navigation = NavigationScope.of(context);
     final themeController = ThemeScope.maybeOf(context);
+    final dlc = DlcScope.maybeOf(context);
     final scheme = Theme.of(context).colorScheme;
 
     return Align(
@@ -80,6 +81,46 @@ class SettingsScreen extends StatelessWidget {
                     onTap: () => Navigator.of(context)
                         .pushNamed(AppRoutes.storageSettings),
                   ),
+                  if (dlc != null && dlc.isSupported) ...[
+                    const Divider(),
+                    ListTile(
+                      key: const ValueKey('settings_ai_pro_dlc_tile'),
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
+                      leading: Icon(
+                        dlc.isProActive
+                            ? Icons.auto_awesome
+                            : Icons.download_for_offline_outlined,
+                        color: dlc.isProActive ? scheme.primary : null,
+                      ),
+                      title: const Text('IA Local (Modo Pro)'),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            dlc.isBusy
+                                ? '${(dlc.progress * 100).toStringAsFixed(0)}%'
+                                : dlc.isProActive
+                                    ? 'Pro'
+                                    : 'Lite',
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(
+                                  color: dlc.isProActive
+                                      ? scheme.primary
+                                      : scheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.chevron_right),
+                        ],
+                      ),
+                      onTap: () => Navigator.of(context)
+                          .pushNamed(AppRoutes.aiProDlc),
+                    ),
+                  ],
                   if (enableAiCapture) ...[
                     const Divider(),
                     ListTile(
