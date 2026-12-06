@@ -204,6 +204,8 @@ class NoteFieldInput extends StatelessWidget {
       FieldType.text => TextFormField(
           key: ValueKey('field_${field.key}'),
           controller: textController,
+          enableSuggestions: true,
+          autocorrect: true,
           decoration: InputDecoration(
             labelText: _labelText,
             hintText: field.placeholder,
@@ -226,6 +228,8 @@ class NoteFieldInput extends StatelessWidget {
           minLines: 3,
           maxLines: 6,
           keyboardType: TextInputType.multiline,
+          enableSuggestions: true,
+          autocorrect: true,
           decoration: InputDecoration(
             labelText: _labelText,
             hintText: field.placeholder,
