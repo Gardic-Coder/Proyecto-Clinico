@@ -234,22 +234,42 @@ Reglas:
 - Usa la plantilla. El título sigue el formato de commit: `feat(storage): CRUD de notas`.
 - Enlaza el issue con `Closes #N` para que se cierre al mergear.
 - Añade los labels: **1 `type/*`, 1 `lane/*`, 1 `size/*`, 1 `priority/*`**.
-- Marca el PR como **draft** si aún no está listo para review; así el CI corre sin pedir revisión.
+- Marca el PR como **draft** si aún no está listo para review; el CI **no** corre automáticamente en drafts ni en pushes intermedios.
 - Describe **cómo probarlo** con comandos concretos, no "tests pasan".
 
-### Checks obligatorios
+### Checks obligatorios y workflows manuales (modo ahorro de minutos)
 
-El workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) corre solo en cada PR:
+Para conservar la cuota mensual de GitHub Actions, **todos los workflows automáticos están apagados** y funcionan bajo demanda:
 
-| Job | Qué ejecuta |
-|---|---|
-| `API Go` | `go vet ./...` + `go test ./...` |
-| `Servicio IA` | `ruff check` + `pytest` |
-| `App Flutter` | `flutter analyze` + `flutter test` |
-| `ci/required` | Agrega los anteriores. **Es el único check requerido para mergear.** |
+1. **Verificación pre-merge ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))** — **no corre automáticamente** en `push`, apertura de PR ni commits intermedios (`synchronize`), ni en PRs de Dependabot.
+   - Ejecuta primero los tests/linters en local y, **solo cuando el PR esté listo para mergear**, añade una de estas etiquetas al PR para disparar `ci/required`:
+     - **`run-ci`**: corre los checks esenciales según las rutas tocadas (`api`, `ai`, `mobile`, `infra`, `secrets` y `ci/required`). Omite los jobs pesados (`mobile-release`, `api-security`, `ai-security`, `security`).
+     - **`run-ci-full`**: corre el CI completo, incluyendo escaneos de seguridad (Docker/Trivy/gitleaks/bandit/pip-audit) y el smoke test de APK release con R8. Recomendado antes de mergear a `master` o en cambios de seguridad/Android.
+   - Si subes nuevos commits después de etiquetar, quita y vuelve a añadir la etiqueta cuando termines para re-ejecutar `ci/required` una sola vez.
+   - También se puede lanzar manualmente desde **Actions → CI → Run workflow** (`workflow_dispatch`, opción `full: false | true`).
+
+   > **Nota para mantenedores y agentes:** las etiquetas `run-ci` y `run-ci-full` deben existir en el repositorio (**Issues → Labels**). Si aún no están creadas, créalas antes de usarlas (por UI o con `gh label create run-ci --color 0e8a16 --description "Dispara CI esencial en PR"` y `gh label create run-ci-full --color d93f0b --description "Dispara CI completo (seguridad + APK R8) en PR"`).
+
+| Job | Qué ejecuta | Cuándo corre |
+|---|---|---|
+| `API Go` | `go vet ./...` + `go test -race ./...` + fuzz | Con `run-ci` / `run-ci-full` si cambia `apps/api/**` |
+| `Servicio IA` | `ruff check` + `pytest` | Con `run-ci` / `run-ci-full` si cambia `services/ai/**` |
+| `App Flutter` | `flutter analyze` + `flutter test` | Con `run-ci` / `run-ci-full` si cambia `apps/mobile/**` |
+| `Infra y Scripts` | Validación Compose, shell y schemas JSON | Con `run-ci` / `run-ci-full` si cambia `infra/**` o `scripts/**` |
+| `Secretos de ejemplo` | `scripts/check-secrets.sh` | Siempre con `run-ci` / `run-ci-full` |
+| `Seguridad API Go` / `Seguridad IA` / `Seguridad de supply chain` / `APK release (R8)` | Escaneos Docker/Trivy/gitleaks/govulncheck/bandit y build R8 | **Solo** con `run-ci-full` (o `workflow_dispatch` con `full=true`) |
+| `ci/required` | Agrega los anteriores. **Es el único check requerido para mergear.** | Siempre con `run-ci` / `run-ci-full` |
 
 Los jobs se activan por rutas: un PR que solo toca `docs/` no instala Flutter ni Python. `ci/required`
-siempre corre, así que nunca se queda un PR esperando un check que no aplica.
+corre siempre que se dispara el workflow, así que nunca se queda un PR esperando un check que no aplica.
+
+2. **Compilación de APK y Releases ([`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml))** — **100 % manual** (`workflow_dispatch`).
+   - Ejecutar desde **Actions → Build & Release Android APK → Run workflow**:
+     - Sobre `develop`: compila APK debug (`arm64-v8a`) y lo sube como artifact.
+     - Sobre `master`: calcula versión SemVer (según el input `bump`), compila y firma el APK release y publica el GitHub Release.
+3. **Publicación de imagen Docker de la API ([`.github/workflows/publish-api.yml`](.github/workflows/publish-api.yml))** — **100 % manual** (`workflow_dispatch`).
+   - Ejecutar desde **Actions → Publish API Container (GHCR) → Run workflow** eligiendo la rama (`develop` o `master`) cuando se necesite publicar una nueva imagen en GHCR.
+4. **Dependabot ([`.github/dependabot.yml`](.github/dependabot.yml))** — pausado temporalmente con `open-pull-requests-limit: 0` en todos los ecosistemas.
 
 Si el CI falla por algo ajeno a tu cambio, avísalo en el PR antes de tocar nada.
 
@@ -290,10 +310,9 @@ Si el CI falla por algo ajeno a tu cambio, avísalo en el PR antes de tocar nada
 
 El release es un PR de `develop` → `master` que abre el release captain cuando la ola está lista:
 
-1. Verifica que `develop` está verde y que el corte de beta del issue #44 se cumple.
-2. Abre el PR con título convencional (`feat: release 1.1.0`) o aplica label `major` / `minor` /
-   `patch`.
-3. Al mergear, [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml):
+1. Verifica que `develop` está verde (etiquetando el PR con `run-ci-full` antes de mergear) y que el corte de beta del issue #44 se cumple.
+2. Abre y mergea el PR `develop` → `master` con título convencional (`feat: release 1.1.0`).
+3. Tras el merge, ejecuta manualmente **Actions → Build & Release Android APK → Run workflow** sobre la rama `master` (seleccionando el `bump`: `patch`, `minor`, `major`, `auto` o `none`). El workflow [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml):
    - calcula la siguiente versión SemVer en `apps/mobile/pubspec.yaml`;
    - corre `flutter analyze` y `flutter test`;
    - compila el APK release `arm64-v8a` con la URL fija de producción;
@@ -301,6 +320,7 @@ El release es un PR de `develop` → `master` que abre el release captain cuando
      antes de subir el artifact y de nuevo antes de publicar;
    - commitea `pubspec.yaml` en `master` con `[skip ci]`, crea el tag `vX.Y.Z` y publica el GitHub
      Release con el `.apk` adjunto.
+4. Si hubo cambios en la API, ejecuta también manualmente **Actions → Publish API Container (GHCR) → Run workflow** sobre `master` para publicar la nueva imagen multi-arch.
 
 > **Firma release obligatoria (#125):** sin los secrets `ANDROID_KEYSTORE_BASE64`,
 > `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`, y sin la

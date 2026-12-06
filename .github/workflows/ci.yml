@@ -1,10 +1,20 @@
 name: CI
 
+# Modo ahorro de emergencia de minutos de GitHub Actions:
+# - Sin ejecución automática en `push` ni en cada commit de PR (ahorra runs en drafts y Dependabot).
+# - Para verificar un PR antes de mergear, añadir la etiqueta `run-ci` (checks esenciales)
+#   o `run-ci-full` (incluye escaneos de seguridad Docker/supply-chain y compilación APK R8).
+# - También se puede ejecutar manualmente con `workflow_dispatch`.
 on:
   pull_request:
     branches: [develop, master]
-  push:
-    branches: [develop]
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Incluir jobs pesados (seguridad Docker/supply-chain y APK R8)"
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -18,14 +28,33 @@ jobs:
   # Decide qué jobs hace falta correr según las rutas tocadas.
   changes:
     name: Detectar cambios
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.label.name == 'run-ci' ||
+      github.event.label.name == 'run-ci-full'
     runs-on: ubuntu-latest
     outputs:
+      run_full: ${{ steps.mode.outputs.run_full }}
       api: ${{ steps.filter.outputs.api }}
       ai: ${{ steps.filter.outputs.ai }}
       mobile: ${{ steps.filter.outputs.mobile }}
       mobile_android: ${{ steps.filter.outputs.mobile_android }}
       infra: ${{ steps.filter.outputs.infra }}
     steps:
+      - name: Determinar perfil de ejecución (esencial vs completo)
+        id: mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          LABEL_NAME: ${{ github.event.label.name }}
+          INPUT_FULL: ${{ inputs.full }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "run_full=${INPUT_FULL:-false}" >> "$GITHUB_OUTPUT"
+          elif [ "$LABEL_NAME" = "run-ci-full" ]; then
+            echo "run_full=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_full=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -112,7 +141,7 @@ jobs:
   api-security:
     name: Seguridad API Go
     needs: changes
-    if: needs.changes.outputs.api == 'true'
+    if: needs.changes.outputs.api == 'true' && needs.changes.outputs.run_full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -176,7 +205,7 @@ jobs:
   ai-security:
     name: Seguridad IA
     needs: changes
-    if: needs.changes.outputs.ai == 'true'
+    if: needs.changes.outputs.ai == 'true' && needs.changes.outputs.run_full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -221,7 +250,7 @@ jobs:
   mobile-release:
     name: APK release (R8)
     needs: changes
-    if: needs.changes.outputs.mobile_android == 'true'
+    if: needs.changes.outputs.mobile_android == 'true' && needs.changes.outputs.run_full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -277,6 +306,7 @@ jobs:
 
   secrets:
     name: Secretos de ejemplo
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -288,6 +318,8 @@ jobs:
 
   security:
     name: Seguridad de supply chain
+    needs: changes
+    if: needs.changes.outputs.run_full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -356,7 +388,12 @@ jobs:
   required:
     name: ci/required
     needs: [changes, api, ai, mobile, mobile-release, infra, secrets, security, api-security, ai-security]
-    if: always()
+    if: >-
+      always() && (
+        github.event_name == 'workflow_dispatch' ||
+        github.event.label.name == 'run-ci' ||
+        github.event.label.name == 'run-ci-full'
+      )
     runs-on: ubuntu-latest
     steps:
       - name: Comprobar resultado de los jobs
