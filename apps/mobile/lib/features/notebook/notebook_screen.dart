@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../ai/field_mapping.dart';
 import '../../ai/ingestion/ingestion_models.dart';
+import '../../ai/rag/offline_rag_engine.dart';
 import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../design_system/design_system.dart';
@@ -111,6 +112,7 @@ class _NotebookScreenState extends State<NotebookScreen> {
 
   Future<void> _load() async {
     final storage = StorageScope.maybeOf(context);
+    final ragEngine = RagEngineScope.maybeOf(context);
     final registry = storage?.templateRegistry;
     final noteRepository = storage?.noteRepository;
     if (storage == null ||
@@ -205,6 +207,7 @@ class _NotebookScreenState extends State<NotebookScreen> {
         note: note,
         template: resolvedVersion,
         fragments: fragments,
+        backend: ragEngine?.activeFieldMapBackend(),
       );
       if (hasInitialFragments) {
         await controller.ingestFragments(
@@ -307,6 +310,18 @@ class _NotebookScreenState extends State<NotebookScreen> {
     _pasteController.clear();
   }
 
+  CaptureToTemplateCoordinator _activeCoordinator() {
+    final ragEngine = RagEngineScope.maybeOf(context);
+    if (ragEngine != null &&
+        ragEngine.isProActive &&
+        widget.captureCoordinator.fieldMapBackend is HeuristicFieldMapBackend) {
+      return CaptureToTemplateCoordinator(
+        fieldMapBackend: ragEngine.activeFieldMapBackend(),
+      );
+    }
+    return widget.captureCoordinator;
+  }
+
   Future<void> _captureFromPhotos() async {
     final controller = _controller;
     if (controller == null || _ingesting || controller.busy) return;
@@ -318,10 +333,11 @@ class _NotebookScreenState extends State<NotebookScreen> {
           );
     if (result == null || !mounted) return;
 
+    final coordinator = _activeCoordinator();
     final jobId = UuidV7.generate();
     await _runUnifiedIngestion(
       jobId: jobId,
-      run: () => widget.captureCoordinator.runFromPageTrainResult(
+      run: () => coordinator.runFromPageTrainResult(
         result: result,
         template: controller.template,
         noteId: controller.note.id,
@@ -364,10 +380,11 @@ class _NotebookScreenState extends State<NotebookScreen> {
     if (document == null || !mounted) return;
 
     final resolvedDoc = document;
+    final coordinator = _activeCoordinator();
     final jobId = UuidV7.generate();
     await _runUnifiedIngestion(
       jobId: jobId,
-      run: () => widget.captureCoordinator.runFromDocumentImport(
+      run: () => coordinator.runFromDocumentImport(
         document: resolvedDoc,
         template: controller.template,
         noteId: controller.note.id,
@@ -527,9 +544,128 @@ class _NotebookScreenState extends State<NotebookScreen> {
       ),
     );
     if (selected == null || !mounted) return;
-    controller.reassign(
-      fragment.id,
-      selected == _FieldPickerSheet.unassigned ? null : selected,
+    final targetField =
+        selected == _FieldPickerSheet.unassigned ? null : selected;
+    controller.reassign(fragment.id, targetField);
+    if (targetField != null) {
+      final ragEngine = RagEngineScope.maybeOf(context);
+      if (ragEngine != null) {
+        unawaited(
+          ragEngine.recordUserVocabularyCorrection(
+            templateId: controller.template.templateId,
+            fieldKey: targetField,
+            fragmentText: fragment.text,
+          ),
+        );
+      }
+    }
+  }
+
+  String _combinedClinicalText(NotebookController controller) {
+    final parts = <String>[
+      for (final f in controller.fragments)
+        if (!f.isDeleted && f.text.trim().isNotEmpty) f.text.trim(),
+    ];
+    final pasted = _pasteController.text.trim();
+    if (parts.isEmpty && pasted.isNotEmpty) {
+      parts.add(pasted);
+    }
+    return parts.join('\n');
+  }
+
+  Future<void> _openAiProScreen() async {
+    await Navigator.of(context).pushNamed<void>(AppRoutes.aiProDlc);
+    if (!mounted) return;
+    final ragEngine = RagEngineScope.maybeOf(context);
+    final controller = _controller;
+    if (ragEngine != null && controller != null) {
+      controller.updateBackend(ragEngine.activeFieldMapBackend());
+      setState(() {});
+    }
+  }
+
+  Future<void> _openCie10Sheet() async {
+    final controller = _controller;
+    final ragEngine = RagEngineScope.maybeOf(context);
+    if (controller == null || ragEngine == null || !ragEngine.isProActive) return;
+
+    final queryText = _combinedClinicalText(controller);
+    if (queryText.isEmpty) {
+      _showMessage('Añade texto o fotos en la libreta para sugerir códigos CIE-10.');
+      return;
+    }
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetCtx) => _Cie10SuggestionsSheet(
+        engine: ragEngine,
+        initialText: queryText,
+        onSelectCode: (suggestion) async {
+          Navigator.of(sheetCtx).pop();
+          final line = 'CIE-10 ${suggestion.code}: ${suggestion.description}';
+          await controller.importText(line);
+          // Si la plantilla tiene campo diagnóstico, asignarlo directamente.
+          final diagKey = _findDiagnosisFieldKey(controller.template);
+          if (diagKey != null && controller.fragments.isNotEmpty) {
+            controller.reassign(controller.fragments.last.id, diagKey);
+          }
+          _showMessage('Añadido ${suggestion.code} a la libreta.');
+        },
+      ),
+    );
+  }
+
+  String? _findDiagnosisFieldKey(TemplateVersion template) {
+    for (final f in template.orderedFields) {
+      final norm = '${f.key} ${f.label}'.toLowerCase();
+      if (norm.contains('diagnost') || norm.contains('impresion')) {
+        return f.key;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _openRelatedHistorySheet() async {
+    final controller = _controller;
+    final ragEngine = RagEngineScope.maybeOf(context);
+    final repo = _noteRepository;
+    if (controller == null || ragEngine == null || repo == null) return;
+
+    final queryText = _combinedClinicalText(controller);
+    if (queryText.isEmpty) {
+      _showMessage('Añade contenido clínico para buscar historias relacionadas.');
+      return;
+    }
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetCtx) => _RelatedHistorySheet(
+        engine: ragEngine,
+        noteRepository: repo,
+        patientId: _patientId,
+        currentNoteId: controller.note.id,
+        queryText: queryText,
+      ),
+    );
+  }
+
+  Future<void> _openClinicalRagSheet() async {
+    final controller = _controller;
+    final ragEngine = RagEngineScope.maybeOf(context);
+    if (controller == null || ragEngine == null) return;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetCtx) => _ClinicalRagSheet(
+        engine: ragEngine,
+        initialQuery: _combinedClinicalText(controller).split('\n').first,
+      ),
     );
   }
 
@@ -851,7 +987,11 @@ class _NotebookScreenState extends State<NotebookScreen> {
                                           ? (_ingestStageLabel ??
                                               'Procesando…')
                                           : controller.lastMap == null
-                                              ? 'Mapeo heurístico local, sin red.'
+                                              ? (RagEngineScope.maybeOf(context)
+                                                          ?.isProActive ==
+                                                      true
+                                                  ? 'IA Pro local (e5-small), sin red.'
+                                                  : 'Mapeo heurístico local, sin red.')
                                               : '${controller.assignedCount} asignados · '
                                                   '${controller.reviewCount} por revisar · '
                                                   '${controller.lastMap!.latencyMs.toStringAsFixed(1)} ms',
@@ -898,15 +1038,76 @@ class _NotebookScreenState extends State<NotebookScreen> {
                                 const SizedBox(height: 6),
                                 const LinearProgressIndicator(),
                               ],
-                              if (controller.error != null) ...[
-                                const SizedBox(height: 8),
-                                AppInlineBanner(
-                                  tone: AppBannerTone.error,
-                                  message: controller.error!,
-                                ),
+                                if (controller.error != null) ...[
+                                  const SizedBox(height: 8),
+                                  AppInlineBanner(
+                                    tone: AppBannerTone.error,
+                                    message: controller.error!,
+                                  ),
+                                ],
+                                if (DlcScope.maybeOf(context) case final dlc?
+                                    when dlc.isSupported) ...[
+                                  const SizedBox(height: 8),
+                                  SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
+                                    child: Row(
+                                      children: [
+                                        if (dlc.isProActive) ...[
+                                          ActionChip(
+                                            key: const ValueKey(
+                                              'notebook_cie10_chip',
+                                            ),
+                                            avatar: const Icon(
+                                              Icons.medical_information_outlined,
+                                              size: 16,
+                                            ),
+                                            label: const Text('CIE-10'),
+                                            onPressed: _openCie10Sheet,
+                                          ),
+                                          const SizedBox(width: 6),
+                                          ActionChip(
+                                            key: const ValueKey(
+                                              'notebook_related_history_chip',
+                                            ),
+                                            avatar: const Icon(
+                                              Icons.history_edu_outlined,
+                                              size: 16,
+                                            ),
+                                            label: const Text('Historial'),
+                                            onPressed: _openRelatedHistorySheet,
+                                          ),
+                                          const SizedBox(width: 6),
+                                          ActionChip(
+                                            key: const ValueKey(
+                                              'notebook_rag_guides_chip',
+                                            ),
+                                            avatar: const Icon(
+                                              Icons.menu_book_outlined,
+                                              size: 16,
+                                            ),
+                                            label: const Text('RAG Guías'),
+                                            onPressed: _openClinicalRagSheet,
+                                          ),
+                                        ] else
+                                          ActionChip(
+                                            key: const ValueKey(
+                                              'notebook_activate_pro_chip',
+                                            ),
+                                            avatar: const Icon(
+                                              Icons.auto_awesome_outlined,
+                                              size: 16,
+                                            ),
+                                            label: const Text(
+                                              'Activar IA Pro local (CIE-10 + RAG)',
+                                            ),
+                                            onPressed: _openAiProScreen,
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ],
-                            ],
-                          ),
+                            ),
                         ),
                       ),
                     ),
@@ -1465,6 +1666,427 @@ class _FieldPickerSheet extends StatelessWidget {
               onTap: () => Navigator.of(context).pop(style.key),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _Cie10SuggestionsSheet extends StatefulWidget {
+  const _Cie10SuggestionsSheet({
+    required this.engine,
+    required this.initialText,
+    required this.onSelectCode,
+  });
+
+  final OfflineRagEngine engine;
+  final String initialText;
+  final Future<void> Function(Cie10Suggestion suggestion) onSelectCode;
+
+  @override
+  State<_Cie10SuggestionsSheet> createState() => _Cie10SuggestionsSheetState();
+}
+
+class _Cie10SuggestionsSheetState extends State<_Cie10SuggestionsSheet> {
+  late final TextEditingController _queryController;
+  List<Cie10Suggestion> _results = const [];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _queryController = TextEditingController(text: widget.initialText);
+    _search();
+  }
+
+  @override
+  void dispose() {
+    _queryController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _search() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final list = await widget.engine.suggestCie10(_queryController.text);
+      if (!mounted) return;
+      setState(() {
+        _results = list;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'No se pudieron calcular sugerencias CIE-10: $e';
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            16,
+            0,
+            16,
+            MediaQuery.viewInsetsOf(context).bottom + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Sugerencias CIE-10 (offline)', style: theme.textTheme.titleLarge),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _queryController,
+                      maxLines: 2,
+                      minLines: 1,
+                      decoration: const InputDecoration(
+                        labelText: 'Texto clínico',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    onPressed: _loading ? null : _search,
+                    icon: const Icon(Icons.search),
+                    tooltip: 'Buscar CIE-10',
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (_loading)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (_error != null)
+                AppInlineBanner(tone: AppBannerTone.error, message: _error!)
+              else if (_results.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    'No se encontraron códigos CIE-10 por encima del umbral clínico (0.84).',
+                  ),
+                )
+              else
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: _results.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (_, i) {
+                      final item = _results[i];
+                      return ListTile(
+                        leading: CircleAvatar(
+                          radius: 22,
+                          child: Text(
+                            item.code,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        title: Text(item.description),
+                        subtitle: Text(
+                          'Similitud ${(item.score * 100).toStringAsFixed(0)} %'
+                          '${item.matchedFts ? ' · coincidencia léxica' : ''}',
+                        ),
+                        trailing: const Icon(Icons.add_circle_outline),
+                        onTap: () => widget.onSelectCode(item),
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RelatedHistorySheet extends StatefulWidget {
+  const _RelatedHistorySheet({
+    required this.engine,
+    required this.noteRepository,
+    required this.patientId,
+    required this.currentNoteId,
+    required this.queryText,
+  });
+
+  final OfflineRagEngine engine;
+  final NoteRepository noteRepository;
+  final String patientId;
+  final String currentNoteId;
+  final String queryText;
+
+  @override
+  State<_RelatedHistorySheet> createState() => _RelatedHistorySheetState();
+}
+
+class _RelatedHistorySheetState extends State<_RelatedHistorySheet> {
+  List<RelatedNoteMatch> _matches = const [];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final past = await widget.noteRepository.listNotes(
+        patientId: widget.patientId,
+      );
+      final matches = await widget.engine.findRelatedPatientNotes(
+        queryText: widget.queryText,
+        pastNotes: past,
+        excludeNoteId: widget.currentNoteId,
+      );
+      if (!mounted) return;
+      setState(() {
+        _matches = matches;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'No se pudo analizar el historial del paciente: $e';
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Historias relacionadas del paciente',
+                style: theme.textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              if (_loading)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (_error != null)
+                AppInlineBanner(tone: AppBannerTone.error, message: _error!)
+              else if (_matches.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    'No hay notas previas del mismo paciente que superen el umbral de relación clínica.',
+                  ),
+                )
+              else
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: _matches.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (_, i) {
+                      final m = _matches[i];
+                      final date =
+                          m.note.updatedAt.toLocal().toIso8601String().split('T').first;
+                      return ListTile(
+                        leading: const Icon(Icons.history_edu_outlined),
+                        title: Text(m.note.title),
+                        subtitle: Text(
+                          '$date · similitud ${(m.score * 100).toStringAsFixed(0)} %\n${m.excerpt}',
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ClinicalRagSheet extends StatefulWidget {
+  const _ClinicalRagSheet({
+    required this.engine,
+    required this.initialQuery,
+  });
+
+  final OfflineRagEngine engine;
+  final String initialQuery;
+
+  @override
+  State<_ClinicalRagSheet> createState() => _ClinicalRagSheetState();
+}
+
+class _ClinicalRagSheetState extends State<_ClinicalRagSheet> {
+  late final TextEditingController _controller;
+  ClinicalRagAnswer? _answer;
+  bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialQuery);
+    if (widget.initialQuery.trim().isNotEmpty) {
+      _run();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run() async {
+    final q = _controller.text.trim();
+    if (q.isEmpty || _loading) return;
+    setState(() {
+      _loading = true;
+      _answer = null;
+    });
+    final res = await widget.engine.queryClinicalRag(q);
+    if (!mounted) return;
+    setState(() {
+      _answer = res;
+      _loading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            16,
+            0,
+            16,
+            MediaQuery.viewInsetsOf(context).bottom + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Guías clínicas RAG (offline)', style: theme.textTheme.titleLarge),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _controller,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: (_) => _run(),
+                      decoration: const InputDecoration(
+                        hintText: 'Consulta guías clínicas locales...',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    onPressed: _loading ? null : _run,
+                    icon: const Icon(Icons.search),
+                    tooltip: 'Consultar RAG',
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (_loading)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (_answer != null && _answer!.abstained)
+                AppInlineBanner(
+                  tone: AppBannerTone.warning,
+                  icon: Icons.shield_outlined,
+                  message: _answer!.abstentionReason ??
+                      'Sin evidencia suficiente en las guías locales.',
+                )
+              else if (_answer != null)
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: _answer!.citations.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    itemBuilder: (_, i) {
+                      final c = _answer!.citations[i];
+                      return Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${c.sourceFile} · ${c.pageLabel} · '
+                              'sim ${(c.cosine * 100).toStringAsFixed(0)} %',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: scheme.primary,
+                              ),
+                            ),
+                            if (c.section.isNotEmpty)
+                              Text(
+                                c.section,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            const SizedBox(height: 6),
+                            Text(
+                              c.summary.isNotEmpty ? c.summary : c.text,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
