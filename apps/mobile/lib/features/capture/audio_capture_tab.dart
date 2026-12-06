@@ -6,7 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
+import '../../ai/asr_policy.dart';
+import '../../ai/local_asr_service.dart';
 import '../../api/models.dart';
+import '../../platform/platform_info.dart';
 import '../../app/state/app_scope.dart';
 import 'capture_controller.dart';
 import 'capture_mode.dart';
@@ -145,20 +148,56 @@ class _AudioCaptureTabState extends State<AudioCaptureTab> {
     final ai = AiSettingsScope.of(context);
     final api = SessionScope.of(context).api;
 
-    if (ai.useLocalAsr) {
-      await _controller.submitAudioLocal(
-        path: path,
-        model: ai.localModel,
-        defaultOriginals: ai.showOriginalsByDefault,
-      );
-    } else {
-      await _controller.submitRemote(
-        api: api,
-        kind: CaptureMode.audio.apiKind,
-        file: File(path),
-        filename: filename,
-        defaultOriginals: ai.showOriginalsByDefault,
-      );
+    var modelDownloaded = false;
+    if (ai.useLocalAsr && !isWebPlatform) {
+      try {
+        modelDownloaded = await LocalAsrService.isDownloaded(ai.localModel);
+      } catch (_) {
+        modelDownloaded = false;
+      }
+    }
+    final plan = AsrPolicy.resolve(
+      localRequested: ai.useLocalAsr,
+      localSupported: !isWebPlatform,
+      modelDownloaded: modelDownloaded,
+      serverAvailable: true,
+    );
+    final reason = AsrPolicy.fallbackReason(
+      localRequested: ai.useLocalAsr,
+      localSupported: !isWebPlatform,
+      modelDownloaded: modelDownloaded,
+    );
+    if (reason != null && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(reason)));
+    }
+
+    switch (plan) {
+      case AsrPlan.localWhisper:
+        await _controller.submitAudioLocal(
+          path: path,
+          model: ai.localModel,
+          defaultOriginals: ai.showOriginalsByDefault,
+        );
+      case AsrPlan.server:
+        await _controller.submitRemote(
+          api: api,
+          kind: CaptureMode.audio.apiKind,
+          file: File(path),
+          filename: filename,
+          defaultOriginals: ai.showOriginalsByDefault,
+        );
+      case AsrPlan.nativeDictation:
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Usa el micrófono del teclado para dictar en la nota.',
+              ),
+            ),
+          );
+        }
     }
     if (mounted) {
       setState(() {

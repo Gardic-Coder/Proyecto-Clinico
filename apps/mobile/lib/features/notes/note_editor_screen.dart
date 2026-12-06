@@ -15,13 +15,7 @@ import 'note_editor_validator.dart';
 import 'note_field_widgets.dart';
 
 /// Estado visual del autoguardado en la copia temporal cifrada.
-enum _AutosaveState {
-  idle,
-  dirty,
-  saving,
-  saved,
-  error,
-}
+enum _AutosaveState { idle, dirty, saving, saved, error }
 
 /// Pantalla de creación y edición de una nota clínica cifrada local (#16, #20).
 ///
@@ -157,7 +151,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
             draftToRestore.sourceNoteId!.isNotEmpty) {
           existing = await noteRepo.getNoteById(draftToRestore.sourceNoteId!);
         }
-        version = await storage?.getTemplateVersion(
+        version =
+            await storage?.getTemplateVersion(
               draftToRestore.templateId,
               draftToRestore.templateVersion,
             ) ??
@@ -172,7 +167,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
           });
           return;
         }
-        version = await storage?.getTemplateVersion(
+        version =
+            await storage?.getTemplateVersion(
               existing.templateId,
               existing.templateVersion,
             ) ??
@@ -183,8 +179,9 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
           selectedTemplate = templateRegistry.byId(widget.templateId!);
         }
         final allTemplates = templateRegistry.all();
-        selectedTemplate ??=
-            allTemplates.isNotEmpty ? allTemplates.first : null;
+        selectedTemplate ??= allTemplates.isNotEmpty
+            ? allTemplates.first
+            : null;
         version = selectedTemplate?.activeVersion;
       }
 
@@ -199,15 +196,16 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
 
       _existingNote = existing;
       _templateVersion = version;
-      _patientId = draftToRestore?.patientId ??
+      _patientId =
+          draftToRestore?.patientId ??
           existing?.patientId ??
           widget.patientId ??
           kPlaceholderPatientId;
-      _encounterId =
-          draftToRestore?.encounterId ?? existing?.encounterId;
+      _encounterId = draftToRestore?.encounterId ?? existing?.encounterId;
       _resumedFromDraft = draftToRestore != null;
       _status = draftToRestore?.status ?? existing?.status ?? NoteStatus.draft;
-      _titleController.text = draftToRestore?.title ??
+      _titleController.text =
+          draftToRestore?.title ??
           existing?.title ??
           '${version.title} — ${formatClinicalTimestamp(DateTime.now(), includeTime: false)}';
 
@@ -258,9 +256,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
   }
 
   Map<String, String> _collectRawTexts() => {
-        for (final entry in _fieldControllers.entries)
-          entry.key: entry.value.text,
-      };
+    for (final entry in _fieldControllers.entries) entry.key: entry.value.text,
+  };
 
   List<NoteFieldValue> _buildFieldValues(TemplateVersion version) {
     final values = <NoteFieldValue>[];
@@ -271,7 +268,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
       if (raw == null || isEmptyString || isEmptyList) {
         continue;
       }
-      final existingSource = _existingNote?.valueByKey(field.key)?.source ??
+      final existingSource =
+          _existingNote?.valueByKey(field.key)?.source ??
           NoteValueSource.manual;
       values.add(
         NoteFieldValue(
@@ -439,9 +437,9 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
           content: Text(
             _isEditingExisting
                 ? 'La nota original sigue intacta. Puedes guardar los cambios, '
-                    'conservar la copia temporal para seguir luego o descartarlos.'
+                      'conservar la copia temporal para seguir luego o descartarlos.'
                 : 'Puedes guardar esta nota ahora, conservar la copia temporal '
-                    'para continuar luego o descartarla.',
+                      'para continuar luego o descartarla.',
           ),
           actions: [
             TextButton(
@@ -481,7 +479,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
         await _save();
       case _ExitChoice.keepTempCopy:
         _autosaveTimer?.cancel();
-        if (_hasPendingAutosaveWrite || _autosaveState != _AutosaveState.saved) {
+        if (_hasPendingAutosaveWrite ||
+            _autosaveState != _AutosaveState.saved) {
           await _performAutoSave();
         }
         _hasUncommittedChanges = false;
@@ -505,6 +504,24 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
         appBar: AppBar(
           title: Text(_isEditingExisting ? 'Editar nota' : 'Nueva nota'),
           actions: [
+            IconButton(
+              key: const ValueKey('native_dictation_hint'),
+              tooltip: 'Dictado por voz',
+              icon: const Icon(Icons.keyboard_voice_outlined),
+              onPressed: () {
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Usa el micrófono del teclado del sistema o del '
+                        'navegador para dictar. No descarga modelos ni exige '
+                        'activar el ASR local.',
+                      ),
+                    ),
+                  );
+              },
+            ),
             if (!_loading && _templateVersion != null)
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.xs),
@@ -529,9 +546,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
 
   Widget _buildBody(BuildContext context) {
     if (_loading) {
-      return const AppLoadingState(
-        message: 'Cargando plantilla clínica...',
-      );
+      return const AppLoadingState(message: 'Cargando plantilla clínica...');
     }
 
     if (_error != null && _templateVersion == null) {
@@ -554,9 +569,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: AppSpacing.contentMaxWidth,
-        ),
+        constraints: const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
         child: Form(
           key: _formKey,
           child: ListView(
@@ -582,10 +595,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                 const SizedBox(height: AppSpacing.sm),
               ],
               if (_error != null) ...[
-                AppInlineBanner(
-                  message: _error!,
-                  tone: AppBannerTone.error,
-                ),
+                AppInlineBanner(message: _error!, tone: AppBannerTone.error),
                 const SizedBox(height: AppSpacing.sm),
               ],
               AppSectionCard(
@@ -597,6 +607,9 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                       key: const ValueKey('note_title_field'),
                       controller: _titleController,
                       textCapitalization: TextCapitalization.sentences,
+                      keyboardType: TextInputType.multiline,
+                      enableSuggestions: true,
+                      autocorrect: true,
                       decoration: InputDecoration(
                         labelText: 'Título de la nota *',
                         helperText: '${version.title} · v${version.version}',
@@ -684,37 +697,37 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
 
     final (icon, label, fg, bg) = switch (_autosaveState) {
       _AutosaveState.idle => (
-          Icons.check_circle_outline,
-          'Sin cambios',
-          scheme.onSurfaceVariant,
-          semantic.surfaceSubtle,
-        ),
+        Icons.check_circle_outline,
+        'Sin cambios',
+        scheme.onSurfaceVariant,
+        semantic.surfaceSubtle,
+      ),
       _AutosaveState.dirty => (
-          Icons.edit_outlined,
-          'Cambios sin guardar',
-          semantic.onWarningContainer,
-          semantic.warningContainer,
-        ),
+        Icons.edit_outlined,
+        'Cambios sin guardar',
+        semantic.onWarningContainer,
+        semantic.warningContainer,
+      ),
       _AutosaveState.saving => (
-          Icons.sync,
-          'Autoguardando...',
-          semantic.onInfoContainer,
-          semantic.infoContainer,
-        ),
+        Icons.sync,
+        'Autoguardando...',
+        semantic.onInfoContainer,
+        semantic.infoContainer,
+      ),
       _AutosaveState.saved => (
-          Icons.cloud_done_outlined,
-          _lastAutosavedAt != null
-              ? 'Copia temporal · ${_formatTimeOnly(_lastAutosavedAt!)}'
-              : 'Copia temporal guardada',
-          semantic.onSuccessContainer,
-          semantic.successContainer,
-        ),
+        Icons.cloud_done_outlined,
+        _lastAutosavedAt != null
+            ? 'Copia temporal · ${_formatTimeOnly(_lastAutosavedAt!)}'
+            : 'Copia temporal guardada',
+        semantic.onSuccessContainer,
+        semantic.successContainer,
+      ),
       _AutosaveState.error => (
-          Icons.error_outline,
-          'Error al autoguardar',
-          scheme.onErrorContainer,
-          scheme.errorContainer,
-        ),
+        Icons.error_outline,
+        'Error al autoguardar',
+        scheme.onErrorContainer,
+        scheme.errorContainer,
+      ),
     };
 
     return Wrap(
