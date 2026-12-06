@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../models/field_definition.dart';
 import '../models/section_definition.dart';
 import '../models/template_models.dart';
@@ -37,6 +39,11 @@ class TemplateVersioningService {
     TemplateVersion current,
     TemplateVersion candidate,
   ) {
+    if (!listEquals(current.anchors, candidate.anchors)) return true;
+    if (current.layout != candidate.layout) return true;
+    if (current.sourceImageRef != candidate.sourceImageRef) return true;
+    if (current.sourceText != candidate.sourceText) return true;
+
     final curSections = current.orderedSections;
     final nextSections = candidate.orderedSections;
     if (curSections.length != nextSections.length) return true;
@@ -89,6 +96,7 @@ class TemplateVersioningService {
       updated = template.copyWith(
         currentVersion: nextVersionNumber,
         updatedAt: ts,
+        revision: template.revision + 1,
         versions: [...template.versions, forked],
       );
     } else {
@@ -105,6 +113,7 @@ class TemplateVersioningService {
       ];
       updated = template.copyWith(
         updatedAt: ts,
+        revision: template.revision + 1,
         versions: replacedVersions,
       );
     }
@@ -160,6 +169,7 @@ class TemplateVersioningService {
     final updated = existing.copyWith(
       currentVersion: nextVersionNumber,
       updatedAt: ts,
+      revision: existing.revision + 1,
       versions: [...existing.versions, nextVersion],
     );
     validator.validateTemplateOrThrow(updated);

@@ -110,6 +110,8 @@ Future<PendingDraftResolution> resolvePendingDraftConflict(
           : 'Borrador — ${formatClinicalTimestamp(now, includeTime: false)}';
       final noteToSave = Note(
         id: existing?.id ?? UuidV7.generate(),
+        patientId: pending.patientId,
+        encounterId: pending.encounterId,
         templateId: pending.templateId,
         templateVersion: pending.templateVersion,
         contractVersion: pending.contractVersion,

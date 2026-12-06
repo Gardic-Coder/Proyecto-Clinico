@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
-import '../../templates/models/field_type.dart';
+import '../../patients/models/patient.dart';
 import '../../templates/models/note_models.dart';
 import '../mednexo_database.dart';
 import 'drift_note_repository.dart';
@@ -15,18 +15,22 @@ import 'drift_note_repository.dart';
 class NoteAutosaveDraft {
   const NoteAutosaveDraft({
     this.sourceNoteId,
+    this.patientId = kPlaceholderPatientId,
+    this.encounterId,
     required this.templateId,
     required this.templateVersion,
     required this.title,
     required this.status,
     required this.values,
     required this.updatedAt,
-    this.contractVersion = kTemplateContractVersion,
+    this.contractVersion = kNoteContractVersion,
   });
 
   /// ID de la nota original si se está editando una nota existente; `null` si
   /// corresponde a una nota nueva aún no guardada.
   final String? sourceNoteId;
+  final String patientId;
+  final String? encounterId;
   final String templateId;
   final int templateVersion;
   final int contractVersion;
@@ -79,6 +83,8 @@ class DriftNoteDraftStore {
 
     return NoteAutosaveDraft(
       sourceNoteId: row.readNullable<String>('source_note_id'),
+      patientId: row.readNullable<String>('patient_id') ?? kPlaceholderPatientId,
+      encounterId: row.readNullable<String>('encounter_id'),
       templateId: row.read<String>('template_id'),
       templateVersion: row.read<int>('template_version'),
       contractVersion: row.read<int>('contract_version'),
@@ -111,6 +117,8 @@ class DriftNoteDraftStore {
       INSERT INTO note_autosave_draft (
         id,
         source_note_id,
+        patient_id,
+        encounter_id,
         template_id,
         template_version,
         contract_version,
@@ -118,9 +126,11 @@ class DriftNoteDraftStore {
         status,
         values_json,
         updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         source_note_id = excluded.source_note_id,
+        patient_id = excluded.patient_id,
+        encounter_id = excluded.encounter_id,
         template_id = excluded.template_id,
         template_version = excluded.template_version,
         contract_version = excluded.contract_version,
@@ -132,6 +142,8 @@ class DriftNoteDraftStore {
       [
         _singletonSlotId,
         draft.sourceNoteId,
+        draft.patientId,
+        draft.encounterId,
         draft.templateId,
         draft.templateVersion,
         draft.contractVersion,
