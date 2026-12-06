@@ -9,7 +9,7 @@ import 'package:mednexo/app/app.dart';
 import 'package:mednexo/app/state/navigation_state.dart';
 import 'package:mednexo/app/state/session.dart';
 import 'package:mednexo/design_system/design_system.dart';
-import 'package:mednexo/storage/secure_key_value_store.dart';
+import 'package:mednexo/platform/secure/keystore_secure_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _themed(Widget child, {Brightness brightness = Brightness.light}) {

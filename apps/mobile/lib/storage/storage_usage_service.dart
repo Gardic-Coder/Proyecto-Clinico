@@ -3,57 +3,16 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../platform/storage/clinical_storage.dart';
 import 'local_storage_controller.dart';
 import 'mednexo_database.dart';
-
-/// Instantánea del almacenamiento local ocupado por MedNexo en el dispositivo.
-class StorageUsageSnapshot {
-  const StorageUsageSnapshot({
-    required this.databaseBytes,
-    required this.cacheBytes,
-    required this.modelsBytes,
-    required this.activeNotesCount,
-    required this.customTemplatesCount,
-    required this.customCalculatorsCount,
-    required this.isDatabaseEncrypted,
-    required this.hasDatabaseFile,
-    required this.measuredAt,
-  });
-
-  final int databaseBytes;
-  final int cacheBytes;
-  final int modelsBytes;
-  final int activeNotesCount;
-  final int customTemplatesCount;
-  final int customCalculatorsCount;
-  final bool isDatabaseEncrypted;
-  final bool hasDatabaseFile;
-  final DateTime measuredAt;
-
-  int get totalBytes => databaseBytes + cacheBytes + modelsBytes;
-}
-
-/// Formatea un tamaño en bytes a una cadena legible (`0 B`, `14.2 KB`, `3.5 MB`).
-String formatStorageBytes(int bytes) {
-  if (bytes <= 0) return '0 B';
-  const units = ['B', 'KB', 'MB', 'GB'];
-  var value = bytes.toDouble();
-  var unitIndex = 0;
-  while (value >= 1024 && unitIndex < units.length - 1) {
-    value /= 1024;
-    unitIndex++;
-  }
-  if (unitIndex == 0) {
-    return '$bytes B';
-  }
-  final decimals = value >= 10 ? 1 : 2;
-  return '${value.toStringAsFixed(decimals)} ${units[unitIndex]}';
-}
+export '../platform/storage/clinical_storage.dart'
+    show StorageUsage, StorageUsageSnapshot, formatStorageBytes;
 
 /// Servicio para inspeccionar el uso real de almacenamiento local (BD cifrada,
 /// caché temporal y modelos de IA) y limpiar la caché temporal sin tocar los
 /// datos clínicos ni las claves.
-class StorageUsageService {
+class StorageUsageService implements StorageUsage {
   StorageUsageService({
     this.storageController,
     Future<Directory> Function()? supportDirectoryProvider,
@@ -73,6 +32,7 @@ class StorageUsageService {
   final Future<Directory> Function() _documentsDirectoryProvider;
   final String databaseFileName;
 
+  @override
   Future<StorageUsageSnapshot> inspect() async {
     final supportDir = await _safeDir(_supportDirectoryProvider);
     final cacheDir = await _safeDir(_cacheDirectoryProvider);
@@ -143,6 +103,7 @@ class StorageUsageService {
 
   /// Elimina los archivos del directorio temporal de la aplicación y devuelve
   /// los bytes liberados. Nunca toca la base de datos cifrada ni las claves.
+  @override
   Future<int> clearTemporaryCache() async {
     final cacheDir = await _safeDir(_cacheDirectoryProvider);
     if (cacheDir == null || !await cacheDir.exists()) return 0;

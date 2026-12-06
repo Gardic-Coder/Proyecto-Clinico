@@ -2,47 +2,28 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../../platform/storage/clinical_storage.dart';
 import '../../templates/models/field_type.dart';
 import '../../templates/models/note_fragment.dart';
 import '../../templates/models/note_models.dart';
 import '../mednexo_database.dart';
 import 'drift_note_fragment_repository.dart';
-
-/// Nota con sus fragmentos de libreta.
-class NoteWithFragments {
-  const NoteWithFragments({
-    required this.note,
-    required this.fragments,
-  });
-
-  final Note note;
-  final List<NoteFragment> fragments;
-}
-
-/// Criterios de ordenación disponibles para el listado de notas locales.
-enum NoteSortOrder {
-  updatedDesc('updated_at DESC, id DESC'),
-  updatedAsc('updated_at ASC, id ASC'),
-  createdDesc('created_at DESC, id DESC'),
-  titleAsc('lower(title) ASC, updated_at DESC');
-
-  const NoteSortOrder(this.sqlOrderBy);
-
-  final String sqlOrderBy;
-}
+export '../../platform/storage/clinical_storage.dart'
+    show NoteSortOrder, NoteWithFragments;
 
 /// Repositorio transaccional de [Note] y [NoteFieldValue] sobre [MedNexoDatabase]
 /// con indexación sincronizada en `notes_fts` (todo dentro del archivo cifrado).
 ///
 /// Provee la capa de persistencia base que consumirá `#16` para CRUD, listado,
 /// búsqueda y pantalla de detalle.
-class DriftNoteRepository {
+class DriftNoteRepository implements NoteRepository {
   DriftNoteRepository(this.db);
 
   final MedNexoDatabase db;
 
   /// Guarda o actualiza una [Note], sus [NoteFieldValue] y su entrada en `notes_fts`
   /// dentro de una única transacción atómica.
+  @override
   Future<void> saveNote(Note note) async {
     await db.transaction(() async {
       await _saveNoteInternal(note);
@@ -50,6 +31,7 @@ class DriftNoteRepository {
   }
 
   /// Guarda la nota y reemplaza sus fragmentos en una única transacción.
+  @override
   Future<void> saveNoteWithFragments(
     Note note,
     List<NoteFragment> fragments,
@@ -147,6 +129,7 @@ class DriftNoteRepository {
   }
 
   /// Obtiene una nota completa por [id], o `null` si no existe (o está borrada).
+  @override
   Future<Note?> getNoteById(
     String id, {
     bool includeDeleted = false,
@@ -165,6 +148,7 @@ class DriftNoteRepository {
   }
 
   /// Obtiene la nota junto con sus fragmentos de libreta.
+  @override
   Future<NoteWithFragments?> getNoteWithFragments(
     String id, {
     bool includeDeleted = false,
@@ -177,6 +161,7 @@ class DriftNoteRepository {
   }
 
   /// Lista notas ordenadas según [sortOrder] con filtros opcionales.
+  @override
   Future<List<Note>> listNotes({
     bool includeDeleted = false,
     NoteStatus? status,
@@ -248,6 +233,7 @@ class DriftNoteRepository {
 
   /// Busca notas activas usando `FTS5` (sin tildes, prefijos por palabra) dentro
   /// de la BD cifrada.
+  @override
   Future<List<Note>> searchNotes(String query, {int limit = 50}) async {
     final ftsQuery = buildSafeFtsQuery(query);
     if (ftsQuery == null) {
@@ -277,6 +263,7 @@ class DriftNoteRepository {
   }
 
   /// Marca una nota como borrada (soft-delete) y la retira de `notes_fts`.
+  @override
   Future<bool> softDeleteNote(String id, {DateTime? now}) async {
     final ts = (now ?? DateTime.now()).toUtc().toIso8601String();
     return db.transaction(() async {
@@ -304,6 +291,7 @@ class DriftNoteRepository {
 
   /// Restaura una nota borrada suavemente (`deleted_at = NULL`) y la reindexa
   /// en `notes_fts` dentro de la misma transacción.
+  @override
   Future<bool> restoreNote(String id, {DateTime? now}) async {
     final ts = (now ?? DateTime.now()).toUtc().toIso8601String();
     return db.transaction(() async {

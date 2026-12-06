@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../design_system/design_system.dart';
-import '../../storage/local_storage_controller.dart';
+import '../../platform/storage/clinical_storage.dart';
 
 /// Pantalla de recuperación controlada ante fallo de descifrado o Keystore
 /// (ADR 0005 §2.4.3).
@@ -14,7 +14,7 @@ class StorageRecoveryScreen extends StatefulWidget {
     required this.storage,
   });
 
-  final LocalStorageController storage;
+  final ClinicalStorage storage;
 
   @override
   State<StorageRecoveryScreen> createState() => _StorageRecoveryScreenState();

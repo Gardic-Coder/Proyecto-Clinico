@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../../ai/ai_settings.dart';
 import '../../design_system/theme/theme_controller.dart';
+import '../../platform/storage/clinical_storage.dart';
 import '../../privacy/privacy_settings.dart';
-import '../../storage/local_storage_controller.dart';
 import 'navigation_state.dart';
 import 'privacy_settings_scope.dart';
 import 'session.dart';
@@ -13,8 +13,8 @@ export 'privacy_settings_scope.dart';
 export 'theme_scope.dart';
 
 /// Contenedor raíz que expone el estado base compartido (sesión, ajustes,
-/// privacidad, tema, navegación y almacenamiento cifrado local) a toda la
-/// aplicación sin acoplarse a `main.dart`.
+/// privacidad, tema, navegación y almacenamiento clínico) a toda la aplicación
+/// sin acoplarse a `main.dart` ni a una implementación concreta de plataforma.
 class AppScope extends StatelessWidget {
   const AppScope({
     super.key,
@@ -24,6 +24,7 @@ class AppScope extends StatelessWidget {
     this.theme,
     this.privacy,
     this.storage,
+    this.storageUsage,
     required this.child,
   });
 
@@ -32,7 +33,8 @@ class AppScope extends StatelessWidget {
   final NavigationState navigation;
   final ThemeController? theme;
   final PrivacySettings? privacy;
-  final LocalStorageController? storage;
+  final ClinicalStorage? storage;
+  final StorageUsage? storageUsage;
   final Widget child;
 
   @override
@@ -45,6 +47,13 @@ class AppScope extends StatelessWidget {
     if (storage != null) {
       content = StorageScope(
         storage: storage!,
+        child: content,
+      );
+    }
+
+    if (storageUsage != null) {
+      content = StorageUsageScope(
+        usage: storageUsage!,
         child: content,
       );
     }
@@ -115,21 +124,41 @@ class NavigationScope extends InheritedNotifier<NavigationState> {
   }
 }
 
-class StorageScope extends InheritedNotifier<LocalStorageController> {
+class StorageScope extends InheritedNotifier<ClinicalStorage> {
   const StorageScope({
     super.key,
-    required LocalStorageController storage,
+    required ClinicalStorage storage,
     required super.child,
   }) : super(notifier: storage);
 
-  static LocalStorageController? maybeOf(BuildContext context) {
+  static ClinicalStorage? maybeOf(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<StorageScope>();
     return scope?.notifier;
   }
 
-  static LocalStorageController of(BuildContext context) {
+  static ClinicalStorage of(BuildContext context) {
     final controller = maybeOf(context);
     assert(controller != null, 'StorageScope no encontrado');
     return controller!;
   }
+}
+
+class StorageUsageScope extends InheritedWidget {
+  const StorageUsageScope({
+    super.key,
+    required this.usage,
+    required super.child,
+  });
+
+  final StorageUsage usage;
+
+  static StorageUsage? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<StorageUsageScope>()
+        ?.usage;
+  }
+
+  @override
+  bool updateShouldNotify(StorageUsageScope oldWidget) =>
+      usage != oldWidget.usage;
 }

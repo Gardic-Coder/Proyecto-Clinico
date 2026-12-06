@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../ai/ai_settings.dart';
 import '../config.dart';
 import '../design_system/theme/theme_controller.dart';
+import '../platform/platforms.dart';
 import '../privacy/privacy_settings.dart';
-import '../storage/local_storage_controller.dart';
 import 'router/app_router.dart';
 import 'router/app_routes.dart';
 import 'state/app_scope.dart';
@@ -14,22 +14,27 @@ import 'state/session.dart';
 class MedNexoApp extends StatefulWidget {
   const MedNexoApp({
     super.key,
+    this.backend,
     this.session,
     this.aiSettings,
     this.navigation,
     this.themeController,
     this.privacySettings,
     this.storage,
+    this.storageUsage,
     this.autoInitializeStorage = true,
     this.enableAiCapture = AppConfig.enableAiCapture,
   });
 
+  /// Backend de plataforma resuelto por el bootstrap (nativo o web).
+  final PlatformBackend? backend;
   final Session? session;
   final AiSettings? aiSettings;
   final NavigationState? navigation;
   final ThemeController? themeController;
   final PrivacySettings? privacySettings;
-  final LocalStorageController? storage;
+  final ClinicalStorage? storage;
+  final StorageUsage? storageUsage;
   final bool autoInitializeStorage;
   final bool enableAiCapture;
 
@@ -43,7 +48,8 @@ class _MedNexoAppState extends State<MedNexoApp> {
   late final NavigationState _navigation;
   late final ThemeController _themeController;
   late final PrivacySettings _privacySettings;
-  late final LocalStorageController? _storage;
+  late final ClinicalStorage? _storage;
+  late final StorageUsage? _storageUsage;
   late final AppRouter _router;
 
   late final bool _ownsSession;
@@ -63,15 +69,29 @@ class _MedNexoAppState extends State<MedNexoApp> {
     _ownsPrivacySettings = widget.privacySettings == null;
     _ownsStorage = widget.storage == null && widget.autoInitializeStorage;
 
-    _session = widget.session ?? (Session()..restore());
+    _session = widget.session ??
+        (Session(secureStore: widget.backend?.secretKeyValueStore)
+          ..restore());
     _aiSettings = widget.aiSettings ?? (AiSettings()..load());
     _navigation = widget.navigation ?? NavigationState();
     _themeController = widget.themeController ?? (ThemeController()..load());
     _privacySettings = widget.privacySettings ?? (PrivacySettings()..load());
-    _storage = widget.storage ??
-        (widget.autoInitializeStorage
-            ? (LocalStorageController()..initialize())
-            : null);
+
+    final provided = widget.storage;
+    if (provided != null) {
+      _storage = provided;
+    } else if (widget.backend != null) {
+      _storage = widget.backend!.clinicalStorage;
+      if (widget.autoInitializeStorage) {
+        _storage!.initialize();
+      }
+    } else {
+      _storage = widget.autoInitializeStorage
+          ? (createClinicalStorage()..initialize())
+          : null;
+    }
+    _storageUsage = widget.storageUsage ?? widget.backend?.storageUsage;
+
     _router = AppRouter(enableAiCapture: widget.enableAiCapture);
   }
 
@@ -95,6 +115,7 @@ class _MedNexoAppState extends State<MedNexoApp> {
       theme: _themeController,
       privacy: _privacySettings,
       storage: _storage,
+      storageUsage: _storageUsage,
       child: ListenableBuilder(
         listenable: _themeController,
         builder: (context, _) {
