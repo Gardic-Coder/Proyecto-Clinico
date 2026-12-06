@@ -55,6 +55,17 @@ class MedNexoDatabase extends GeneratedDatabase {
       await parentDir.create(recursive: true);
     }
 
+    File? migrationBackup;
+    if (await file.exists()) {
+      final existingVersion = _readUserVersionSync(file, normalizedDek);
+      if (existingVersion != null && existingVersion < schemaVersion) {
+        migrationBackup = File(
+          '${file.path}.pre-migration-v$existingVersion-to-v$schemaVersion.bak',
+        );
+        await _copyDatabaseFiles(file, migrationBackup);
+      }
+    }
+
     final executor = NativeDatabase(
       file,
       logStatements: logStatements,
@@ -80,6 +91,9 @@ class MedNexoDatabase extends GeneratedDatabase {
         await db.close();
       } catch (_) {
         // Ignorar errores al cerrar una conexión que nunca llegó a abrirse bien.
+      }
+      if (migrationBackup != null) {
+        await _restoreDatabaseFiles(file, migrationBackup);
       }
       _rethrowClassified(e);
     }
@@ -121,6 +135,57 @@ class MedNexoDatabase extends GeneratedDatabase {
       _rethrowClassified(e);
     }
   }
+
+  /// Lee `PRAGMA user_version` antes de abrir Drift para decidir si hay migración.
+  ///
+  /// Devuelve `null` si la BD no está disponible o la clave no permite leerla;
+  /// en ese caso el flujo normal de apertura seguirá clasificando el error.
+  static int? _readUserVersionSync(File file, String dekHex64) {
+    raw_sqlite.Database? raw;
+    try {
+      raw = raw_sqlite.sqlite3.open(
+        file.path,
+        mode: raw_sqlite.OpenMode.readOnly,
+      );
+      raw.execute("PRAGMA cipher = 'sqlcipher';");
+      raw.execute('PRAGMA legacy = 4;');
+      raw.execute("PRAGMA key = \"x'$dekHex64'\";");
+      final rows = raw.select('PRAGMA user_version;');
+      if (rows.isEmpty) return null;
+      final value = rows.first.values.first;
+      return value is int ? value : int.tryParse('$value');
+    } catch (_) {
+      return null;
+    } finally {
+      raw?.close();
+    }
+  }
+
+  /// Copia el archivo principal y sus sidecars WAL/SHM a [destination].
+  ///
+  /// Si un sidecar no existe en el origen, se elimina en el destino para no
+  /// restaurar un WAL obsoleto.
+  static Future<void> _copyDatabaseFiles(
+    File source,
+    File destination,
+  ) async {
+    for (final suffix in const ['', '-wal', '-shm']) {
+      final from = File('${source.path}$suffix');
+      final to = File('${destination.path}$suffix');
+      if (await from.exists()) {
+        await from.copy(to.path);
+      } else if (await to.exists()) {
+        await to.delete();
+      }
+    }
+  }
+
+  /// Restaura la copia previa cuando una migración falla.
+  static Future<void> _restoreDatabaseFiles(
+    File target,
+    File backup,
+  ) =>
+      _copyDatabaseFiles(backup, target);
 
   static void _configureSqlCipherV4(
     raw_sqlite.Database rawDb,
