@@ -126,6 +126,9 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       PASSWORD_RESET_TTL: ${PASSWORD_RESET_TTL:-30m}
+      # Paquete DLC offline (RAG + embeddings móvil): streaming desde HF o disco local.
+      HF_TOKEN: ${HF_TOKEN:-}
+      DLC_LOCAL_DIR: ${DLC_LOCAL_DIR:-}
     ports:
       - "8080:8080"
     depends_on:
