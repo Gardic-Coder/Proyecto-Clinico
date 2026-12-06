@@ -4,7 +4,7 @@
 - **Fecha:** 2026-12-05
 - **Issue:** [#198](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/198)
 - **Supersede:** [ADR 0006](0006-modelo-plantilla-nota-campo.md) §2.1 (la ausencia de entidad `Paciente`).
-- **Relacionado:** [ADR 0005](0005-local-first-cifrado.md), [ADR 0009](0009-eleccion-bd-local-cifrada.md), [ADR 0010](0010-ocr-on-device-y-mapeo-heuristico.md), [ADR 0018](0018-ia-servidor-seudonimizada-tee-cuotas.md), [ADR 0019](0019-rag-clinico-licencias-dlc.md).
+- **Relacionado:** [ADR 0005](0005-local-first-cifrado.md), [ADR 0009](0009-eleccion-bd-local-cifrada.md), [ADR 0010](0010-ocr-on-device-y-mapeo-heuristico.md), [ADR 0019](0019-ia-servidor-seudonimizada-tee-cuotas.md), [ADR 0020](0020-rag-clinico-licencias-dlc.md).
 - **Desbloquea:** #201, #203, #204, #205, #208, #239, #240, #242.
 
 ---
@@ -457,6 +457,6 @@ erDiagram
 - [ADR 0006](0006-modelo-plantilla-nota-campo.md) — modelo anterior; §2.1 supersedida.
 - [ADR 0009](0009-eleccion-bd-local-cifrada.md) — Drift + SQLite3MultipleCiphers.
 - [ADR 0010](0010-ocr-on-device-y-mapeo-heuristico.md) — OCR y mapeo heurístico.
-- [ADR 0018](0018-ia-servidor-seudonimizada-tee-cuotas.md) — IA de servidor y PII.
-- [ADR 0019](0019-rag-clinico-licencias-dlc.md) — RAG y DLC.
+- [ADR 0019](0019-ia-servidor-seudonimizada-tee-cuotas.md) — IA de servidor y PII.
+- [ADR 0020](0020-rag-clinico-licencias-dlc.md) — RAG y DLC.
 - Issues: #201, #203, #204, #205, #208, #239, #240, #242.

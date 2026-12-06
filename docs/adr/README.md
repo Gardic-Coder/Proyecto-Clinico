@@ -8,10 +8,10 @@
 | [0002](0002-ai-stateless.md) | Servicio de IA stateless | Aceptado |
 | [0003](0003-anonimizacion-tres-puertas.md) | Anonimización en tres puertas (DeID) | Aceptado |
 | [0004](0004-presupuesto-ram.md) | Presupuesto de RAM y modelos por defecto | Aceptado |
-| [0005](0005-local-first-cifrado.md) | Pivote local-first estricto, cifrado local y recuperación de clave | Aceptado / §2.1 matizada por 0018 |
+| [0005](0005-local-first-cifrado.md) | Pivote local-first estricto, cifrado local y recuperación de clave | Aceptado / §2.1 matizada por 0019 |
 | [0006](0006-modelo-plantilla-nota-campo.md) | Modelo lógico local (`Plantilla / Nota / Campo`) y versionado | Aceptado / §2.1 supersedida por 0017 |
 | [0007](0007-telemetria-pii-free.md) | Lista blanca de egresos y reglas de telemetría PII-free | Aceptado |
-| [0008](0008-recorte-backend-mvp.md) | Recorte del backend MVP y protocolo de reactivación de IA de servidor | Aceptado / §2.3 actualizada por 0018 |
+| [0008](0008-recorte-backend-mvp.md) | Recorte del backend MVP y protocolo de reactivación de IA de servidor | Aceptado / §2.3 actualizada por 0019 |
 | [0009](0009-eleccion-bd-local-cifrada.md) | Elección de BD local cifrada (`Drift + SQLite3MultipleCiphers`) | Aceptado |
 | [0010](0010-ocr-on-device-y-mapeo-heuristico.md) | OCR on-device (`ML Kit`) y mapeo heurístico a campos | Aceptado |
 | [0011](0011-motor-calculadoras-declarativo.md) | Motor declarativo de calculadoras basado en JSON `v1` | Aceptado |
@@ -21,5 +21,8 @@
 | [0015](0015-validacion-uploads-y-sandbox-ia.md) | Validación de uploads y sandbox de OCR/ASR | Aceptado |
 | [0016](0016-supply-chain-ci.md) | Cadena de suministro: pins por SHA/digest, locks, escaneos y procedencia | Aceptado |
 | [0017](0017-modelo-v2-paciente-fragmento-ancla.md) | Modelo local v2: paciente, encuentro, fragmento, ancla y embedding | Aceptado |
-| [0018](0018-ia-servidor-seudonimizada-tee-cuotas.md) | IA de servidor seudonimizada, TEE y cuotas | Aceptado / revisión legal pendiente |
-| [0019](0019-rag-clinico-licencias-dlc.md) | RAG clínico, licencias y paquete DLC | Aceptado / revisión legal pendiente |
+| 0018 | PWA/iOS, nube Zero-Knowledge y sincronización del modelo v2 | En redacción (#247) |
+| [0019](0019-ia-servidor-seudonimizada-tee-cuotas.md) | IA de servidor seudonimizada, TEE y cuotas | Aceptado / revisión legal pendiente |
+| [0020](0020-rag-clinico-licencias-dlc.md) | RAG clínico, licencias y paquete DLC | Aceptado / revisión legal pendiente |
+
+> **Nota de numeración:** el ADR 0018 está reservado por la replanificación PWA/Zero-Knowledge (#247). Por eso los ADRs de este bloque son 0017, 0019 y 0020.

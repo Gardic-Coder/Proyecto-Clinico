@@ -1,6 +1,6 @@
 # ADR 0005 — Pivote Local-First Estricto, Cifrado Local y Recuperación de Clave
 
-> **Actualización 2026-12-05:** el [ADR 0018](0018-ia-servidor-seudonimizada-tee-cuotas.md) matiza §2.1: la IA de servidor puede recibir texto clínico **seudonimizado** con opt-in, mapping local y TEE para proveedores externos. El principio local-first y el cifrado local siguen vigentes.
+> **Actualización 2026-12-05:** el [ADR 0019](0019-ia-servidor-seudonimizada-tee-cuotas.md) matiza §2.1: la IA de servidor puede recibir texto clínico **seudonimizado** con opt-in, mapping local y TEE para proveedores externos. El principio local-first y el cifrado local siguen vigentes.
 
 - **Estado:** Aceptado (MVP — Olas 0 a 3)
 - **Issue:** [#3](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/3) (`0.2`)

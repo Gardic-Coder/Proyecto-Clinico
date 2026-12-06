@@ -1,10 +1,10 @@
-# ADR 0018 — IA de servidor seudonimizada, TEE y cuotas
+# ADR 0019 — IA de servidor seudonimizada, TEE y cuotas
 
 - **Estado:** Aceptado (con revisión de privacidad interna; revisión legal externa pendiente antes de producción)
 - **Fecha:** 2026-12-05
 - **Issue:** [#199](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/199)
 - **Supersede:** [ADR 0005](0005-local-first-cifrado.md) §2.1 en lo relativo a “cero texto clínico en servidor”; [ADR 0008](0008-recorte-backend-mvp.md) §2.3 se actualiza como protocolo de activación por fases.
-- **Relacionado:** [ADR 0003](0003-anonimizacion-tres-puertas.md), [ADR 0007](0007-telemetria-pii-free.md), [ADR 0014](0014-tls-trust-store.md), [ADR 0017](0017-modelo-v2-paciente-fragmento-ancla.md), [ADR 0019](0019-rag-clinico-licencias-dlc.md).
+- **Relacionado:** [ADR 0003](0003-anonimizacion-tres-puertas.md), [ADR 0007](0007-telemetria-pii-free.md), [ADR 0014](0014-tls-trust-store.md), [ADR 0017](0017-modelo-v2-paciente-fragmento-ancla.md), [ADR 0018](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/247) (PWA/ZK), [ADR 0020](0020-rag-clinico-licencias-dlc.md).
 - **Desbloquea:** #210, #227, #229, #231, #232, #136, #142.
 
 ---
@@ -148,6 +148,8 @@ Si un proveedor no cumple TEE/ZDR:
 
 ### 2.7 Inferencia en servidor propio
 
+> **TEE ≠ Zero-Knowledge.** El TEE protege el procesamiento de IA; el cifrado Zero-Knowledge protege el almacenamiento en nube. El modelo de blobs cifrados, claves y sincronización se define en el [ADR 0018](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/247) (PWA/iOS). Este ADR no custodia claves de contenido ni blobs clínicos.
+
 La inferencia en infraestructura de MedNexo (modelo local del servidor, RAG pesado, embeddings) está permitida sin TEE porque no hay un tercero procesando el dato. Requisitos:
 
 - Texto seudonimizado.
@@ -260,7 +262,7 @@ Declarar:
 
 La IA de servidor **no se activa en producción** hasta que:
 
-- [ ] ADR 0018 aprobado.
+- [ ] ADR 0019 aprobado.
 - [ ] Filtro PII (#210) con 0 fugas en el corpus (#214).
 - [ ] TEE/ZDR verificado con al menos un proveedor/modelo (#226).
 - [ ] Gateway y cuotas implementados (#229/#231).
@@ -365,5 +367,6 @@ Riesgos específicos:
 - [ADR 0008](0008-recorte-backend-mvp.md) — activación de IA de servidor.
 - [ADR 0014](0014-tls-trust-store.md) — TLS y pinning.
 - [ADR 0017](0017-modelo-v2-paciente-fragmento-ancla.md) — modelo local v2.
-- [ADR 0019](0019-rag-clinico-licencias-dlc.md) — RAG y DLC.
+- [ADR 0018](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/247) — PWA/iOS, nube Zero-Knowledge y sincronización (TEE ≠ ZK).
+- [ADR 0020](0020-rag-clinico-licencias-dlc.md) — RAG y DLC.
 - Issues: #210, #214, #226, #227, #229, #231, #232, #136, #142.

@@ -1,9 +1,9 @@
-# ADR 0019 — RAG clínico, licencias y paquete DLC
+# ADR 0020 — RAG clínico, licencias y paquete DLC
 
 - **Estado:** Aceptado (con revisión de privacidad/licencias interna; revisión legal externa pendiente antes de producción)
 - **Fecha:** 2026-12-05
 - **Issue:** [#200](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/200)
-- **Relacionado:** [ADR 0005](0005-local-first-cifrado.md), [ADR 0007](0007-telemetria-pii-free.md), [ADR 0008](0008-recorte-backend-mvp.md), [ADR 0010](0010-ocr-on-device-y-mapeo-heuristico.md), [ADR 0017](0017-modelo-v2-paciente-fragmento-ancla.md), [ADR 0018](0018-ia-servidor-seudonimizada-tee-cuotas.md).
+- **Relacionado:** [ADR 0005](0005-local-first-cifrado.md), [ADR 0007](0007-telemetria-pii-free.md), [ADR 0008](0008-recorte-backend-mvp.md), [ADR 0010](0010-ocr-on-device-y-mapeo-heuristico.md), [ADR 0017](0017-modelo-v2-paciente-fragmento-ancla.md), [ADR 0018](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/247) (PWA/ZK), [ADR 0019](0019-ia-servidor-seudonimizada-tee-cuotas.md).
 - **Desbloquea:** #220, #221, #222, #223, #224, #225, #235, #236.
 
 ---
@@ -270,7 +270,8 @@ Si el paquete no cabe, el fallback es:
 - **ADR 0008:** el RAG pesado es parte de la activación de IA de servidor.
 - **ADR 0010:** el OCR on-device sigue siendo la vía para fotos de pacientes; el OCR del pipeline es para PDFs públicos.
 - **ADR 0017:** los chunks y anclas comparten el modelo de metadatos y vectores.
-- **ADR 0018:** las consultas al RAG de servidor se seudonimizan y no se registran.
+- **ADR 0018:** la PWA no descarga DLC; su RAG es server-side y su almacenamiento es Zero-Knowledge. El DLC Offline Plus es solo para apps nativas.
+- **ADR 0019:** las consultas al RAG de servidor se seudonimizan y no se registran.
 
 ---
 
@@ -351,5 +352,6 @@ Si el paquete no cabe, el fallback es:
 - [ADR 0008](0008-recorte-backend-mvp.md) — activación de IA de servidor.
 - [ADR 0010](0010-ocr-on-device-y-mapeo-heuristico.md) — OCR on-device.
 - [ADR 0017](0017-modelo-v2-paciente-fragmento-ancla.md) — modelo v2.
-- [ADR 0018](0018-ia-servidor-seudonimizada-tee-cuotas.md) — IA de servidor.
+- [ADR 0018](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/247) — PWA/ZK; la PWA usa RAG server-side, no DLC.
+- [ADR 0019](0019-ia-servidor-seudonimizada-tee-cuotas.md) — IA de servidor.
 - Issues: #220, #221, #222, #223, #224, #225, #235, #236.
