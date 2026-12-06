@@ -106,10 +106,15 @@ class TemplateRegistry {
     Template template, {
     bool allowOverwriteUser = true,
   }) async {
+    final existingUser = _user[template.id];
+    final baseRevision = existingUser != null &&
+            existingUser.revision > template.revision
+        ? existingUser.revision
+        : template.revision;
     final userTpl = template
         .copyWith(
           origin: TemplateOrigin.user,
-          revision: template.revision + 1,
+          revision: baseRevision + 1,
         )
         .migratedToV2();
     _validator.validateTemplateOrThrow(userTpl);
