@@ -21,8 +21,8 @@
 | [0015](0015-validacion-uploads-y-sandbox-ia.md) | Validación de uploads y sandbox de OCR/ASR | Aceptado |
 | [0016](0016-supply-chain-ci.md) | Cadena de suministro: pins por SHA/digest, locks, escaneos y procedencia | Aceptado |
 | [0017](0017-modelo-v2-paciente-fragmento-ancla.md) | Modelo local v2: paciente, encuentro, fragmento, ancla y embedding | Aceptado |
-| 0018 | PWA/iOS, nube Zero-Knowledge y sincronización del modelo v2 | En redacción (#247) |
+| [0018](0018-pwa-ios-nube-zero-knowledge.md) | PWA/iOS, nube Zero-Knowledge y sincronización del modelo v2 | Aceptado |
 | [0019](0019-ia-servidor-seudonimizada-tee-cuotas.md) | IA de servidor seudonimizada, TEE y cuotas | Aceptado / revisión legal pendiente |
 | [0020](0020-rag-clinico-licencias-dlc.md) | RAG clínico, licencias y paquete DLC | Aceptado / revisión legal pendiente |
 
-> **Nota de numeración:** el ADR 0018 está reservado por la replanificación PWA/Zero-Knowledge (#247). Por eso los ADRs de este bloque son 0017, 0019 y 0020.
+> **Nota de numeración:** el ADR 0018 se numeró entre 0017 y 0019 porque quedó reservado por la replanificación PWA/Zero-Knowledge (#247). Ya está aceptado y enlazado en la tabla.

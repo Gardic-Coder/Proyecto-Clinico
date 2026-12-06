@@ -2,6 +2,8 @@
 
 > **Actualización 2026-12-05:** el [ADR 0019](0019-ia-servidor-seudonimizada-tee-cuotas.md) matiza §2.1: la IA de servidor puede recibir texto clínico **seudonimizado** con opt-in, mapping local y TEE para proveedores externos. El principio local-first y el cifrado local siguen vigentes.
 
+> **Actualización 2026-12-05 (ADR 0018):** la PWA usa nube cifrada obligatoria; Android/iOS conservan local-first con sync opt-in. El servidor solo almacena **blobs cifrados que no puede leer**. La recuperación de §2.4 se amplía: con nube ZK + frase, el usuario puede recuperar sin que el servidor pueda descifrar. Ver [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) §2.4/§2.7.
+
 - **Estado:** Aceptado (MVP — Olas 0 a 3)
 - **Issue:** [#3](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/3) (`0.2`)
 - **Desbloquea:** `#5` (`lane/backend`), `#8` y `#15` (`lane/storage`), `#10` (`lane/backend`), `#32`, `#36`, `#37`, `#38`, `#39`, `#40`
@@ -62,9 +64,10 @@ Estos requisitos son la línea base obligatoria para el spike de almacenamiento 
 
 ### 2.4 Política de Recuperación de Clave, Migración y Borrado
 
-1. **Cero recuperación remota (Zero-Knowledge Local):**
-   - Ni el servidor de MedNexo ni el equipo de desarrollo almacenan copias de la DEK ni de los datos clínicos.
-   - Si el usuario pierde el teléfono, desinstala la app o borra sus datos sin un backup previo exportado, **la información clínica es irrecuperable**. Esto debe comunicarse explícitamente en el onboarding (`#36`) y en la Política de Privacidad (`#38`).
+1. **Recuperación Zero-Knowledge:**
+   - En Android/iOS **sin sync**, ni el servidor de MedNexo ni el equipo de desarrollo almacenan copias de la DEK ni de los datos clínicos. Si el usuario pierde el teléfono, desinstala la app o borra sus datos sin un backup `.mnx`, **la información clínica es irrecuperable**.
+   - Con sync/PWA ([ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) §2.7), el servidor solo almacena **blobs cifrados** y la MK envuelta. El usuario puede recuperar con su contraseña o su frase de recuperación; el servidor no puede descifrar sin ellas.
+   - Esto debe comunicarse explícitamente en el onboarding (`#36`) y en la Política de Privacidad (`#38`).
 2. **Recuperación y cambio de dispositivo vía Backup Portable Cifrado (`#39`):**
    - El usuario puede exportar manualmente un paquete de respaldo cifrado (extensión `.mnx`) protegido con una **frase/contraseña elegida por el usuario** al momento de exportar (mínimo recomendado: 10–12 caracteres).
    - **Especificación criptográfica del backup `.mnx`:**
