@@ -3,8 +3,21 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../templates/models/field_type.dart';
+import '../../templates/models/note_fragment.dart';
 import '../../templates/models/note_models.dart';
 import '../mednexo_database.dart';
+import 'drift_note_fragment_repository.dart';
+
+/// Nota con sus fragmentos de libreta.
+class NoteWithFragments {
+  const NoteWithFragments({
+    required this.note,
+    required this.fragments,
+  });
+
+  final Note note;
+  final List<NoteFragment> fragments;
+}
 
 /// Criterios de ordenación disponibles para el listado de notas locales.
 enum NoteSortOrder {
@@ -32,9 +45,28 @@ class DriftNoteRepository {
   /// dentro de una única transacción atómica.
   Future<void> saveNote(Note note) async {
     await db.transaction(() async {
-      await db.customStatement(
-        '''
-        INSERT INTO notes (
+      await _saveNoteInternal(note);
+    });
+  }
+
+  /// Guarda la nota y reemplaza sus fragmentos en una única transacción.
+  Future<void> saveNoteWithFragments(
+    Note note,
+    List<NoteFragment> fragments,
+  ) async {
+    await db.transaction(() async {
+      await _saveNoteInternal(note);
+      await DriftNoteFragmentRepository(db).replaceFragmentsInTransaction(
+        note.id,
+        fragments,
+      );
+    });
+  }
+
+  Future<void> _saveNoteInternal(Note note) async {
+    await db.customStatement(
+      '''
+      INSERT INTO notes (
           id,
           patient_id,
           encounter_id,
@@ -112,7 +144,6 @@ class DriftNoteRepository {
           [note.id, note.title, searchableParts.join(' ')],
         );
       }
-    });
   }
 
   /// Obtiene una nota completa por [id], o `null` si no existe (o está borrada).
@@ -131,6 +162,18 @@ class DriftNoteRepository {
 
     final valuesMap = await _loadValuesByNoteIds([id]);
     return _hydrateNote(rows.first, valuesMap[id] ?? const []);
+  }
+
+  /// Obtiene la nota junto con sus fragmentos de libreta.
+  Future<NoteWithFragments?> getNoteWithFragments(
+    String id, {
+    bool includeDeleted = false,
+  }) async {
+    final note = await getNoteById(id, includeDeleted: includeDeleted);
+    if (note == null) return null;
+    final fragments =
+        await DriftNoteFragmentRepository(db).listFragments(id);
+    return NoteWithFragments(note: note, fragments: fragments);
   }
 
   /// Lista notas ordenadas según [sortOrder] con filtros opcionales.

@@ -1,68 +1,7 @@
-/// Caja normalizada (0..1) sobre la imagen o página de una plantilla.
-class AnchorBBox {
-  const AnchorBBox({
-    required this.x,
-    required this.y,
-    required this.w,
-    required this.h,
-  });
+import '../../geometry/normalized_bbox.dart';
 
-  final double x;
-  final double y;
-  final double w;
-  final double h;
-
-  bool get isValid =>
-      x >= 0 &&
-      y >= 0 &&
-      w > 0 &&
-      h > 0 &&
-      x + w <= 1 &&
-      y + h <= 1;
-
-  factory AnchorBBox.fromJson(Map<String, dynamic> json) {
-    double read(String key) {
-      final raw = json[key];
-      if (raw is! num || !raw.isFinite) {
-        throw FormatException('bbox.$key debe ser un número finito.');
-      }
-      return raw.toDouble();
-    }
-
-    return AnchorBBox(
-      x: read('x'),
-      y: read('y'),
-      w: read('w'),
-      h: read('h'),
-    );
-  }
-
-  Map<String, dynamic> toJson() => {'x': x, 'y': y, 'w': w, 'h': h};
-
-  AnchorBBox copyWith({
-    double? x,
-    double? y,
-    double? w,
-    double? h,
-  }) =>
-      AnchorBBox(
-        x: x ?? this.x,
-        y: y ?? this.y,
-        w: w ?? this.w,
-        h: h ?? this.h,
-      );
-
-  @override
-  bool operator ==(Object other) =>
-      other is AnchorBBox &&
-      other.x == x &&
-      other.y == y &&
-      other.w == w &&
-      other.h == h;
-
-  @override
-  int get hashCode => Object.hash(x, y, w, h);
-}
+/// Alias histórico para mantener la API de anclas de plantilla.
+typedef AnchorBBox = NormalizedBBox;
 
 /// Ancla espacial y semántica de una sección o campo de plantilla.
 ///
@@ -119,7 +58,7 @@ class TemplateAnchor {
       fieldKey: (fieldKeyRaw == null || fieldKeyRaw.isEmpty) ? null : fieldKeyRaw,
       sectionKey:
           (sectionKeyRaw == null || sectionKeyRaw.isEmpty) ? null : sectionKeyRaw,
-      bbox: AnchorBBox.fromJson(Map<String, dynamic>.from(bboxRaw)),
+      bbox: NormalizedBBox.fromJson(Map<String, dynamic>.from(bboxRaw)),
       page: pageRaw,
       exampleText: (json['example_text'] as String?)?.trim(),
       vectorRef: (json['vector_ref'] as String?)?.trim(),

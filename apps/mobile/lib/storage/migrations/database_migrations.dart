@@ -3,12 +3,13 @@ import 'package:drift/drift.dart';
 import '../schema/schema_v1.dart';
 import '../schema/schema_v2.dart';
 import '../schema/schema_v3.dart';
+import '../schema/schema_v4.dart';
 import '../storage_exceptions.dart';
 
 /// Versión actual del esquema de la base de datos local cifrada (`db_schema_version`).
 ///
 /// Independiente de `contract_version` y `template_version` (ADR 0006 §2.3).
-const int kCurrentDbSchemaVersion = SchemaV3.version;
+const int kCurrentDbSchemaVersion = SchemaV4.version;
 
 /// Acción individual de migración *forward-only* de `targetVersion - 1` a `targetVersion`.
 typedef SchemaMigrationStep = Future<void> Function(GeneratedDatabase db);
@@ -24,6 +25,7 @@ class DatabaseMigrationPlan {
     steps: {
       SchemaV2.version: _migrateToV2,
       SchemaV3.version: _migrateToV3,
+      SchemaV4.version: _migrateToV4,
     },
   );
 
@@ -35,6 +37,12 @@ class DatabaseMigrationPlan {
 
   static Future<void> _migrateToV3(GeneratedDatabase db) async {
     for (final statement in SchemaV3.statements) {
+      await db.customStatement(statement);
+    }
+  }
+
+  static Future<void> _migrateToV4(GeneratedDatabase db) async {
+    for (final statement in SchemaV4.statements) {
       await db.customStatement(statement);
     }
   }

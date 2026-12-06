@@ -14,6 +14,7 @@ import 'migrations/database_migrations.dart';
 import 'repositories/drift_calculator_store.dart';
 import 'repositories/drift_encounter_repository.dart';
 import 'repositories/drift_note_draft_store.dart';
+import 'repositories/drift_note_fragment_repository.dart';
 import 'repositories/drift_note_repository.dart';
 import 'repositories/drift_patient_repository.dart';
 import 'repositories/drift_template_store.dart';
@@ -70,6 +71,7 @@ class LocalStorageController extends ChangeNotifier {
   DriftCalculatorStore? _calculatorStore;
   DriftNoteRepository? _noteRepository;
   DriftNoteDraftStore? _noteDraftStore;
+  DriftNoteFragmentRepository? _noteFragmentRepository;
   DriftPatientRepository? _patientRepository;
   DriftEncounterRepository? _encounterRepository;
   TemplateRegistry? _templateRegistry;
@@ -88,6 +90,8 @@ class LocalStorageController extends ChangeNotifier {
   DriftCalculatorStore? get calculatorStore => _calculatorStore;
   DriftNoteRepository? get noteRepository => _noteRepository;
   DriftNoteDraftStore? get noteDraftStore => _noteDraftStore;
+  DriftNoteFragmentRepository? get noteFragmentRepository =>
+      _noteFragmentRepository;
   DriftPatientRepository? get patientRepository => _patientRepository;
   DriftEncounterRepository? get encounterRepository => _encounterRepository;
   TemplateRegistry? get templateRegistry => _templateRegistry;
@@ -129,6 +133,7 @@ class LocalStorageController extends ChangeNotifier {
       final calcStore = DriftCalculatorStore(openedDb);
       final noteRepo = DriftNoteRepository(openedDb);
       final draftStore = DriftNoteDraftStore(openedDb);
+      final fragmentRepo = DriftNoteFragmentRepository(openedDb);
       final patientRepo = DriftPatientRepository(openedDb);
       final encounterRepo = DriftEncounterRepository(openedDb);
 
@@ -150,6 +155,7 @@ class LocalStorageController extends ChangeNotifier {
       _calculatorStore = calcStore;
       _noteRepository = noteRepo;
       _noteDraftStore = draftStore;
+      _noteFragmentRepository = fragmentRepo;
       _patientRepository = patientRepo;
       _encounterRepository = encounterRepo;
       _templateRegistry = tplRegistry;
@@ -221,6 +227,7 @@ class LocalStorageController extends ChangeNotifier {
     _calculatorStore = null;
     _noteRepository = null;
     _noteDraftStore = null;
+    _noteFragmentRepository = null;
     _patientRepository = null;
     _encounterRepository = null;
     _templateRegistry = null;

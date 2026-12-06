@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../patients/models/patient.dart';
+import '../../templates/models/note_fragment.dart';
 import '../../templates/models/note_models.dart';
 import '../mednexo_database.dart';
 import 'drift_note_repository.dart';
@@ -22,6 +23,7 @@ class NoteAutosaveDraft {
     required this.title,
     required this.status,
     required this.values,
+    this.fragments,
     required this.updatedAt,
     this.contractVersion = kNoteContractVersion,
   });
@@ -37,6 +39,10 @@ class NoteAutosaveDraft {
   final String title;
   final NoteStatus status;
   final List<NoteFieldValue> values;
+
+  /// `null` significa “no gestionado por este llamador”; el store preserva la
+  /// copia existente en `fragments_json`.
+  final List<NoteFragment>? fragments;
   final DateTime updatedAt;
 
   bool get isEditingExistingNote =>
@@ -81,6 +87,17 @@ class DriftNoteDraftStore {
             .toList(growable: false)
         : const <NoteFieldValue>[];
 
+    final rawFragments = row.readNullable<String>('fragments_json');
+    final fragments = rawFragments == null
+        ? null
+        : (jsonDecode(rawFragments) as List<dynamic>)
+            .map(
+              (e) => NoteFragment.fromJson(
+                Map<String, dynamic>.from(e as Map),
+              ),
+            )
+            .toList(growable: false);
+
     return NoteAutosaveDraft(
       sourceNoteId: row.readNullable<String>('source_note_id'),
       patientId: row.readNullable<String>('patient_id') ?? kPlaceholderPatientId,
@@ -92,6 +109,7 @@ class DriftNoteDraftStore {
       status: NoteStatus.tryParse(row.read<String>('status')) ??
           NoteStatus.draft,
       values: values,
+      fragments: fragments,
       updatedAt: DateTime.parse(row.read<String>('updated_at')).toUtc(),
     );
   }
@@ -125,8 +143,9 @@ class DriftNoteDraftStore {
         title,
         status,
         values_json,
+        fragments_json,
         updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         source_note_id = excluded.source_note_id,
         patient_id = excluded.patient_id,
@@ -137,6 +156,10 @@ class DriftNoteDraftStore {
         title = excluded.title,
         status = excluded.status,
         values_json = excluded.values_json,
+        fragments_json = COALESCE(
+          excluded.fragments_json,
+          note_autosave_draft.fragments_json
+        ),
         updated_at = excluded.updated_at
       ''',
       [
@@ -150,6 +173,11 @@ class DriftNoteDraftStore {
         draft.title,
         draft.status.wireName,
         valuesJson,
+        draft.fragments == null
+            ? null
+            : jsonEncode(
+                draft.fragments!.map((f) => f.toJson()).toList(growable: false),
+              ),
         draft.updatedAt.toUtc().toIso8601String(),
       ],
     );
@@ -169,8 +197,14 @@ class DriftNoteDraftStore {
     Note note,
     DriftNoteRepository noteRepository,
   ) async {
+    final draft = await loadDraft();
+    final fragments = draft?.fragments;
     await db.transaction(() async {
-      await noteRepository.saveNote(note);
+      if (fragments != null && fragments.isNotEmpty) {
+        await noteRepository.saveNoteWithFragments(note, fragments);
+      } else {
+        await noteRepository.saveNote(note);
+      }
       await clearDraft();
     });
   }

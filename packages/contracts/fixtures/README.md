@@ -10,6 +10,7 @@ Fixtures canónicos:
 - `template-v1-legacy.json` → migración v1 → v2.
 - `template-v2-example.json` → anclas, layout y metadata de sync.
 - `note-v2-example.json` → nota con `patient_id`/`encounter_id`.
+- `note-fragment-example.json` → fragmento de libreta con procedencia, bbox y orden.
 
 ## Reglas de uso
 
