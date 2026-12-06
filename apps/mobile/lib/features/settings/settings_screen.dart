@@ -36,93 +36,16 @@ class SettingsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+            vertical: AppSpacing.xs,
           ),
           children: [
-            AppSectionCard(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              onTap: () => Navigator.of(context).pushNamed(AppRoutes.account),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundColor: scheme.primaryContainer,
-                    foregroundColor: scheme.onPrimaryContainer,
-                    child: Text(
-                      initial,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: scheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm + 2),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              'Cuenta',
-                              style: theme.textTheme.titleMedium,
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.xs,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: semantic.successContainer,
-                                borderRadius: AppRadius.pillAll,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.lock_outline,
-                                    size: 11,
-                                    color: semantic.onSuccessContainer,
-                                  ),
-                                  const SizedBox(width: 3),
-                                  Text(
-                                    'Cifrado local',
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: semantic.onSuccessContainer,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          emailText,
-                          style: theme.textTheme.bodySmall,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Icon(
-                    Icons.chevron_right,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
             if (themeController != null) ...[
               const AppSectionHeader(
                 title: 'Apariencia',
                 icon: Icons.palette_outlined,
               ),
               AppSectionCard(
-                padding: AppSpacing.cardPadding,
+                padding: AppSpacing.cardCompactPadding,
                 child: ThemeAppearancePicker(
                   themeMode: themeController.themeMode,
                   palette: themeController.palette,
@@ -130,10 +53,10 @@ class SettingsScreen extends StatelessWidget {
                   onPaletteChanged: themeController.setPalette,
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
             ],
             const AppSectionHeader(
-              title: 'Privacidad y dispositivo',
+              title: 'Cuenta y privacidad',
               icon: Icons.shield_outlined,
             ),
             AppSectionCard(
@@ -142,10 +65,62 @@ class SettingsScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ListTile(
+                    dense: true,
+                    visualDensity: VisualDensity.compact,
+                    leading: CircleAvatar(
+                      radius: 17,
+                      backgroundColor: scheme.primaryContainer,
+                      foregroundColor: scheme.onPrimaryContainer,
+                      child: Text(
+                        initial,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: scheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    title: Row(
+                      children: [
+                        const Text('Cuenta'),
+                        const SizedBox(width: AppSpacing.xs),
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xs,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: semantic.successContainer,
+                              borderRadius: AppRadius.pillAll,
+                            ),
+                            child: Text(
+                              'Cifrado local',
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: semantic.onSuccessContainer,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    subtitle: Text(
+                      emailText,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(AppRoutes.account),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    dense: true,
+                    visualDensity: VisualDensity.compact,
                     leading: const AppIconBadge(
                       icon: Icons.lock_outline,
-                      size: 36,
-                      iconSize: 18,
+                      size: 32,
+                      iconSize: 17,
                     ),
                     title: const Text('Privacidad y datos'),
                     trailing: const Icon(Icons.chevron_right),
@@ -154,10 +129,12 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const Divider(),
                   ListTile(
+                    dense: true,
+                    visualDensity: VisualDensity.compact,
                     leading: const AppIconBadge(
                       icon: Icons.storage_outlined,
-                      size: 36,
-                      iconSize: 18,
+                      size: 32,
+                      iconSize: 17,
                     ),
                     title: const Text('Almacenamiento local'),
                     trailing: const Icon(Icons.chevron_right),
@@ -207,10 +184,12 @@ class SettingsScreen extends StatelessWidget {
                   if (enableAiCapture) ...[
                     const Divider(),
                     ListTile(
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
                       leading: const AppIconBadge(
                         icon: Icons.tune,
-                        size: 36,
-                        iconSize: 18,
+                        size: 32,
+                        iconSize: 17,
                       ),
                       title: const Text('Configuración de IA'),
                       trailing: const Icon(Icons.chevron_right),
@@ -218,36 +197,33 @@ class SettingsScreen extends StatelessWidget {
                           Navigator.of(context).pushNamed(AppRoutes.aiSettings),
                     ),
                   ],
+                  const Divider(),
+                  ListTile(
+                    dense: true,
+                    visualDensity: VisualDensity.compact,
+                    leading: AppIconBadge(
+                      icon: Icons.logout,
+                      size: 32,
+                      iconSize: 17,
+                      backgroundColor: scheme.errorContainer,
+                      foregroundColor: scheme.onErrorContainer,
+                      borderColor: scheme.error.withValues(alpha: 0.2),
+                    ),
+                    title: Text(
+                      'Cerrar sesión',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.error,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onTap: () async {
+                      navigation.reset();
+                      await session.logout();
+                    },
+                  ),
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            AppSectionCard(
-              padding: EdgeInsets.zero,
-              borderColor: scheme.error.withValues(alpha: 0.25),
-              child: ListTile(
-                leading: AppIconBadge(
-                  icon: Icons.logout,
-                  size: 36,
-                  iconSize: 18,
-                  backgroundColor: scheme.errorContainer,
-                  foregroundColor: scheme.onErrorContainer,
-                  borderColor: scheme.error.withValues(alpha: 0.2),
-                ),
-                title: Text(
-                  'Cerrar sesión',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: scheme.error,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                onTap: () async {
-                  navigation.reset();
-                  await session.logout();
-                },
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
           ],
         ),
       ),

@@ -126,7 +126,7 @@ abstract final class AppTheme {
       textTheme: textTheme,
       extensions: [semantic],
       appBarTheme: AppBarTheme(
-        toolbarHeight: 60,
+        toolbarHeight: 56,
         backgroundColor: surface,
         foregroundColor: textPrimary,
         surfaceTintColor: Colors.transparent,
@@ -142,7 +142,7 @@ abstract final class AppTheme {
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        height: 72,
+        height: 68,
         indicatorColor: primaryContainer,
         indicatorShape: const StadiumBorder(),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,

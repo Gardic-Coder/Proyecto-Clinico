@@ -270,7 +270,6 @@ class _LoginScreenState extends State<LoginScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final semantic = MedNexoSemanticColors.of(context);
     final session = SessionScope.of(context);
 
     final effectiveAuthSlot = widget.externalAuthSlot ??
@@ -313,7 +312,10 @@ class _LoginScreenState extends State<LoginScreen> {
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.xl),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xl,
+                  vertical: AppSpacing.md,
+                ),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
                     maxWidth: AppSpacing.authMaxWidth,
@@ -323,14 +325,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       Center(
                         child: Container(
-                          width: 78,
-                          height: 78,
-                          padding: const EdgeInsets.all(8),
+                          width: 64,
+                          height: 64,
+                          padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
                             color: scheme.primaryContainer.withValues(
                               alpha: isDark ? 0.35 : 0.65,
                             ),
-                            borderRadius: BorderRadius.circular(24),
+                            borderRadius: BorderRadius.circular(20),
                           ),
                           child: Container(
                             decoration: BoxDecoration(
@@ -342,27 +344,27 @@ class _LoginScreenState extends State<LoginScreen> {
                                   scheme.primary.withValues(alpha: 0.85),
                                 ],
                               ),
-                              borderRadius: BorderRadius.circular(17),
+                              borderRadius: AppRadius.mdAll,
                               boxShadow: isDark
                                   ? null
                                   : [
                                       BoxShadow(
                                         color: scheme.primary
                                             .withValues(alpha: 0.25),
-                                        blurRadius: 12,
-                                        offset: const Offset(0, 4),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 3),
                                       ),
                                     ],
                             ),
                             child: Icon(
                               Icons.health_and_safety_outlined,
-                              size: 32,
+                              size: 28,
                               color: scheme.onPrimary,
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.sm),
                       Text(
                         'MedNexo',
                         textAlign: TextAlign.center,
@@ -376,41 +378,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Center(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm,
-                            vertical: AppSpacing.xxs + 1,
-                          ),
-                          decoration: BoxDecoration(
-                            color: scheme.surface,
-                            borderRadius: AppRadius.pillAll,
-                            border: Border.all(color: semantic.borderSubtle),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.lock_outline,
-                                size: 13,
-                                color: scheme.primary,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Local-first · Cifrado en este dispositivo',
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
+                      const SizedBox(height: AppSpacing.md),
                       AppSectionCard(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        padding: const EdgeInsets.all(AppSpacing.md),
                         child: Form(
                           key: _formKey,
                           child: Column(
