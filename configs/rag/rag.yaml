@@ -1,0 +1,86 @@
+task: rag
+version: 0.1.0
+
+inputs:
+  pdfs_dir: MaterialRAG/PDF
+  cie10_csv: MaterialRAG/cie-10.csv
+
+artifacts_dir: rag_artifacts
+
+validation:
+  min_chars_per_page: 40
+  auto_repair: true
+
+extraction:
+  batch_pages: 25
+  resume: true
+
+routing:
+  default_target: movil+servidor
+  solo_servidor_patterns:
+    - "*Farreras*"
+
+chunking:
+  target_tokens: 450
+  max_tokens: 512
+  overlap_tokens: 50
+  min_chunk_tokens: 40
+  prune_headings:
+    - "indice"
+    - "indice general"
+    - "indice alfabetico"
+    - "indice analitico"
+    - "tabla de contenido"
+    - "contenido"
+    - "sumario"
+    - "bibliografia"
+    - "referencias"
+    - "referencias bibliograficas"
+    - "agradecimientos"
+    - "prefacio"
+    - "prologo"
+    - "derechos de autor"
+    - "copyright"
+    - "creditos"
+
+curation:
+  provider: openrouter
+  model: deepseek/deepseek-v4.1-flash-1017
+  compare_models:
+    - deepseek/deepseek-v4.1-flash-1017
+    - anthropic/claude-haiku-5.5
+  mode: async
+  chunks_per_request: 5
+  batch_size_requests: 500
+  concurrency: 20
+  max_retries: 3
+  temperature: 0.0
+  max_cost_usd: 5.0
+  skip_cie10: true
+
+embeddings:
+  server:
+    model: BAAI/bge-m3
+    dimensions: 1024
+    normalize: true
+    batch_size: 64
+    include_cie10: true
+    target_store: pgvector
+  mobile:
+    model: intfloat/multilingual-e5-small
+    dimensions: 384
+    normalize: true
+    dtype: float32
+    passage_prefix: "passage: "
+    query_prefix: "query: "
+    batch_size: 128
+    quantization: int8
+    target_store: sqlite
+    max_compressed_mb: 150
+
+release:
+  min_app: "0.2.0"
+  platforms:
+    - android
+    - ios
+  pwa_uses_server: true

@@ -84,6 +84,10 @@ if command -v python3 >/dev/null 2>&1; then
   else
     skip "jsonschema no instalado (pip install -r packages/contracts/requirements.txt)"
   fi
+
+  step "RAG: lock, clave pública y documentación"
+  python3 "$ROOT/scripts/rag/check.py"
+  ok "lock, clave, enlaces y binarios del RAG válidos"
 else
   skip "validación JSON (python3 no encontrado)"
 fi

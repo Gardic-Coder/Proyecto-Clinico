@@ -25,6 +25,7 @@ x-ai-env: &ai-env
   WHISPER_CPU_THREADS: ${WHISPER_CPU_THREADS:-2}
   AI_ALLOW_MODEL_DOWNLOAD: ${AI_ALLOW_MODEL_DOWNLOAD:-true}
   SPACY_MODEL: ${SPACY_MODEL:-es_core_news_md}
+  EMBEDDINGS_DIR: ${EMBEDDINGS_DIR:-/models/embeddings}
 
 services:
   postgres:

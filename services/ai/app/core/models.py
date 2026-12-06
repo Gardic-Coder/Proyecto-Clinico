@@ -78,6 +78,18 @@ def verify_rapidocr(
     return verify_files(base_dir, data["rapidocr"]["models"], "rapidocr")
 
 
+def verify_embeddings(
+    base_dir: Path, kind: str, manifest: dict[str, Any] | None = None
+) -> list[str]:
+    """Verifica los archivos ONNX/tokenizer de un modelo de embeddings."""
+    data = manifest or load_manifest()
+    try:
+        expected = data["embeddings"][kind]["files"]
+    except KeyError as exc:
+        raise ValueError(f"modelo de embeddings desconocido: {kind}") from exc
+    return verify_files(base_dir, expected, f"embeddings-{kind}")
+
+
 def verify_spacy_wheel(
     wheel: Path, manifest: dict[str, Any] | None = None
 ) -> list[str]:
@@ -102,6 +114,9 @@ def validate_manifest(manifest: dict[str, Any]) -> list[str]:
         .get("sha256"),
         "whisper.revision": manifest.get("whisper", {}).get("revision"),
     }
+    embeddings = manifest.get("embeddings", {})
+    for kind in ("mobile", "server"):
+        checks[f"embeddings.{kind}.revision"] = embeddings.get(kind, {}).get("revision")
     for key, value in checks.items():
         if not isinstance(value, str) or not value:
             errors.append(f"manifiesto: falta {key}")
@@ -113,6 +128,9 @@ def validate_manifest(manifest: dict[str, Any]) -> list[str]:
         hashes.append((f"whisper.files.{name}", value))
     for name, value in manifest.get("rapidocr", {}).get("models", {}).items():
         hashes.append((f"rapidocr.models.{name}", value))
+    for kind in ("mobile", "server"):
+        for name, value in embeddings.get(kind, {}).get("files", {}).items():
+            hashes.append((f"embeddings.{kind}.files.{name}", value))
 
     for key, value in hashes:
         if not isinstance(value, str) or not _SHA256_RE.match(value):

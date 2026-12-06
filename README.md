@@ -218,6 +218,7 @@ Los resultados se almacenan en `bench/results/` y el informe de referencia en `d
 - [`docs/adr/0011-motor-calculadoras-declarativo.md`](docs/adr/0011-motor-calculadoras-declarativo.md) — Motor declarativo de calculadoras basado en JSON `v1` (expresiones, unidades, redondeo y registro)
 - [`docs/adr/0012-oauth-google-allowlist-demo-cerrada.md`](docs/adr/0012-oauth-google-allowlist-demo-cerrada.md) — OAuth con Google (ID token nativo), allowlist de beta cerrada, no auto-link y extensibilidad
 - [`docs/telemetry-policy.md`](docs/telemetry-policy.md) — Política de telemetría PII-free (`v1`): qué se recolecta, qué está prohibido y garantías técnicas
+- [`docs/rag/README.md`](docs/rag/README.md) — RAG clínico: artefactos `v0.1.0`, descarga verificada desde HF y contrato de integración offline
 - [`docs/deploy-vps.md`](docs/deploy-vps.md) — Despliegue en VPS sin clonar el repo (GHCR multi-arch, Cloudflare Tunnel, backups y restore)
 - [`docs/oauth-google-setup.md`](docs/oauth-google-setup.md) — Configuración paso a paso de Google Cloud OAuth (Web + Android SHA-1) y beta cerrada
 - [`docs/password-reset-mail-setup.md`](docs/password-reset-mail-setup.md) — Configuración de envío de correo para recuperación de contraseña (Resend HTTP API, SMTP Gmail/Brevo y cambio rápido con `MAIL_PROVIDER`)

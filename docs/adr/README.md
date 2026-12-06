@@ -25,5 +25,6 @@
 | [0019](0019-ia-servidor-seudonimizada-tee-cuotas.md) | IA de servidor seudonimizada, TEE y cuotas | Aceptado / revisión legal pendiente |
 | [0020](0020-rag-clinico-licencias-dlc.md) | RAG clínico, licencias y paquete DLC | Aceptado / revisión legal pendiente |
 | [0021](0021-mlkit-entity-extraction-pii.md) | ML Kit Entity Extraction no se usa como tercera capa PII | Aceptado (no-go) |
+| [0022](0022-consolidacion-rag-y-artefactos-hf.md) | Consolidación de la documentación RAG y descarga de artefactos desde HF | Aceptado |
 
 > **Nota de numeración:** el ADR 0018 se numeró entre 0017 y 0019 porque quedó reservado por la replanificación PWA/Zero-Knowledge (#247). Ya está aceptado y enlazado en la tabla.
