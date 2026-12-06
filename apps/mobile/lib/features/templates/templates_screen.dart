@@ -7,6 +7,7 @@ import '../../platform/storage/clinical_storage.dart';
 import '../../templates/models/template_models.dart';
 import 'template_editor_helpers.dart';
 import 'template_editor_screen.dart';
+import 'visual_creator/visual_template_creator_screen.dart';
 
 enum _TemplateFilter { all, seeds, user, archived }
 
@@ -76,6 +77,17 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
     final registry = _attachedStorage?.templateRegistry;
     if (registry == null) return false;
     return registry.userTemplates(includeArchived: true).any((t) => t.isArchived);
+  }
+
+  Future<void> _openVisualCreator() async {
+    final created = await Navigator.of(context).push<Template>(
+      MaterialPageRoute(
+        builder: (_) => const VisualTemplateCreatorScreen(),
+      ),
+    );
+    if (created != null && mounted) {
+      setState(() {});
+    }
   }
 
   Future<void> _openCreateTemplate() async {
@@ -235,12 +247,25 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
     return Scaffold(
       floatingActionButton: showEmptyCta
           ? null
-          : FloatingActionButton.extended(
-              key: const ValueKey('new_template_fab'),
-              heroTag: 'templates_fab',
-              onPressed: _openCreateTemplate,
-              icon: const Icon(Icons.add),
-              label: const Text('Nueva plantilla'),
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                FloatingActionButton.small(
+                  heroTag: 'templates_visual_fab',
+                  tooltip: 'Crear desde foto o texto',
+                  onPressed: _openVisualCreator,
+                  child: const Icon(Icons.document_scanner_outlined),
+                ),
+                const SizedBox(height: 8),
+                FloatingActionButton.extended(
+                  key: const ValueKey('new_template_fab'),
+                  heroTag: 'templates_fab',
+                  onPressed: _openCreateTemplate,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Nueva plantilla'),
+                ),
+              ],
             ),
       body: Align(
         alignment: Alignment.topCenter,
