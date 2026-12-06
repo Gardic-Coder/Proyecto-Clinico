@@ -287,8 +287,8 @@ dejar registrado el motivo.
 
 | Plataforma | Dispositivo | Algoritmo | Mediana | Rango | Fecha |
 |---|---|---|---|---|---|
-| Linux x64 (Dart JIT, referencia) | — | argon2id v1 (64 MiB, t=3, p=1) | 1042 ms | 1016–1212 ms | 2026-12-06 |
-| Linux x64 (Dart JIT, referencia) | — | pbkdf2-hmac-sha256 v1 (600k) | 3340 ms | 3326–3671 ms | 2026-12-06 |
+| Linux x64 (Dart JIT, referencia) | — | argon2id v1 (64 MiB, t=3, p=1) | 1036 ms | 1015–1085 ms | 2026-12-06 |
+| Linux x64 (Dart JIT, referencia) | — | pbkdf2-hmac-sha256 v1 (600k) | 3275 ms | 3220–3321 ms | 2026-12-06 |
 | Android gama media | **pendiente** | argon2id v1 | — | — | — |
 | Safari iOS | **pendiente** | argon2id v1 | — | — | — |
 
