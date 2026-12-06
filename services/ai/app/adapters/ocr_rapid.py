@@ -166,7 +166,7 @@ def extract(data: bytes, preprocess_mode: str = "auto") -> dict:
 
     if boxes is not None and txts is not None:
         scores_list = list(scores) if scores is not None else [1.0] * len(txts)
-        for box, txt, conf in zip(boxes, txts, scores_list):
+        for box, txt, conf in zip(boxes, txts, scores_list, strict=False):
             clean = str(txt).strip()
             if not clean:
                 continue

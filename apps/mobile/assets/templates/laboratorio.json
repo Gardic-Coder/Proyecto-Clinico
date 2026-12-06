@@ -1,0 +1,157 @@
+{
+  "id": "01950f3a-0000-7000-8000-000000000004",
+  "slug": "laboratorio",
+  "origin": "seed",
+  "current_version": 1,
+  "created_at": "2026-01-01T00:00:00Z",
+  "updated_at": "2026-01-01T00:00:00Z",
+  "versions": [
+    {
+      "id": "01950f3a-0000-7000-8000-000000000401",
+      "template_id": "01950f3a-0000-7000-8000-000000000004",
+      "slug": "laboratorio",
+      "version": 1,
+      "contract_version": 1,
+      "language": "es",
+      "title": "Resumen de Laboratorio",
+      "description": "Registro estructurado de hematología, química sanguínea y electrolitos.",
+      "created_at": "2026-01-01T00:00:00Z",
+      "sections": [
+        { "key": "hematologia", "title": "Hematología", "order": 1, "style": "table" },
+        { "key": "quimica", "title": "Química sanguínea", "order": 2, "style": "table" },
+        { "key": "electrolitos", "title": "Electrolitos e interpretación", "order": 3, "style": "table" }
+      ],
+      "fields": [
+        {
+          "key": "fecha_muestra",
+          "label": "Fecha de muestra",
+          "section_key": "hematologia",
+          "order": 1,
+          "type": "date",
+          "required": false,
+          "ai_hints": ["fecha", "muestra", "reporte"]
+        },
+        {
+          "key": "hemoglobina",
+          "label": "Hemoglobina",
+          "section_key": "hematologia",
+          "order": 2,
+          "type": "number",
+          "unit": "g/dL",
+          "required": false,
+          "validation": { "min": 1.0, "max": 25.0 },
+          "ai_hints": ["Hb", "hemoglobina", "HGB"]
+        },
+        {
+          "key": "hematocrito",
+          "label": "Hematocrito",
+          "section_key": "hematologia",
+          "order": 3,
+          "type": "number",
+          "unit": "%",
+          "required": false,
+          "validation": { "min": 5.0, "max": 75.0 },
+          "ai_hints": ["Hto", "HCT", "hematocrito"]
+        },
+        {
+          "key": "leucocitos",
+          "label": "Leucocitos",
+          "section_key": "hematologia",
+          "order": 4,
+          "type": "number",
+          "unit": "x10³/µL",
+          "required": false,
+          "validation": { "min": 0.1, "max": 300.0 },
+          "ai_hints": ["WBC", "leucocitos", "glóbulos blancos"]
+        },
+        {
+          "key": "plaquetas",
+          "label": "Plaquetas",
+          "section_key": "hematologia",
+          "order": 5,
+          "type": "number",
+          "unit": "x10³/µL",
+          "required": false,
+          "validation": { "min": 1, "max": 2000, "integer": true },
+          "ai_hints": ["PLT", "plaquetas"]
+        },
+        {
+          "key": "glucosa",
+          "label": "Glucosa",
+          "section_key": "quimica",
+          "order": 6,
+          "type": "number",
+          "unit": "mg/dL",
+          "required": false,
+          "validation": { "min": 10, "max": 1500 },
+          "ai_hints": ["glucosa", "glicemia", "GLU"]
+        },
+        {
+          "key": "creatinina",
+          "label": "Creatinina",
+          "section_key": "quimica",
+          "order": 7,
+          "type": "number",
+          "unit": "mg/dL",
+          "required": false,
+          "validation": { "min": 0.1, "max": 30.0 },
+          "ai_hints": ["creatinina", "Cr", "CREA"]
+        },
+        {
+          "key": "urea",
+          "label": "Urea / BUN",
+          "section_key": "quimica",
+          "order": 8,
+          "type": "number",
+          "unit": "mg/dL",
+          "required": false,
+          "validation": { "min": 1, "max": 400 },
+          "ai_hints": ["urea", "BUN"]
+        },
+        {
+          "key": "sodio",
+          "label": "Sodio (Na⁺)",
+          "section_key": "electrolitos",
+          "order": 9,
+          "type": "number",
+          "unit": "mEq/L",
+          "required": false,
+          "validation": { "min": 90, "max": 200 },
+          "ai_hints": ["Na", "sodio"]
+        },
+        {
+          "key": "potasio",
+          "label": "Potasio (K⁺)",
+          "section_key": "electrolitos",
+          "order": 10,
+          "type": "number",
+          "unit": "mEq/L",
+          "required": false,
+          "validation": { "min": 1.0, "max": 12.0 },
+          "ai_hints": ["K", "potasio"]
+        },
+        {
+          "key": "cloro",
+          "label": "Cloro (Cl⁻)",
+          "section_key": "electrolitos",
+          "order": 11,
+          "type": "number",
+          "unit": "mEq/L",
+          "required": false,
+          "validation": { "min": 60, "max": 160 },
+          "ai_hints": ["Cl", "cloro"]
+        },
+        {
+          "key": "observaciones",
+          "label": "Observaciones e interpretación",
+          "description": "Hallazgos alterados, comparación con controles previos y correlación clínica",
+          "section_key": "electrolitos",
+          "order": 12,
+          "type": "multiline",
+          "required": false,
+          "ai_hints": ["observaciones", "comentario", "interpretación"]
+        }
+      ]
+    }
+  ]
+}

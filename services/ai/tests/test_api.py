@@ -65,6 +65,7 @@ def test_ocr_rejects_heic_format() -> None:
 def test_ocr_preprocess_scales_both_directions() -> None:
     import cv2
     import numpy as np
+
     from app.adapters.ocr_tesseract import preprocess
 
     small = np.full((400, 800, 3), 255, dtype=np.uint8)

@@ -1,0 +1,428 @@
+import 'package:flutter/material.dart';
+
+import '../../app/state/app_scope.dart';
+import '../../design_system/design_system.dart';
+import '../../storage/storage_usage_service.dart';
+
+/// Pantalla de uso de almacenamiento local, limpieza de caché y borrado
+/// seguro (*crypto-shredding*) de los datos clínicos del dispositivo.
+class StorageSettingsScreen extends StatefulWidget {
+  const StorageSettingsScreen({
+    super.key,
+    this.usageService,
+  });
+
+  final StorageUsageService? usageService;
+
+  @override
+  State<StorageSettingsScreen> createState() => _StorageSettingsScreenState();
+}
+
+class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
+  StorageUsageSnapshot? _snapshot;
+  bool _loading = true;
+  bool _busyAction = false;
+  String? _error;
+
+  StorageUsageService _resolveService(BuildContext context) {
+    return widget.usageService ??
+        StorageUsageService(
+          storageController: StorageScope.maybeOf(context),
+        );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_loading && _snapshot == null && _error == null) {
+      _refresh();
+    }
+  }
+
+  Future<void> _refresh() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final snapshot = await _resolveService(context).inspect();
+      if (!mounted) return;
+      setState(() {
+        _snapshot = snapshot;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'No se pudo medir el almacenamiento local: $e';
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _clearCache() async {
+    setState(() => _busyAction = true);
+    try {
+      final freed = await _resolveService(context).clearTemporaryCache();
+      await _refresh();
+      if (!mounted) return;
+      final label = freed > 0
+          ? 'Caché temporal liberada (${formatStorageBytes(freed)}).'
+          : 'No había archivos temporales por limpiar.';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(label)),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _busyAction = false);
+      }
+    }
+  }
+
+  Future<void> _confirmAndWipeLocalData() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => const _WipeConfirmationDialog(),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final storage = StorageScope.maybeOf(context);
+    if (storage == null) return;
+
+    setState(() => _busyAction = true);
+    try {
+      await storage.wipeAllLocalData(reinitialize: true);
+      await _refresh();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Datos clínicos locales eliminados y base reiniciada en limpio.',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No se pudo completar el borrado local: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _busyAction = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final storage = StorageScope.maybeOf(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Almacenamiento local'),
+        actions: [
+          IconButton(
+            tooltip: 'Actualizar',
+            onPressed: (_loading || _busyAction) ? null : _refresh,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: _buildBody(context, storage != null),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, bool hasStorageController) {
+    if (_loading && _snapshot == null) {
+      return const AppLoadingState(
+        useSkeleton: true,
+        skeletonItemCount: 3,
+      );
+    }
+
+    if (_error != null && _snapshot == null) {
+      return AppErrorState(
+        title: 'No se pudo leer el almacenamiento',
+        message: _error!,
+        onRetry: _refresh,
+      );
+    }
+
+    final snapshot = _snapshot!;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final semantic = MedNexoSemanticColors.of(context);
+
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: AppSpacing.contentMaxWidth,
+        ),
+        child: ListView(
+          padding: AppSpacing.screenPadding,
+          children: [
+            AppSectionCard(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      borderRadius: AppRadius.mdAll,
+                    ),
+                    child: Icon(
+                      Icons.storage_outlined,
+                      color: scheme.onPrimaryContainer,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Espacio total utilizado',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          formatStorageBytes(snapshot.totalBytes),
+                          style: AppTypography.tabular(
+                            theme.textTheme.headlineSmall!,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xxs + 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: semantic.successContainer,
+                      borderRadius: AppRadius.pillAll,
+                    ),
+                    child: Text(
+                      snapshot.isDatabaseEncrypted
+                          ? 'SQLCipher v4'
+                          : 'Sin BD aún',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: semantic.onSuccessContainer,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sectionGap),
+            const AppSectionHeader(title: 'Desglose en dispositivo'),
+            AppSectionCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _MetricTile(
+                    icon: Icons.lock_outline,
+                    title: 'Base de datos cifrada',
+                    subtitle: 'Notas, plantillas y calculadoras',
+                    value: formatStorageBytes(snapshot.databaseBytes),
+                  ),
+                  const Divider(),
+                  _MetricTile(
+                    icon: Icons.cleaning_services_outlined,
+                    title: 'Caché temporal',
+                    subtitle: 'Archivos temporales de captura y vista previa',
+                    value: formatStorageBytes(snapshot.cacheBytes),
+                  ),
+                  if (snapshot.modelsBytes > 0) ...[
+                    const Divider(),
+                    _MetricTile(
+                      icon: Icons.memory_outlined,
+                      title: 'Modelos locales de voz',
+                      subtitle: 'Descargados para transcripción offline',
+                      value: formatStorageBytes(snapshot.modelsBytes),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sectionGap),
+            const AppSectionHeader(title: 'Registros almacenados'),
+            AppSectionCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _MetricTile(
+                    icon: Icons.description_outlined,
+                    title: 'Notas clínicas locales',
+                    value: '${snapshot.activeNotesCount}',
+                  ),
+                  const Divider(),
+                  _MetricTile(
+                    icon: Icons.view_list_outlined,
+                    title: 'Plantillas personalizadas',
+                    value: '${snapshot.customTemplatesCount}',
+                  ),
+                  const Divider(),
+                  _MetricTile(
+                    icon: Icons.calculate_outlined,
+                    title: 'Calculadoras personalizadas',
+                    value: '${snapshot.customCalculatorsCount}',
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sectionGap),
+            const AppSectionHeader(title: 'Mantenimiento'),
+            AppSectionCard(
+              padding: EdgeInsets.zero,
+              child: ListTile(
+                enabled: !_busyAction,
+                leading: const Icon(Icons.delete_sweep_outlined),
+                title: const Text('Limpiar caché temporal'),
+                subtitle: const Text(
+                  'Libera archivos temporales sin tocar tus notas ni claves.',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _clearCache,
+              ),
+            ),
+            if (hasStorageController) ...[
+              const SizedBox(height: AppSpacing.sectionGap),
+              const AppSectionHeader(title: 'Zona de peligro'),
+              AppSectionCard(
+                padding: EdgeInsets.zero,
+                child: ListTile(
+                  enabled: !_busyAction,
+                  leading: Icon(
+                    Icons.delete_forever_outlined,
+                    color: scheme.error,
+                  ),
+                  title: Text(
+                    'Borrar todos los datos locales',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: const Text(
+                    'Elimina notas, plantillas y destruye la clave de cifrado.',
+                  ),
+                  trailing: Icon(Icons.chevron_right, color: scheme.error),
+                  onTap: _confirmAndWipeLocalData,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WipeConfirmationDialog extends StatefulWidget {
+  const _WipeConfirmationDialog();
+
+  @override
+  State<_WipeConfirmationDialog> createState() =>
+      _WipeConfirmationDialogState();
+}
+
+class _WipeConfirmationDialogState extends State<_WipeConfirmationDialog> {
+  final _controller = TextEditingController();
+  bool _canConfirm = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return AlertDialog(
+      title: const Text('¿Borrar todos los datos locales?'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Esta acción eliminará permanentemente todas las notas '
+            'clínicas, plantillas personalizadas, calculadoras de '
+            'usuario y la clave de cifrado del dispositivo. Tu cuenta '
+            'seguirá activa.',
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: _controller,
+            textCapitalization: TextCapitalization.characters,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Escribe BORRAR para confirmar',
+              hintText: 'BORRAR',
+            ),
+            onChanged: (value) {
+              final matches = value.trim() == 'BORRAR';
+              if (matches != _canConfirm) {
+                setState(() => _canConfirm = matches);
+              }
+            },
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: scheme.error,
+            foregroundColor: scheme.onError,
+          ),
+          onPressed:
+              _canConfirm ? () => Navigator.of(context).pop(true) : null,
+          child: const Text('Eliminar datos locales'),
+        ),
+      ],
+    );
+  }
+}
+
+class _MetricTile extends StatelessWidget {
+  const _MetricTile({
+    required this.icon,
+    required this.title,
+    required this.value,
+    this.subtitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String value;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ListTile(
+      dense: true,
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: subtitle != null ? Text(subtitle!) : null,
+      trailing: Text(
+        value,
+        style: AppTypography.tabular(
+          theme.textTheme.titleSmall!,
+        ),
+      ),
+    );
+  }
+}

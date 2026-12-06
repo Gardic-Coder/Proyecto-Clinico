@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mednexo.local/contracts/schemas/template.v1.schema.json",
+  "title": "MedNexo Template & TemplateVersion Contract v1",
+  "description": "Contrato canónico de plantillas clínicas y definiciones de campos (ADR 0006 + metadatos ML-ready compatibles con mednexo-ml #60/#67).",
+  "oneOf": [
+    { "$ref": "#/$defs/templateVersion" },
+    { "$ref": "#/$defs/template" }
+  ],
+  "$defs": {
+    "keyIdentifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "slugIdentifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$"
+    },
+    "isoDateTime": {
+      "type": "string",
+      "minLength": 10
+    },
+    "fieldType": {
+      "type": "string",
+      "enum": [
+        "text",
+        "multiline",
+        "number",
+        "date",
+        "datetime",
+        "select",
+        "boolean",
+        "multiselect"
+      ]
+    },
+    "fieldSubtype": {
+      "type": "string",
+      "enum": ["identifier"]
+    },
+    "sectionStyle": {
+      "type": "string",
+      "enum": ["narrative", "table", "bullets"]
+    },
+    "fieldOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "label"],
+      "properties": {
+        "value": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "synonyms": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "fieldValidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "max_length": { "type": "integer", "minimum": 1 },
+        "integer": { "type": "boolean" },
+        "pattern": { "type": "string", "minLength": 1 }
+      }
+    },
+    "sectionDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "title", "order"],
+      "properties": {
+        "key": { "$ref": "#/$defs/keyIdentifier" },
+        "title": { "type": "string", "minLength": 1 },
+        "order": { "type": "integer", "minimum": 0 },
+        "description": { "type": "string" },
+        "style": { "$ref": "#/$defs/sectionStyle" }
+      }
+    },
+    "fieldDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "order", "type"],
+      "properties": {
+        "key": { "$ref": "#/$defs/keyIdentifier" },
+        "label": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "placeholder": { "type": "string" },
+        "section_key": {
+          "oneOf": [
+            { "$ref": "#/$defs/keyIdentifier" },
+            { "type": "null" }
+          ]
+        },
+        "order": { "type": "integer", "minimum": 0 },
+        "type": { "$ref": "#/$defs/fieldType" },
+        "subtype": {
+          "oneOf": [
+            { "$ref": "#/$defs/fieldSubtype" },
+            { "type": "null" }
+          ]
+        },
+        "required": { "type": "boolean", "default": false },
+        "unit": {
+          "oneOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "null" }
+          ]
+        },
+        "pii": { "type": "boolean", "default": false },
+        "options": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fieldOption" }
+        },
+        "validation": { "$ref": "#/$defs/fieldValidation" },
+        "ai_hints": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "default_value": {}
+      }
+    },
+    "templateVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "id",
+        "template_id",
+        "version",
+        "title",
+        "fields"
+      ],
+      "properties": {
+        "contract_version": { "const": 1 },
+        "id": { "type": "string", "minLength": 1 },
+        "template_id": { "type": "string", "minLength": 1 },
+        "slug": {
+          "oneOf": [
+            { "$ref": "#/$defs/slugIdentifier" },
+            { "type": "null" }
+          ]
+        },
+        "version": { "type": "integer", "minimum": 1 },
+        "language": { "type": "string", "default": "es" },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": ["string", "null"] },
+        "sections": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sectionDefinition" }
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/fieldDefinition" }
+        },
+        "created_at": { "$ref": "#/$defs/isoDateTime" }
+      }
+    },
+    "template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "origin", "current_version", "versions"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "slug": {
+          "oneOf": [
+            { "$ref": "#/$defs/slugIdentifier" },
+            { "type": "null" }
+          ]
+        },
+        "origin": { "type": "string", "enum": ["seed", "user"] },
+        "current_version": { "type": "integer", "minimum": 1 },
+        "archived_at": {
+          "oneOf": [
+            { "$ref": "#/$defs/isoDateTime" },
+            { "type": "null" }
+          ]
+        },
+        "created_at": { "$ref": "#/$defs/isoDateTime" },
+        "updated_at": { "$ref": "#/$defs/isoDateTime" },
+        "versions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/templateVersion" }
+        }
+      }
+    }
+  }
+}

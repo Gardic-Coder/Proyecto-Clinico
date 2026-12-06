@@ -1,0 +1,7 @@
+# BuildKit lee automáticamente `<dockerfile>.dockerignore`:
+# solo se envía `apps/api/` al contexto de compilación de la imagen del backend.
+*
+!apps/api/**
+apps/api/bin
+apps/api/tmp
+apps/api/coverage.out

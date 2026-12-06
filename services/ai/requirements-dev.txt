@@ -1,0 +1,5 @@
+# Dependencias para desarrollo, tests y CI (incluye las de producción).
+-r requirements.txt
+pytest>=8,<9
+httpx>=0.27,<1.0
+ruff>=0.14,<1.0

@@ -26,16 +26,71 @@ class Tokens {
 }
 
 class User {
-  const User({required this.id, required this.email, this.displayName});
+  const User({
+    required this.id,
+    required this.email,
+    this.displayName,
+    this.hasPassword = true,
+    this.createdAt,
+  });
 
   final String id;
   final String email;
   final String? displayName;
+  final bool hasPassword;
+  final DateTime? createdAt;
 
   factory User.fromJson(Map<String, dynamic> json) => User(
         id: json['id'] as String,
         email: json['email'] as String,
         displayName: json['display_name'] as String?,
+        hasPassword: json['has_password'] as bool? ?? true,
+        createdAt: json['created_at'] is String
+            ? DateTime.tryParse(json['created_at'] as String)
+            : null,
+      );
+}
+
+/// Proveedores de autenticación habilitados por el servidor (`GET /v1/auth/providers`).
+class AuthProviders {
+  const AuthProviders({
+    required this.password,
+    required this.google,
+    required this.demoMode,
+    this.passwordReset = false,
+  });
+
+  final bool password;
+  final bool google;
+  final bool demoMode;
+  final bool passwordReset;
+
+  factory AuthProviders.fromJson(Map<String, dynamic> json) => AuthProviders(
+        password: json['password'] as bool? ?? true,
+        google: json['google'] as bool? ?? false,
+        demoMode: json['demo_mode'] as bool? ?? false,
+        passwordReset: json['password_reset'] as bool? ?? false,
+      );
+}
+
+/// Respuesta del contrato `POST /v1/auth/password-reset/request` (v1, Issue #97).
+class PasswordRecoveryResponse {
+  const PasswordRecoveryResponse({
+    required this.accepted,
+    required this.expiresInSeconds,
+    required this.message,
+  });
+
+  final bool accepted;
+  final int expiresInSeconds;
+  final String message;
+
+  factory PasswordRecoveryResponse.fromJson(Map<String, dynamic> json) =>
+      PasswordRecoveryResponse(
+        accepted: json['accepted'] as bool? ?? true,
+        expiresInSeconds: (json['expires_in_seconds'] as num?)?.toInt() ?? 1800,
+        message: json['message'] as String? ??
+            'Si el correo está registrado con contraseña, recibirás instrucciones en breve.',
       );
 }
 

@@ -1,0 +1,110 @@
+{
+  "contract_version": 1,
+  "id": "sodio_corregido",
+  "version": 1,
+  "origin": "official",
+  "title": "Sodio Corregido por Glucosa",
+  "short_title": "Sodio Corregido",
+  "category": "medio_interno",
+  "tags": ["sodio", "na", "natremia", "hiponatremia", "hiperglucemia", "katz", "hillier", "cetoacidosis"],
+  "description": "Corrige la natremia sérica en presencia de hiperglucemia usando la fórmula de Katz (factor 1.6) y muestra Hillier (factor 2.4) como referencia.",
+  "clinical_note": "La fórmula de Katz (+1.6 mEq/L por cada 100 mg/dL de glucosa sobre 100) es el estándar inicial; con glucemias > 400 mg/dL, el factor de Hillier (+2.4 mEq/L) puede reflejar mejor el desplazamiento osmótico.",
+  "references": [
+    {
+      "label": "Katz MA — Hyperglycemia-induced hyponatremia — calculation of expected serum sodium depression",
+      "citation": "N Engl J Med. 1973;289(16):843-844"
+    },
+    {
+      "label": "Hillier TA, Abbott RD, Barrett EJ — Hyponatremia: evaluating the correction factor for hyperglycemia",
+      "citation": "Am J Med. 1999;106(4):399-403"
+    }
+  ],
+  "inputs": [
+    {
+      "key": "sodio",
+      "label": "Sodio sérico medido",
+      "type": "number",
+      "required": true,
+      "hint": "Ej. 130",
+      "unit_dimension": "electrolyte",
+      "canonical_unit": "mEq/L",
+      "default_unit": "mEq/L",
+      "allowed_units": ["mEq/L", "mmol/L"],
+      "range": {
+        "min": 90,
+        "max": 200,
+        "warning_min": 110,
+        "warning_max": 170
+      }
+    },
+    {
+      "key": "glucosa",
+      "label": "Glucosa sérica",
+      "type": "number",
+      "required": true,
+      "hint": "Ej. 500",
+      "unit_dimension": "glucose",
+      "canonical_unit": "mg/dL",
+      "default_unit": "mg/dL",
+      "allowed_units": ["mg/dL", "mmol/L"],
+      "range": {
+        "min": 20,
+        "max": 2000,
+        "warning_min": 40,
+        "warning_max": 1000
+      }
+    }
+  ],
+  "steps": [
+    {
+      "key": "exceso_glucosa",
+      "label": "Exceso de glucosa sobre 100 mg/dL",
+      "expression": "glucosa - 100",
+      "unit": "mg/dL",
+      "decimals": 1,
+      "visible": true
+    }
+  ],
+  "outputs": [
+    {
+      "key": "sodio_katz",
+      "label": "Sodio corregido (Katz)",
+      "type": "number",
+      "expression": "sodio + 0.016 * exceso_glucosa",
+      "unit": "mEq/L",
+      "rounding": {
+        "decimals": 1,
+        "mode": "half_up"
+      },
+      "primary": true,
+      "interpretations": [
+        {
+          "condition": "value < 135",
+          "label": "Hiponatremia corregida (< 135 mEq/L)",
+          "severity": "warning"
+        },
+        {
+          "condition": "value >= 135 && value <= 145",
+          "label": "Normonatremia corregida (135 – 145 mEq/L)",
+          "severity": "normal"
+        },
+        {
+          "condition": "value > 145",
+          "label": "Hipernatremia corregida (> 145 mEq/L)",
+          "severity": "critical"
+        }
+      ]
+    },
+    {
+      "key": "sodio_hillier",
+      "label": "Sodio corregido (Hillier, glu > 400)",
+      "type": "number",
+      "expression": "sodio + 0.024 * exceso_glucosa",
+      "unit": "mEq/L",
+      "rounding": {
+        "decimals": 1,
+        "mode": "half_up"
+      }
+    }
+  ]
+}

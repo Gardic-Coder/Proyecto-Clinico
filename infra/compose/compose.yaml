@@ -39,7 +39,10 @@ services:
     logging: *logging
     networks: [internal]
 
+  # --- Servicios de IA en servidor (dormidos en MVP; activar con --profile ocr|asr|all) ---
+
   redis:
+    profiles: ["ocr", "asr", "all"]
     image: redis:8-alpine
     command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru"]
     healthcheck:
@@ -55,6 +58,7 @@ services:
     networks: [internal]
 
   minio:
+    profiles: ["ocr", "asr", "all"]
     image: minio/minio:latest
     command: server /data --console-address ":9001"
     environment:
@@ -77,6 +81,7 @@ services:
       dockerfile: infra/docker/api.Dockerfile
     environment:
       API_ADDR: :8080
+      SERVER_AI_ENABLED: ${SERVER_AI_ENABLED:-false}
       POSTGRES_URL: postgres://mednexo:${POSTGRES_PASSWORD:-mednexo_dev}@postgres:5432/mednexo?sslmode=disable
       REDIS_ADDR: redis:6379
       MINIO_ENDPOINT: minio:9000
@@ -93,15 +98,23 @@ services:
       AI_DEID_URL: ${AI_DEID_URL-}
       AI_TOKEN: ${AI_TOKEN:-dev-internal-token}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
+      GOOGLE_OAUTH_CLIENT_IDS: ${GOOGLE_OAUTH_CLIENT_IDS:-}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_ALLOWED_EMAILS: ${DEMO_ALLOWED_EMAILS:-}
+      DEMO_ALLOWED_DOMAINS: ${DEMO_ALLOWED_DOMAINS:-}
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-auto}
+      MAIL_FROM: ${MAIL_FROM:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      PASSWORD_RESET_TTL: ${PASSWORD_RESET_TTL:-30m}
     ports:
       - "8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_healthy
-      minio:
-        condition: service_started
     healthcheck:
       test: ["CMD", "/app/api", "-healthcheck"]
       interval: 10s
@@ -116,6 +129,7 @@ services:
     networks: [internal]
 
   worker:
+    profiles: ["ocr", "asr", "all"]
     build:
       context: .
       dockerfile: infra/docker/api.Dockerfile
@@ -123,6 +137,7 @@ services:
     # con otro entrypoint.
     entrypoint: ["/app/worker"]
     environment:
+      SERVER_AI_ENABLED: ${SERVER_AI_ENABLED:-true}
       POSTGRES_URL: postgres://mednexo:${POSTGRES_PASSWORD:-mednexo_dev}@postgres:5432/mednexo?sslmode=disable
       REDIS_ADDR: redis:6379
       MINIO_ENDPOINT: minio:9000
@@ -137,6 +152,18 @@ services:
       AI_DEID_URL: ${AI_DEID_URL-}
       AI_TOKEN: ${AI_TOKEN:-dev-internal-token}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
+      GOOGLE_OAUTH_CLIENT_IDS: ${GOOGLE_OAUTH_CLIENT_IDS:-}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_ALLOWED_EMAILS: ${DEMO_ALLOWED_EMAILS:-}
+      DEMO_ALLOWED_DOMAINS: ${DEMO_ALLOWED_DOMAINS:-}
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-auto}
+      MAIL_FROM: ${MAIL_FROM:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      PASSWORD_RESET_TTL: ${PASSWORD_RESET_TTL:-30m}
     depends_on:
       postgres:
         condition: service_healthy

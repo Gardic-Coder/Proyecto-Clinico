@@ -1,6 +1,10 @@
 package httpx
 
 import (
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -51,10 +55,16 @@ func Internal(w http.ResponseWriter, r *http.Request, logger *slog.Logger, err e
 	Error(w, r, http.StatusInternalServerError, "internal_error", "error interno")
 }
 
-// DecodeJSON decodifica con campos desconocidos prohibidos: la API no admite
-// identificadores que no estén en el contrato (puerta 1 de anonimización).
+// DecodeJSON decodifica con campos desconocidos prohibidos (límite 1 MiB):
+// la API no admite identificadores que no estén en el contrato (puerta 1).
 func DecodeJSON(w http.ResponseWriter, r *http.Request, dst any) error {
-	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+	return DecodeJSONLimit(w, r, dst, 1<<20)
+}
+
+// DecodeJSONLimit decodifica JSON estricto (`DisallowUnknownFields`) aplicando
+// un límite explícito en bytes (por ejemplo 64 KiB en telemetría).
+func DecodeJSONLimit(w http.ResponseWriter, r *http.Request, dst any, maxBytes int64) error {
+	r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(dst); err != nil {
@@ -63,10 +73,46 @@ func DecodeJSON(w http.ResponseWriter, r *http.Request, dst any) error {
 	if dec.More() {
 		return errors.New("cuerpo JSON con datos extra")
 	}
+	var trailing any
+	if err := dec.Decode(&trailing); !errors.Is(err, io.EOF) {
+		return errors.New("cuerpo JSON con datos extra")
+	}
 	return nil
 }
 
+// HashDailyIP calcula un hash HMAC-SHA256 truncado (128 bits) con sal rotativa
+// diaria UTC para evitar registrar IPs en claro en logs HTTP (ADR 0007 §2.3.5).
+func HashDailyIP(secret []byte, now time.Time, ip string) string {
+	ip = strings.TrimSpace(ip)
+	if ip == "" {
+		return ""
+	}
+	day := now.UTC().Format("2006-01-02")
+	keyMaterial := make([]byte, 0, len(secret)+len("|http-ip|")+len(day))
+	keyMaterial = append(keyMaterial, secret...)
+	keyMaterial = append(keyMaterial, "|http-ip|"...)
+	keyMaterial = append(keyMaterial, day...)
+	key := sha256.Sum256(keyMaterial)
+
+	mac := hmac.New(sha256.New, key[:])
+	_, _ = mac.Write([]byte(ip))
+	return hex.EncodeToString(mac.Sum(nil)[:16])
+}
+
 func Log(logger *slog.Logger) func(http.Handler) http.Handler {
+	ephemeral := make([]byte, 32)
+	_, _ = rand.Read(ephemeral)
+	return LogWithIPSecret(logger, ephemeral)
+}
+
+// LogWithIPSecret registra metadatos técnicos de cada solicitud HTTP sin bodies,
+// headers ni IPs en claro (usa ip_hash con rotación diaria UTC).
+func LogWithIPSecret(logger *slog.Logger, secret []byte) func(http.Handler) http.Handler {
+	keyCopy := append([]byte(nil), secret...)
+	if len(keyCopy) == 0 {
+		keyCopy = make([]byte, 32)
+		_, _ = rand.Read(keyCopy)
+	}
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			start := time.Now()
@@ -79,7 +125,7 @@ func Log(logger *slog.Logger) func(http.Handler) http.Handler {
 				"status", ww.Status(),
 				"bytes", ww.BytesWritten(),
 				"duration_ms", time.Since(start).Milliseconds(),
-				"ip", ClientIP(r),
+				"ip_hash", HashDailyIP(keyCopy, start, ClientIP(r)),
 			)
 		})
 	}
@@ -149,8 +195,22 @@ func RateLimit(rps float64, burst int) func(http.Handler) http.Handler {
 	}
 }
 
+// SecurityHeaders añade cabeceras defensivas estándar a todas las respuestas HTTP.
+func SecurityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		next.ServeHTTP(w, r)
+	})
+}
+
 func ClientIP(r *http.Request) string {
-	if ip := r.Header.Get("X-Real-IP"); ip != "" {
+	// Detrás de Cloudflare Tunnel, CF-Connecting-IP transporta la IP real del cliente.
+	if ip := strings.TrimSpace(r.Header.Get("CF-Connecting-IP")); ip != "" {
+		return ip
+	}
+	if ip := strings.TrimSpace(r.Header.Get("X-Real-IP")); ip != "" {
 		return ip
 	}
 	if ip := r.Header.Get("X-Forwarded-For"); ip != "" {

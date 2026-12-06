@@ -20,6 +20,13 @@ func TestIssueParseRoundtrip(t *testing.T) {
 	if uid != "user-123" {
 		t.Fatalf("uid = %q, quiero user-123", uid)
 	}
+	claims, err := ParseClaims(secret, token)
+	if err != nil {
+		t.Fatalf("ParseClaims: %v", err)
+	}
+	if claims.Subject != "user-123" || claims.IssuedAt == nil {
+		t.Fatalf("claims inesperados: %+v", claims)
+	}
 }
 
 func TestParseRejectsWrongSecret(t *testing.T) {

@@ -1,0 +1,226 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, master]
+  push:
+    branches: [develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  # Decide qué jobs hace falta correr según las rutas tocadas.
+  changes:
+    name: Detectar cambios
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+      ai: ${{ steps.filter.outputs.ai }}
+      mobile: ${{ steps.filter.outputs.mobile }}
+      mobile_android: ${{ steps.filter.outputs.mobile_android }}
+      infra: ${{ steps.filter.outputs.infra }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            api:
+              - 'apps/api/**'
+              - 'packages/**'
+              - 'Makefile'
+              - '.github/workflows/ci.yml'
+            ai:
+              - 'services/ai/**'
+              - 'bench/**'
+              - 'packages/**'
+              - 'Makefile'
+              - '.github/workflows/ci.yml'
+            mobile:
+              - 'apps/mobile/**'
+              - 'packages/**'
+              - 'Makefile'
+              - '.github/workflows/ci.yml'
+            # Cambios que pueden romper R8/minificación del APK release.
+            mobile_android:
+              - 'apps/mobile/android/**'
+              - 'apps/mobile/pubspec.yaml'
+              - 'apps/mobile/pubspec.lock'
+              - 'packages/**'
+              - '.github/workflows/ci.yml'
+            infra:
+              - 'infra/**'
+              - 'scripts/**'
+              - 'packages/**'
+              - 'Makefile'
+              - '.env.example'
+              - '.github/workflows/ci.yml'
+
+  api:
+    name: API Go
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: apps/api/go.mod
+          cache-dependency-path: apps/api/go.sum
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        run: go test -race ./...
+
+  ai:
+    name: Servicio IA
+    needs: changes
+    if: needs.changes.outputs.ai == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: services/ai
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: services/ai/requirements*.txt
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Descargar modelo spaCy del DeID
+        run: python -m spacy download es_core_news_md
+      - name: ruff
+        run: ruff check app tests
+      - name: pytest
+        run: python -m pytest -q
+
+  mobile:
+    name: App Flutter
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.6"
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: flutter analyze
+        run: flutter analyze
+      - name: flutter test
+        run: flutter test
+
+  # Guardarraíl: los builds debug de develop no ejecutan R8, así que una regla
+  # ProGuard faltante solo se descubría al fusionar a master (#111). Este job
+  # compila el mismo APK release cuando cambian Android o las dependencias.
+  mobile-release:
+    name: APK release (R8)
+    needs: changes
+    if: needs.changes.outputs.mobile_android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.6"
+          channel: stable
+          cache: true
+      - name: Cache de Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/mobile/android/**/*.gradle*', 'apps/mobile/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+      - run: flutter pub get
+      - name: flutter build apk --release (smoke test de R8)
+        run: flutter build apk --release --target-platform android-arm64 --split-per-abi
+
+  infra:
+    name: Infra y Scripts
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validar compose (dev MVP, perfil all y producción VPS)
+        run: |
+          docker compose --project-directory . -f infra/compose/compose.yaml config --quiet
+          docker compose --project-directory . -f infra/compose/compose.yaml --profile all config --quiet
+          POSTGRES_PASSWORD=ci_dummy_password_1234 JWT_SECRET=ci_dummy_secret_32_bytes_minimum CLOUDFLARE_TUNNEL_TOKEN=ci_dummy_token \
+            docker compose --project-directory infra/deploy -f infra/deploy/compose.prod.yaml config --quiet
+      - name: Validar sintaxis de scripts shell
+        run: |
+          for s in scripts/*.sh infra/deploy/*.sh; do
+            bash -n "$s"
+          done
+      - name: Validar fixtures y schemas JSON
+        run: |
+          for f in packages/contracts/fixtures/*.json packages/contracts/schemas/*.json; do
+            [ -e "$f" ] || continue
+            python3 -m json.tool "$f" >/dev/null
+          done
+
+  # Único check requerido por la protección de ramas. Siempre corre para que
+  # un job omitido por filtro de rutas no deje el PR esperando para siempre.
+  required:
+    name: ci/required
+    needs: [changes, api, ai, mobile, infra]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar resultado de los jobs
+        run: |
+          echo "changes=${{ needs.changes.result }}"
+          echo "api=${{ needs.api.result }}"
+          echo "ai=${{ needs.ai.result }}"
+          echo "mobile=${{ needs.mobile.result }}"
+          echo "infra=${{ needs.infra.result }}"
+
+          if [ "${{ needs.changes.result }}" != "success" ]; then
+            echo "::error::La detección de cambios falló."
+            exit 1
+          fi
+
+          for result in "${{ needs.api.result }}" "${{ needs.ai.result }}" "${{ needs.mobile.result }}" "${{ needs.infra.result }}"; do
+            if [ "$result" = "failure" ] || [ "$result" = "cancelled" ]; then
+              echo "::error::Un job requerido falló o fue cancelado."
+              exit 1
+            fi
+          done
+
+          echo "Todo en orden."

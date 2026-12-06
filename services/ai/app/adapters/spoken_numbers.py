@@ -394,7 +394,8 @@ def _classify(
         has_letter_prefix = True
         adjusted_start = prev_start + spoken_v_match.start(1)
 
-    # 1. Evaluación de TELEFONO (prioritaria si coincide formato venezolano o contexto telefónico más cercano).
+    # 1. Evaluación de TELEFONO (prioritaria si coincide formato venezolano o
+    #    contexto telefónico más cercano).
     if (
         (n == 11 and _VE_PHONE_11_RE.match(digits))
         or (n == 10 and _VE_PHONE_10_RE.match(digits) and not cedula_closer)

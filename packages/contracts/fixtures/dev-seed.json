@@ -1,0 +1,256 @@
+{
+  "contract_version": 1,
+  "warning": "DATOS 100% SINTETICOS SOLO PARA DESARROLLO Y TESTS LOCALES. NUNCA INCLUIR EN APK RELEASE NI ENVIAR AL SERVIDOR.",
+  "templates": [
+    {
+      "id": "01950f3a-0000-7000-8000-000000000001",
+      "slug": "soap",
+      "origin": "seed",
+      "current_version": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "versions": [
+        {
+          "id": "01950f3a-0000-7000-8000-000000000101",
+          "template_id": "01950f3a-0000-7000-8000-000000000001",
+          "version": 1,
+          "contract_version": 1,
+          "title": "Nota SOAP",
+          "description": "Formato estructurado Subjetivo, Objetivo, Análisis y Plan.",
+          "created_at": "2026-01-01T00:00:00Z",
+          "sections": [
+            { "key": "s", "title": "Subjetivo", "order": 1 },
+            { "key": "o", "title": "Objetivo", "order": 2 },
+            { "key": "a", "title": "Análisis", "order": 3 },
+            { "key": "p", "title": "Plan", "order": 4 }
+          ],
+          "fields": [
+            {
+              "key": "motivo_consulta",
+              "label": "Motivo de consulta",
+              "section_key": "s",
+              "order": 1,
+              "type": "text",
+              "required": true,
+              "ai_hints": ["motivo", "consulta por"]
+            },
+            {
+              "key": "enfermedad_actual",
+              "label": "Enfermedad actual",
+              "section_key": "s",
+              "order": 2,
+              "type": "multiline",
+              "required": true,
+              "ai_hints": ["refiere", "inicia hace", "evolución"]
+            },
+            {
+              "key": "ta_sistolica",
+              "label": "TA Sistólica",
+              "section_key": "o",
+              "order": 3,
+              "type": "number",
+              "unit": "mmHg",
+              "required": false,
+              "validation": { "min": 40, "max": 300 }
+            },
+            {
+              "key": "fiebre",
+              "label": "Presenta fiebre",
+              "section_key": "o",
+              "order": 4,
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "key": "sintomas_asociados",
+              "label": "Síntomas asociados",
+              "section_key": "o",
+              "order": 5,
+              "type": "multiselect",
+              "required": false,
+              "options": [
+                { "value": "cefalea", "label": "Cefalea" },
+                { "value": "disnea", "label": "Disnea" },
+                { "value": "nauseas", "label": "Náuseas" },
+                { "value": "astenia", "label": "Astenia" }
+              ]
+            },
+            {
+              "key": "fecha_inicio",
+              "label": "Fecha de inicio de síntomas",
+              "section_key": "s",
+              "order": 6,
+              "type": "date",
+              "required": false
+            },
+            {
+              "key": "impresion_diagnostica",
+              "label": "Impresión diagnóstica",
+              "section_key": "a",
+              "order": 7,
+              "type": "multiline",
+              "required": true
+            },
+            {
+              "key": "conducta",
+              "label": "Conducta",
+              "section_key": "p",
+              "order": 8,
+              "type": "select",
+              "required": true,
+              "options": [
+                { "value": "ambulatorio", "label": "Manejo ambulatorio" },
+                { "value": "observacion", "label": "Observación" },
+                { "value": "hospitalizacion", "label": "Hospitalización" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "01950f3a-0000-7000-8000-000000000002",
+      "slug": "evolucion",
+      "origin": "seed",
+      "current_version": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z",
+      "versions": [
+        {
+          "id": "01950f3a-0000-7000-8000-000000000201",
+          "template_id": "01950f3a-0000-7000-8000-000000000002",
+          "version": 1,
+          "contract_version": 1,
+          "title": "Nota de Evolución",
+          "description": "Seguimiento diario conciso de evolución clínica.",
+          "created_at": "2026-01-01T00:00:00Z",
+          "sections": [
+            { "key": "estado", "title": "Estado actual", "order": 1 },
+            { "key": "plan", "title": "Ajustes y plan", "order": 2 }
+          ],
+          "fields": [
+            {
+              "key": "evolucion_general",
+              "label": "Evolución general",
+              "section_key": "estado",
+              "order": 1,
+              "type": "select",
+              "required": true,
+              "options": [
+                { "value": "favorable", "label": "Favorable" },
+                { "value": "estacionaria", "label": "Estacionaria" },
+                { "value": "torpida", "label": "Tórpida" }
+              ]
+            },
+            {
+              "key": "hallazgos",
+              "label": "Hallazgos relevantes",
+              "section_key": "estado",
+              "order": 2,
+              "type": "multiline",
+              "required": true
+            },
+            {
+              "key": "indicaciones",
+              "label": "Indicaciones y pendientes",
+              "section_key": "plan",
+              "order": 3,
+              "type": "multiline",
+              "required": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": "01950f3a-0000-7000-8000-000000001001",
+      "template_id": "01950f3a-0000-7000-8000-000000000001",
+      "template_version": 1,
+      "title": "Demo Cama 101 - Control hipertensión",
+      "status": "finalized",
+      "created_at": "2026-01-10T14:00:00Z",
+      "updated_at": "2026-01-10T14:15:00Z",
+      "values": [
+        {
+          "field_key": "motivo_consulta",
+          "field_type": "text",
+          "value": "Control de presión arterial (caso sintético)",
+          "source": "manual"
+        },
+        {
+          "field_key": "enfermedad_actual",
+          "field_type": "multiline",
+          "value": "Registro ficticio de prueba: cefalea occipital leve matutina desde hace 48 horas, sin déficit focal.",
+          "source": "manual"
+        },
+        {
+          "field_key": "ta_sistolica",
+          "field_type": "number",
+          "value": 145,
+          "source": "manual"
+        },
+        {
+          "field_key": "fiebre",
+          "field_type": "boolean",
+          "value": false,
+          "source": "manual"
+        },
+        {
+          "field_key": "sintomas_asociados",
+          "field_type": "multiselect",
+          "value": ["cefalea"],
+          "source": "manual"
+        },
+        {
+          "field_key": "fecha_inicio",
+          "field_type": "date",
+          "value": "2026-01-08",
+          "source": "manual"
+        },
+        {
+          "field_key": "impresion_diagnostica",
+          "field_type": "multiline",
+          "value": "Hipertensión arterial estadio 2 en ajuste terapéutico (ejemplo sintético).",
+          "source": "manual"
+        },
+        {
+          "field_key": "conducta",
+          "field_type": "select",
+          "value": "ambulatorio",
+          "source": "manual"
+        }
+      ]
+    },
+    {
+      "id": "01950f3a-0000-7000-8000-000000001002",
+      "template_id": "01950f3a-0000-7000-8000-000000000002",
+      "template_version": 1,
+      "title": "Demo Sala B - Evolución 24 h",
+      "status": "draft",
+      "created_at": "2026-01-11T09:00:00Z",
+      "updated_at": "2026-01-11T09:05:00Z",
+      "values": [
+        {
+          "field_key": "evolucion_general",
+          "field_type": "select",
+          "value": "favorable",
+          "source": "manual"
+        },
+        {
+          "field_key": "hallazgos",
+          "field_type": "multiline",
+          "value": "Caso ficticio de prueba: afebril, buena tolerancia oral, signos vitales estables.",
+          "source": "manual"
+        },
+        {
+          "field_key": "indicaciones",
+          "field_type": "multiline",
+          "value": "Continuar esquema actual y reevaluar en pase de visita.",
+          "source": "manual"
+        }
+      ]
+    }
+  ]
+}
