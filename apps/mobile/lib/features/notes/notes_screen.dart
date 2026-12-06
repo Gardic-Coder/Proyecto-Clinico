@@ -209,6 +209,34 @@ class _NotesScreenState extends State<NotesScreen> {
     }
   }
 
+  Future<void> _openNotebook({String? noteId}) async {
+    final registry = _attachedStorage?.templateRegistry;
+    var templateId = _defaultTemplateId;
+    if (templateId == null || templateId.isEmpty) {
+      final all = registry?.all() ?? const <Template>[];
+      if (all.isEmpty) {
+        _showSnack('No hay plantillas disponibles para la libreta.');
+        return;
+      }
+      templateId = all.first.id;
+    }
+    await Navigator.of(context).pushNamed<bool>(
+      AppRoutes.notebook,
+      arguments: NotebookRouteArgs(
+        noteId: noteId,
+        templateId: templateId,
+        patientId: _activePatientId,
+      ),
+    );
+    if (mounted) await _reloadNotes();
+  }
+
+  void _showSnack(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Future<void> _importDocument() async {
     final picked = await FilePicker.pickFiles(
       type: FileType.custom,
@@ -607,6 +635,12 @@ class _NotesScreenState extends State<NotesScreen> {
                           ),
                         ),
                         const SizedBox(width: AppSpacing.xs),
+                        IconButton(
+                          key: const ValueKey('notebook_button'),
+                          tooltip: 'Libreta inteligente',
+                          onPressed: () => _openNotebook(),
+                          icon: const Icon(Icons.auto_stories_outlined),
+                        ),
                         IconButton(
                           key: const ValueKey('import_document_button'),
                           tooltip: 'Importar documento (.docx/.pdf)',

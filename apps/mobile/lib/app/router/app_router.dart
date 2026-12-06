@@ -14,6 +14,7 @@ import '../../features/capture/capture_screen.dart';
 import '../../features/capture/image_review_screen.dart';
 import '../../features/notes/note_detail_screen.dart';
 import '../../features/notes/note_editor_screen.dart';
+import '../../features/notebook/notebook_screen.dart';
 import '../../features/settings/ai_settings_screen.dart';
 import '../../features/settings/privacy_settings_screen.dart';
 import '../../features/settings/storage_settings_screen.dart';
@@ -95,6 +96,19 @@ class AppRouter {
             initialText: editorArgs.initialText,
             initialTitle: editorArgs.initialTitle,
             initialTextSource: editorArgs.initialTextSource,
+          ),
+        );
+
+      case AppRoutes.notebook:
+        final args = settings.arguments;
+        final notebookArgs =
+            args is NotebookRouteArgs ? args : const NotebookRouteArgs();
+        return MaterialPageRoute<bool>(
+          settings: settings,
+          builder: (_) => NotebookScreen(
+            noteId: notebookArgs.noteId,
+            templateId: notebookArgs.templateId,
+            patientId: notebookArgs.patientId,
           ),
         );
 

@@ -199,5 +199,54 @@ void main() {
       expect(service.note.valueByKey('ta')!.value, 140);
       expect(service.needsReview, contains('ta'));
     });
+
+    test('splitPastedText separa párrafos, líneas y frases largas', () {
+      final chunks = NoteFragmentService.splitPastedText(
+        'Motivo: cefalea\n\nTA 140/90\nControl en 30 días. '
+        '${'Texto muy largo sin puntuación ' * 20}',
+      );
+      expect(chunks, contains('Motivo: cefalea'));
+      expect(chunks, contains('TA 140/90'));
+      expect(chunks.length, greaterThanOrEqualTo(3));
+      expect(chunks.every((c) => c.trim().isNotEmpty), isTrue);
+    });
+
+    test('addTextFragments añade en orden y applyFieldAssignments es atómico',
+        () {
+      final service = NoteFragmentService(
+        note: Note(
+          id: 'n1',
+          patientId: 'p1',
+          templateId: 'tpl-1',
+          templateVersion: 1,
+          title: 'Nota',
+          status: NoteStatus.draft,
+          values: const [],
+          createdAt: _now,
+          updatedAt: _now,
+        ),
+        version: _version(),
+        fragments: const [],
+      );
+
+      final added = service.addTextFragments('Dolor torácico\nControl en 7 días');
+      expect(added.map((f) => f.orderIndex), [0, 1]);
+      expect(service.fragments, hasLength(2));
+      expect(service.note.values, isEmpty);
+
+      service.applyFieldAssignments({
+        added[0].id: 'subjetivo',
+        added[1].id: 'plan',
+      });
+      expect(service.fragments.first.fieldKey, 'subjetivo');
+      expect(service.fragments.last.fieldKey, 'plan');
+      expect(service.note.valueByKey('subjetivo')!.value, 'Dolor torácico');
+      expect(service.note.valueByKey('plan')!.value, 'Control en 7 días');
+
+      expect(service.undo(), isTrue);
+      expect(service.fragments.any((f) => f.fieldKey == 'subjetivo'), isFalse);
+      expect(service.redo(), isTrue);
+      expect(service.fragments.first.fieldKey, 'subjetivo');
+    });
   });
 }

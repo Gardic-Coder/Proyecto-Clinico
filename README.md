@@ -224,3 +224,4 @@ Los resultados se almacenan en `bench/results/` y el informe de referencia en `d
 - [`docs/bench-fase1.md`](docs/bench-fase1.md) — Resultados de benchmarks Fase 1
 - [`docs/mlkit-entity-extraction-spike.md`](docs/mlkit-entity-extraction-spike.md) — Spike #209: decisión no-go sobre ML Kit Entity Extraction para el filtro PII
 - [`docs/document-import.md`](docs/document-import.md) — Importación de `.docx`/`.pdf` con fallback OCR (#212)
+- [`docs/notebook.md`](docs/notebook.md) — Libreta inteligente: fragmentos, color/etiqueta, confianza y reasignación (#215)
