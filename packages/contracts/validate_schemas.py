@@ -50,9 +50,11 @@ def main() -> int:
     v1 = check_schema("template.v1.schema.json")
     v2 = check_schema("template.v2.schema.json")
     noteV2 = check_schema("note.v2.schema.json")
+    fragment = check_schema("note-fragment.v1.schema.json")
     validate_fixture(v1, "template-v1-legacy.json")
     validate_fixture(v2, "template-v2-example.json")
     validate_fixture(noteV2, "note-v2-example.json")
+    validate_fixture(fragment, "note-fragment-example.json")
     print("Contratos OK")
     return 0
 

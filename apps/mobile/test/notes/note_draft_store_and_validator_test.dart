@@ -58,7 +58,7 @@ void main() {
       }
     });
 
-    test('migra una BD v1 real a v3 preservando notas y creando note_autosave_draft',
+    test('migra una BD v1 real a v4 preservando notas y creando note_autosave_draft',
         () async {
       final dbFile = File(p.join(tempDir.path, 'prod_v1_to_v3.db'));
 
@@ -141,11 +141,11 @@ void main() {
       await dbV1.checkpointWal();
       await dbV1.close();
 
-      // 2. Reabrir con esquema de producción actual (v3).
+      // 2. Reabrir con esquema de producción actual (v4).
       final dbV3 = await MedNexoDatabase.openFile(dbFile, dekHex: _dek);
       try {
         final settings = await dbV3.inspectCipherSettings();
-        expect(settings['user_version'], '3');
+        expect(settings['user_version'], '4');
 
         final migratedNote =
             await DriftNoteRepository(dbV3).getNoteById('note-original-1');
