@@ -24,5 +24,6 @@
 | [0018](0018-pwa-ios-nube-zero-knowledge.md) | PWA/iOS, nube Zero-Knowledge y sincronización del modelo v2 | Aceptado |
 | [0019](0019-ia-servidor-seudonimizada-tee-cuotas.md) | IA de servidor seudonimizada, TEE y cuotas | Aceptado / revisión legal pendiente |
 | [0020](0020-rag-clinico-licencias-dlc.md) | RAG clínico, licencias y paquete DLC | Aceptado / revisión legal pendiente |
+| [0021](0021-mlkit-entity-extraction-pii.md) | ML Kit Entity Extraction no se usa como tercera capa PII | Aceptado (no-go) |
 
 > **Nota de numeración:** el ADR 0018 se numeró entre 0017 y 0019 porque quedó reservado por la replanificación PWA/Zero-Knowledge (#247). Ya está aceptado y enlazado en la tabla.

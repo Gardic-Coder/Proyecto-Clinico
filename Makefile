@@ -89,6 +89,9 @@ bench-deid: ## Mide anonimización (recall, fugas) en el corpus sintético
 bench-deid-hard: ## Mide anonimización en la suite adversarial held-out
 	python bench/run_deid.py --dir bench/fixtures/deid_hard --out bench/results/hard
 
+bench-mlkit-entity: ## Calcula el techo de recall de ML Kit Entity Extraction (#209)
+	python bench/mlkit_entity_coverage.py
+
 bench-ocr: ## Mide OCR (CER, campos, latencia)
 	python bench/run_ocr.py
 

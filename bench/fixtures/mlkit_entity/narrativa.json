@@ -1,0 +1,43 @@
+{
+ "id": "narrativa",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente: María Fernanda Rojas Peña, de 42 años.\nC.I. V-14.882.301. Teléfono: 0414-555.22.11.\nCorreo: maria.rojas@example.com.\nDirección: Av. Bolívar, Res. Los Andes, apto 3-B.\nFecha de ingreso: 05/12/2026.\nMotivo: control de hipertensión arterial.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 18,
+   "end": 43,
+   "value": "María Fernanda Rojas Peña"
+  },
+  {
+   "type": "CEDULA",
+   "start": 62,
+   "end": 74,
+   "value": "V-14.882.301"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 86,
+   "end": 100,
+   "value": "0414-555.22.11"
+  },
+  {
+   "type": "EMAIL",
+   "start": 110,
+   "end": 133,
+   "value": "maria.rojas@example.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 146,
+   "end": 183,
+   "value": "Av. Bolívar, Res. Los Andes, apto 3-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 203,
+   "end": 213,
+   "value": "05/12/2026"
+  }
+ ]
+}
