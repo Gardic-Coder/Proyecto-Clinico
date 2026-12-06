@@ -101,6 +101,16 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
     }
   }
 
+  Future<void> _openNotebook() async {
+    await Navigator.of(context).pushNamed<bool>(
+      AppRoutes.notebook,
+      arguments: NotebookRouteArgs(noteId: widget.noteId),
+    );
+    if (!mounted) return;
+    _mutated = true;
+    await _load();
+  }
+
   Future<void> _openEditor() async {
     final note = _note;
     if (note == null) return;
@@ -201,6 +211,11 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
           title: const Text('Detalle de nota'),
           actions: [
             if (note != null) ...[
+              IconButton(
+                tooltip: 'Abrir libreta',
+                onPressed: _openNotebook,
+                icon: const Icon(Icons.auto_stories_outlined),
+              ),
               IconButton(
                 tooltip: 'Editar',
                 onPressed: _openEditor,

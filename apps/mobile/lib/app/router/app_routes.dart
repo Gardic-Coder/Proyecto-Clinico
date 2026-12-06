@@ -16,6 +16,7 @@ class AppRoutes {
   static const String shell = '/shell';
   static const String noteDetail = '/notes/detail';
   static const String noteEditor = '/notes/editor';
+  static const String notebook = '/notes/notebook';
   static const String templateEditor = '/templates/editor';
   static const String templatePreview = '/templates/preview';
   static const String calculatorDetail = '/calculators/detail';
@@ -55,6 +56,19 @@ class NoteEditorRouteArgs {
   final String? initialText;
   final String? initialTitle;
   final NoteValueSource? initialTextSource;
+}
+
+/// Argumentos opcionales para la ruta [AppRoutes.notebook].
+class NotebookRouteArgs {
+  const NotebookRouteArgs({
+    this.noteId,
+    this.templateId,
+    this.patientId,
+  });
+
+  final String? noteId;
+  final String? templateId;
+  final String? patientId;
 }
 
 /// Argumentos opcionales para la ruta [AppRoutes.templateEditor].
