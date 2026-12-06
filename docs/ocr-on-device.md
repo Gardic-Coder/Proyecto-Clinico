@@ -93,15 +93,42 @@ final pages = await service.recognizePages(
 | iOS | ML Kit/ Vision según compatibilidad de plugins; validar en #257. |
 | PWA/Web | OCR server-side (#255). **No se incluye ML Kit en el grafo web.** |
 
-## 7. Verificación
+## 7. Tren multipágina en la captura (#211)
+
+La pestaña de imagen incluye **Tren multipágina** (`PageTrainScreen`), que
+consolida hasta 10 fotos de una misma historia:
+
+- Añadir páginas desde cámara, galería múltiple o escáner de documentos.
+- Reordenar con arrastre, quitar páginas y reintentar solo las fallidas.
+- Procesar en orden con `LocalPageOcrRunner`: una página a la vez, sin
+  `Future.wait`, para no multiplicar el pico de RAM.
+- Progreso por página y cancelación. Al cancelar se descarta la inferencia en
+  curso, las páginas vuelven a `pendiente` y **no se consolida un resultado
+  parcial**.
+- Cada página conserva su índice, bbox normalizado y confianza. El resultado se
+  consolida con `PageTrainResult.text` y puede convertirse en fragmentos de
+  libreta con `toNoteFragments(noteId: ...)` (#204).
+- Las copias temporales propias se borran al quitar la página, descartar el tren
+  o cerrar la pantalla; las imágenes originales de la galería no se tocan.
+- Un fallo de OCR deja la página reintentable; las demás siguen procesándose.
+
+La UI y el runner concreto son nativos. El controlador y los modelos no
+importan `dart:io`: la PWA podrá inyectar un `PageOcrRunner` que envíe cada
+página al pipeline server-AI (#255) sin cambiar orden, reintento ni
+consolidación.
+
+## 8. Verificación
 
 ```bash
 cd apps/mobile
 flutter analyze
 flutter test test/ai/local_ocr_service_test.dart
+flutter test test/features/capture/page_train_controller_test.dart
 ```
 
 Los tests cubren normalización y recorte 0..1, páginas, orden secuencial de 10
 páginas, rechazo de trenes enormes, JSON sin rutas y borrado de temporales.
+El tren multipágina añade pruebas de orden, reintento por página, cancelación
+sin resultado parcial, reindexado y borrado de copias propias.
 La validación de latencia/RAM en hardware de 4 GB queda como medición de
 dispositivo en #27/#43.
