@@ -9,6 +9,9 @@ import '../../app/state/app_scope.dart';
 import 'capture_controller.dart';
 import 'capture_mode.dart';
 import 'image_review_screen.dart';
+import 'page_train/page_train_models.dart';
+import 'page_train/page_train_screen.dart';
+import 'widgets/page_train_summary_card.dart';
 import 'widgets/result_card.dart';
 import 'widgets/status_banner.dart';
 
@@ -33,6 +36,7 @@ class ImageCaptureTab extends StatefulWidget {
 class _ImageCaptureTabState extends State<ImageCaptureTab> {
   final _picker = ImagePicker();
   final _controller = CaptureController();
+  PageTrainResult? _trainResult;
 
   @override
   void didChangeDependencies() {
@@ -126,6 +130,16 @@ class _ImageCaptureTabState extends State<ImageCaptureTab> {
     }
   }
 
+  Future<void> _openPageTrain() async {
+    final result = await Navigator.of(context).push<PageTrainResult>(
+      MaterialPageRoute(
+        builder: (_) => const PageTrainScreen(),
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() => _trainResult = result);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -140,7 +154,8 @@ class _ImageCaptureTabState extends State<ImageCaptureTab> {
             Text(CaptureMode.image.label, style: theme.textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(
-              'Escanea una hoja ajustando bordes y filtros, o elige de cámara/galería.',
+              'Escanea una hoja ajustando bordes y filtros, o elige de cámara/galería. '
+              'Para varias hojas, usa el tren multipágina.',
               style: theme.textTheme.bodySmall
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -151,6 +166,15 @@ class _ImageCaptureTabState extends State<ImageCaptureTab> {
               label: const Text('Escanear documento (bordes + filtros)'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
+              ),
+            ),
+            const SizedBox(height: 10),
+            FilledButton.tonalIcon(
+              onPressed: _controller.busy ? null : _openPageTrain,
+              icon: const Icon(Icons.collections_outlined),
+              label: const Text('Tren multipágina (hasta 10 fotos)'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(46),
               ),
             ),
             const SizedBox(height: 10),
@@ -183,6 +207,13 @@ class _ImageCaptureTabState extends State<ImageCaptureTab> {
                 ),
               ],
             ),
+            if (_trainResult != null) ...[
+              const SizedBox(height: 20),
+              PageTrainSummaryCard(
+                result: _trainResult!,
+                onClear: () => setState(() => _trainResult = null),
+              ),
+            ],
             if (_controller.stage != null) ...[
               const SizedBox(height: 20),
               Row(
