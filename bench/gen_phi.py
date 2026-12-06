@@ -38,14 +38,23 @@ NEGATIVE_CASES = 40
 def main() -> int:
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(NEGATIVE_OUT, exist_ok=True)
+
+    # En CI no se generan las imágenes OCR (requieren Pillow) y el directorio
+    # llega vacío. En ese caso conservamos los casos ocr-*.json versionados para
+    # que la regeneración siga siendo determinista.
+    ocr_paths = sorted(glob.glob(os.path.join(OCR_DIR, "*.json")))
+    preserved_ocr = 0
     for old in glob.glob(os.path.join(OUT, "*.json")):
+        if not ocr_paths and os.path.basename(old).startswith("ocr-"):
+            preserved_ocr += 1
+            continue
         os.remove(old)
     for old in glob.glob(os.path.join(NEGATIVE_OUT, "*.json")):
         os.remove(old)
 
     count = 0
 
-    for path in sorted(glob.glob(os.path.join(OCR_DIR, "*.json"))):
+    for path in ocr_paths:
         with open(path, encoding="utf-8") as fh:
             doc = json.load(fh)
         case = {
@@ -56,6 +65,13 @@ def main() -> int:
         }
         _write(OUT, case)
         count += 1
+
+    if not ocr_paths:
+        print(
+            "[gen_phi] aviso: no hay fixtures OCR en "
+            f"{OCR_DIR}; se conservan {preserved_ocr} casos ocr-*.json",
+            file=sys.stderr,
+        )
 
     rng = random.Random(11)
     for i in range(NARRATIVE_CASES):
@@ -85,7 +101,7 @@ def main() -> int:
             },
         )
 
-    print(f"[gen_phi] {count} casos positivos en {OUT}")
+    print(f"[gen_phi] {count + preserved_ocr} casos positivos en {OUT}")
     print(f"[gen_phi] {NEGATIVE_CASES} casos negativos en {NEGATIVE_OUT}")
     return 0
 
