@@ -33,12 +33,14 @@ class NoteEditorScreen extends StatefulWidget {
     super.key,
     this.noteId,
     this.templateId,
+    this.patientId,
     this.resumeAutosaveDraft = false,
     this.autosaveDebounce = const Duration(milliseconds: 1500),
   });
 
   final String? noteId;
   final String? templateId;
+  final String? patientId;
   final bool resumeAutosaveDraft;
   final Duration autosaveDebounce;
 
@@ -199,6 +201,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
       _templateVersion = version;
       _patientId = draftToRestore?.patientId ??
           existing?.patientId ??
+          widget.patientId ??
           kPlaceholderPatientId;
       _encounterId =
           draftToRestore?.encounterId ?? existing?.encounterId;

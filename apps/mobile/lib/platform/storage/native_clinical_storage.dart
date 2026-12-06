@@ -53,6 +53,13 @@ class NativeClinicalStorage implements ClinicalStorage {
   CalculatorRegistry? get calculatorRegistry => _controller.calculatorRegistry;
 
   @override
+  PatientRepository? get patientRepository => _controller.patientRepository;
+
+  @override
+  EncounterRepository? get encounterRepository =>
+      _controller.encounterRepository;
+
+  @override
   Future<TemplateVersion?> getTemplateVersion(
     String templateId,
     int version,

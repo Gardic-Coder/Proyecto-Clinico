@@ -44,6 +44,12 @@ class WebClinicalStorage implements ClinicalStorage {
   CalculatorRegistry? get calculatorRegistry => null;
 
   @override
+  PatientRepository? get patientRepository => null;
+
+  @override
+  EncounterRepository? get encounterRepository => null;
+
+  @override
   Future<TemplateVersion?> getTemplateVersion(
     String templateId,
     int version,

@@ -1,10 +1,11 @@
 import 'package:drift/drift.dart';
 
 import '../../patients/models/encounter.dart';
+import '../../platform/storage/clinical_storage.dart';
 import '../mednexo_database.dart';
 
 /// Repositorio cifrado de encuentros/episodios por paciente.
-class DriftEncounterRepository {
+class DriftEncounterRepository implements EncounterRepository {
   DriftEncounterRepository(this.db);
 
   final MedNexoDatabase db;
@@ -56,6 +57,7 @@ class DriftEncounterRepository {
     return _hydrateEncounter(rows.first);
   }
 
+  @override
   Future<List<Encounter>> listEncountersByPatient(
     String patientId, {
     bool includeDeleted = false,

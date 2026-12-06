@@ -7,10 +7,13 @@ import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../config.dart';
 import '../../design_system/design_system.dart';
+import '../../patients/state/active_patient_controller.dart';
 import '../../platform/storage/clinical_storage.dart';
 import '../../templates/models/note_models.dart';
 import '../../templates/models/template_models.dart';
 import '../capture/capture_mode.dart';
+import '../patients/patient_selector.dart';
+import '../patients/patient_timeline_screen.dart';
 import 'note_detail_screen.dart';
 import 'note_draft_conflict_dialog.dart';
 import 'note_field_widgets.dart';
@@ -40,6 +43,8 @@ class _NotesScreenState extends State<NotesScreen> {
   Timer? _searchDebounce;
 
   ClinicalStorage? _attachedStorage;
+  ActivePatientController? _activePatient;
+  String? _activePatientId;
   bool _loading = false;
   String? _error;
   List<Note> _notes = const [];
@@ -90,6 +95,20 @@ class _NotesScreenState extends State<NotesScreen> {
       _attachedStorage?.addListener(_onStorageChanged);
       _reloadNotes();
     }
+    final activePatient = ActivePatientScope.maybeOf(context);
+    if (_activePatient != activePatient) {
+      _activePatient?.removeListener(_onActivePatientChanged);
+      _activePatient = activePatient;
+      _activePatient?.addListener(_onActivePatientChanged);
+      _activePatientId = activePatient?.patientId;
+      _reloadNotes();
+    }
+  }
+
+  void _onActivePatientChanged() {
+    if (!mounted) return;
+    setState(() => _activePatientId = _activePatient?.patientId);
+    _reloadNotes();
   }
 
   @override
@@ -97,6 +116,7 @@ class _NotesScreenState extends State<NotesScreen> {
     _searchDebounce?.cancel();
     _searchController.dispose();
     _attachedStorage?.removeListener(_onStorageChanged);
+    _activePatient?.removeListener(_onActivePatientChanged);
     super.dispose();
   }
 
@@ -130,6 +150,11 @@ class _NotesScreenState extends State<NotesScreen> {
       List<Note> results;
       if (rawQuery.isNotEmpty) {
         results = await repo.searchNotes(rawQuery);
+        if (_activePatientId != null) {
+          results = results
+              .where((n) => n.patientId == _activePatientId)
+              .toList(growable: false);
+        }
         if (_statusFilter != null) {
           results = results
               .where((n) => n.status == _statusFilter)
@@ -137,6 +162,7 @@ class _NotesScreenState extends State<NotesScreen> {
         }
       } else {
         results = await repo.listNotes(
+          patientId: _activePatientId,
           status: _statusFilter,
           sortOrder: _sortOrder,
         );
@@ -322,7 +348,10 @@ class _NotesScreenState extends State<NotesScreen> {
     if (chosenTemplateId == null || !mounted) return;
     await Navigator.of(context).pushNamed<String>(
       AppRoutes.noteEditor,
-      arguments: NoteEditorRouteArgs(templateId: chosenTemplateId),
+      arguments: NoteEditorRouteArgs(
+        templateId: chosenTemplateId,
+        patientId: _activePatientId,
+      ),
     );
     if (mounted) {
       await _reloadNotes();
@@ -358,6 +387,34 @@ class _NotesScreenState extends State<NotesScreen> {
     } else if (result?.mutated == true) {
       await _reloadNotes();
     }
+  }
+
+  Future<void> _selectPatient() async {
+    final repository = _attachedStorage?.patientRepository;
+    if (repository == null) return;
+    final selected = await PatientSelectorSheet.show(
+      context,
+      repository: repository,
+      selectedPatientId: _activePatientId,
+    );
+    if (selected != null && mounted) {
+      _activePatient?.select(selected);
+    }
+  }
+
+  Future<void> _openPatientTimeline() async {
+    final patientId = _activePatientId;
+    if (patientId == null) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => PatientTimelineScreen(patientId: patientId),
+      ),
+    );
+    if (mounted) await _reloadNotes();
+  }
+
+  void _clearActivePatient() {
+    _activePatient?.clear();
   }
 
   Future<void> _showAiOptions(BuildContext context) async {
@@ -460,6 +517,27 @@ class _NotesScreenState extends State<NotesScreen> {
                   children: [
                     Row(
                       children: [
+                        IconButton(
+                          key: const ValueKey('active_patient_selector'),
+                          tooltip: _activePatient?.patient?.displayName ??
+                              'Seleccionar paciente',
+                          onPressed: _selectPatient,
+                          icon: _activePatient?.patient == null
+                              ? const Icon(Icons.person_search_outlined)
+                              : CircleAvatar(
+                                  radius: 15,
+                                  child: Text(
+                                    _activePatient!.patient!.displayName
+                                            .trim()
+                                            .isEmpty
+                                        ? '?'
+                                        : _activePatient!.patient!.displayName
+                                            .trim()[0]
+                                            .toUpperCase(),
+                                  ),
+                                ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
                         Expanded(
                           child: TextField(
                             key: const ValueKey('notes_search_field'),
@@ -534,6 +612,25 @@ class _NotesScreenState extends State<NotesScreen> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
+                          if (_activePatient?.patient != null) ...[
+                            ActionChip(
+                              key: const ValueKey('open_patient_timeline'),
+                              avatar: const Icon(Icons.history, size: 16),
+                              label: Text(
+                                _activePatient!.patient!.displayName,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              tooltip: 'Ver historia del paciente activo',
+                              onPressed: _openPatientTimeline,
+                            ),
+                            IconButton(
+                              key: const ValueKey('clear_active_patient'),
+                              tooltip: 'Quitar paciente activo',
+                              onPressed: _clearActivePatient,
+                              icon: const Icon(Icons.close, size: 16),
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                          ],
                           ChoiceChip(
                             label: const Text('Todas'),
                             selected: _statusFilter == null,

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../ai/ai_settings.dart';
 import '../../design_system/theme/theme_controller.dart';
+import '../../patients/state/active_patient_controller.dart';
 import '../../platform/storage/clinical_storage.dart';
 import '../../privacy/privacy_settings.dart';
 import 'navigation_state.dart';
@@ -25,6 +26,7 @@ class AppScope extends StatelessWidget {
     this.privacy,
     this.storage,
     this.storageUsage,
+    this.activePatient,
     required this.child,
   });
 
@@ -35,6 +37,7 @@ class AppScope extends StatelessWidget {
   final PrivacySettings? privacy;
   final ClinicalStorage? storage;
   final StorageUsage? storageUsage;
+  final ActivePatientController? activePatient;
   final Widget child;
 
   @override
@@ -54,6 +57,13 @@ class AppScope extends StatelessWidget {
     if (storageUsage != null) {
       content = StorageUsageScope(
         usage: storageUsage!,
+        child: content,
+      );
+    }
+
+    if (activePatient != null) {
+      content = ActivePatientScope(
+        controller: activePatient!,
         child: content,
       );
     }
@@ -161,4 +171,24 @@ class StorageUsageScope extends InheritedWidget {
   @override
   bool updateShouldNotify(StorageUsageScope oldWidget) =>
       usage != oldWidget.usage;
+}
+
+class ActivePatientScope extends InheritedNotifier<ActivePatientController> {
+  const ActivePatientScope({
+    super.key,
+    required ActivePatientController controller,
+    required super.child,
+  }) : super(notifier: controller);
+
+  static ActivePatientController? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<ActivePatientScope>()
+        ?.notifier;
+  }
+
+  static ActivePatientController of(BuildContext context) {
+    final controller = maybeOf(context);
+    assert(controller != null, 'ActivePatientScope no encontrado');
+    return controller!;
+  }
 }

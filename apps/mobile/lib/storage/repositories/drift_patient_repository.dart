@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../patients/models/patient.dart';
+import '../../platform/storage/clinical_storage.dart';
 import '../mednexo_database.dart';
 import 'drift_note_repository.dart';
 
@@ -8,11 +9,12 @@ import 'drift_note_repository.dart';
 ///
 /// La búsqueda por nombre/documento vive exclusivamente en la BD SQLCipher;
 /// nunca se envía al servidor.
-class DriftPatientRepository {
+class DriftPatientRepository implements PatientRepository {
   DriftPatientRepository(this.db);
 
   final MedNexoDatabase db;
 
+  @override
   Future<void> savePatient(Patient patient) async {
     await db.transaction(() async {
       await db.customStatement(
@@ -75,6 +77,7 @@ class DriftPatientRepository {
     });
   }
 
+  @override
   Future<Patient?> getPatientById(
     String id, {
     bool includeDeleted = false,
@@ -90,6 +93,7 @@ class DriftPatientRepository {
     return _hydratePatient(rows.first);
   }
 
+  @override
   Future<List<Patient>> listPatients({
     bool includeDeleted = false,
     bool includePlaceholder = true,
@@ -119,6 +123,7 @@ class DriftPatientRepository {
     return rows.map(_hydratePatient).toList(growable: false);
   }
 
+  @override
   Future<List<Patient>> searchPatients(
     String query, {
     int limit = 50,
