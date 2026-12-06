@@ -92,6 +92,9 @@ class AppRouter {
             templateId: editorArgs.templateId,
             patientId: editorArgs.patientId,
             resumeAutosaveDraft: editorArgs.resumeAutosaveDraft,
+            initialText: editorArgs.initialText,
+            initialTitle: editorArgs.initialTitle,
+            initialTextSource: editorArgs.initialTextSource,
           ),
         );
 

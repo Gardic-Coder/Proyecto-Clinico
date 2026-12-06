@@ -3,6 +3,7 @@ import 'dart:io';
 import '../../calculators/models/calculator_definition.dart';
 import '../../features/calculators/calculator_favorites_controller.dart';
 import '../../features/capture/capture_mode.dart';
+import '../../templates/models/note_models.dart';
 
 /// Nombres canónicos de rutas de la aplicación.
 class AppRoutes {
@@ -42,12 +43,18 @@ class NoteEditorRouteArgs {
     this.templateId,
     this.patientId,
     this.resumeAutosaveDraft = false,
+    this.initialText,
+    this.initialTitle,
+    this.initialTextSource,
   });
 
   final String? noteId;
   final String? templateId;
   final String? patientId;
   final bool resumeAutosaveDraft;
+  final String? initialText;
+  final String? initialTitle;
+  final NoteValueSource? initialTextSource;
 }
 
 /// Argumentos opcionales para la ruta [AppRoutes.templateEditor].
