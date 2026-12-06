@@ -1,0 +1,55 @@
+{
+ "id": "nar-112",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Daniela Salazar Blanco, C.I. E-96.658.47, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Daniela Salazar Blanco, teléfono 0420-689.78.38.\nCorreo para resultados: daniela.salazar.blanco@outlook.es\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dr. José Antonio Fernández, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 41,
+   "value": "Daniela Salazar Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 48,
+   "end": 59,
+   "value": "E-96.658.47"
+  },
+  {
+   "type": "PERSON",
+   "start": 293,
+   "end": 315,
+   "value": "Daniela Salazar Blanco"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 326,
+   "end": 340,
+   "value": "0420-689.78.38"
+  },
+  {
+   "type": "EMAIL",
+   "start": 366,
+   "end": 399,
+   "value": "daniela.salazar.blanco@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 422,
+   "end": 481,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 489,
+   "end": 515,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 517,
+   "end": 561,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

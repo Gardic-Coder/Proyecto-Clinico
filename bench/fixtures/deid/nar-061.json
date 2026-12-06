@@ -1,0 +1,55 @@
+{
+ "id": "nar-061",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Lucía Mendoza Rojas, C.I. E-64.743.69, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Lucía Mendoza Rojas, teléfono 0424-245.83.59.\nCorreo para resultados: lucia.mendoza.rojas@gmail.com\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dr. José Antonio Fernández, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "Lucía Mendoza Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 56,
+   "value": "E-64.743.69"
+  },
+  {
+   "type": "PERSON",
+   "start": 290,
+   "end": 309,
+   "value": "Lucía Mendoza Rojas"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 320,
+   "end": 334,
+   "value": "0424-245.83.59"
+  },
+  {
+   "type": "EMAIL",
+   "start": 360,
+   "end": 389,
+   "value": "lucia.mendoza.rojas@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 412,
+   "end": 467,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 475,
+   "end": 501,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 503,
+   "end": 533,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

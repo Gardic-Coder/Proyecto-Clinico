@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-039",
+ "kind": "ocr_text",
+ "text": "HOSPITAL UNIVERSITARIO DE CARACAS\nRIF: J-24981104-1\n\nPaciente: Pedro Ramírez Pérez\nC.I.: V-66.990.79\nFecha: 19/11/2024\nTeléfono: 0425-221.63.83\nEmail: pedro.ramirez.perez@example.org\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nMédico solicitante: Dr. Luis Salazar\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nTriglicéridos    140    mg/dL    < 150\nTSH    2.4    mUI/L    0.4 - 4.0\nPlaquetas    245.000    /mm3    150.000 - 450.000\nLeucocitos    7.800    /mm3    4.000 - 11.000\nTGP (ALT)    28    U/L    5 - 41\nHbA1c    5.6    %    4.0 - 5.7\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nColesterol total    185    mg/dL    < 200\nHemoglobina    12.5    g/dL    12.0 - 16.0\nUrea    32    mg/dL    15 - 45\nLDL    110    mg/dL    < 130\nCloro    101    mEq/L    98 - 107\nHematocrito    38.2    %    36 - 46\nHDL    48    mg/dL    > 40\nPotasio    4.2    mEq/L    3.5 - 5.1\nSodio    138    mEq/L    135 - 145\nCreatinina    1.1    mg/dL    0.6 - 1.2\nTGO (AST)    24    U/L    5 - 40\nGlicemia en ayunas    92    mg/dL    70 - 100\n\nObservaciones: muestra procesada el 19/11/2024\n\n____________________________\nDr. Luis Salazar\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 33,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 39,
+   "end": 51,
+   "value": "J-24981104-1"
+  },
+  {
+   "type": "PERSON",
+   "start": 63,
+   "end": 82,
+   "value": "Pedro Ramírez Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 89,
+   "end": 100,
+   "value": "V-66.990.79"
+  },
+  {
+   "type": "FECHA",
+   "start": 108,
+   "end": 118,
+   "value": "19/11/2024"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 129,
+   "end": 143,
+   "value": "0425-221.63.83"
+  },
+  {
+   "type": "EMAIL",
+   "start": 151,
+   "end": 182,
+   "value": "pedro.ramirez.perez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 194,
+   "end": 253,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 274,
+   "end": 290,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "FECHA",
+   "start": 1123,
+   "end": 1133,
+   "value": "19/11/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 1164,
+   "end": 1180,
+   "value": "Dr. Luis Salazar"
+  }
+ ]
+}

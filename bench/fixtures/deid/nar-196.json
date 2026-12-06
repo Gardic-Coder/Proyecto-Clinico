@@ -1,0 +1,55 @@
+{
+ "id": "nar-196",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Beatriz González Castillo, C.I. E-49.677.51, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Beatriz González Castillo, teléfono 0417-194.79.88.\nCorreo para resultados: beatriz.gonzalez.castillo@example.org\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dr. Luis Salazar, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 44,
+   "value": "Beatriz González Castillo"
+  },
+  {
+   "type": "CEDULA",
+   "start": 51,
+   "end": 62,
+   "value": "E-49.677.51"
+  },
+  {
+   "type": "PERSON",
+   "start": 292,
+   "end": 317,
+   "value": "Beatriz González Castillo"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 328,
+   "end": 342,
+   "value": "0417-194.79.88"
+  },
+  {
+   "type": "EMAIL",
+   "start": 368,
+   "end": 405,
+   "value": "beatriz.gonzalez.castillo@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 428,
+   "end": 483,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 491,
+   "end": 507,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 509,
+   "end": 539,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

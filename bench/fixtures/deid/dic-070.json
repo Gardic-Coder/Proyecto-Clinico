@@ -1,0 +1,49 @@
+{
+ "id": "dic-070",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Camila Fernández Torres.\nPaciente: Miguel Ochoa Rodríguez.\nSu cédula es cuatro cuatro cero cinco dos cero nueve siete.\nTeléfono cero cuatro dos dos ocho tres tres nueve tres tres siete.\nCorreo camila.fernandez.torres@example.org.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 05/04/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 61,
+   "value": "Camila Fernández Torres"
+  },
+  {
+   "type": "PERSON",
+   "start": 73,
+   "end": 95,
+   "value": "Miguel Ochoa Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 110,
+   "end": 155,
+   "value": "cuatro cuatro cero cinco dos cero nueve siete"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 166,
+   "end": 222,
+   "value": "cero cuatro dos dos ocho tres tres nueve tres tres siete"
+  },
+  {
+   "type": "EMAIL",
+   "start": 231,
+   "end": 266,
+   "value": "camila.fernandez.torres@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 278,
+   "end": 331,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 339,
+   "end": 349,
+   "value": "05/04/2025"
+  }
+ ]
+}

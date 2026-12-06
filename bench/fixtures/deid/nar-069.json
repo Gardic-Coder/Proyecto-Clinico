@@ -1,0 +1,43 @@
+{
+ "id": "nar-069",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Ricardo Martínez Salazar, de 40 años, C.I. E-13.743.118, teléfono 0424-875.72.40.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar omeprazol 20 mg en ayunas. Control en 7 días.\nMédico tratante: Dr. Juan Rodríguez. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 04/06/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 41,
+   "value": "Ricardo Martínez Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 60,
+   "end": 72,
+   "value": "E-13.743.118"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 83,
+   "end": 97,
+   "value": "0424-875.72.40"
+  },
+  {
+   "type": "PERSON",
+   "start": 431,
+   "end": 449,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 473,
+   "end": 502,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 522,
+   "end": 532,
+   "value": "04/06/2023"
+  }
+ ]
+}

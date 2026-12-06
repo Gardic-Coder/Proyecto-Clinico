@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-024",
+ "kind": "ocr_text",
+ "text": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO\nRIF: J-11379054-8\n\nPaciente: Elena Torres Martínez\nC.I.: E-89.306.82\nFecha: 13/10/2026\nTeléfono: 0417-226.29.41\nEmail: elena.torres.martinez@gmail.com\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nMédico solicitante: Dr. Juan Rodríguez\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nCloro    101    mEq/L    98 - 107\nTriglicéridos    140    mg/dL    < 150\nPCR    3.2    mg/L    < 5\nSodio    138    mEq/L    135 - 145\nHbA1c    5.6    %    4.0 - 5.7\nUrea    32    mg/dL    15 - 45\nColesterol total    185    mg/dL    < 200\nCreatinina    1.1    mg/dL    0.6 - 1.2\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nPotasio    4.2    mEq/L    3.5 - 5.1\nLDL    110    mg/dL    < 130\nLeucocitos    7.800    /mm3    4.000 - 11.000\nHemoglobina    12.5    g/dL    12.0 - 16.0\nTSH    2.4    mUI/L    0.4 - 4.0\nGlicemia en ayunas    92    mg/dL    70 - 100\nPlaquetas    245.000    /mm3    150.000 - 450.000\nHDL    48    mg/dL    > 40\nTGO (AST)    24    U/L    5 - 40\nHematocrito    38.2    %    36 - 46\nTGP (ALT)    28    U/L    5 - 41\n\nObservaciones: muestra procesada el 13/10/2026\n\n____________________________\nDr. Juan Rodríguez\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 44,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "ID",
+   "start": 50,
+   "end": 62,
+   "value": "J-11379054-8"
+  },
+  {
+   "type": "PERSON",
+   "start": 74,
+   "end": 95,
+   "value": "Elena Torres Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 102,
+   "end": 113,
+   "value": "E-89.306.82"
+  },
+  {
+   "type": "FECHA",
+   "start": 121,
+   "end": 131,
+   "value": "13/10/2026"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 142,
+   "end": 156,
+   "value": "0417-226.29.41"
+  },
+  {
+   "type": "EMAIL",
+   "start": 164,
+   "end": 195,
+   "value": "elena.torres.martinez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 207,
+   "end": 266,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 287,
+   "end": 305,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "FECHA",
+   "start": 1164,
+   "end": 1174,
+   "value": "13/10/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 1205,
+   "end": 1223,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

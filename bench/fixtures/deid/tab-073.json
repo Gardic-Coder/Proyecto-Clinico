@@ -1,0 +1,49 @@
+{
+ "id": "tab-073",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Ricardo Mendoza Rojas   C.I.: V-98.533.55\nTeléfono: 0416-955.59.51   Correo: ricardo.mendoza.rojas@example.org\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 21/08/2023\nAnalito | Resultado | Unidad | Referencia\nCloro | 101 | mEq/L | 98 - 107\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nSodio | 138 | mEq/L | 135 - 145\nHematocrito | 38.2 | % | 36 - 46\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nColesterol total | 185 | mg/dL | < 200\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 62,
+   "value": "Ricardo Mendoza Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 71,
+   "end": 82,
+   "value": "V-98.533.55"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 93,
+   "end": 107,
+   "value": "0416-955.59.51"
+  },
+  {
+   "type": "EMAIL",
+   "start": 118,
+   "end": 151,
+   "value": "ricardo.mendoza.rojas@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 163,
+   "end": 218,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 237,
+   "end": 247,
+   "value": "21/08/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 605,
+   "end": 634,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

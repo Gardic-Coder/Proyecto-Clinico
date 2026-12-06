@@ -1,0 +1,7 @@
+{
+ "id": "neg-005",
+ "kind": "negative",
+ "text": "INDICACIÓN MÉDICA\nSe administra losartán 50 mg cada 12 horas. Control en 7 días.\nDiagnóstico: diabetes mellitus tipo 2. Síntoma: cefalea de tres días de evolución.",
+ "spans": [],
+ "expect_no_redaction": true
+}

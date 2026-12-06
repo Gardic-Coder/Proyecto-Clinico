@@ -1,0 +1,43 @@
+{
+ "id": "nar-132",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Pedro Salazar Méndez, de 85 años, C.I. E-92.692.45, teléfono 0426-401.20.68.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 28/07/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 37,
+   "value": "Pedro Salazar Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 56,
+   "end": 67,
+   "value": "E-92.692.45"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 78,
+   "end": 92,
+   "value": "0426-401.20.68"
+  },
+  {
+   "type": "PERSON",
+   "start": 431,
+   "end": 448,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 472,
+   "end": 516,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 536,
+   "end": 546,
+   "value": "28/07/2026"
+  }
+ ]
+}

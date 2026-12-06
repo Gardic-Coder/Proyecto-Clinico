@@ -1,0 +1,49 @@
+{
+ "id": "nar-038",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Alberto González Martínez, 51 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica ibuprofeno 400 mg cada 8 horas. Solicito laboratorio en LABORATORIO CENTRAL DE CARACAS.\nDatos de contacto: 0426-993.56.44 / alberto.gonzalez.martinez@example.org\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nPróxima cita: 20/03/2023. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 65,
+   "value": "Alberto González Martínez"
+  },
+  {
+   "type": "ORG",
+   "start": 266,
+   "end": 296,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 317,
+   "end": 331,
+   "value": "0426-993.56.44"
+  },
+  {
+   "type": "EMAIL",
+   "start": 334,
+   "end": 371,
+   "value": "alberto.gonzalez.martinez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 383,
+   "end": 442,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 457,
+   "end": 467,
+   "value": "20/03/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 482,
+   "end": 496,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

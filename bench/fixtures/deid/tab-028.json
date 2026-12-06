@@ -1,0 +1,49 @@
+{
+ "id": "tab-028",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Fernando Hernández Martínez   C.I.: V-33.825.81\nTeléfono: 0419-933.51.72   Correo: fernando.hernandez.martinez@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 25/08/2023\nAnalito | Resultado | Unidad | Referencia\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nHematocrito | 38.2 | % | 36 - 46\nTriglicéridos | 140 | mg/dL | < 150\nTGO (AST) | 24 | U/L | 5 - 40\nUrea | 32 | mg/dL | 15 - 45\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 68,
+   "value": "Fernando Hernández Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 77,
+   "end": 88,
+   "value": "V-33.825.81"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 99,
+   "end": 113,
+   "value": "0419-933.51.72"
+  },
+  {
+   "type": "EMAIL",
+   "start": 124,
+   "end": 162,
+   "value": "fernando.hernandez.martinez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 174,
+   "end": 231,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 250,
+   "end": 260,
+   "value": "25/08/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 597,
+   "end": 627,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

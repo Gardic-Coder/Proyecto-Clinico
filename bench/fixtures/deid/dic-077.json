@@ -1,0 +1,49 @@
+{
+ "id": "dic-077",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Miguel Martínez Salazar.\nPaciente: Andrés Hernández Ochoa.\nSu cédula es nueve dos cinco seis ocho cinco siete nueve.\nTeléfono cero cuatro uno ocho cinco ocho tres siete dos nueve seis.\nCorreo miguel.martinez.salazar@example.org.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 26/05/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 61,
+   "value": "Miguel Martínez Salazar"
+  },
+  {
+   "type": "PERSON",
+   "start": 73,
+   "end": 95,
+   "value": "Andrés Hernández Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 110,
+   "end": 153,
+   "value": "nueve dos cinco seis ocho cinco siete nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 164,
+   "end": 221,
+   "value": "cero cuatro uno ocho cinco ocho tres siete dos nueve seis"
+  },
+  {
+   "type": "EMAIL",
+   "start": 230,
+   "end": 265,
+   "value": "miguel.martinez.salazar@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 277,
+   "end": 334,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 342,
+   "end": 352,
+   "value": "26/05/2023"
+  }
+ ]
+}

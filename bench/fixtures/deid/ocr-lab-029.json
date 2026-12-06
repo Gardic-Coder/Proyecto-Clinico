@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-029",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CLÍNICO SANTA ROSA\nRIF: J-25842406-8\n\nPaciente: Rosa Rodríguez Ochoa\nC.I.: E-14.332.53\nFecha: 24/04/2025\nTeléfono: 0417-715.40.58\nEmail: rosa.rodriguez.ochoa@example.org\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nMédico solicitante: Dra. Ana Rojas\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nHDL    48    mg/dL    > 40\nHbA1c    5.6    %    4.0 - 5.7\nLeucocitos    7.800    /mm3    4.000 - 11.000\nCreatinina    1.1    mg/dL    0.6 - 1.2\nGlicemia en ayunas    92    mg/dL    70 - 100\nHemoglobina    12.5    g/dL    12.0 - 16.0\nTGO (AST)    24    U/L    5 - 40\nHematocrito    38.2    %    36 - 46\nPCR    3.2    mg/L    < 5\nCloro    101    mEq/L    98 - 107\nTSH    2.4    mUI/L    0.4 - 4.0\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nColesterol total    185    mg/dL    < 200\nPotasio    4.2    mEq/L    3.5 - 5.1\nTriglicéridos    140    mg/dL    < 150\n\nObservaciones: muestra procesada el 24/04/2025\n\n____________________________\nDra. Ana Rojas\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-25842406-8"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 80,
+   "value": "Rosa Rodríguez Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 87,
+   "end": 98,
+   "value": "E-14.332.53"
+  },
+  {
+   "type": "FECHA",
+   "start": 106,
+   "end": 116,
+   "value": "24/04/2025"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 127,
+   "end": 141,
+   "value": "0417-715.40.58"
+  },
+  {
+   "type": "EMAIL",
+   "start": 149,
+   "end": 181,
+   "value": "rosa.rodriguez.ochoa@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 193,
+   "end": 252,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 273,
+   "end": 287,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "FECHA",
+   "start": 968,
+   "end": 978,
+   "value": "24/04/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 1009,
+   "end": 1023,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

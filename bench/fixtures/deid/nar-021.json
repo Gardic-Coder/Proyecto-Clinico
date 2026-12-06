@@ -1,0 +1,43 @@
+{
+ "id": "nar-021",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Rosa Torres González, de 25 años, C.I. V-24.458.886, teléfono 0422-555.92.19.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 14/08/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 37,
+   "value": "Rosa Torres González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 56,
+   "end": 68,
+   "value": "V-24.458.886"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 79,
+   "end": 93,
+   "value": "0422-555.92.19"
+  },
+  {
+   "type": "PERSON",
+   "start": 431,
+   "end": 448,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 472,
+   "end": 505,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 525,
+   "end": 535,
+   "value": "14/08/2026"
+  }
+ ]
+}

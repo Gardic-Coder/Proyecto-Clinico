@@ -1,0 +1,49 @@
+{
+ "id": "dic-009",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Gabriela González Mendoza.\nPaciente: Camila Pérez Ramírez.\nSu cédula es uno uno ocho nueve siete tres cinco cinco.\nTeléfono cero cuatro dos cero siete uno dos uno cero dos uno.\nCorreo gabriela.gonzalez.mendoza@gmail.com.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 13/04/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 63,
+   "value": "Gabriela González Mendoza"
+  },
+  {
+   "type": "PERSON",
+   "start": 75,
+   "end": 95,
+   "value": "Camila Pérez Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 110,
+   "end": 151,
+   "value": "uno uno ocho nueve siete tres cinco cinco"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 162,
+   "end": 213,
+   "value": "cero cuatro dos cero siete uno dos uno cero dos uno"
+  },
+  {
+   "type": "EMAIL",
+   "start": 222,
+   "end": 257,
+   "value": "gabriela.gonzalez.mendoza@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 269,
+   "end": 326,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 334,
+   "end": 344,
+   "value": "13/04/2024"
+  }
+ ]
+}

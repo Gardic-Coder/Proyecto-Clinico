@@ -1,0 +1,43 @@
+{
+ "id": "nar-033",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Camila Silva Ochoa, de 42 años, C.I. V-92.920.32, teléfono 0413-460.44.88.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: asma bronquial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: asma bronquial descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Ana Rojas. Estudio solicitado en LABORATORIO CLÍNICO SANTA ROSA.\nFecha de ingreso: 14/04/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 35,
+   "value": "Camila Silva Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 54,
+   "end": 65,
+   "value": "V-92.920.32"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 76,
+   "end": 90,
+   "value": "0413-460.44.88"
+  },
+  {
+   "type": "PERSON",
+   "start": 396,
+   "end": 410,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 434,
+   "end": 464,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "FECHA",
+   "start": 484,
+   "end": 494,
+   "value": "14/04/2023"
+  }
+ ]
+}

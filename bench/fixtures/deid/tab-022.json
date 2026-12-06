@@ -1,0 +1,49 @@
+{
+ "id": "tab-022",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Gabriela Méndez Ramírez   C.I.: E-91.817.90\nTeléfono: 0425-103.51.92   Correo: gabriela.mendez.ramirez@correo.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFecha de emisión: 14/12/2023\nAnalito | Resultado | Unidad | Referencia\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nLDL | 110 | mg/dL | < 130\nTGP (ALT) | 28 | U/L | 5 - 41\nUrea | 32 | mg/dL | 15 - 45\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nHematocrito | 38.2 | % | 36 - 46\nSodio | 138 | mEq/L | 135 - 145\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 64,
+   "value": "Gabriela Méndez Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 73,
+   "end": 84,
+   "value": "E-91.817.90"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 95,
+   "end": 109,
+   "value": "0425-103.51.92"
+  },
+  {
+   "type": "EMAIL",
+   "start": 120,
+   "end": 154,
+   "value": "gabriela.mendez.ramirez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 166,
+   "end": 219,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 238,
+   "end": 248,
+   "value": "14/12/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 580,
+   "end": 613,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

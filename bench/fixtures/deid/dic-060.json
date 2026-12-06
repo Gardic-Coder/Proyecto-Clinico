@@ -1,0 +1,49 @@
+{
+ "id": "dic-060",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Camila Fernández Salazar.\nPaciente: Elena Castillo Castillo.\nSu cédula es dos cero seis tres cinco cuatro dos siete.\nTeléfono cero cuatro dos seis nueve ocho dos cero nueve nueve cinco.\nCorreo camila.fernandez.salazar@outlook.es.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 06/07/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 62,
+   "value": "Camila Fernández Salazar"
+  },
+  {
+   "type": "PERSON",
+   "start": 74,
+   "end": 97,
+   "value": "Elena Castillo Castillo"
+  },
+  {
+   "type": "CEDULA",
+   "start": 112,
+   "end": 153,
+   "value": "dos cero seis tres cinco cuatro dos siete"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 164,
+   "end": 222,
+   "value": "cero cuatro dos seis nueve ocho dos cero nueve nueve cinco"
+  },
+  {
+   "type": "EMAIL",
+   "start": 231,
+   "end": 266,
+   "value": "camila.fernandez.salazar@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 278,
+   "end": 331,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 339,
+   "end": 349,
+   "value": "06/07/2024"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "tab-048",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Miguel Pérez Vargas   C.I.: E-83.655.772\nTeléfono: 0415-271.70.48   Correo: miguel.perez.vargas@outlook.es\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFecha de emisión: 18/05/2023\nAnalito | Resultado | Unidad | Referencia\nTriglicéridos | 140 | mg/dL | < 150\nHDL | 48 | mg/dL | > 40\nLDL | 110 | mg/dL | < 130\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nCloro | 101 | mEq/L | 98 - 107\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nColesterol total | 185 | mg/dL | < 200\nHbA1c | 5.6 | % | 4.0 - 5.7\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 60,
+   "value": "Miguel Pérez Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 69,
+   "end": 81,
+   "value": "E-83.655.772"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 92,
+   "end": 106,
+   "value": "0415-271.70.48"
+  },
+  {
+   "type": "EMAIL",
+   "start": 117,
+   "end": 147,
+   "value": "miguel.perez.vargas@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 159,
+   "end": 212,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 231,
+   "end": 241,
+   "value": "18/05/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 551,
+   "end": 581,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

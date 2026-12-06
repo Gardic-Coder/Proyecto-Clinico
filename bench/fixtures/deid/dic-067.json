@@ -1,0 +1,49 @@
+{
+ "id": "dic-067",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Camila Hernández Ochoa.\nPaciente: Miguel Ramírez Fernández.\nSu cédula es seis tres dos ocho cuatro tres tres cuatro.\nTeléfono cero cuatro uno cinco cinco cinco tres dos cuatro dos seis.\nCorreo camila.hernandez.ochoa@example.org.\nDirección Calle Real de Sabana Grande, Quinta Ana María, piso 2.\nFecha 11/07/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 60,
+   "value": "Camila Hernández Ochoa"
+  },
+  {
+   "type": "PERSON",
+   "start": 72,
+   "end": 96,
+   "value": "Miguel Ramírez Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 111,
+   "end": 153,
+   "value": "seis tres dos ocho cuatro tres tres cuatro"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 164,
+   "end": 222,
+   "value": "cero cuatro uno cinco cinco cinco tres dos cuatro dos seis"
+  },
+  {
+   "type": "EMAIL",
+   "start": 231,
+   "end": 265,
+   "value": "camila.hernandez.ochoa@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 277,
+   "end": 330,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 338,
+   "end": 348,
+   "value": "11/07/2025"
+  }
+ ]
+}

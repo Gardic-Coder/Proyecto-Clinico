@@ -1,0 +1,49 @@
+{
+ "id": "dic-043",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es José Martínez Ochoa.\nPaciente: Gabriela González Ramírez.\nSu cédula es uno cinco cuatro cuatro seis tres ocho seis.\nTeléfono cero cuatro uno ocho cero cinco cinco cuatro seis seis cinco.\nCorreo jose.martinez.ochoa@outlook.es.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 28/01/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 57,
+   "value": "José Martínez Ochoa"
+  },
+  {
+   "type": "PERSON",
+   "start": 69,
+   "end": 94,
+   "value": "Gabriela González Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 109,
+   "end": 152,
+   "value": "uno cinco cuatro cuatro seis tres ocho seis"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 163,
+   "end": 223,
+   "value": "cero cuatro uno ocho cero cinco cinco cuatro seis seis cinco"
+  },
+  {
+   "type": "EMAIL",
+   "start": 232,
+   "end": 262,
+   "value": "jose.martinez.ochoa@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 274,
+   "end": 329,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 337,
+   "end": 347,
+   "value": "28/01/2025"
+  }
+ ]
+}

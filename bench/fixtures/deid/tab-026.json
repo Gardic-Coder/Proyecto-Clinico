@@ -1,0 +1,49 @@
+{
+ "id": "tab-026",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Luis Martínez Ramos   C.I.: E-85.246.39\nTeléfono: 0422-538.61.39   Correo: luis.martinez.ramos@gmail.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 17/04/2026\nAnalito | Resultado | Unidad | Referencia\nSodio | 138 | mEq/L | 135 - 145\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nPCR | 3.2 | mg/L | < 5\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nHbA1c | 5.6 | % | 4.0 - 5.7\nUrea | 32 | mg/dL | 15 - 45\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nHematocrito | 38.2 | % | 36 - 46\nValidado por CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 60,
+   "value": "Luis Martínez Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 69,
+   "end": 80,
+   "value": "E-85.246.39"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 91,
+   "end": 105,
+   "value": "0422-538.61.39"
+  },
+  {
+   "type": "EMAIL",
+   "start": 116,
+   "end": 145,
+   "value": "luis.martinez.ramos@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 157,
+   "end": 212,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 231,
+   "end": 241,
+   "value": "17/04/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 559,
+   "end": 603,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "nar-119",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Ricardo Méndez Ramírez, 21 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica ibuprofeno 400 mg cada 8 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0414-487.82.75 / ricardo.mendez.ramirez@correo.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nPróxima cita: 14/10/2026. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Ricardo Méndez Ramírez"
+  },
+  {
+   "type": "ORG",
+   "start": 254,
+   "end": 287,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 308,
+   "end": 322,
+   "value": "0414-487.82.75"
+  },
+  {
+   "type": "EMAIL",
+   "start": 325,
+   "end": 358,
+   "value": "ricardo.mendez.ramirez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 370,
+   "end": 423,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 438,
+   "end": 448,
+   "value": "14/10/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 463,
+   "end": 481,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

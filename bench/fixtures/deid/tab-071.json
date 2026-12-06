@@ -1,0 +1,49 @@
+{
+ "id": "tab-071",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Fernando González Pérez   C.I.: E-93.800.57\nTeléfono: 0426-222.15.64   Correo: fernando.gonzalez.perez@correo.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 11/05/2025\nAnalito | Resultado | Unidad | Referencia\nColesterol total | 185 | mg/dL | < 200\nTGP (ALT) | 28 | U/L | 5 - 41\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nHematocrito | 38.2 | % | 36 - 46\nSodio | 138 | mEq/L | 135 - 145\nHDL | 48 | mg/dL | > 40\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nValidado por CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 64,
+   "value": "Fernando González Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 73,
+   "end": 84,
+   "value": "E-93.800.57"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 95,
+   "end": 109,
+   "value": "0426-222.15.64"
+  },
+  {
+   "type": "EMAIL",
+   "start": 120,
+   "end": 154,
+   "value": "fernando.gonzalez.perez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 166,
+   "end": 221,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 240,
+   "end": 250,
+   "value": "11/05/2025"
+  },
+  {
+   "type": "ORG",
+   "start": 585,
+   "end": 629,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

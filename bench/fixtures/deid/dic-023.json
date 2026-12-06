@@ -1,0 +1,49 @@
+{
+ "id": "dic-023",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Rosa Salazar Blanco.\nPaciente: María Torres Vargas.\nSu cédula es siete cinco dos uno seis nueve tres siete.\nTeléfono cero cuatro dos tres cero ocho nueve nueve seis ocho cero.\nCorreo rosa.salazar.blanco@outlook.es.\nDirección Calle Real de Sabana Grande, Quinta Ana María, piso 2.\nFecha 14/12/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 57,
+   "value": "Rosa Salazar Blanco"
+  },
+  {
+   "type": "PERSON",
+   "start": 69,
+   "end": 88,
+   "value": "María Torres Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 103,
+   "end": 144,
+   "value": "siete cinco dos uno seis nueve tres siete"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 155,
+   "end": 212,
+   "value": "cero cuatro dos tres cero ocho nueve nueve seis ocho cero"
+  },
+  {
+   "type": "EMAIL",
+   "start": 221,
+   "end": 251,
+   "value": "rosa.salazar.blanco@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 263,
+   "end": 316,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 324,
+   "end": 334,
+   "value": "14/12/2026"
+  }
+ ]
+}

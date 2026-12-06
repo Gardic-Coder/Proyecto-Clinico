@@ -1,0 +1,55 @@
+{
+ "id": "nar-085",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Elena Fernández Martínez, C.I. E-41.239.255, evoluciona favorablemente. Refiere mejoría de cefalea de tres días de evolución.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Elena Fernández Martínez, teléfono 0413-906.47.87.\nCorreo para resultados: elena.fernandez.martinez@outlook.es\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dra. Carla Méndez, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 43,
+   "value": "Elena Fernández Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 50,
+   "end": 62,
+   "value": "E-41.239.255"
+  },
+  {
+   "type": "PERSON",
+   "start": 301,
+   "end": 325,
+   "value": "Elena Fernández Martínez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 336,
+   "end": 350,
+   "value": "0413-906.47.87"
+  },
+  {
+   "type": "EMAIL",
+   "start": 376,
+   "end": 411,
+   "value": "elena.fernandez.martinez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 434,
+   "end": 493,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 501,
+   "end": 518,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 520,
+   "end": 564,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "dic-065",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Alberto Salazar Hernández.\nPaciente: Andrés Silva Castillo.\nSu cédula es dos cero cinco cuatro cuatro seis nueve uno.\nTeléfono cero cuatro uno ocho cinco cinco cinco dos cinco uno ocho.\nCorreo alberto.salazar.hernandez@correo.com.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 02/01/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 63,
+   "value": "Alberto Salazar Hernández"
+  },
+  {
+   "type": "PERSON",
+   "start": 75,
+   "end": 96,
+   "value": "Andrés Silva Castillo"
+  },
+  {
+   "type": "CEDULA",
+   "start": 111,
+   "end": 154,
+   "value": "dos cero cinco cuatro cuatro seis nueve uno"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 165,
+   "end": 222,
+   "value": "cero cuatro uno ocho cinco cinco cinco dos cinco uno ocho"
+  },
+  {
+   "type": "EMAIL",
+   "start": 231,
+   "end": 267,
+   "value": "alberto.salazar.hernandez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 279,
+   "end": 336,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 344,
+   "end": 354,
+   "value": "02/01/2026"
+  }
+ ]
+}

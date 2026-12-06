@@ -1,0 +1,43 @@
+{
+ "id": "nar-240",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Pedro Hernández Martínez, de 54 años, C.I. E-63.803.892, teléfono 0423-398.69.24.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 24/09/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 41,
+   "value": "Pedro Hernández Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 60,
+   "end": 72,
+   "value": "E-63.803.892"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 83,
+   "end": 97,
+   "value": "0423-398.69.24"
+  },
+  {
+   "type": "PERSON",
+   "start": 433,
+   "end": 449,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 473,
+   "end": 517,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 537,
+   "end": 547,
+   "value": "24/09/2025"
+  }
+ ]
+}

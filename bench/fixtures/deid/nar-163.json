@@ -1,0 +1,55 @@
+{
+ "id": "nar-163",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Valentina Mendoza Mendoza, C.I. V-38.954.202, evoluciona favorablemente. Refiere mejoría de cefalea de tres días de evolución.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Valentina Mendoza Mendoza, teléfono 0424-829.33.31.\nCorreo para resultados: valentina.mendoza.mendoza@gmail.com\nDirección registrada: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFirma: Dr. Juan Rodríguez, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 44,
+   "value": "Valentina Mendoza Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 51,
+   "end": 63,
+   "value": "V-38.954.202"
+  },
+  {
+   "type": "PERSON",
+   "start": 304,
+   "end": 329,
+   "value": "Valentina Mendoza Mendoza"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 340,
+   "end": 354,
+   "value": "0424-829.33.31"
+  },
+  {
+   "type": "EMAIL",
+   "start": 380,
+   "end": 415,
+   "value": "valentina.mendoza.mendoza@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 438,
+   "end": 491,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 499,
+   "end": 517,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 519,
+   "end": 552,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

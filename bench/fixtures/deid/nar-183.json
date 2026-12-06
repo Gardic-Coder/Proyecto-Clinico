@@ -1,0 +1,43 @@
+{
+ "id": "nar-183",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Daniela Ochoa Pérez, de 52 años, C.I. E-75.378.09, teléfono 0422-284.70.23.\nMotivo de consulta: dolor abdominal en fosa ilíaca derecha.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 16/03/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 36,
+   "value": "Daniela Ochoa Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 55,
+   "end": 66,
+   "value": "E-75.378.09"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 77,
+   "end": 91,
+   "value": "0422-284.70.23"
+  },
+  {
+   "type": "PERSON",
+   "start": 437,
+   "end": 454,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 478,
+   "end": 511,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 531,
+   "end": 541,
+   "value": "16/03/2024"
+  }
+ ]
+}

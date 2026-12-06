@@ -1,0 +1,43 @@
+{
+ "id": "nar-285",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Valentina Blanco Castillo, de 40 años, C.I. V-50.341.49, teléfono 0412-681.82.17.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 20/05/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 42,
+   "value": "Valentina Blanco Castillo"
+  },
+  {
+   "type": "CEDULA",
+   "start": 61,
+   "end": 72,
+   "value": "V-50.341.49"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 83,
+   "end": 97,
+   "value": "0412-681.82.17"
+  },
+  {
+   "type": "PERSON",
+   "start": 425,
+   "end": 441,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 465,
+   "end": 498,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 518,
+   "end": 528,
+   "value": "20/05/2023"
+  }
+ ]
+}

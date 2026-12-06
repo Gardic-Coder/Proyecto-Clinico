@@ -1,0 +1,49 @@
+{
+ "id": "tab-051",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Ana Blanco Ochoa   C.I.: E-95.439.52\nTeléfono: 0421-980.68.68   Correo: ana.blanco.ochoa@correo.com\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFecha de emisión: 19/08/2024\nAnalito | Resultado | Unidad | Referencia\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nColesterol total | 185 | mg/dL | < 200\nTriglicéridos | 140 | mg/dL | < 150\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nCloro | 101 | mEq/L | 98 - 107\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nSodio | 138 | mEq/L | 135 - 145\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 57,
+   "value": "Ana Blanco Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 66,
+   "end": 77,
+   "value": "E-95.439.52"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 88,
+   "end": 102,
+   "value": "0421-980.68.68"
+  },
+  {
+   "type": "EMAIL",
+   "start": 113,
+   "end": 140,
+   "value": "ana.blanco.ochoa@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 152,
+   "end": 205,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 224,
+   "end": 234,
+   "value": "19/08/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 589,
+   "end": 619,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

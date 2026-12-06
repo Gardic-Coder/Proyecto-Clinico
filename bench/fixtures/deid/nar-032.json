@@ -1,0 +1,49 @@
+{
+ "id": "nar-032",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Jorge Castillo Salazar, 38 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica ibuprofeno 400 mg cada 8 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0424-159.94.40 / jorge.castillo.salazar@correo.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nPróxima cita: 05/05/2024. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Jorge Castillo Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 256,
+   "end": 289,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 310,
+   "end": 324,
+   "value": "0424-159.94.40"
+  },
+  {
+   "type": "EMAIL",
+   "start": 327,
+   "end": 360,
+   "value": "jorge.castillo.salazar@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 372,
+   "end": 425,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 440,
+   "end": 450,
+   "value": "05/05/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 465,
+   "end": 491,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

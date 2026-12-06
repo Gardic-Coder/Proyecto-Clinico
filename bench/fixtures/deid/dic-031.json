@@ -1,0 +1,49 @@
+{
+ "id": "dic-031",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es José Blanco Pérez.\nPaciente: Luis Rojas Castillo.\nSu cédula es siete seis siete siete cinco cuatro cero seis.\nTeléfono cero cuatro uno seis ocho uno cero nueve seis ocho tres.\nCorreo jose.blanco.perez@gmail.com.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 26/04/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 55,
+   "value": "José Blanco Pérez"
+  },
+  {
+   "type": "PERSON",
+   "start": 67,
+   "end": 86,
+   "value": "Luis Rojas Castillo"
+  },
+  {
+   "type": "CEDULA",
+   "start": 101,
+   "end": 146,
+   "value": "siete seis siete siete cinco cuatro cero seis"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 157,
+   "end": 212,
+   "value": "cero cuatro uno seis ocho uno cero nueve seis ocho tres"
+  },
+  {
+   "type": "EMAIL",
+   "start": 221,
+   "end": 248,
+   "value": "jose.blanco.perez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 260,
+   "end": 319,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 327,
+   "end": 337,
+   "value": "26/04/2025"
+  }
+ ]
+}

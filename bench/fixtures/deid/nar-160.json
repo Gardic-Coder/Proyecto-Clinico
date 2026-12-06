@@ -1,0 +1,55 @@
+{
+ "id": "nar-160",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Gabriela Méndez Ramírez, C.I. V-38.980.288, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Gabriela Méndez Ramírez, teléfono 0416-226.83.66.\nCorreo para resultados: gabriela.mendez.ramirez@outlook.es\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dr. José Antonio Fernández, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 42,
+   "value": "Gabriela Méndez Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 49,
+   "end": 61,
+   "value": "V-38.980.288"
+  },
+  {
+   "type": "PERSON",
+   "start": 289,
+   "end": 312,
+   "value": "Gabriela Méndez Ramírez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 323,
+   "end": 337,
+   "value": "0416-226.83.66"
+  },
+  {
+   "type": "EMAIL",
+   "start": 363,
+   "end": 397,
+   "value": "gabriela.mendez.ramirez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 420,
+   "end": 479,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 487,
+   "end": 513,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 515,
+   "end": 545,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

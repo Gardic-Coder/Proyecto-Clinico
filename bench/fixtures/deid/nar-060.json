@@ -1,0 +1,43 @@
+{
+ "id": "nar-060",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Pedro Fernández Martínez, de 42 años, C.I. E-73.207.924, teléfono 0418-358.90.95.\nMotivo de consulta: dolor abdominal en fosa ilíaca derecha.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en LABORATORIO CLÍNICO SANTA ROSA.\nFecha de ingreso: 10/06/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 41,
+   "value": "Pedro Fernández Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 60,
+   "end": 72,
+   "value": "E-73.207.924"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 83,
+   "end": 97,
+   "value": "0418-358.90.95"
+  },
+  {
+   "type": "PERSON",
+   "start": 433,
+   "end": 450,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 474,
+   "end": 504,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "FECHA",
+   "start": 524,
+   "end": 534,
+   "value": "10/06/2023"
+  }
+ ]
+}

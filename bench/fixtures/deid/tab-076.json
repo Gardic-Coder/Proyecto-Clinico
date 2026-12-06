@@ -1,0 +1,49 @@
+{
+ "id": "tab-076",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Ricardo Vargas Salazar   C.I.: E-29.586.196\nTeléfono: 0413-231.15.57   Correo: ricardo.vargas.salazar@gmail.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 11/10/2026\nAnalito | Resultado | Unidad | Referencia\nHDL | 48 | mg/dL | > 40\nColesterol total | 185 | mg/dL | < 200\nPCR | 3.2 | mg/L | < 5\nTGO (AST) | 24 | U/L | 5 - 40\nUrea | 32 | mg/dL | 15 - 45\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nCloro | 101 | mEq/L | 98 - 107\nHematocrito | 38.2 | % | 36 - 46\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 63,
+   "value": "Ricardo Vargas Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 72,
+   "end": 84,
+   "value": "E-29.586.196"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 95,
+   "end": 109,
+   "value": "0413-231.15.57"
+  },
+  {
+   "type": "EMAIL",
+   "start": 120,
+   "end": 152,
+   "value": "ricardo.vargas.salazar@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 164,
+   "end": 219,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 238,
+   "end": 248,
+   "value": "11/10/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 542,
+   "end": 571,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

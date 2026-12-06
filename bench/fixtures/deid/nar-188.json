@@ -1,0 +1,49 @@
+{
+ "id": "nar-188",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Gabriela Mendoza Silva, 85 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en LABORATORIO CENTRAL DE CARACAS.\nDatos de contacto: 0424-426.55.10 / gabriela.mendoza.silva@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 11/06/2025. Evaluado por Dra. Carla Méndez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Gabriela Mendoza Silva"
+  },
+  {
+   "type": "ORG",
+   "start": 265,
+   "end": 295,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 316,
+   "end": 330,
+   "value": "0424-426.55.10"
+  },
+  {
+   "type": "EMAIL",
+   "start": 333,
+   "end": 366,
+   "value": "gabriela.mendoza.silva@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 378,
+   "end": 431,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 446,
+   "end": 456,
+   "value": "11/06/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 471,
+   "end": 488,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

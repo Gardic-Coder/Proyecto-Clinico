@@ -1,0 +1,49 @@
+{
+ "id": "tab-092",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Lucía González Méndez   C.I.: E-26.954.80\nTeléfono: 0425-284.95.77   Correo: lucia.gonzalez.mendez@outlook.es\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFecha de emisión: 08/01/2025\nAnalito | Resultado | Unidad | Referencia\nHDL | 48 | mg/dL | > 40\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nHematocrito | 38.2 | % | 36 - 46\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nCloro | 101 | mEq/L | 98 - 107\nTGO (AST) | 24 | U/L | 5 - 40\nLDL | 110 | mg/dL | < 130\nSodio | 138 | mEq/L | 135 - 145\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 62,
+   "value": "Lucía González Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 71,
+   "end": 82,
+   "value": "E-26.954.80"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 93,
+   "end": 107,
+   "value": "0425-284.95.77"
+  },
+  {
+   "type": "EMAIL",
+   "start": 118,
+   "end": 150,
+   "value": "lucia.gonzalez.mendez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 162,
+   "end": 221,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 240,
+   "end": 250,
+   "value": "08/01/2025"
+  },
+  {
+   "type": "ORG",
+   "start": 572,
+   "end": 605,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "nar-059",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Ricardo Ochoa Mendoza, 34 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica metformina 850 mg cada 12 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0420-857.98.60 / ricardo.ochoa.mendoza@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 20/12/2025. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 61,
+   "value": "Ricardo Ochoa Mendoza"
+  },
+  {
+   "type": "ORG",
+   "start": 256,
+   "end": 300,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 321,
+   "end": 335,
+   "value": "0420-857.98.60"
+  },
+  {
+   "type": "EMAIL",
+   "start": 338,
+   "end": 370,
+   "value": "ricardo.ochoa.mendoza@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 382,
+   "end": 435,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 450,
+   "end": 460,
+   "value": "20/12/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 475,
+   "end": 501,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

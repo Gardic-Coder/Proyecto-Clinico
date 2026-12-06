@@ -1,0 +1,43 @@
+{
+ "id": "nar-156",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Valentina Mendoza Martínez, de 35 años, C.I. E-27.870.199, teléfono 0425-248.97.68.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Juan Rodríguez. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 04/02/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 43,
+   "value": "Valentina Mendoza Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 62,
+   "end": 74,
+   "value": "E-27.870.199"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 85,
+   "end": 99,
+   "value": "0425-248.97.68"
+  },
+  {
+   "type": "PERSON",
+   "start": 416,
+   "end": 434,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 458,
+   "end": 487,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 507,
+   "end": 517,
+   "value": "04/02/2023"
+  }
+ ]
+}

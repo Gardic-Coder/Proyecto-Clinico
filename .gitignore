@@ -26,7 +26,8 @@ infra/models/*
 # Datos generados por el benchmark
 bench/fixtures/ocr/*
 bench/fixtures/asr/*
-bench/fixtures/deid/*
+# El corpus PII (#214) se versiona: es sintético, determinista y forma parte
+# del gate de CI. OCR/ASR siguen generándose localmente.
 !bench/fixtures/**/.gitkeep
 bench/results/*.json
 

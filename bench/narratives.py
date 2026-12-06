@@ -136,3 +136,81 @@ def case(rng: random.Random, index: int) -> tuple[str, list[dict]]:
         ]
 
     return _assemble(lines)
+
+
+_SPOKEN_DIGITS = {
+    "0": "cero",
+    "1": "uno",
+    "2": "dos",
+    "3": "tres",
+    "4": "cuatro",
+    "5": "cinco",
+    "6": "seis",
+    "7": "siete",
+    "8": "ocho",
+    "9": "nueve",
+}
+
+
+def _spoken_number(raw: str) -> str:
+    return " ".join(_SPOKEN_DIGITS[digit] for digit in raw if digit.isdigit())
+
+
+def table_case(rng: random.Random, index: int) -> tuple[str, list[dict]]:
+    """Reporte de laboratorio tabular: PII en cabecera, cifras en el cuerpo."""
+    name = data.name(rng)
+    cedula = data.cedula(rng)
+    phone = data.phone(rng)
+    email = data.email(rng, name)
+    address = rng.choice(data.ADDRESSES)
+    lab = rng.choice(data.LABS)
+    emitted = data.date(rng)
+    rows = rng.sample(data.ANALYTES, k=8)
+
+    lines = [
+        [Piece("REPORTE DE LABORATORIO CLÍNICO")],
+        [
+            Piece("Paciente: "),
+            Piece(name, "PERSON"),
+            Piece("   C.I.: "),
+            Piece(cedula, "CEDULA"),
+        ],
+        [
+            Piece("Teléfono: "),
+            Piece(phone, "TELEFONO"),
+            Piece("   Correo: "),
+            Piece(email, "EMAIL"),
+        ],
+        [Piece("Dirección: "), Piece(address, "DIRECCION")],
+        [Piece("Fecha de emisión: "), Piece(emitted, "FECHA")],
+        [Piece("Analito | Resultado | Unidad | Referencia")],
+    ]
+    for analyte, value, unit, reference in rows:
+        lines.append([Piece(f"{analyte} | {value} | {unit} | {reference}")])
+    lines.append([Piece("Validado por "), Piece(lab, "ORG"), Piece(".")])
+    return _assemble(lines)
+
+
+def dictation_case(rng: random.Random, index: int) -> tuple[str, list[dict]]:
+    """Dictado con identificadores hablados dígito a dígito."""
+    name = data.name(rng)
+    companion = data.name(rng)
+    cedula = "".join(str(rng.randint(1, 9)) + "".join(str(rng.randint(0, 9)) for _ in range(7)))
+    phone = f"04{rng.randint(12, 26)}{''.join(str(rng.randint(0, 9)) for _ in range(7))}"
+    spoken_cedula = _spoken_number(cedula)
+    spoken_phone = _spoken_number(phone)
+    email = data.email(rng, name)
+    address = rng.choice(data.ADDRESSES)
+    date = data.date(rng)
+
+    lines = [
+        [Piece("TRANSCRIPCIÓN DE DICTADO")],
+        [Piece("Mi nombre es "), Piece(name, "PERSON"), Piece(".")],
+        [Piece("Paciente: "), Piece(companion, "PERSON"), Piece(".")],
+        [Piece("Su cédula es "), Piece(spoken_cedula, "CEDULA"), Piece(".")],
+        [Piece("Teléfono "), Piece(spoken_phone, "TELEFONO"), Piece(".")],
+        [Piece("Correo "), Piece(email, "EMAIL"), Piece(".")],
+        [Piece("Dirección "), Piece(address, "DIRECCION"), Piece(".")],
+        [Piece("Fecha "), Piece(date, "FECHA"), Piece(".")],
+    ]
+    return _assemble(lines)

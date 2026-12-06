@@ -1,0 +1,49 @@
+{
+ "id": "nar-275",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Pedro Torres Salazar, 62 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0426-195.31.32 / pedro.torres.salazar@outlook.es\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nPróxima cita: 06/04/2024. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 60,
+   "value": "Pedro Torres Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 243,
+   "end": 276,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 297,
+   "end": 311,
+   "value": "0426-195.31.32"
+  },
+  {
+   "type": "EMAIL",
+   "start": 314,
+   "end": 345,
+   "value": "pedro.torres.salazar@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 357,
+   "end": 410,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 425,
+   "end": 435,
+   "value": "06/04/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 450,
+   "end": 468,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

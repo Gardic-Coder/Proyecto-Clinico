@@ -1,0 +1,43 @@
+{
+ "id": "nar-288",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Ana Blanco Ramírez, de 81 años, C.I. V-29.775.236, teléfono 0426-216.29.43.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Ana Rojas. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 12/03/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 35,
+   "value": "Ana Blanco Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 54,
+   "end": 66,
+   "value": "V-29.775.236"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 77,
+   "end": 91,
+   "value": "0426-216.29.43"
+  },
+  {
+   "type": "PERSON",
+   "start": 404,
+   "end": 418,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 442,
+   "end": 471,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 491,
+   "end": 501,
+   "value": "12/03/2024"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "dic-029",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Daniela Vargas Ramos.\nPaciente: Andrés Rojas Ramos.\nSu cédula es seis uno cuatro cero seis tres nueve cero.\nTeléfono cero cuatro uno tres dos seis ocho tres tres uno ocho.\nCorreo daniela.vargas.ramos@example.org.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 06/03/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 58,
+   "value": "Daniela Vargas Ramos"
+  },
+  {
+   "type": "PERSON",
+   "start": 70,
+   "end": 88,
+   "value": "Andrés Rojas Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 103,
+   "end": 144,
+   "value": "seis uno cuatro cero seis tres nueve cero"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 155,
+   "end": 208,
+   "value": "cero cuatro uno tres dos seis ocho tres tres uno ocho"
+  },
+  {
+   "type": "EMAIL",
+   "start": 217,
+   "end": 249,
+   "value": "daniela.vargas.ramos@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 261,
+   "end": 318,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 326,
+   "end": 336,
+   "value": "06/03/2023"
+  }
+ ]
+}

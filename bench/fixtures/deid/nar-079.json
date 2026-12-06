@@ -1,0 +1,55 @@
+{
+ "id": "nar-079",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente María Ramos Ramírez, C.I. E-29.535.95, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: María Ramos Ramírez, teléfono 0415-723.85.17.\nCorreo para resultados: maria.ramos.ramirez@outlook.es\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dra. Ana Rojas, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "María Ramos Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 56,
+   "value": "E-29.535.95"
+  },
+  {
+   "type": "PERSON",
+   "start": 282,
+   "end": 301,
+   "value": "María Ramos Ramírez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 312,
+   "end": 326,
+   "value": "0415-723.85.17"
+  },
+  {
+   "type": "EMAIL",
+   "start": 352,
+   "end": 382,
+   "value": "maria.ramos.ramirez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 405,
+   "end": 462,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 470,
+   "end": 484,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 486,
+   "end": 516,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

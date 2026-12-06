@@ -1,0 +1,49 @@
+{
+ "id": "nar-194",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Valentina Torres Ramírez, 63 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0421-593.50.39 / valentina.torres.ramirez@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 12/03/2026. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 64,
+   "value": "Valentina Torres Ramírez"
+  },
+  {
+   "type": "ORG",
+   "start": 247,
+   "end": 280,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 301,
+   "end": 315,
+   "value": "0421-593.50.39"
+  },
+  {
+   "type": "EMAIL",
+   "start": 318,
+   "end": 354,
+   "value": "valentina.torres.ramirez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 366,
+   "end": 423,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 438,
+   "end": 448,
+   "value": "12/03/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 463,
+   "end": 477,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "nar-127",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Daniela Pérez Castillo, C.I. V-31.180.576, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Daniela Pérez Castillo, teléfono 0425-146.87.32.\nCorreo para resultados: daniela.perez.castillo@example.org\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dr. José Antonio Fernández, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 41,
+   "value": "Daniela Pérez Castillo"
+  },
+  {
+   "type": "CEDULA",
+   "start": 48,
+   "end": 60,
+   "value": "V-31.180.576"
+  },
+  {
+   "type": "PERSON",
+   "start": 294,
+   "end": 316,
+   "value": "Daniela Pérez Castillo"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 327,
+   "end": 341,
+   "value": "0425-146.87.32"
+  },
+  {
+   "type": "EMAIL",
+   "start": 367,
+   "end": 401,
+   "value": "daniela.perez.castillo@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 424,
+   "end": 477,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 485,
+   "end": 511,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 513,
+   "end": 557,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

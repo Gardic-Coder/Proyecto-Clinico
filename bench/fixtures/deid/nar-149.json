@@ -1,0 +1,49 @@
+{
+ "id": "nar-149",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Miguel Ramos Rodríguez, 32 años, quien presenta cefalea de tres días de evolución.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0412-965.73.67 / miguel.ramos.rodriguez@example.org\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nPróxima cita: 23/07/2025. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Miguel Ramos Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 260,
+   "end": 304,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 325,
+   "end": 339,
+   "value": "0412-965.73.67"
+  },
+  {
+   "type": "EMAIL",
+   "start": 342,
+   "end": 376,
+   "value": "miguel.ramos.rodriguez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 388,
+   "end": 447,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 462,
+   "end": 472,
+   "value": "23/07/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 487,
+   "end": 501,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

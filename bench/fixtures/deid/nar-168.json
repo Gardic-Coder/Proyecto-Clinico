@@ -1,0 +1,43 @@
+{
+ "id": "nar-168",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente María Silva Pérez, de 75 años, C.I. V-67.738.24, teléfono 0423-760.23.14.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar omeprazol 20 mg en ayunas. Control en 7 días.\nMédico tratante: Dr. Juan Rodríguez. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 11/03/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 34,
+   "value": "María Silva Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 53,
+   "end": 64,
+   "value": "V-67.738.24"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 75,
+   "end": 89,
+   "value": "0423-760.23.14"
+  },
+  {
+   "type": "PERSON",
+   "start": 423,
+   "end": 441,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 465,
+   "end": 494,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 514,
+   "end": 524,
+   "value": "11/03/2026"
+  }
+ ]
+}

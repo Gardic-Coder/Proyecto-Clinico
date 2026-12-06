@@ -1,0 +1,55 @@
+{
+ "id": "nar-052",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Elena Méndez González, C.I. E-67.165.480, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Elena Méndez González, teléfono 0418-722.40.72.\nCorreo para resultados: elena.mendez.gonzalez@correo.com\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dra. Carla Méndez, CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 40,
+   "value": "Elena Méndez González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 47,
+   "end": 59,
+   "value": "E-67.165.480"
+  },
+  {
+   "type": "PERSON",
+   "start": 285,
+   "end": 306,
+   "value": "Elena Méndez González"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 317,
+   "end": 331,
+   "value": "0418-722.40.72"
+  },
+  {
+   "type": "EMAIL",
+   "start": 357,
+   "end": 389,
+   "value": "elena.mendez.gonzalez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 412,
+   "end": 469,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 477,
+   "end": 494,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 496,
+   "end": 525,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

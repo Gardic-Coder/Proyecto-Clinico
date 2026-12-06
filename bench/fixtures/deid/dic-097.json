@@ -1,0 +1,49 @@
+{
+ "id": "dic-097",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Pedro Blanco Ramos.\nPaciente: Gabriela Mendoza Méndez.\nSu cédula es siete dos cero siete seis ocho cuatro uno.\nTeléfono cero cuatro dos dos tres tres tres uno seis siete cinco.\nCorreo pedro.blanco.ramos@outlook.es.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 01/04/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 56,
+   "value": "Pedro Blanco Ramos"
+  },
+  {
+   "type": "PERSON",
+   "start": 68,
+   "end": 91,
+   "value": "Gabriela Mendoza Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 106,
+   "end": 147,
+   "value": "siete dos cero siete seis ocho cuatro uno"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 158,
+   "end": 213,
+   "value": "cero cuatro dos dos tres tres tres uno seis siete cinco"
+  },
+  {
+   "type": "EMAIL",
+   "start": 222,
+   "end": 251,
+   "value": "pedro.blanco.ramos@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 263,
+   "end": 320,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 328,
+   "end": 338,
+   "value": "01/04/2025"
+  }
+ ]
+}

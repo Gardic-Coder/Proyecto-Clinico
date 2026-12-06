@@ -1,0 +1,49 @@
+{
+ "id": "nar-227",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Elena Hernández Salazar, 52 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0423-877.36.94 / elena.hernandez.salazar@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 11/05/2026. Evaluado por Dra. Carla Méndez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 63,
+   "value": "Elena Hernández Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 259,
+   "end": 292,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 313,
+   "end": 327,
+   "value": "0423-877.36.94"
+  },
+  {
+   "type": "EMAIL",
+   "start": 330,
+   "end": 364,
+   "value": "elena.hernandez.salazar@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 376,
+   "end": 429,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 444,
+   "end": 454,
+   "value": "11/05/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 469,
+   "end": 486,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

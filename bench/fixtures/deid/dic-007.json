@@ -1,0 +1,49 @@
+{
+ "id": "dic-007",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es José Vargas Fernández.\nPaciente: Luis González Ramírez.\nSu cédula es dos nueve tres siete cero tres tres nueve.\nTeléfono cero cuatro dos cero dos uno cuatro seis uno siete siete.\nCorreo jose.vargas.fernandez@outlook.es.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 01/02/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 59,
+   "value": "José Vargas Fernández"
+  },
+  {
+   "type": "PERSON",
+   "start": 71,
+   "end": 92,
+   "value": "Luis González Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 107,
+   "end": 148,
+   "value": "dos nueve tres siete cero tres tres nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 159,
+   "end": 215,
+   "value": "cero cuatro dos cero dos uno cuatro seis uno siete siete"
+  },
+  {
+   "type": "EMAIL",
+   "start": 224,
+   "end": 256,
+   "value": "jose.vargas.fernandez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 268,
+   "end": 323,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 331,
+   "end": 341,
+   "value": "01/02/2025"
+  }
+ ]
+}

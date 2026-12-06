@@ -1,0 +1,49 @@
+{
+ "id": "tab-005",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Luis Mendoza Rojas   C.I.: E-13.140.617\nTeléfono: 0414-239.97.65   Correo: luis.mendoza.rojas@example.org\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFecha de emisión: 06/01/2023\nAnalito | Resultado | Unidad | Referencia\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nUrea | 32 | mg/dL | 15 - 45\nTriglicéridos | 140 | mg/dL | < 150\nPCR | 3.2 | mg/L | < 5\nLDL | 110 | mg/dL | < 130\nHDL | 48 | mg/dL | > 40\nColesterol total | 185 | mg/dL | < 200\nSodio | 138 | mEq/L | 135 - 145\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 59,
+   "value": "Luis Mendoza Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 68,
+   "end": 80,
+   "value": "E-13.140.617"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 91,
+   "end": 105,
+   "value": "0414-239.97.65"
+  },
+  {
+   "type": "EMAIL",
+   "start": 116,
+   "end": 146,
+   "value": "luis.mendoza.rojas@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 158,
+   "end": 217,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 236,
+   "end": 246,
+   "value": "06/01/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 540,
+   "end": 570,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

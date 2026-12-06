@@ -68,6 +68,7 @@ texto libre y los prompts pasan por este gateway.
 cd apps/mobile
 flutter analyze
 flutter test test/ai/pii_filter_test.dart
+flutter test test/ai/pii_corpus_test.dart
 ```
 
 Cubre:
@@ -76,8 +77,9 @@ Cubre:
 - Regex de documento, teléfono, email, dirección, fechas e historia.
 - Tokens estables y roundtrip exacto con el mapping.
 - Fail-closed de capa y bloqueo del gateway remoto.
-- Corpus `bench/fixtures/deid` completo: 0 fugas de los spans etiquetados.
+- Corpus adversarial #214: 573 casos positivos, 40 negativos, 0 fugas y
+  recall 1.0000 (ver [`docs/pii-corpus.md`](pii-corpus.md)).
 - Texto clínico sin identificadores no se altera.
 
-Pendiente: segunda puerta real del servidor (#229) y corpus #214 en
-dispositivos Android/iOS/web.
+Pendiente: segunda puerta real del servidor (#229). El corpus #214 ya cubre
+Android/iOS/PWA a nivel de Dart puro y compilación web.

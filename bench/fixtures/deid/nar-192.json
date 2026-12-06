@@ -1,0 +1,43 @@
+{
+ "id": "nar-192",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Jorge Pérez Mendoza, de 50 años, C.I. V-82.640.16, teléfono 0423-520.19.91.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 21/11/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 36,
+   "value": "Jorge Pérez Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 55,
+   "end": 66,
+   "value": "V-82.640.16"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 77,
+   "end": 91,
+   "value": "0423-520.19.91"
+  },
+  {
+   "type": "PERSON",
+   "start": 427,
+   "end": 443,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 467,
+   "end": 497,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 517,
+   "end": 527,
+   "value": "21/11/2024"
+  }
+ ]
+}

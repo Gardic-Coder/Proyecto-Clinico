@@ -1,0 +1,55 @@
+{
+ "id": "nar-148",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Elena Méndez Salazar, C.I. E-39.797.26, evoluciona favorablemente. Refiere mejoría de cefalea de tres días de evolución.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Elena Méndez Salazar, teléfono 0420-375.17.66.\nCorreo para resultados: elena.mendez.salazar@example.org\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dr. Juan Rodríguez, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 39,
+   "value": "Elena Méndez Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 46,
+   "end": 57,
+   "value": "E-39.797.26"
+  },
+  {
+   "type": "PERSON",
+   "start": 297,
+   "end": 317,
+   "value": "Elena Méndez Salazar"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 328,
+   "end": 342,
+   "value": "0420-375.17.66"
+  },
+  {
+   "type": "EMAIL",
+   "start": 368,
+   "end": 400,
+   "value": "elena.mendez.salazar@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 423,
+   "end": 482,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 490,
+   "end": 508,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 510,
+   "end": 554,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "dic-011",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Pedro González Torres.\nPaciente: Ana Castillo Hernández.\nSu cédula es siete cinco ocho uno cero uno dos tres.\nTeléfono cero cuatro uno dos dos uno ocho seis dos nueve ocho.\nCorreo pedro.gonzalez.torres@example.org.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 02/12/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 59,
+   "value": "Pedro González Torres"
+  },
+  {
+   "type": "PERSON",
+   "start": 71,
+   "end": 93,
+   "value": "Ana Castillo Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 108,
+   "end": 146,
+   "value": "siete cinco ocho uno cero uno dos tres"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 157,
+   "end": 209,
+   "value": "cero cuatro uno dos dos uno ocho seis dos nueve ocho"
+  },
+  {
+   "type": "EMAIL",
+   "start": 218,
+   "end": 251,
+   "value": "pedro.gonzalez.torres@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 263,
+   "end": 318,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 326,
+   "end": 336,
+   "value": "02/12/2024"
+  }
+ ]
+}

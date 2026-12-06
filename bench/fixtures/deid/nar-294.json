@@ -1,0 +1,43 @@
+{
+ "id": "nar-294",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Rosa Torres Blanco, de 67 años, C.I. E-72.049.89, teléfono 0421-487.43.40.\nMotivo de consulta: dolor abdominal en fosa ilíaca derecha.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar omeprazol 20 mg en ayunas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 03/03/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 35,
+   "value": "Rosa Torres Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 54,
+   "end": 65,
+   "value": "E-72.049.89"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 76,
+   "end": 90,
+   "value": "0421-487.43.40"
+  },
+  {
+   "type": "PERSON",
+   "start": 429,
+   "end": 445,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 469,
+   "end": 513,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 533,
+   "end": 543,
+   "value": "03/03/2024"
+  }
+ ]
+}

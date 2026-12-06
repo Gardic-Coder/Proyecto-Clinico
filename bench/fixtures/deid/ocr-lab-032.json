@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-032",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CENTRAL DE CARACAS\nRIF: J-14229772-5\n\nPaciente: Luis Salazar Pérez\nC.I.: E-68.278.527\nFecha: 07/05/2025\nTeléfono: 0423-891.42.84\nEmail: luis.salazar.perez@gmail.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nMédico solicitante: Dr. Luis Salazar\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nGlicemia en ayunas    92    mg/dL    70 - 100\nSodio    138    mEq/L    135 - 145\nColesterol total    185    mg/dL    < 200\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nLDL    110    mg/dL    < 130\nLeucocitos    7.800    /mm3    4.000 - 11.000\nPlaquetas    245.000    /mm3    150.000 - 450.000\nCreatinina    1.1    mg/dL    0.6 - 1.2\nTriglicéridos    140    mg/dL    < 150\nPCR    3.2    mg/L    < 5\nHematocrito    38.2    %    36 - 46\nTGO (AST)    24    U/L    5 - 40\nCloro    101    mEq/L    98 - 107\nHbA1c    5.6    %    4.0 - 5.7\n\nObservaciones: muestra procesada el 07/05/2025\n\n____________________________\nDr. Luis Salazar\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-14229772-5"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 78,
+   "value": "Luis Salazar Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 85,
+   "end": 97,
+   "value": "E-68.278.527"
+  },
+  {
+   "type": "FECHA",
+   "start": 105,
+   "end": 115,
+   "value": "07/05/2025"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 126,
+   "end": 140,
+   "value": "0423-891.42.84"
+  },
+  {
+   "type": "EMAIL",
+   "start": 148,
+   "end": 176,
+   "value": "luis.salazar.perez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 188,
+   "end": 241,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 262,
+   "end": 278,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "FECHA",
+   "start": 933,
+   "end": 943,
+   "value": "07/05/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 974,
+   "end": 990,
+   "value": "Dr. Luis Salazar"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "dic-025",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Luis Rojas Fernández.\nPaciente: Miguel Salazar Vargas.\nSu cédula es tres seis nueve seis nueve cero seis nueve.\nTeléfono cero cuatro dos tres siete cuatro tres cuatro ocho cinco cero.\nCorreo luis.rojas.fernandez@outlook.es.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 14/01/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 58,
+   "value": "Luis Rojas Fernández"
+  },
+  {
+   "type": "PERSON",
+   "start": 70,
+   "end": 91,
+   "value": "Miguel Salazar Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 106,
+   "end": 148,
+   "value": "tres seis nueve seis nueve cero seis nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 159,
+   "end": 220,
+   "value": "cero cuatro dos tres siete cuatro tres cuatro ocho cinco cero"
+  },
+  {
+   "type": "EMAIL",
+   "start": 229,
+   "end": 260,
+   "value": "luis.rojas.fernandez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 272,
+   "end": 325,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 333,
+   "end": 343,
+   "value": "14/01/2023"
+  }
+ ]
+}

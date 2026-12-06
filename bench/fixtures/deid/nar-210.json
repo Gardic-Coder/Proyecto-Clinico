@@ -1,0 +1,43 @@
+{
+ "id": "nar-210",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Lucía Hernández Méndez, de 64 años, C.I. E-29.749.94, teléfono 0413-500.86.92.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. Juan Rodríguez. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 21/05/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 39,
+   "value": "Lucía Hernández Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 58,
+   "end": 69,
+   "value": "E-29.749.94"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 80,
+   "end": 94,
+   "value": "0413-500.86.92"
+  },
+  {
+   "type": "PERSON",
+   "start": 433,
+   "end": 451,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 475,
+   "end": 519,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 539,
+   "end": 549,
+   "value": "21/05/2023"
+  }
+ ]
+}

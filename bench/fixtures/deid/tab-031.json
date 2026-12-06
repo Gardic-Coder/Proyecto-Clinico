@@ -1,0 +1,49 @@
+{
+ "id": "tab-031",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Rosa Martínez Torres   C.I.: V-94.573.566\nTeléfono: 0426-704.38.32   Correo: rosa.martinez.torres@correo.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 13/05/2026\nAnalito | Resultado | Unidad | Referencia\nHDL | 48 | mg/dL | > 40\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nCloro | 101 | mEq/L | 98 - 107\nUrea | 32 | mg/dL | 15 - 45\nTGO (AST) | 24 | U/L | 5 - 40\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nTGP (ALT) | 28 | U/L | 5 - 41\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 61,
+   "value": "Rosa Martínez Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 70,
+   "end": 82,
+   "value": "V-94.573.566"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 93,
+   "end": 107,
+   "value": "0426-704.38.32"
+  },
+  {
+   "type": "EMAIL",
+   "start": 118,
+   "end": 149,
+   "value": "rosa.martinez.torres@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 161,
+   "end": 218,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 237,
+   "end": 247,
+   "value": "13/05/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 573,
+   "end": 603,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

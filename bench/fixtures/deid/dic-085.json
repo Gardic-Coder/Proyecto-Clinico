@@ -1,0 +1,49 @@
+{
+ "id": "dic-085",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Luis Méndez Silva.\nPaciente: Camila Torres Rodríguez.\nSu cédula es nueve cinco cinco uno cuatro cinco uno seis.\nTeléfono cero cuatro dos seis uno nueve cuatro cero cero nueve tres.\nCorreo luis.mendez.silva@gmail.com.\nDirección Calle Real de Sabana Grande, Quinta Ana María, piso 2.\nFecha 07/07/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 55,
+   "value": "Luis Méndez Silva"
+  },
+  {
+   "type": "PERSON",
+   "start": 67,
+   "end": 90,
+   "value": "Camila Torres Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 105,
+   "end": 148,
+   "value": "nueve cinco cinco uno cuatro cinco uno seis"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 159,
+   "end": 217,
+   "value": "cero cuatro dos seis uno nueve cuatro cero cero nueve tres"
+  },
+  {
+   "type": "EMAIL",
+   "start": 226,
+   "end": 253,
+   "value": "luis.mendez.silva@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 265,
+   "end": 318,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 326,
+   "end": 336,
+   "value": "07/07/2023"
+  }
+ ]
+}

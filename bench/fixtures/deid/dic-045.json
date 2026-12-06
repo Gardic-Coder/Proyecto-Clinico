@@ -1,0 +1,49 @@
+{
+ "id": "dic-045",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Valentina Castillo Castillo.\nPaciente: Andrés Silva Fernández.\nSu cédula es dos cero ocho cuatro tres cuatro seis siete.\nTeléfono cero cuatro uno tres dos seis seis dos ocho dos siete.\nCorreo valentina.castillo.castillo@outlook.es.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 23/12/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 65,
+   "value": "Valentina Castillo Castillo"
+  },
+  {
+   "type": "PERSON",
+   "start": 77,
+   "end": 99,
+   "value": "Andrés Silva Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 114,
+   "end": 157,
+   "value": "dos cero ocho cuatro tres cuatro seis siete"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 168,
+   "end": 221,
+   "value": "cero cuatro uno tres dos seis seis dos ocho dos siete"
+  },
+  {
+   "type": "EMAIL",
+   "start": 230,
+   "end": 268,
+   "value": "valentina.castillo.castillo@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 280,
+   "end": 335,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 343,
+   "end": 353,
+   "value": "23/12/2025"
+  }
+ ]
+}

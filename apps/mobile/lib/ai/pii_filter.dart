@@ -73,7 +73,7 @@ class PiiFilter {
   /// Organizaciones con contexto explícito (hospital, clínica, laboratorio…).
   static final RegExp _organization = RegExp(
     r'\b(?:hospital|cl[ií]nica|centro m[eé]dico|laboratorio|universidad|'
-    r'instituto|farmacia|seguro|empresa|compa[ñn][ií]a)\b[^\n,;.]{0,60}',
+    r'instituto|farmacia|seguros?|empresa|compa[ñn][ií]a)\b[^\n,;.]{0,60}',
     caseSensitive: false,
   );
 
@@ -215,7 +215,7 @@ class PiiFilter {
       'CEDULA' || 'RIF' || 'ID' => 'DOC',
       'TELEFONO' => 'TEL',
       'EMAIL' => 'EMAIL',
-      'DIRECCION' => 'DIRECCION',
+      'DIRECCION' || 'LOC' => 'DIRECCION',
       'FECHA' || 'DATE' => 'FECHA',
       _ => raw.toUpperCase(),
     };
@@ -241,8 +241,18 @@ class PiiFilter {
       }
       if (merged.isEmpty || span.start >= merged.last.end) {
         merged.add(span);
-      } else if (span.isPatientLayer && !merged.last.isPatientLayer) {
-        merged[merged.length - 1] = span;
+      } else {
+        final current = merged.last;
+        final currentLength = current.end - current.start;
+        final spanLength = span.end - span.start;
+        // Preferir la cobertura más larga evita que un span corto del paciente
+        // tape un nombre/organización ya detectado por la capa determinista.
+        if (spanLength > currentLength ||
+            (spanLength == currentLength &&
+                span.isPatientLayer &&
+                !current.isPatientLayer)) {
+          merged[merged.length - 1] = span;
+        }
       }
     }
 

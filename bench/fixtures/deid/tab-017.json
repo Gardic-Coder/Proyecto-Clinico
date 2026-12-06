@@ -1,0 +1,49 @@
+{
+ "id": "tab-017",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Pedro Hernández Ramos   C.I.: E-51.783.191\nTeléfono: 0425-801.50.96   Correo: pedro.hernandez.ramos@outlook.es\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFecha de emisión: 20/11/2023\nAnalito | Resultado | Unidad | Referencia\nHematocrito | 38.2 | % | 36 - 46\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nHDL | 48 | mg/dL | > 40\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nPCR | 3.2 | mg/L | < 5\nColesterol total | 185 | mg/dL | < 200\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nLDL | 110 | mg/dL | < 130\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 62,
+   "value": "Pedro Hernández Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 71,
+   "end": 83,
+   "value": "E-51.783.191"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 94,
+   "end": 108,
+   "value": "0425-801.50.96"
+  },
+  {
+   "type": "EMAIL",
+   "start": 119,
+   "end": 151,
+   "value": "pedro.hernandez.ramos@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 163,
+   "end": 216,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 235,
+   "end": 245,
+   "value": "20/11/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 547,
+   "end": 577,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

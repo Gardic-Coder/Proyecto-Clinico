@@ -1,0 +1,55 @@
+{
+ "id": "nar-103",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Miguel Blanco Blanco, C.I. V-37.936.396, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Miguel Blanco Blanco, teléfono 0413-827.82.26.\nCorreo para resultados: miguel.blanco.blanco@gmail.com\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dr. Luis Salazar, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 39,
+   "value": "Miguel Blanco Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 46,
+   "end": 58,
+   "value": "V-37.936.396"
+  },
+  {
+   "type": "PERSON",
+   "start": 296,
+   "end": 316,
+   "value": "Miguel Blanco Blanco"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 327,
+   "end": 341,
+   "value": "0413-827.82.26"
+  },
+  {
+   "type": "EMAIL",
+   "start": 367,
+   "end": 397,
+   "value": "miguel.blanco.blanco@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 420,
+   "end": 479,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 487,
+   "end": 503,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 505,
+   "end": 538,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

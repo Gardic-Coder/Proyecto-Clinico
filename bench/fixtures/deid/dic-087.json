@@ -1,0 +1,49 @@
+{
+ "id": "dic-087",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Ana Rodríguez Pérez.\nPaciente: Beatriz Méndez Vargas.\nSu cédula es uno siete dos uno cuatro siete cuatro dos.\nTeléfono cero cuatro dos cero cinco siete cero uno dos seis cinco.\nCorreo ana.rodriguez.perez@outlook.es.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 04/05/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 57,
+   "value": "Ana Rodríguez Pérez"
+  },
+  {
+   "type": "PERSON",
+   "start": 69,
+   "end": 90,
+   "value": "Beatriz Méndez Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 105,
+   "end": 146,
+   "value": "uno siete dos uno cuatro siete cuatro dos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 157,
+   "end": 213,
+   "value": "cero cuatro dos cero cinco siete cero uno dos seis cinco"
+  },
+  {
+   "type": "EMAIL",
+   "start": 222,
+   "end": 252,
+   "value": "ana.rodriguez.perez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 264,
+   "end": 323,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 331,
+   "end": 341,
+   "value": "04/05/2024"
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-036",
+ "kind": "ocr_text",
+ "text": "HOSPITAL UNIVERSITARIO DE CARACAS\nRIF: J-36336376-2\n\nPaciente: Luis Ochoa Ramos\nC.I.: V-13.144.91\nFecha: 06/10/2023\nTeléfono: 0425-339.33.67\nEmail: luis.ochoa.ramos@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nMédico solicitante: Dr. Luis Salazar\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nCloro    101    mEq/L    98 - 107\nUrea    32    mg/dL    15 - 45\nTGP (ALT)    28    U/L    5 - 41\nHbA1c    5.6    %    4.0 - 5.7\nLeucocitos    7.800    /mm3    4.000 - 11.000\nLDL    110    mg/dL    < 130\nTriglicéridos    140    mg/dL    < 150\nSodio    138    mEq/L    135 - 145\nColesterol total    185    mg/dL    < 200\nHematocrito    38.2    %    36 - 46\nPotasio    4.2    mEq/L    3.5 - 5.1\nTGO (AST)    24    U/L    5 - 40\nGlicemia en ayunas    92    mg/dL    70 - 100\nPlaquetas    245.000    /mm3    150.000 - 450.000\nPCR    3.2    mg/L    < 5\nCreatinina    1.1    mg/dL    0.6 - 1.2\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nHDL    48    mg/dL    > 40\nHemoglobina    12.5    g/dL    12.0 - 16.0\nTSH    2.4    mUI/L    0.4 - 4.0\n\nObservaciones: muestra procesada el 06/10/2023\n\n____________________________\nDr. Luis Salazar\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 33,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 39,
+   "end": 51,
+   "value": "J-36336376-2"
+  },
+  {
+   "type": "PERSON",
+   "start": 63,
+   "end": 79,
+   "value": "Luis Ochoa Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 86,
+   "end": 97,
+   "value": "V-13.144.91"
+  },
+  {
+   "type": "FECHA",
+   "start": 105,
+   "end": 115,
+   "value": "06/10/2023"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 126,
+   "end": 140,
+   "value": "0425-339.33.67"
+  },
+  {
+   "type": "EMAIL",
+   "start": 148,
+   "end": 175,
+   "value": "luis.ochoa.ramos@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 187,
+   "end": 244,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 265,
+   "end": 281,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "FECHA",
+   "start": 1140,
+   "end": 1150,
+   "value": "06/10/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 1181,
+   "end": 1197,
+   "value": "Dr. Luis Salazar"
+  }
+ ]
+}

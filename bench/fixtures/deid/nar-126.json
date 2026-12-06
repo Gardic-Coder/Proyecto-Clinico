@@ -1,0 +1,43 @@
+{
+ "id": "nar-126",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Ricardo Fernández Ramírez, de 37 años, C.I. V-22.744.56, teléfono 0423-111.10.31.\nMotivo de consulta: dolor abdominal en fosa ilíaca derecha.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 07/06/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 42,
+   "value": "Ricardo Fernández Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 61,
+   "end": 72,
+   "value": "V-22.744.56"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 83,
+   "end": 97,
+   "value": "0423-111.10.31"
+  },
+  {
+   "type": "PERSON",
+   "start": 433,
+   "end": 450,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 474,
+   "end": 504,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 524,
+   "end": 534,
+   "value": "07/06/2026"
+  }
+ ]
+}

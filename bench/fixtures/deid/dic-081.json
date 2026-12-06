@@ -1,0 +1,49 @@
+{
+ "id": "dic-081",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Ricardo Castillo Pérez.\nPaciente: Camila Ramírez Rojas.\nSu cédula es tres uno dos dos seis nueve nueve cero.\nTeléfono cero cuatro dos cuatro cinco cuatro uno ocho cuatro uno tres.\nCorreo ricardo.castillo.perez@example.org.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 25/10/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 60,
+   "value": "Ricardo Castillo Pérez"
+  },
+  {
+   "type": "PERSON",
+   "start": 72,
+   "end": 92,
+   "value": "Camila Ramírez Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 107,
+   "end": 145,
+   "value": "tres uno dos dos seis nueve nueve cero"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 156,
+   "end": 216,
+   "value": "cero cuatro dos cuatro cinco cuatro uno ocho cuatro uno tres"
+  },
+  {
+   "type": "EMAIL",
+   "start": 225,
+   "end": 259,
+   "value": "ricardo.castillo.perez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 271,
+   "end": 326,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 334,
+   "end": 344,
+   "value": "25/10/2023"
+  }
+ ]
+}

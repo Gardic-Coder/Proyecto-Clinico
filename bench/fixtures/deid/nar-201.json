@@ -1,0 +1,43 @@
+{
+ "id": "nar-201",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Camila Torres Fernández, de 62 años, C.I. E-20.478.87, teléfono 0417-877.54.74.\nMotivo de consulta: dolor abdominal en fosa ilíaca derecha.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en LABORATORIO CLÍNICO SANTA ROSA.\nFecha de ingreso: 14/08/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 40,
+   "value": "Camila Torres Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 59,
+   "end": 70,
+   "value": "E-20.478.87"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 81,
+   "end": 95,
+   "value": "0417-877.54.74"
+  },
+  {
+   "type": "PERSON",
+   "start": 434,
+   "end": 460,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 484,
+   "end": 514,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "FECHA",
+   "start": 534,
+   "end": 544,
+   "value": "14/08/2026"
+  }
+ ]
+}

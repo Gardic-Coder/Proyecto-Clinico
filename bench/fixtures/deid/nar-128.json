@@ -1,0 +1,49 @@
+{
+ "id": "nar-128",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Ana Ochoa Hernández, 39 años, quien presenta cefalea de tres días de evolución.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica metformina 850 mg cada 12 horas. Solicito laboratorio en LABORATORIO CLÍNICO SANTA ROSA.\nDatos de contacto: 0424-348.53.96 / ana.ochoa.hernandez@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 28/11/2026. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 59,
+   "value": "Ana Ochoa Hernández"
+  },
+  {
+   "type": "ORG",
+   "start": 256,
+   "end": 286,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 307,
+   "end": 321,
+   "value": "0424-348.53.96"
+  },
+  {
+   "type": "EMAIL",
+   "start": 324,
+   "end": 355,
+   "value": "ana.ochoa.hernandez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 367,
+   "end": 424,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 439,
+   "end": 449,
+   "value": "28/11/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 464,
+   "end": 478,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

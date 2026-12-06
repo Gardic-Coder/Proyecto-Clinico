@@ -1,0 +1,43 @@
+{
+ "id": "nar-090",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Elena Silva Pérez, de 84 años, C.I. V-68.573.623, teléfono 0415-359.67.71.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: asma bronquial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: asma bronquial descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 19/05/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 34,
+   "value": "Elena Silva Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 53,
+   "end": 65,
+   "value": "V-68.573.623"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 76,
+   "end": 90,
+   "value": "0415-359.67.71"
+  },
+  {
+   "type": "PERSON",
+   "start": 398,
+   "end": 415,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 439,
+   "end": 469,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 489,
+   "end": 499,
+   "value": "19/05/2023"
+  }
+ ]
+}

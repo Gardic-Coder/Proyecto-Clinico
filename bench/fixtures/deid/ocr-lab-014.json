@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-014",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CLÍNICO SANTA ROSA\nRIF: J-35943737-5\n\nPaciente: Jorge Torres Rodríguez\nC.I.: V-64.041.042\nFecha: 18/09/2024\nTeléfono: 0416-546.75.50\nEmail: jorge.torres.rodriguez@gmail.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nMédico solicitante: Dra. Ana Rojas\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nHematocrito    38.2    %    36 - 46\nTriglicéridos    140    mg/dL    < 150\nTGO (AST)    24    U/L    5 - 40\nGlicemia en ayunas    92    mg/dL    70 - 100\nCloro    101    mEq/L    98 - 107\nSodio    138    mEq/L    135 - 145\nHemoglobina    12.5    g/dL    12.0 - 16.0\nPotasio    4.2    mEq/L    3.5 - 5.1\nLeucocitos    7.800    /mm3    4.000 - 11.000\nLDL    110    mg/dL    < 130\nTSH    2.4    mUI/L    0.4 - 4.0\nUrea    32    mg/dL    15 - 45\nCreatinina    1.1    mg/dL    0.6 - 1.2\n\nObservaciones: muestra procesada el 18/09/2024\n\n____________________________\nDra. Ana Rojas\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-35943737-5"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 82,
+   "value": "Jorge Torres Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 89,
+   "end": 101,
+   "value": "V-64.041.042"
+  },
+  {
+   "type": "FECHA",
+   "start": 109,
+   "end": 119,
+   "value": "18/09/2024"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 130,
+   "end": 144,
+   "value": "0416-546.75.50"
+  },
+  {
+   "type": "EMAIL",
+   "start": 152,
+   "end": 184,
+   "value": "jorge.torres.rodriguez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 196,
+   "end": 249,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 270,
+   "end": 284,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "FECHA",
+   "start": 887,
+   "end": 897,
+   "value": "18/09/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 928,
+   "end": 942,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

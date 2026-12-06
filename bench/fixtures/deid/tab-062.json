@@ -1,0 +1,49 @@
+{
+ "id": "tab-062",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Gabriela Torres Torres   C.I.: E-72.572.687\nTeléfono: 0426-452.51.64   Correo: gabriela.torres.torres@example.org\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFecha de emisión: 11/08/2025\nAnalito | Resultado | Unidad | Referencia\nSodio | 138 | mEq/L | 135 - 145\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nTriglicéridos | 140 | mg/dL | < 150\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nLDL | 110 | mg/dL | < 130\nTGP (ALT) | 28 | U/L | 5 - 41\nHbA1c | 5.6 | % | 4.0 - 5.7\nUrea | 32 | mg/dL | 15 - 45\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 63,
+   "value": "Gabriela Torres Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 72,
+   "end": 84,
+   "value": "E-72.572.687"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 95,
+   "end": 109,
+   "value": "0426-452.51.64"
+  },
+  {
+   "type": "EMAIL",
+   "start": 120,
+   "end": 154,
+   "value": "gabriela.torres.torres@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 166,
+   "end": 225,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 244,
+   "end": 254,
+   "value": "11/08/2025"
+  },
+  {
+   "type": "ORG",
+   "start": 577,
+   "end": 606,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

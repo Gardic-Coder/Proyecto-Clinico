@@ -1,0 +1,49 @@
+{
+ "id": "nar-101",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Beatriz Ochoa Hernández, 72 años, quien presenta fiebre intermitente y tos seca.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en LABORATORIO CENTRAL DE CARACAS.\nDatos de contacto: 0417-153.55.47 / beatriz.ochoa.hernandez@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 25/11/2025. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 63,
+   "value": "Beatriz Ochoa Hernández"
+  },
+  {
+   "type": "ORG",
+   "start": 254,
+   "end": 284,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 305,
+   "end": 319,
+   "value": "0417-153.55.47"
+  },
+  {
+   "type": "EMAIL",
+   "start": 322,
+   "end": 357,
+   "value": "beatriz.ochoa.hernandez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 369,
+   "end": 426,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 441,
+   "end": 451,
+   "value": "25/11/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 466,
+   "end": 480,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

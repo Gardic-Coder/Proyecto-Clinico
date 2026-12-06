@@ -1,0 +1,55 @@
+{
+ "id": "nar-250",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Carla Ochoa González, C.I. V-24.132.430, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Carla Ochoa González, teléfono 0416-362.16.75.\nCorreo para resultados: carla.ochoa.gonzalez@gmail.com\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dra. Ana Rojas, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 39,
+   "value": "Carla Ochoa González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 46,
+   "end": 58,
+   "value": "V-24.132.430"
+  },
+  {
+   "type": "PERSON",
+   "start": 294,
+   "end": 314,
+   "value": "Carla Ochoa González"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 325,
+   "end": 339,
+   "value": "0416-362.16.75"
+  },
+  {
+   "type": "EMAIL",
+   "start": 365,
+   "end": 395,
+   "value": "carla.ochoa.gonzalez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 418,
+   "end": 477,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 485,
+   "end": 499,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 501,
+   "end": 534,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "id": "nar-066",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Fernando Pérez Torres, de 59 años, C.I. V-28.302.519, teléfono 0421-429.65.70.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Ana Rojas. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 06/06/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 38,
+   "value": "Fernando Pérez Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 57,
+   "end": 69,
+   "value": "V-28.302.519"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 80,
+   "end": 94,
+   "value": "0421-429.65.70"
+  },
+  {
+   "type": "PERSON",
+   "start": 425,
+   "end": 439,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 463,
+   "end": 493,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 513,
+   "end": 523,
+   "value": "06/06/2023"
+  }
+ ]
+}

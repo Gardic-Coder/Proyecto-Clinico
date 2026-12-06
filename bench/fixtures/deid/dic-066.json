@@ -1,0 +1,49 @@
+{
+ "id": "dic-066",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Valentina Blanco Castillo.\nPaciente: Daniela Vargas Rodríguez.\nSu cédula es seis seis cuatro tres siete dos dos dos.\nTeléfono cero cuatro dos uno seis siete cinco cuatro nueve cero cinco.\nCorreo valentina.blanco.castillo@correo.com.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 24/04/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 63,
+   "value": "Valentina Blanco Castillo"
+  },
+  {
+   "type": "PERSON",
+   "start": 75,
+   "end": 99,
+   "value": "Daniela Vargas Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 114,
+   "end": 153,
+   "value": "seis seis cuatro tres siete dos dos dos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 164,
+   "end": 224,
+   "value": "cero cuatro dos uno seis siete cinco cuatro nueve cero cinco"
+  },
+  {
+   "type": "EMAIL",
+   "start": 233,
+   "end": 269,
+   "value": "valentina.blanco.castillo@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 281,
+   "end": 336,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 344,
+   "end": 354,
+   "value": "24/04/2025"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "nar-019",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Jorge Martínez Rojas, C.I. E-25.169.93, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Jorge Martínez Rojas, teléfono 0424-880.43.45.\nCorreo para resultados: jorge.martinez.rojas@correo.com\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dra. Ana Rojas, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 39,
+   "value": "Jorge Martínez Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 46,
+   "end": 57,
+   "value": "E-25.169.93"
+  },
+  {
+   "type": "PERSON",
+   "start": 294,
+   "end": 314,
+   "value": "Jorge Martínez Rojas"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 325,
+   "end": 339,
+   "value": "0424-880.43.45"
+  },
+  {
+   "type": "EMAIL",
+   "start": 365,
+   "end": 396,
+   "value": "jorge.martinez.rojas@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 419,
+   "end": 476,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 484,
+   "end": 498,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 500,
+   "end": 530,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

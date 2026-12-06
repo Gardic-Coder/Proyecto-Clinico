@@ -1,0 +1,49 @@
+{
+ "id": "tab-090",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Rosa Blanco Salazar   C.I.: V-33.371.430\nTeléfono: 0421-557.60.64   Correo: rosa.blanco.salazar@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 09/11/2025\nAnalito | Resultado | Unidad | Referencia\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nUrea | 32 | mg/dL | 15 - 45\nColesterol total | 185 | mg/dL | < 200\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nPCR | 3.2 | mg/L | < 5\nHDL | 48 | mg/dL | > 40\nLDL | 110 | mg/dL | < 130\nTGP (ALT) | 28 | U/L | 5 - 41\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 60,
+   "value": "Rosa Blanco Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 69,
+   "end": 81,
+   "value": "V-33.371.430"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 92,
+   "end": 106,
+   "value": "0421-557.60.64"
+  },
+  {
+   "type": "EMAIL",
+   "start": 117,
+   "end": 148,
+   "value": "rosa.blanco.salazar@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 160,
+   "end": 217,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 236,
+   "end": 246,
+   "value": "09/11/2025"
+  },
+  {
+   "type": "ORG",
+   "start": 542,
+   "end": 575,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

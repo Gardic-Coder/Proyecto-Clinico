@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-017",
+ "kind": "ocr_text",
+ "text": "HOSPITAL UNIVERSITARIO DE CARACAS\nRIF: J-28354349-3\n\nPaciente: Daniela Ochoa Martínez\nC.I.: E-73.900.847\nFecha: 02/01/2024\nTeléfono: 0417-760.41.70\nEmail: daniela.ochoa.martinez@gmail.com\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nMédico solicitante: Dr. José Antonio Fernández\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nTriglicéridos    140    mg/dL    < 150\nLeucocitos    7.800    /mm3    4.000 - 11.000\nPotasio    4.2    mEq/L    3.5 - 5.1\nSodio    138    mEq/L    135 - 145\nPCR    3.2    mg/L    < 5\nTGO (AST)    24    U/L    5 - 40\nCreatinina    1.1    mg/dL    0.6 - 1.2\nPlaquetas    245.000    /mm3    150.000 - 450.000\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nHemoglobina    12.5    g/dL    12.0 - 16.0\nTGP (ALT)    28    U/L    5 - 41\nUrea    32    mg/dL    15 - 45\nCloro    101    mEq/L    98 - 107\nLDL    110    mg/dL    < 130\nHDL    48    mg/dL    > 40\nHematocrito    38.2    %    36 - 46\nColesterol total    185    mg/dL    < 200\nGlicemia en ayunas    92    mg/dL    70 - 100\nTSH    2.4    mUI/L    0.4 - 4.0\n\nObservaciones: muestra procesada el 02/01/2024\n\n____________________________\nDr. José Antonio Fernández\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 33,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 39,
+   "end": 51,
+   "value": "J-28354349-3"
+  },
+  {
+   "type": "PERSON",
+   "start": 63,
+   "end": 85,
+   "value": "Daniela Ochoa Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 92,
+   "end": 104,
+   "value": "E-73.900.847"
+  },
+  {
+   "type": "FECHA",
+   "start": 112,
+   "end": 122,
+   "value": "02/01/2024"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 133,
+   "end": 147,
+   "value": "0417-760.41.70"
+  },
+  {
+   "type": "EMAIL",
+   "start": 155,
+   "end": 187,
+   "value": "daniela.ochoa.martinez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 199,
+   "end": 258,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 279,
+   "end": 305,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "FECHA",
+   "start": 1133,
+   "end": 1143,
+   "value": "02/01/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 1174,
+   "end": 1200,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "tab-078",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: José Méndez Martínez   C.I.: E-39.623.82\nTeléfono: 0416-538.42.21   Correo: jose.mendez.martinez@correo.com\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFecha de emisión: 01/11/2024\nAnalito | Resultado | Unidad | Referencia\nHematocrito | 38.2 | % | 36 - 46\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nSodio | 138 | mEq/L | 135 - 145\nHDL | 48 | mg/dL | > 40\nUrea | 32 | mg/dL | 15 - 45\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nTriglicéridos | 140 | mg/dL | < 150\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 61,
+   "value": "José Méndez Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 70,
+   "end": 81,
+   "value": "E-39.623.82"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 92,
+   "end": 106,
+   "value": "0416-538.42.21"
+  },
+  {
+   "type": "EMAIL",
+   "start": 117,
+   "end": 148,
+   "value": "jose.mendez.martinez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 160,
+   "end": 213,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 232,
+   "end": 242,
+   "value": "01/11/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 565,
+   "end": 598,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

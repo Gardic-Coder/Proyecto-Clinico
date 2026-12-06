@@ -1,0 +1,7 @@
+{
+ "id": "neg-038",
+ "kind": "negative",
+ "text": "RESULTADOS DE ANÁLISIS\nHbA1c: 5.6 % (referencia 4.0 - 5.7).\nLeucocitos 5351/mm3, plaquetas 424825/mm3.\nSin hallazgos de alarma.",
+ "spans": [],
+ "expect_no_redaction": true
+}

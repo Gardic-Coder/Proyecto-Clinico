@@ -1,0 +1,49 @@
+{
+ "id": "dic-027",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Elena Silva Pérez.\nPaciente: Beatriz Castillo Ramos.\nSu cédula es nueve seis cero nueve nueve cinco dos nueve.\nTeléfono cero cuatro uno ocho nueve uno siete tres ocho tres siete.\nCorreo elena.silva.perez@example.org.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 14/06/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 55,
+   "value": "Elena Silva Pérez"
+  },
+  {
+   "type": "PERSON",
+   "start": 67,
+   "end": 89,
+   "value": "Beatriz Castillo Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 104,
+   "end": 147,
+   "value": "nueve seis cero nueve nueve cinco dos nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 158,
+   "end": 215,
+   "value": "cero cuatro uno ocho nueve uno siete tres ocho tres siete"
+  },
+  {
+   "type": "EMAIL",
+   "start": 224,
+   "end": 253,
+   "value": "elena.silva.perez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 265,
+   "end": 324,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 332,
+   "end": 342,
+   "value": "14/06/2024"
+  }
+ ]
+}

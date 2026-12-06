@@ -1,0 +1,55 @@
+{
+ "id": "nar-298",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Lucía Rojas Pérez, C.I. E-34.420.55, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Lucía Rojas Pérez, teléfono 0425-544.80.64.\nCorreo para resultados: lucia.rojas.perez@example.org\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dr. Luis Salazar, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 36,
+   "value": "Lucía Rojas Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 43,
+   "end": 54,
+   "value": "E-34.420.55"
+  },
+  {
+   "type": "PERSON",
+   "start": 282,
+   "end": 299,
+   "value": "Lucía Rojas Pérez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 310,
+   "end": 324,
+   "value": "0425-544.80.64"
+  },
+  {
+   "type": "EMAIL",
+   "start": 350,
+   "end": 379,
+   "value": "lucia.rojas.perez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 402,
+   "end": 461,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 469,
+   "end": 485,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 487,
+   "end": 531,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

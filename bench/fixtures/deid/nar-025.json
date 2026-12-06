@@ -1,0 +1,55 @@
+{
+ "id": "nar-025",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente José Hernández Salazar, C.I. E-51.283.57, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: José Hernández Salazar, teléfono 0417-315.53.53.\nCorreo para resultados: jose.hernandez.salazar@example.org\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dr. Juan Rodríguez, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 41,
+   "value": "José Hernández Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 48,
+   "end": 59,
+   "value": "E-51.283.57"
+  },
+  {
+   "type": "PERSON",
+   "start": 297,
+   "end": 319,
+   "value": "José Hernández Salazar"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 330,
+   "end": 344,
+   "value": "0417-315.53.53"
+  },
+  {
+   "type": "EMAIL",
+   "start": 370,
+   "end": 404,
+   "value": "jose.hernandez.salazar@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 427,
+   "end": 484,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 492,
+   "end": 510,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 512,
+   "end": 542,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

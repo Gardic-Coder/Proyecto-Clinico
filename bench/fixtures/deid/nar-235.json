@@ -1,0 +1,55 @@
+{
+ "id": "nar-235",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Camila Torres Torres, C.I. V-98.646.641, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Camila Torres Torres, teléfono 0421-319.62.12.\nCorreo para resultados: camila.torres.torres@example.org\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dr. Juan Rodríguez, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 39,
+   "value": "Camila Torres Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 46,
+   "end": 58,
+   "value": "V-98.646.641"
+  },
+  {
+   "type": "PERSON",
+   "start": 292,
+   "end": 312,
+   "value": "Camila Torres Torres"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 323,
+   "end": 337,
+   "value": "0421-319.62.12"
+  },
+  {
+   "type": "EMAIL",
+   "start": 363,
+   "end": 395,
+   "value": "camila.torres.torres@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 418,
+   "end": 471,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 479,
+   "end": 497,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 499,
+   "end": 529,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "dic-035",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es María Silva Blanco.\nPaciente: Alberto Fernández Pérez.\nSu cédula es cuatro cero cero siete uno cero dos siete.\nTeléfono cero cuatro dos cinco siete cinco nueve tres cuatro cuatro seis.\nCorreo maria.silva.blanco@example.org.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 06/04/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 56,
+   "value": "María Silva Blanco"
+  },
+  {
+   "type": "PERSON",
+   "start": 68,
+   "end": 91,
+   "value": "Alberto Fernández Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 106,
+   "end": 147,
+   "value": "cuatro cero cero siete uno cero dos siete"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 158,
+   "end": 221,
+   "value": "cero cuatro dos cinco siete cinco nueve tres cuatro cuatro seis"
+  },
+  {
+   "type": "EMAIL",
+   "start": 230,
+   "end": 260,
+   "value": "maria.silva.blanco@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 272,
+   "end": 327,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 335,
+   "end": 345,
+   "value": "06/04/2024"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "tab-036",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Fernando Blanco Martínez   C.I.: V-46.677.81\nTeléfono: 0423-708.14.55   Correo: fernando.blanco.martinez@outlook.es\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 08/05/2024\nAnalito | Resultado | Unidad | Referencia\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nTGO (AST) | 24 | U/L | 5 - 40\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nTriglicéridos | 140 | mg/dL | < 150\nColesterol total | 185 | mg/dL | < 200\nLDL | 110 | mg/dL | < 130\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 65,
+   "value": "Fernando Blanco Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 74,
+   "end": 85,
+   "value": "V-46.677.81"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 96,
+   "end": 110,
+   "value": "0423-708.14.55"
+  },
+  {
+   "type": "EMAIL",
+   "start": 121,
+   "end": 156,
+   "value": "fernando.blanco.martinez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 168,
+   "end": 223,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 242,
+   "end": 252,
+   "value": "08/05/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 603,
+   "end": 632,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

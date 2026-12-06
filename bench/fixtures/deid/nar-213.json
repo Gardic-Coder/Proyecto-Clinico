@@ -1,0 +1,43 @@
+{
+ "id": "nar-213",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Elena González Fernández, de 71 años, C.I. V-88.518.509, teléfono 0418-871.83.66.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 25/04/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 41,
+   "value": "Elena González Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 60,
+   "end": 72,
+   "value": "V-88.518.509"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 83,
+   "end": 97,
+   "value": "0418-871.83.66"
+  },
+  {
+   "type": "PERSON",
+   "start": 414,
+   "end": 431,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 455,
+   "end": 488,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 508,
+   "end": 518,
+   "value": "25/04/2023"
+  }
+ ]
+}

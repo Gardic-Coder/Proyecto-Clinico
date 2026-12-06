@@ -1,0 +1,49 @@
+{
+ "id": "tab-069",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Carla Fernández González   C.I.: E-66.609.35\nTeléfono: 0417-153.15.99   Correo: carla.fernandez.gonzalez@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 21/03/2023\nAnalito | Resultado | Unidad | Referencia\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nHematocrito | 38.2 | % | 36 - 46\nTGO (AST) | 24 | U/L | 5 - 40\nPCR | 3.2 | mg/L | < 5\nCloro | 101 | mEq/L | 98 - 107\nSodio | 138 | mEq/L | 135 - 145\nTGP (ALT) | 28 | U/L | 5 - 41\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 65,
+   "value": "Carla Fernández González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 74,
+   "end": 85,
+   "value": "E-66.609.35"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 96,
+   "end": 110,
+   "value": "0417-153.15.99"
+  },
+  {
+   "type": "EMAIL",
+   "start": 121,
+   "end": 157,
+   "value": "carla.fernandez.gonzalez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 169,
+   "end": 226,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 245,
+   "end": 255,
+   "value": "21/03/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 573,
+   "end": 603,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

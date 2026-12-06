@@ -1,0 +1,43 @@
+{
+ "id": "nar-084",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Valentina Rodríguez Salazar, de 80 años, C.I. V-38.767.132, teléfono 0422-413.74.29.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar omeprazol 20 mg en ayunas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 05/08/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 44,
+   "value": "Valentina Rodríguez Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 63,
+   "end": 75,
+   "value": "V-38.767.132"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 86,
+   "end": 100,
+   "value": "0422-413.74.29"
+  },
+  {
+   "type": "PERSON",
+   "start": 403,
+   "end": 419,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 443,
+   "end": 473,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 493,
+   "end": 503,
+   "value": "05/08/2025"
+  }
+ ]
+}

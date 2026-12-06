@@ -1,0 +1,55 @@
+{
+ "id": "nar-064",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente María Martínez Rodríguez, C.I. V-68.437.64, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: María Martínez Rodríguez, teléfono 0426-593.61.62.\nCorreo para resultados: maria.martinez.rodriguez@outlook.es\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dr. Juan Rodríguez, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 43,
+   "value": "María Martínez Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 50,
+   "end": 61,
+   "value": "V-68.437.64"
+  },
+  {
+   "type": "PERSON",
+   "start": 290,
+   "end": 314,
+   "value": "María Martínez Rodríguez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 325,
+   "end": 339,
+   "value": "0426-593.61.62"
+  },
+  {
+   "type": "EMAIL",
+   "start": 365,
+   "end": 400,
+   "value": "maria.martinez.rodriguez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 423,
+   "end": 478,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 486,
+   "end": 504,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 506,
+   "end": 536,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

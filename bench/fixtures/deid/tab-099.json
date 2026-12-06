@@ -1,0 +1,49 @@
+{
+ "id": "tab-099",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Beatriz Hernández Rodríguez   C.I.: V-41.636.755\nTeléfono: 0426-841.38.77   Correo: beatriz.hernandez.rodriguez@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 25/03/2023\nAnalito | Resultado | Unidad | Referencia\nLDL | 110 | mg/dL | < 130\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nPCR | 3.2 | mg/L | < 5\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nHematocrito | 38.2 | % | 36 - 46\nSodio | 138 | mEq/L | 135 - 145\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nCloro | 101 | mEq/L | 98 - 107\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 68,
+   "value": "Beatriz Hernández Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 77,
+   "end": 89,
+   "value": "V-41.636.755"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 100,
+   "end": 114,
+   "value": "0426-841.38.77"
+  },
+  {
+   "type": "EMAIL",
+   "start": 125,
+   "end": 163,
+   "value": "beatriz.hernandez.rodriguez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 175,
+   "end": 232,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 251,
+   "end": 261,
+   "value": "25/03/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 585,
+   "end": 615,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

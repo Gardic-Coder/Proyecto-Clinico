@@ -1,0 +1,55 @@
+{
+ "id": "nar-106",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Carla Torres Hernández, C.I. E-73.607.903, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Carla Torres Hernández, teléfono 0413-704.53.56.\nCorreo para resultados: carla.torres.hernandez@example.org\nDirección registrada: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFirma: Dr. José Antonio Fernández, CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 41,
+   "value": "Carla Torres Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 48,
+   "end": 60,
+   "value": "E-73.607.903"
+  },
+  {
+   "type": "PERSON",
+   "start": 294,
+   "end": 316,
+   "value": "Carla Torres Hernández"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 327,
+   "end": 341,
+   "value": "0413-704.53.56"
+  },
+  {
+   "type": "EMAIL",
+   "start": 367,
+   "end": 401,
+   "value": "carla.torres.hernandez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 424,
+   "end": 477,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 485,
+   "end": 511,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 513,
+   "end": 542,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

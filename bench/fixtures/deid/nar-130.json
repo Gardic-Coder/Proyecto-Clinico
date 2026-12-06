@@ -1,0 +1,55 @@
+{
+ "id": "nar-130",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Ana Silva Torres, C.I. V-62.496.12, evoluciona favorablemente. Refiere mejoría de dolor abdominal en fosa ilíaca derecha.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Ana Silva Torres, teléfono 0420-360.72.38.\nCorreo para resultados: ana.silva.torres@correo.com\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dr. José Antonio Fernández, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 35,
+   "value": "Ana Silva Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 42,
+   "end": 53,
+   "value": "V-62.496.12"
+  },
+  {
+   "type": "PERSON",
+   "start": 299,
+   "end": 315,
+   "value": "Ana Silva Torres"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 326,
+   "end": 340,
+   "value": "0420-360.72.38"
+  },
+  {
+   "type": "EMAIL",
+   "start": 366,
+   "end": 393,
+   "value": "ana.silva.torres@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 416,
+   "end": 475,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 483,
+   "end": 509,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 511,
+   "end": 544,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

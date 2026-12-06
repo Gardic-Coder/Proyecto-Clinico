@@ -1,0 +1,49 @@
+{
+ "id": "dic-075",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Elena Ochoa Méndez.\nPaciente: Carla Méndez Vargas.\nSu cédula es siete cero seis nueve dos siete nueve dos.\nTeléfono cero cuatro dos uno cinco dos cinco cero cinco cinco seis.\nCorreo elena.ochoa.mendez@example.org.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 05/08/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 56,
+   "value": "Elena Ochoa Méndez"
+  },
+  {
+   "type": "PERSON",
+   "start": 68,
+   "end": 87,
+   "value": "Carla Méndez Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 102,
+   "end": 143,
+   "value": "siete cero seis nueve dos siete nueve dos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 154,
+   "end": 211,
+   "value": "cero cuatro dos uno cinco dos cinco cero cinco cinco seis"
+  },
+  {
+   "type": "EMAIL",
+   "start": 220,
+   "end": 250,
+   "value": "elena.ochoa.mendez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 262,
+   "end": 321,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 329,
+   "end": 339,
+   "value": "05/08/2024"
+  }
+ ]
+}

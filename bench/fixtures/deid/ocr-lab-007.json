@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-007",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CLÍNICO SANTA ROSA\nRIF: J-23165563-7\n\nPaciente: Camila Ochoa Martínez\nC.I.: V-58.878.384\nFecha: 14/02/2024\nTeléfono: 0425-558.27.63\nEmail: camila.ochoa.martinez@correo.com\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nMédico solicitante: Dra. Carla Méndez\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nPlaquetas    245.000    /mm3    150.000 - 450.000\nGlicemia en ayunas    92    mg/dL    70 - 100\nLDL    110    mg/dL    < 130\nHbA1c    5.6    %    4.0 - 5.7\nPotasio    4.2    mEq/L    3.5 - 5.1\nTGO (AST)    24    U/L    5 - 40\nLeucocitos    7.800    /mm3    4.000 - 11.000\nSodio    138    mEq/L    135 - 145\nPCR    3.2    mg/L    < 5\nHematocrito    38.2    %    36 - 46\nUrea    32    mg/dL    15 - 45\nHDL    48    mg/dL    > 40\nTriglicéridos    140    mg/dL    < 150\nCreatinina    1.1    mg/dL    0.6 - 1.2\nColesterol total    185    mg/dL    < 200\nCloro    101    mEq/L    98 - 107\n\nObservaciones: muestra procesada el 14/02/2024\n\n____________________________\nDra. Carla Méndez\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-23165563-7"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 81,
+   "value": "Camila Ochoa Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 88,
+   "end": 100,
+   "value": "V-58.878.384"
+  },
+  {
+   "type": "FECHA",
+   "start": 108,
+   "end": 118,
+   "value": "14/02/2024"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 129,
+   "end": 143,
+   "value": "0425-558.27.63"
+  },
+  {
+   "type": "EMAIL",
+   "start": 151,
+   "end": 183,
+   "value": "camila.ochoa.martinez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 195,
+   "end": 248,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 269,
+   "end": 286,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "FECHA",
+   "start": 989,
+   "end": 999,
+   "value": "14/02/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 1030,
+   "end": 1047,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

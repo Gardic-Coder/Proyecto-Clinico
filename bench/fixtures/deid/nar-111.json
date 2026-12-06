@@ -1,0 +1,43 @@
+{
+ "id": "nar-111",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Ana Blanco Vargas, de 38 años, C.I. E-45.350.34, teléfono 0416-115.12.56.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 28/02/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 34,
+   "value": "Ana Blanco Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 53,
+   "end": 64,
+   "value": "E-45.350.34"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 75,
+   "end": 89,
+   "value": "0416-115.12.56"
+  },
+  {
+   "type": "PERSON",
+   "start": 422,
+   "end": 438,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 462,
+   "end": 492,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 512,
+   "end": 522,
+   "value": "28/02/2026"
+  }
+ ]
+}

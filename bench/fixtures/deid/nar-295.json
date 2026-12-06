@@ -1,0 +1,55 @@
+{
+ "id": "nar-295",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Fernando Castillo Ramírez, C.I. V-63.577.49, evoluciona favorablemente. Refiere mejoría de cefalea de tres días de evolución.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Fernando Castillo Ramírez, teléfono 0423-252.44.93.\nCorreo para resultados: fernando.castillo.ramirez@example.org\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dra. Ana Rojas, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 44,
+   "value": "Fernando Castillo Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 51,
+   "end": 62,
+   "value": "V-63.577.49"
+  },
+  {
+   "type": "PERSON",
+   "start": 302,
+   "end": 327,
+   "value": "Fernando Castillo Ramírez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 338,
+   "end": 352,
+   "value": "0423-252.44.93"
+  },
+  {
+   "type": "EMAIL",
+   "start": 378,
+   "end": 415,
+   "value": "fernando.castillo.ramirez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 438,
+   "end": 491,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 499,
+   "end": 513,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 515,
+   "end": 559,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

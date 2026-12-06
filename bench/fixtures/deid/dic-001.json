@@ -1,0 +1,49 @@
+{
+ "id": "dic-001",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Ricardo Salazar Ramírez.\nPaciente: María Ramírez Fernández.\nSu cédula es uno uno cero ocho nueve nueve cero uno.\nTeléfono cero cuatro uno seis dos tres seis dos cero nueve nueve.\nCorreo ricardo.salazar.ramirez@outlook.es.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 15/04/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 61,
+   "value": "Ricardo Salazar Ramírez"
+  },
+  {
+   "type": "PERSON",
+   "start": 73,
+   "end": 96,
+   "value": "María Ramírez Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 111,
+   "end": 149,
+   "value": "uno uno cero ocho nueve nueve cero uno"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 160,
+   "end": 215,
+   "value": "cero cuatro uno seis dos tres seis dos cero nueve nueve"
+  },
+  {
+   "type": "EMAIL",
+   "start": 224,
+   "end": 258,
+   "value": "ricardo.salazar.ramirez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 270,
+   "end": 323,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 331,
+   "end": 341,
+   "value": "15/04/2025"
+  }
+ ]
+}

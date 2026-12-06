@@ -1,0 +1,49 @@
+{
+ "id": "dic-015",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Gabriela Vargas Vargas.\nPaciente: Miguel Vargas Rodríguez.\nSu cédula es ocho siete siete ocho cero cuatro cero uno.\nTeléfono cero cuatro uno siete nueve seis ocho dos dos uno siete.\nCorreo gabriela.vargas.vargas@outlook.es.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 14/08/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 60,
+   "value": "Gabriela Vargas Vargas"
+  },
+  {
+   "type": "PERSON",
+   "start": 72,
+   "end": 95,
+   "value": "Miguel Vargas Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 110,
+   "end": 152,
+   "value": "ocho siete siete ocho cero cuatro cero uno"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 163,
+   "end": 218,
+   "value": "cero cuatro uno siete nueve seis ocho dos dos uno siete"
+  },
+  {
+   "type": "EMAIL",
+   "start": 227,
+   "end": 260,
+   "value": "gabriela.vargas.vargas@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 272,
+   "end": 331,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 339,
+   "end": 349,
+   "value": "14/08/2025"
+  }
+ ]
+}

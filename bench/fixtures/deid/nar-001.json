@@ -1,0 +1,55 @@
+{
+ "id": "nar-001",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Elena González Blanco, C.I. V-69.383.470, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Elena González Blanco, teléfono 0419-770.45.62.\nCorreo para resultados: elena.gonzalez.blanco@correo.com\nDirección registrada: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFirma: Dr. José Antonio Fernández, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 40,
+   "value": "Elena González Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 47,
+   "end": 59,
+   "value": "V-69.383.470"
+  },
+  {
+   "type": "PERSON",
+   "start": 285,
+   "end": 306,
+   "value": "Elena González Blanco"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 317,
+   "end": 331,
+   "value": "0419-770.45.62"
+  },
+  {
+   "type": "EMAIL",
+   "start": 357,
+   "end": 389,
+   "value": "elena.gonzalez.blanco@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 412,
+   "end": 465,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 473,
+   "end": 499,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 501,
+   "end": 531,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

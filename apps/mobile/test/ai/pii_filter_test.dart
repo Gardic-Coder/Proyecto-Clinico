@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mednexo/ai/pii_filter.dart';
 import 'package:mednexo/patients/models/patient.dart';
@@ -145,48 +142,4 @@ void main() {
       expect(called, isFalse);
     });
   });
-  group('Corpus de anonimización (#214)', () {
-    test('0 fugas sobre una muestra de fixtures de narrativa', () {
-      final dir = Directory('../../bench/fixtures/deid');
-      if (!dir.existsSync()) return;
-      final files = dir
-          .listSync()
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.json'))
-          .toList()
-        ..sort((a, b) => a.path.compareTo(b.path));
-      final filter = PiiFilter();
-
-      for (final file in files.take(100)) {
-        final data = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
-        final text = data['text'] as String;
-        final spans = (data['spans'] as List).cast<Map<String, dynamic>>();
-        final person = spans.firstWhere(
-          (s) => s['type'] == 'PERSON',
-          orElse: () => const {},
-        );
-        final name = person['value'] as String?;
-        final patient = name == null
-            ? null
-            : Patient(
-                id: 'corpus',
-                displayName: name,
-                createdAt: DateTime.utc(2026, 1, 1),
-                updatedAt: DateTime.utc(2026, 1, 1),
-              );
-
-        final result = filter.redact(text, patient: patient);
-        for (final span in spans) {
-          final value = (span['value'] as String).trim();
-          if (value.length < 3) continue;
-          expect(
-            result.text.toLowerCase(),
-            isNot(contains(value.toLowerCase())),
-            reason: '${file.path}: fuga de ${span['type']} "$value"',
-          );
-        }
-      }
-    });
-  });
-
 }

@@ -1,0 +1,49 @@
+{
+ "id": "dic-024",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Carla Ochoa Blanco.\nPaciente: Jorge Fernández Mendoza.\nSu cédula es uno dos seis nueve siete nueve cinco cuatro.\nTeléfono cero cuatro uno cinco dos seis cero siete siete cuatro uno.\nCorreo carla.ochoa.blanco@example.org.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 27/12/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 56,
+   "value": "Carla Ochoa Blanco"
+  },
+  {
+   "type": "PERSON",
+   "start": 68,
+   "end": 91,
+   "value": "Jorge Fernández Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 106,
+   "end": 149,
+   "value": "uno dos seis nueve siete nueve cinco cuatro"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 160,
+   "end": 218,
+   "value": "cero cuatro uno cinco dos seis cero siete siete cuatro uno"
+  },
+  {
+   "type": "EMAIL",
+   "start": 227,
+   "end": 257,
+   "value": "carla.ochoa.blanco@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 269,
+   "end": 326,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 334,
+   "end": 344,
+   "value": "27/12/2023"
+  }
+ ]
+}

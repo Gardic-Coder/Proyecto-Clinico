@@ -1,0 +1,49 @@
+{
+ "id": "nar-005",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Lucía Martínez Torres, 34 años, quien presenta mareos y palpitaciones.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0415-857.60.42 / lucia.martinez.torres@example.org\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 09/04/2024. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 61,
+   "value": "Lucía Martínez Torres"
+  },
+  {
+   "type": "ORG",
+   "start": 247,
+   "end": 291,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 312,
+   "end": 326,
+   "value": "0415-857.60.42"
+  },
+  {
+   "type": "EMAIL",
+   "start": 329,
+   "end": 362,
+   "value": "lucia.martinez.torres@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 374,
+   "end": 429,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 444,
+   "end": 454,
+   "value": "09/04/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 469,
+   "end": 483,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

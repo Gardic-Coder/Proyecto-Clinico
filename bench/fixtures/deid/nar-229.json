@@ -1,0 +1,55 @@
+{
+ "id": "nar-229",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Lucía Mendoza Martínez, C.I. V-80.544.422, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta omeprazol a 20 mg en ayunas. Se solicita control de laboratorio.\nFamiliar de contacto: Lucía Mendoza Martínez, teléfono 0426-948.18.27.\nCorreo para resultados: lucia.mendoza.martinez@correo.com\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dra. Carla Méndez, CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 41,
+   "value": "Lucía Mendoza Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 48,
+   "end": 60,
+   "value": "V-80.544.422"
+  },
+  {
+   "type": "PERSON",
+   "start": 290,
+   "end": 312,
+   "value": "Lucía Mendoza Martínez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 323,
+   "end": 337,
+   "value": "0426-948.18.27"
+  },
+  {
+   "type": "EMAIL",
+   "start": 363,
+   "end": 396,
+   "value": "lucia.mendoza.martinez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 419,
+   "end": 474,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 482,
+   "end": 499,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 501,
+   "end": 530,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

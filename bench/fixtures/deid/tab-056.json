@@ -1,0 +1,49 @@
+{
+ "id": "tab-056",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Lucía Ochoa Ramírez   C.I.: V-81.062.84\nTeléfono: 0417-624.41.79   Correo: lucia.ochoa.ramirez@outlook.es\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFecha de emisión: 05/06/2024\nAnalito | Resultado | Unidad | Referencia\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nLDL | 110 | mg/dL | < 130\nTGO (AST) | 24 | U/L | 5 - 40\nPCR | 3.2 | mg/L | < 5\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nSodio | 138 | mEq/L | 135 - 145\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nValidado por CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 60,
+   "value": "Lucía Ochoa Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 69,
+   "end": 80,
+   "value": "V-81.062.84"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 91,
+   "end": 105,
+   "value": "0417-624.41.79"
+  },
+  {
+   "type": "EMAIL",
+   "start": 116,
+   "end": 146,
+   "value": "lucia.ochoa.ramirez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 158,
+   "end": 217,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 236,
+   "end": 246,
+   "value": "05/06/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 570,
+   "end": 614,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}
