@@ -7,6 +7,7 @@ import '../../features/notes/notes_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/templates/templates_screen.dart';
 import '../state/app_scope.dart';
+import '../state/navigation_state.dart';
 
 /// Contenedor principal de la aplicación autenticada con las 4 secciones base
 /// del MVP: Notas, Plantillas, Calculadoras y Ajustes.
