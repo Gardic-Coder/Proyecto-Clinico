@@ -30,6 +30,9 @@ class NoteEditorScreen extends StatefulWidget {
     this.patientId,
     this.resumeAutosaveDraft = false,
     this.autosaveDebounce = const Duration(milliseconds: 1500),
+    this.initialText,
+    this.initialTitle,
+    this.initialTextSource,
   });
 
   final String? noteId;
@@ -37,6 +40,11 @@ class NoteEditorScreen extends StatefulWidget {
   final String? patientId;
   final bool resumeAutosaveDraft;
   final Duration autosaveDebounce;
+
+  /// Texto importado que se coloca en el primer campo multilínea/texto.
+  final String? initialText;
+  final String? initialTitle;
+  final NoteValueSource? initialTextSource;
 
   bool get isEditing => noteId != null && noteId!.isNotEmpty;
 
@@ -50,6 +58,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
   final _titleController = TextEditingController();
   final Map<String, TextEditingController> _fieldControllers = {};
   final Map<String, Object?> _fieldValues = {};
+  final Map<String, NoteValueSource> _initialSources = {};
 
   Timer? _autosaveTimer;
   bool _loading = true;
@@ -232,6 +241,43 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
         }
       }
 
+      // Documento importado (.docx/.pdf): se coloca en el primer campo de texto
+      // libre para que el médico lo revise y asigne al resto de la plantilla.
+      final importedText = widget.initialText?.trim();
+      if (draftToRestore == null && existing == null && importedText != null && importedText.isNotEmpty) {
+        FieldDefinition? target;
+        for (final field in version.orderedFields) {
+          if (field.type == FieldType.multiline) {
+            target = field;
+            break;
+          }
+        }
+        if (target == null) {
+          for (final field in version.orderedFields) {
+            if (field.type == FieldType.text) {
+              target = field;
+              break;
+            }
+          }
+        }
+        if (target == null) {
+          if (!mounted) return;
+          setState(() {
+            _error = 'La plantilla no tiene un campo de texto libre donde '
+                'colocar el documento importado.';
+            _loading = false;
+          });
+          return;
+        }
+        _fieldValues[target.key] = importedText;
+        _fieldControllers[target.key]?.text = importedText;
+        _initialSources[target.key] =
+            widget.initialTextSource ?? NoteValueSource.manual;
+        if (widget.initialTitle?.trim().isNotEmpty == true) {
+          _titleController.text = widget.initialTitle!.trim();
+        }
+      }
+
       if (draftToRestore != null) {
         _hasUncommittedChanges = true;
         _hasPendingAutosaveWrite = false;
@@ -268,7 +314,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
       if (raw == null || isEmptyString || isEmptyList) {
         continue;
       }
-      final existingSource =
+      final existingSource = _initialSources[field.key] ??
           _existingNote?.valueByKey(field.key)?.source ??
           NoteValueSource.manual;
       values.add(

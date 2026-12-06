@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,6 +13,8 @@ import '../../platform/storage/clinical_storage.dart';
 import '../../templates/models/note_models.dart';
 import '../../templates/models/template_models.dart';
 import '../capture/capture_mode.dart';
+import '../import/document_import_sheet.dart';
+import '../import/document_importer_factory.dart';
 import '../patients/patient_selector.dart';
 import '../patients/patient_timeline_screen.dart';
 import 'note_detail_screen.dart';
@@ -203,6 +206,49 @@ class _NotesScreenState extends State<NotesScreen> {
     await _attachedStorage?.noteDraftStore?.clearDraft();
     if (mounted) {
       await _reloadNotes();
+    }
+  }
+
+  Future<void> _importDocument() async {
+    final picked = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['pdf', 'docx', 'doc'],
+    );
+    if (picked.isEmpty) return;
+    final file = picked.first;
+    final bytes = await file.readAsBytes();
+
+    if (!mounted) return;
+    final importer = createDocumentImporter();
+    try {
+      final document = await showDocumentImportSheet(
+        context,
+        fileName: file.name,
+        bytes: bytes,
+        importer: importer,
+      );
+      if (document == null || !mounted) return;
+
+      final source = document.usedOcr
+          ? NoteValueSource.ocr
+          : NoteValueSource.pdfImport;
+      final title = document.fileName.length > 80
+          ? 'Importado: ${document.fileName.substring(0, 77)}…'
+          : 'Importado: ${document.fileName}';
+
+      await Navigator.of(context).pushNamed<String>(
+        AppRoutes.noteEditor,
+        arguments: NoteEditorRouteArgs(
+          templateId: _defaultTemplateId,
+          patientId: _activePatientId,
+          initialText: document.text,
+          initialTitle: title,
+          initialTextSource: source,
+        ),
+      );
+      if (mounted) await _reloadNotes();
+    } finally {
+      await importer.dispose();
     }
   }
 
@@ -561,6 +607,12 @@ class _NotesScreenState extends State<NotesScreen> {
                           ),
                         ),
                         const SizedBox(width: AppSpacing.xs),
+                        IconButton(
+                          key: const ValueKey('import_document_button'),
+                          tooltip: 'Importar documento (.docx/.pdf)',
+                          onPressed: _importDocument,
+                          icon: const Icon(Icons.upload_file_outlined),
+                        ),
                         PopupMenuButton<NoteSortOrder>(
                           key: const ValueKey('notes_sort_button'),
                           tooltip: 'Ordenar: ${_sortLabel(_sortOrder)}',
