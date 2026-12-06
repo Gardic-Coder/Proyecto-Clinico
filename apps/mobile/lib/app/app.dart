@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../ai/ai_settings.dart';
 import '../config.dart';
 import '../design_system/theme/theme_controller.dart';
+import '../patients/state/active_patient_controller.dart';
 import '../platform/platforms.dart';
 import '../privacy/privacy_settings.dart';
 import 'router/app_router.dart';
@@ -22,6 +23,7 @@ class MedNexoApp extends StatefulWidget {
     this.privacySettings,
     this.storage,
     this.storageUsage,
+    this.activePatient,
     this.autoInitializeStorage = true,
     this.enableAiCapture = AppConfig.enableAiCapture,
   });
@@ -35,6 +37,7 @@ class MedNexoApp extends StatefulWidget {
   final PrivacySettings? privacySettings;
   final ClinicalStorage? storage;
   final StorageUsage? storageUsage;
+  final ActivePatientController? activePatient;
   final bool autoInitializeStorage;
   final bool enableAiCapture;
 
@@ -50,6 +53,7 @@ class _MedNexoAppState extends State<MedNexoApp> {
   late final PrivacySettings _privacySettings;
   late final ClinicalStorage? _storage;
   late final StorageUsage? _storageUsage;
+  late final ActivePatientController _activePatient;
   late final AppRouter _router;
 
   late final bool _ownsSession;
@@ -58,6 +62,7 @@ class _MedNexoAppState extends State<MedNexoApp> {
   late final bool _ownsThemeController;
   late final bool _ownsPrivacySettings;
   late final bool _ownsStorage;
+  late final bool _ownsActivePatient;
 
   @override
   void initState() {
@@ -68,6 +73,8 @@ class _MedNexoAppState extends State<MedNexoApp> {
     _ownsThemeController = widget.themeController == null;
     _ownsPrivacySettings = widget.privacySettings == null;
     _ownsStorage = widget.storage == null && widget.autoInitializeStorage;
+    _ownsActivePatient = widget.activePatient == null;
+    _activePatient = widget.activePatient ?? ActivePatientController();
 
     _session = widget.session ??
         (Session(secureStore: widget.backend?.secretKeyValueStore)
@@ -103,6 +110,7 @@ class _MedNexoAppState extends State<MedNexoApp> {
     if (_ownsThemeController) _themeController.dispose();
     if (_ownsPrivacySettings) _privacySettings.dispose();
     if (_ownsStorage) _storage?.dispose();
+    if (_ownsActivePatient) _activePatient.dispose();
     super.dispose();
   }
 
@@ -116,6 +124,7 @@ class _MedNexoAppState extends State<MedNexoApp> {
       privacy: _privacySettings,
       storage: _storage,
       storageUsage: _storageUsage,
+      activePatient: _activePatient,
       child: ListenableBuilder(
         listenable: _themeController,
         builder: (context, _) {

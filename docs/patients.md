@@ -69,3 +69,23 @@ make contracts-check
 - No se registran nombres, documentos ni contactos en logs ni telemetría.
 - El formato de blob cifrado para sincronización se define en el ADR 0018
   (#247); este modelo solo prepara IDs, revisión y tombstones.
+
+## 7. Paciente activo, timeline y PII (#208)
+
+- `ActivePatientController` vive en memoria durante la sesión; el ID del
+  paciente no se escribe en preferencias.
+- En Notas, la barra superior permite **buscar/seleccionar paciente**, crear uno
+  nuevo (nombre + documento/teléfono opcionales) y limpiar la selección.
+- Con un paciente activo:
+  - la lista de notas se filtra por `patientId` (incluida la búsqueda FTS);
+  - «Nueva nota» y «Historia → Nueva nota» crean la nota con ese `patientId`;
+  - «Historia» abre el timeline local de encuentros y notas.
+- `PatientTimelineScreen` vuelve a filtrar las notas por `patientId` como
+  defensa en profundidad y nunca consulta encuentros de otro paciente.
+- `ActivePatientController.redactKnownIdentifiers` sustituye nombre, documento,
+  teléfono y correo del paciente por `[PACIENTE]`. Es el contexto que debe usar
+  el filtro PII (#210) antes de enviar texto a servicios externos; no se aplica
+  a la nota local cifrada.
+- El timeline y el selector usan `PatientRepository`/`EncounterRepository` del
+  `ClinicalStorage`. En web esos repositorios aún son nulos hasta #250: la PWA
+  muestra el estado sin datos locales y recibirá los blobs descifrados en RAM.

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../calculators/registry/calculator_registry.dart';
+import '../../patients/models/encounter.dart';
 import '../../patients/models/patient.dart';
 import '../../templates/models/note_fragment.dart';
 import '../../templates/models/note_models.dart';
@@ -142,6 +143,36 @@ abstract interface class NoteDraftStore {
   );
 }
 
+/// Contrato de lectura/escritura de pacientes que consume la UI compartida.
+abstract interface class PatientRepository {
+  Future<Patient?> getPatientById(String id, {bool includeDeleted = false});
+
+  Future<List<Patient>> listPatients({
+    bool includeDeleted = false,
+    bool includePlaceholder = true,
+    int? limit,
+    int? offset,
+  });
+
+  Future<List<Patient>> searchPatients(
+    String query, {
+    int limit = 50,
+    bool includePlaceholder = true,
+  });
+
+  Future<void> savePatient(Patient patient);
+}
+
+/// Contrato de lectura de encuentros por paciente.
+abstract interface class EncounterRepository {
+  Future<List<Encounter>> listEncountersByPatient(
+    String patientId, {
+    bool includeDeleted = false,
+    int? limit,
+    int? offset,
+  });
+}
+
 /// Almacenamiento clínico que consume la UI.
 ///
 /// La implementación nativa envuelve `LocalStorageController`; la web devuelve
@@ -159,6 +190,8 @@ abstract class ClinicalStorage implements Listenable {
   NoteDraftStore? get noteDraftStore;
   TemplateRegistry? get templateRegistry;
   CalculatorRegistry? get calculatorRegistry;
+  PatientRepository? get patientRepository;
+  EncounterRepository? get encounterRepository;
 
   /// Versión histórica exacta de una plantilla referenciada por una nota.
   Future<TemplateVersion?> getTemplateVersion(String templateId, int version);

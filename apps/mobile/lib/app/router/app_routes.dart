@@ -40,11 +40,13 @@ class NoteEditorRouteArgs {
   const NoteEditorRouteArgs({
     this.noteId,
     this.templateId,
+    this.patientId,
     this.resumeAutosaveDraft = false,
   });
 
   final String? noteId;
   final String? templateId;
+  final String? patientId;
   final bool resumeAutosaveDraft;
 }
 

@@ -92,7 +92,10 @@ class LocalStorageController extends ChangeNotifier implements ClinicalStorage {
   DriftNoteDraftStore? get noteDraftStore => _noteDraftStore;
   DriftNoteFragmentRepository? get noteFragmentRepository =>
       _noteFragmentRepository;
+  @override
   DriftPatientRepository? get patientRepository => _patientRepository;
+
+  @override
   DriftEncounterRepository? get encounterRepository => _encounterRepository;
   @override
   TemplateRegistry? get templateRegistry => _templateRegistry;
