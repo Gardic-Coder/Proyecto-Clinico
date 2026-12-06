@@ -1,0 +1,55 @@
+{
+ "id": "nar-274",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Camila Blanco Ramírez, C.I. E-33.088.136, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta omeprazol a 20 mg en ayunas. Se solicita control de laboratorio.\nFamiliar de contacto: Camila Blanco Ramírez, teléfono 0419-361.12.97.\nCorreo para resultados: camila.blanco.ramirez@correo.com\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dra. Carla Méndez, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 40,
+   "value": "Camila Blanco Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 47,
+   "end": 59,
+   "value": "E-33.088.136"
+  },
+  {
+   "type": "PERSON",
+   "start": 289,
+   "end": 310,
+   "value": "Camila Blanco Ramírez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 321,
+   "end": 335,
+   "value": "0419-361.12.97"
+  },
+  {
+   "type": "EMAIL",
+   "start": 361,
+   "end": 393,
+   "value": "camila.blanco.ramirez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 416,
+   "end": 473,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 481,
+   "end": 498,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 500,
+   "end": 544,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

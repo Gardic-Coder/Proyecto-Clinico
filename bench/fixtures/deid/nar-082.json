@@ -1,0 +1,55 @@
+{
+ "id": "nar-082",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Valentina Castillo Salazar, C.I. E-32.476.06, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Valentina Castillo Salazar, teléfono 0415-790.99.73.\nCorreo para resultados: valentina.castillo.salazar@example.org\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dra. Ana Rojas, CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 45,
+   "value": "Valentina Castillo Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 52,
+   "end": 63,
+   "value": "E-32.476.06"
+  },
+  {
+   "type": "PERSON",
+   "start": 299,
+   "end": 325,
+   "value": "Valentina Castillo Salazar"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 336,
+   "end": 350,
+   "value": "0415-790.99.73"
+  },
+  {
+   "type": "EMAIL",
+   "start": 376,
+   "end": 414,
+   "value": "valentina.castillo.salazar@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 437,
+   "end": 490,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 498,
+   "end": 512,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 514,
+   "end": 543,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "nar-221",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Alberto Ramírez Ramos, 30 años, quien presenta cefalea de tres días de evolución.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en LABORATORIO CLÍNICO SANTA ROSA.\nDatos de contacto: 0426-412.42.71 / alberto.ramirez.ramos@example.org\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nPróxima cita: 26/05/2024. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 61,
+   "value": "Alberto Ramírez Ramos"
+  },
+  {
+   "type": "ORG",
+   "start": 252,
+   "end": 282,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 303,
+   "end": 317,
+   "value": "0426-412.42.71"
+  },
+  {
+   "type": "EMAIL",
+   "start": 320,
+   "end": 353,
+   "value": "alberto.ramirez.ramos@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 365,
+   "end": 418,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 433,
+   "end": 443,
+   "value": "26/05/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 458,
+   "end": 476,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

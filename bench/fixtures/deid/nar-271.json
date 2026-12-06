@@ -1,0 +1,55 @@
+{
+ "id": "nar-271",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Lucía Pérez Hernández, C.I. E-45.502.86, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Lucía Pérez Hernández, teléfono 0422-624.72.76.\nCorreo para resultados: lucia.perez.hernandez@gmail.com\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dr. José Antonio Fernández, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 40,
+   "value": "Lucía Pérez Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 47,
+   "end": 58,
+   "value": "E-45.502.86"
+  },
+  {
+   "type": "PERSON",
+   "start": 284,
+   "end": 305,
+   "value": "Lucía Pérez Hernández"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 316,
+   "end": 330,
+   "value": "0422-624.72.76"
+  },
+  {
+   "type": "EMAIL",
+   "start": 356,
+   "end": 387,
+   "value": "lucia.perez.hernandez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 410,
+   "end": 463,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 471,
+   "end": 497,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 499,
+   "end": 543,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "dic-072",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es José Silva Hernández.\nPaciente: Jorge Vargas Ramírez.\nSu cédula es tres cinco ocho cinco ocho ocho cuatro nueve.\nTeléfono cero cuatro dos cinco cero cuatro uno dos ocho siete nueve.\nCorreo jose.silva.hernandez@outlook.es.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 20/09/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 58,
+   "value": "José Silva Hernández"
+  },
+  {
+   "type": "PERSON",
+   "start": 70,
+   "end": 90,
+   "value": "Jorge Vargas Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 105,
+   "end": 149,
+   "value": "tres cinco ocho cinco ocho ocho cuatro nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 160,
+   "end": 218,
+   "value": "cero cuatro dos cinco cero cuatro uno dos ocho siete nueve"
+  },
+  {
+   "type": "EMAIL",
+   "start": 227,
+   "end": 258,
+   "value": "jose.silva.hernandez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 270,
+   "end": 323,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 331,
+   "end": 341,
+   "value": "20/09/2025"
+  }
+ ]
+}

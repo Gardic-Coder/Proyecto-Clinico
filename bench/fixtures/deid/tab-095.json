@@ -1,0 +1,49 @@
+{
+ "id": "tab-095",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Ricardo González Méndez   C.I.: V-57.598.69\nTeléfono: 0419-964.21.64   Correo: ricardo.gonzalez.mendez@example.org\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFecha de emisión: 10/05/2026\nAnalito | Resultado | Unidad | Referencia\nHematocrito | 38.2 | % | 36 - 46\nCloro | 101 | mEq/L | 98 - 107\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nPCR | 3.2 | mg/L | < 5\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nLDL | 110 | mg/dL | < 130\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nTGP (ALT) | 28 | U/L | 5 - 41\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 64,
+   "value": "Ricardo González Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 73,
+   "end": 84,
+   "value": "V-57.598.69"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 95,
+   "end": 109,
+   "value": "0419-964.21.64"
+  },
+  {
+   "type": "EMAIL",
+   "start": 120,
+   "end": 155,
+   "value": "ricardo.gonzalez.mendez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 167,
+   "end": 226,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 245,
+   "end": 255,
+   "value": "10/05/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 571,
+   "end": 601,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

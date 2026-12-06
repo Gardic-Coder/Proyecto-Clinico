@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-016",
+ "kind": "ocr_text",
+ "text": "CENTRO MÉDICO LOS CHAGUARAMOS\nRIF: J-10005995-1\n\nPaciente: Rosa Rodríguez Silva\nC.I.: E-46.764.020\nFecha: 15/04/2023\nTeléfono: 0423-882.70.85\nEmail: rosa.rodriguez.silva@example.org\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nMédico solicitante: Dra. Ana Rojas\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nGlicemia en ayunas    92    mg/dL    70 - 100\nPCR    3.2    mg/L    < 5\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nPlaquetas    245.000    /mm3    150.000 - 450.000\nTGO (AST)    24    U/L    5 - 40\nHematocrito    38.2    %    36 - 46\nPotasio    4.2    mEq/L    3.5 - 5.1\nHDL    48    mg/dL    > 40\nHemoglobina    12.5    g/dL    12.0 - 16.0\nLDL    110    mg/dL    < 130\nLeucocitos    7.800    /mm3    4.000 - 11.000\nTSH    2.4    mUI/L    0.4 - 4.0\nColesterol total    185    mg/dL    < 200\nCreatinina    1.1    mg/dL    0.6 - 1.2\nUrea    32    mg/dL    15 - 45\n\nObservaciones: muestra procesada el 15/04/2023\n\n____________________________\nDra. Ana Rojas\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 29,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "ID",
+   "start": 35,
+   "end": 47,
+   "value": "J-10005995-1"
+  },
+  {
+   "type": "PERSON",
+   "start": 59,
+   "end": 79,
+   "value": "Rosa Rodríguez Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 86,
+   "end": 98,
+   "value": "E-46.764.020"
+  },
+  {
+   "type": "FECHA",
+   "start": 106,
+   "end": 116,
+   "value": "15/04/2023"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 127,
+   "end": 141,
+   "value": "0423-882.70.85"
+  },
+  {
+   "type": "EMAIL",
+   "start": 149,
+   "end": 181,
+   "value": "rosa.rodriguez.silva@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 193,
+   "end": 246,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 267,
+   "end": 281,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "FECHA",
+   "start": 968,
+   "end": 978,
+   "value": "15/04/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 1009,
+   "end": 1023,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "dic-034",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Andrés Ramos Rodríguez.\nPaciente: Ana Ramos Rojas.\nSu cédula es seis cuatro cinco seis siete seis tres dos.\nTeléfono cero cuatro dos uno nueve dos ocho tres cero ocho nueve.\nCorreo andres.ramos.rodriguez@gmail.com.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 13/03/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 60,
+   "value": "Andrés Ramos Rodríguez"
+  },
+  {
+   "type": "PERSON",
+   "start": 72,
+   "end": 87,
+   "value": "Ana Ramos Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 102,
+   "end": 144,
+   "value": "seis cuatro cinco seis siete seis tres dos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 155,
+   "end": 210,
+   "value": "cero cuatro dos uno nueve dos ocho tres cero ocho nueve"
+  },
+  {
+   "type": "EMAIL",
+   "start": 219,
+   "end": 251,
+   "value": "andres.ramos.rodriguez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 263,
+   "end": 320,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 328,
+   "end": 338,
+   "value": "13/03/2023"
+  }
+ ]
+}

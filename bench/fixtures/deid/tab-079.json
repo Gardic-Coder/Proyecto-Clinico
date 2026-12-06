@@ -1,0 +1,49 @@
+{
+ "id": "tab-079",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Pedro Vargas Torres   C.I.: V-86.579.871\nTeléfono: 0422-739.22.80   Correo: pedro.vargas.torres@correo.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 11/06/2023\nAnalito | Resultado | Unidad | Referencia\nTGP (ALT) | 28 | U/L | 5 - 41\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nHbA1c | 5.6 | % | 4.0 - 5.7\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nCloro | 101 | mEq/L | 98 - 107\nHematocrito | 38.2 | % | 36 - 46\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 60,
+   "value": "Pedro Vargas Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 69,
+   "end": 81,
+   "value": "V-86.579.871"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 92,
+   "end": 106,
+   "value": "0422-739.22.80"
+  },
+  {
+   "type": "EMAIL",
+   "start": 117,
+   "end": 147,
+   "value": "pedro.vargas.torres@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 159,
+   "end": 216,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 235,
+   "end": 245,
+   "value": "11/06/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 594,
+   "end": 624,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

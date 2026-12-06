@@ -1,0 +1,43 @@
+{
+ "id": "nar-120",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Daniela Salazar Vargas, de 64 años, C.I. E-36.510.44, teléfono 0416-350.22.99.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 19/10/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 39,
+   "value": "Daniela Salazar Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 58,
+   "end": 69,
+   "value": "E-36.510.44"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 80,
+   "end": 94,
+   "value": "0416-350.22.99"
+  },
+  {
+   "type": "PERSON",
+   "start": 429,
+   "end": 455,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 479,
+   "end": 523,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 543,
+   "end": 553,
+   "value": "19/10/2025"
+  }
+ ]
+}

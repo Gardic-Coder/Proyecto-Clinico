@@ -1,0 +1,43 @@
+{
+ "id": "nar-000",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Ricardo Salazar Blanco, de 19 años, C.I. E-82.879.21, teléfono 0416-245.21.78.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Ana Rojas. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 27/09/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 39,
+   "value": "Ricardo Salazar Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 58,
+   "end": 69,
+   "value": "E-82.879.21"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 80,
+   "end": 94,
+   "value": "0416-245.21.78"
+  },
+  {
+   "type": "PERSON",
+   "start": 422,
+   "end": 436,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 460,
+   "end": 493,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 513,
+   "end": 523,
+   "value": "27/09/2023"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "id": "nar-243",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Pedro Torres Vargas, de 77 años, C.I. V-39.534.83, teléfono 0412-168.20.28.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 12/05/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 36,
+   "value": "Pedro Torres Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 55,
+   "end": 66,
+   "value": "V-39.534.83"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 77,
+   "end": 91,
+   "value": "0412-168.20.28"
+  },
+  {
+   "type": "PERSON",
+   "start": 427,
+   "end": 444,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 468,
+   "end": 512,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 532,
+   "end": 542,
+   "value": "12/05/2026"
+  }
+ ]
+}

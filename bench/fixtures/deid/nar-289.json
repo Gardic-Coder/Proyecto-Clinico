@@ -1,0 +1,55 @@
+{
+ "id": "nar-289",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Beatriz Ochoa González, C.I. V-29.445.52, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Beatriz Ochoa González, teléfono 0421-850.76.27.\nCorreo para resultados: beatriz.ochoa.gonzalez@gmail.com\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dr. Juan Rodríguez, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 41,
+   "value": "Beatriz Ochoa González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 48,
+   "end": 59,
+   "value": "V-29.445.52"
+  },
+  {
+   "type": "PERSON",
+   "start": 289,
+   "end": 311,
+   "value": "Beatriz Ochoa González"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 322,
+   "end": 336,
+   "value": "0421-850.76.27"
+  },
+  {
+   "type": "EMAIL",
+   "start": 362,
+   "end": 394,
+   "value": "beatriz.ochoa.gonzalez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 417,
+   "end": 470,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 478,
+   "end": 496,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 498,
+   "end": 542,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

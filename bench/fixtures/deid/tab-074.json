@@ -1,0 +1,49 @@
+{
+ "id": "tab-074",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Alberto Rodríguez Blanco   C.I.: E-60.685.18\nTeléfono: 0421-483.27.51   Correo: alberto.rodriguez.blanco@example.org\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 25/11/2025\nAnalito | Resultado | Unidad | Referencia\nLDL | 110 | mg/dL | < 130\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nColesterol total | 185 | mg/dL | < 200\nHDL | 48 | mg/dL | > 40\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nHbA1c | 5.6 | % | 4.0 - 5.7\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 65,
+   "value": "Alberto Rodríguez Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 74,
+   "end": 85,
+   "value": "E-60.685.18"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 96,
+   "end": 110,
+   "value": "0421-483.27.51"
+  },
+  {
+   "type": "EMAIL",
+   "start": 121,
+   "end": 157,
+   "value": "alberto.rodriguez.blanco@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 169,
+   "end": 224,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 243,
+   "end": 253,
+   "value": "25/11/2025"
+  },
+  {
+   "type": "ORG",
+   "start": 580,
+   "end": 610,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "nar-238",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Luis Blanco Rojas, C.I. V-32.086.93, evoluciona favorablemente. Refiere mejoría de cefalea de tres días de evolución.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta omeprazol a 20 mg en ayunas. Se solicita control de laboratorio.\nFamiliar de contacto: Luis Blanco Rojas, teléfono 0413-583.92.80.\nCorreo para resultados: luis.blanco.rojas@example.org\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dr. Luis Salazar, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 36,
+   "value": "Luis Blanco Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 43,
+   "end": 54,
+   "value": "V-32.086.93"
+  },
+  {
+   "type": "PERSON",
+   "start": 288,
+   "end": 305,
+   "value": "Luis Blanco Rojas"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 316,
+   "end": 330,
+   "value": "0413-583.92.80"
+  },
+  {
+   "type": "EMAIL",
+   "start": 356,
+   "end": 385,
+   "value": "luis.blanco.rojas@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 408,
+   "end": 465,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 473,
+   "end": 489,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 491,
+   "end": 535,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

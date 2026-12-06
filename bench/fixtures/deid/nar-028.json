@@ -1,0 +1,55 @@
+{
+ "id": "nar-028",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Alberto Ramos Torres, C.I. E-99.922.17, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Alberto Ramos Torres, teléfono 0424-122.38.76.\nCorreo para resultados: alberto.ramos.torres@correo.com\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dra. Carla Méndez, CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 39,
+   "value": "Alberto Ramos Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 46,
+   "end": 57,
+   "value": "E-99.922.17"
+  },
+  {
+   "type": "PERSON",
+   "start": 294,
+   "end": 314,
+   "value": "Alberto Ramos Torres"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 325,
+   "end": 339,
+   "value": "0424-122.38.76"
+  },
+  {
+   "type": "EMAIL",
+   "start": 365,
+   "end": 396,
+   "value": "alberto.ramos.torres@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 419,
+   "end": 474,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 482,
+   "end": 499,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 501,
+   "end": 530,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

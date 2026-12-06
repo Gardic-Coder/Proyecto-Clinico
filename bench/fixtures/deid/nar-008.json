@@ -1,0 +1,49 @@
+{
+ "id": "nar-008",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Carla Méndez Silva, 19 años, quien presenta mareos y palpitaciones.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica omeprazol 20 mg en ayunas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0416-715.21.71 / carla.mendez.silva@correo.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 22/10/2024. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 58,
+   "value": "Carla Méndez Silva"
+  },
+  {
+   "type": "ORG",
+   "start": 231,
+   "end": 264,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 285,
+   "end": 299,
+   "value": "0416-715.21.71"
+  },
+  {
+   "type": "EMAIL",
+   "start": 302,
+   "end": 331,
+   "value": "carla.mendez.silva@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 343,
+   "end": 400,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 415,
+   "end": 425,
+   "value": "22/10/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 440,
+   "end": 458,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

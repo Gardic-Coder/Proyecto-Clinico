@@ -1,0 +1,49 @@
+{
+ "id": "dic-020",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Jorge Ramos Ochoa.\nPaciente: Luis Silva Ramírez.\nSu cédula es siete uno ocho uno cero uno dos ocho.\nTeléfono cero cuatro dos uno nueve siete cinco uno nueve cuatro siete.\nCorreo jorge.ramos.ochoa@outlook.es.\nDirección Calle Real de Sabana Grande, Quinta Ana María, piso 2.\nFecha 25/12/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 55,
+   "value": "Jorge Ramos Ochoa"
+  },
+  {
+   "type": "PERSON",
+   "start": 67,
+   "end": 85,
+   "value": "Luis Silva Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 100,
+   "end": 136,
+   "value": "siete uno ocho uno cero uno dos ocho"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 147,
+   "end": 207,
+   "value": "cero cuatro dos uno nueve siete cinco uno nueve cuatro siete"
+  },
+  {
+   "type": "EMAIL",
+   "start": 216,
+   "end": 244,
+   "value": "jorge.ramos.ochoa@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 256,
+   "end": 309,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 317,
+   "end": 327,
+   "value": "25/12/2026"
+  }
+ ]
+}

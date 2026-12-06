@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-023",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CENTRAL DE CARACAS\nRIF: J-10497759-0\n\nPaciente: Gabriela Martínez Torres\nC.I.: E-70.626.11\nFecha: 03/10/2025\nTeléfono: 0421-473.68.30\nEmail: gabriela.martinez.torres@gmail.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nMédico solicitante: Dra. Ana Rojas\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nCreatinina    1.1    mg/dL    0.6 - 1.2\nGlicemia en ayunas    92    mg/dL    70 - 100\nLDL    110    mg/dL    < 130\nCloro    101    mEq/L    98 - 107\nPCR    3.2    mg/L    < 5\nPotasio    4.2    mEq/L    3.5 - 5.1\nLeucocitos    7.800    /mm3    4.000 - 11.000\nHematocrito    38.2    %    36 - 46\nHDL    48    mg/dL    > 40\nUrea    32    mg/dL    15 - 45\nSodio    138    mEq/L    135 - 145\nPlaquetas    245.000    /mm3    150.000 - 450.000\nHbA1c    5.6    %    4.0 - 5.7\nTSH    2.4    mUI/L    0.4 - 4.0\nHemoglobina    12.5    g/dL    12.0 - 16.0\nTGO (AST)    24    U/L    5 - 40\nTriglicéridos    140    mg/dL    < 150\nTGP (ALT)    28    U/L    5 - 41\nColesterol total    185    mg/dL    < 200\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\n\nObservaciones: muestra procesada el 03/10/2025\n\n____________________________\nDra. Ana Rojas\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-10497759-0"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 84,
+   "value": "Gabriela Martínez Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 91,
+   "end": 102,
+   "value": "E-70.626.11"
+  },
+  {
+   "type": "FECHA",
+   "start": 110,
+   "end": 120,
+   "value": "03/10/2025"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 131,
+   "end": 145,
+   "value": "0421-473.68.30"
+  },
+  {
+   "type": "EMAIL",
+   "start": 153,
+   "end": 187,
+   "value": "gabriela.martinez.torres@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 199,
+   "end": 254,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 275,
+   "end": 289,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "FECHA",
+   "start": 1148,
+   "end": 1158,
+   "value": "03/10/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 1189,
+   "end": 1203,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "nar-287",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Ricardo Hernández Ochoa, 60 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica omeprazol 20 mg en ayunas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0413-142.70.40 / ricardo.hernandez.ochoa@correo.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 04/09/2025. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 63,
+   "value": "Ricardo Hernández Ochoa"
+  },
+  {
+   "type": "ORG",
+   "start": 243,
+   "end": 287,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 308,
+   "end": 322,
+   "value": "0413-142.70.40"
+  },
+  {
+   "type": "EMAIL",
+   "start": 325,
+   "end": 359,
+   "value": "ricardo.hernandez.ochoa@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 371,
+   "end": 428,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 443,
+   "end": 453,
+   "value": "04/09/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 468,
+   "end": 486,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

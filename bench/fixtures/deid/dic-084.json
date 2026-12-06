@@ -1,0 +1,49 @@
+{
+ "id": "dic-084",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Fernando Méndez Ramírez.\nPaciente: Alberto Fernández Ochoa.\nSu cédula es cinco seis cuatro uno cero dos tres dos.\nTeléfono cero cuatro uno siete siete cinco cuatro cinco tres ocho seis.\nCorreo fernando.mendez.ramirez@outlook.es.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 06/05/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 61,
+   "value": "Fernando Méndez Ramírez"
+  },
+  {
+   "type": "PERSON",
+   "start": 73,
+   "end": 96,
+   "value": "Alberto Fernández Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 111,
+   "end": 150,
+   "value": "cinco seis cuatro uno cero dos tres dos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 161,
+   "end": 222,
+   "value": "cero cuatro uno siete siete cinco cuatro cinco tres ocho seis"
+  },
+  {
+   "type": "EMAIL",
+   "start": 231,
+   "end": 265,
+   "value": "fernando.mendez.ramirez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 277,
+   "end": 330,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 338,
+   "end": 348,
+   "value": "06/05/2024"
+  }
+ ]
+}

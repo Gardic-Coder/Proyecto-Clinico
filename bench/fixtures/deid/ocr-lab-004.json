@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-004",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CENTRAL DE CARACAS\nRIF: J-31355447-3\n\nPaciente: Rosa Ochoa Ramos\nC.I.: V-38.414.85\nFecha: 27/07/2024\nTeléfono: 0417-890.38.78\nEmail: rosa.ochoa.ramos@outlook.es\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nMédico solicitante: Dra. Carla Méndez\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nTGP (ALT)    28    U/L    5 - 41\nLDL    110    mg/dL    < 130\nHemoglobina    12.5    g/dL    12.0 - 16.0\nPCR    3.2    mg/L    < 5\nHDL    48    mg/dL    > 40\nGlicemia en ayunas    92    mg/dL    70 - 100\nSodio    138    mEq/L    135 - 145\nTriglicéridos    140    mg/dL    < 150\nPlaquetas    245.000    /mm3    150.000 - 450.000\nCloro    101    mEq/L    98 - 107\nCreatinina    1.1    mg/dL    0.6 - 1.2\nTGO (AST)    24    U/L    5 - 40\nUrea    32    mg/dL    15 - 45\nPotasio    4.2    mEq/L    3.5 - 5.1\n\nObservaciones: muestra procesada el 27/07/2024\n\n____________________________\nDra. Carla Méndez\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-31355447-3"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 76,
+   "value": "Rosa Ochoa Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 83,
+   "end": 94,
+   "value": "V-38.414.85"
+  },
+  {
+   "type": "FECHA",
+   "start": 102,
+   "end": 112,
+   "value": "27/07/2024"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 123,
+   "end": 137,
+   "value": "0417-890.38.78"
+  },
+  {
+   "type": "EMAIL",
+   "start": 145,
+   "end": 172,
+   "value": "rosa.ochoa.ramos@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 184,
+   "end": 239,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 260,
+   "end": 277,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "FECHA",
+   "start": 948,
+   "end": 958,
+   "value": "27/07/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 989,
+   "end": 1006,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

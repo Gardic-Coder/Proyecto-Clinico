@@ -1,5 +1,6 @@
 // ignore_for_file: prefer_initializing_formals
 
+import '../../ai/field_mapping.dart';
 import '../../storage/uuid_v7.dart';
 import '../../templates/models/field_definition.dart';
 import '../../templates/models/field_type.dart';
@@ -37,6 +38,14 @@ class NoteFragmentService {
 
   Note get note => _note;
   List<NoteFragment> get fragments => List.unmodifiable(_fragments);
+
+  /// Sugiere valores de campo a partir de los fragmentos actuales usando el
+  /// backend heurístico on-device (#29).
+  Future<FieldMapResult> suggestFields({FieldMapBackend? backend}) {
+    return (backend ?? const HeuristicFieldMapBackend()).map(
+      FieldMapRequest(fragments: fragments, template: _version),
+    );
+  }
   Set<String> get needsReview => Set.unmodifiable(_needsReview);
   bool get canUndo => _undoStack.isNotEmpty;
   bool get canRedo => _redoStack.isNotEmpty;

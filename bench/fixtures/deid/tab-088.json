@@ -1,0 +1,49 @@
+{
+ "id": "tab-088",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Valentina Hernández Silva   C.I.: E-54.342.62\nTeléfono: 0420-436.96.88   Correo: valentina.hernandez.silva@correo.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 11/04/2024\nAnalito | Resultado | Unidad | Referencia\nTGO (AST) | 24 | U/L | 5 - 40\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nTGP (ALT) | 28 | U/L | 5 - 41\nHDL | 48 | mg/dL | > 40\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nLDL | 110 | mg/dL | < 130\nColesterol total | 185 | mg/dL | < 200\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 66,
+   "value": "Valentina Hernández Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 75,
+   "end": 86,
+   "value": "E-54.342.62"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 97,
+   "end": 111,
+   "value": "0420-436.96.88"
+  },
+  {
+   "type": "EMAIL",
+   "start": 122,
+   "end": 158,
+   "value": "valentina.hernandez.silva@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 170,
+   "end": 227,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 246,
+   "end": 256,
+   "value": "11/04/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 581,
+   "end": 614,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

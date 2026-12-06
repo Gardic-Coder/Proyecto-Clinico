@@ -1,0 +1,49 @@
+{
+ "id": "tab-043",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Valentina Silva Ramírez   C.I.: E-23.087.30\nTeléfono: 0415-611.68.30   Correo: valentina.silva.ramirez@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 25/02/2023\nAnalito | Resultado | Unidad | Referencia\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nUrea | 32 | mg/dL | 15 - 45\nTriglicéridos | 140 | mg/dL | < 150\nPCR | 3.2 | mg/L | < 5\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 64,
+   "value": "Valentina Silva Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 73,
+   "end": 84,
+   "value": "E-23.087.30"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 95,
+   "end": 109,
+   "value": "0415-611.68.30"
+  },
+  {
+   "type": "EMAIL",
+   "start": 120,
+   "end": 154,
+   "value": "valentina.silva.ramirez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 166,
+   "end": 223,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 242,
+   "end": 252,
+   "value": "25/02/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 593,
+   "end": 626,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

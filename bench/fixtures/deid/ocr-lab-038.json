@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-038",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CENTRAL DE CARACAS\nRIF: J-13640673-0\n\nPaciente: Beatriz Méndez Castillo\nC.I.: E-44.291.068\nFecha: 20/11/2023\nTeléfono: 0420-687.16.61\nEmail: beatriz.mendez.castillo@outlook.es\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nMédico solicitante: Dra. Ana Rojas\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nTSH    2.4    mUI/L    0.4 - 4.0\nHDL    48    mg/dL    > 40\nGlicemia en ayunas    92    mg/dL    70 - 100\nLeucocitos    7.800    /mm3    4.000 - 11.000\nUrea    32    mg/dL    15 - 45\nHemoglobina    12.5    g/dL    12.0 - 16.0\nColesterol total    185    mg/dL    < 200\nTriglicéridos    140    mg/dL    < 150\nSodio    138    mEq/L    135 - 145\nHbA1c    5.6    %    4.0 - 5.7\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nHematocrito    38.2    %    36 - 46\nCloro    101    mEq/L    98 - 107\nTGP (ALT)    28    U/L    5 - 41\nTGO (AST)    24    U/L    5 - 40\nPlaquetas    245.000    /mm3    150.000 - 450.000\nCreatinina    1.1    mg/dL    0.6 - 1.2\nLDL    110    mg/dL    < 130\nPCR    3.2    mg/L    < 5\nPotasio    4.2    mEq/L    3.5 - 5.1\n\nObservaciones: muestra procesada el 20/11/2023\n\n____________________________\nDra. Ana Rojas\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-13640673-0"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 83,
+   "value": "Beatriz Méndez Castillo"
+  },
+  {
+   "type": "CEDULA",
+   "start": 90,
+   "end": 102,
+   "value": "E-44.291.068"
+  },
+  {
+   "type": "FECHA",
+   "start": 110,
+   "end": 120,
+   "value": "20/11/2023"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 131,
+   "end": 145,
+   "value": "0420-687.16.61"
+  },
+  {
+   "type": "EMAIL",
+   "start": 153,
+   "end": 187,
+   "value": "beatriz.mendez.castillo@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 199,
+   "end": 258,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 279,
+   "end": 293,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "FECHA",
+   "start": 1152,
+   "end": 1162,
+   "value": "20/11/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 1193,
+   "end": 1207,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

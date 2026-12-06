@@ -1,0 +1,7 @@
+{
+ "id": "neg-033",
+ "kind": "negative",
+ "text": "INDICACIÓN MÉDICA\nSe administra acetaminofén 500 mg cada 8 horas. Control en 7 días.\nDiagnóstico: diabetes mellitus tipo 2. Síntoma: fiebre intermitente y tos seca.",
+ "spans": [],
+ "expect_no_redaction": true
+}

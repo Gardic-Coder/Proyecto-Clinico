@@ -1,0 +1,43 @@
+{
+ "id": "nar-057",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Daniela Mendoza Ramos, de 60 años, C.I. V-82.934.34, teléfono 0415-633.10.79.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 09/06/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 38,
+   "value": "Daniela Mendoza Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 57,
+   "end": 68,
+   "value": "V-82.934.34"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 79,
+   "end": 93,
+   "value": "0415-633.10.79"
+  },
+  {
+   "type": "PERSON",
+   "start": 423,
+   "end": 440,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 464,
+   "end": 493,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 513,
+   "end": 523,
+   "value": "09/06/2023"
+  }
+ ]
+}

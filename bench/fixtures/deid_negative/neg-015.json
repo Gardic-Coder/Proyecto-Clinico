@@ -1,0 +1,7 @@
+{
+ "id": "neg-015",
+ "kind": "negative",
+ "text": "NOTA DE ENFERMERÍA\nSe toma muestra para TGP (ALT); resultado 28 U/L.\nDosis ajustada de losartán a 50 mg cada 12 horas. Sin alergias conocidas.\nEvolución de cefalea de tres días de evolución favorable.",
+ "spans": [],
+ "expect_no_redaction": true
+}

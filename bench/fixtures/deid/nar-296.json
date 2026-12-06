@@ -1,0 +1,49 @@
+{
+ "id": "nar-296",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Gabriela Salazar Fernández, 40 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica omeprazol 20 mg en ayunas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0416-161.28.59 / gabriela.salazar.fernandez@correo.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 06/01/2024. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 66,
+   "value": "Gabriela Salazar Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 255,
+   "end": 299,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 320,
+   "end": 334,
+   "value": "0416-161.28.59"
+  },
+  {
+   "type": "EMAIL",
+   "start": 337,
+   "end": 374,
+   "value": "gabriela.salazar.fernandez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 386,
+   "end": 441,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 456,
+   "end": 466,
+   "value": "06/01/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 481,
+   "end": 495,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

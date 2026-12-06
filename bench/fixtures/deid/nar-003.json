@@ -1,0 +1,43 @@
+{
+ "id": "nar-003",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Pedro Salazar Martínez, de 36 años, C.I. V-82.661.66, teléfono 0412-376.85.48.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 07/08/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 39,
+   "value": "Pedro Salazar Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 58,
+   "end": 69,
+   "value": "V-82.661.66"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 80,
+   "end": 94,
+   "value": "0412-376.85.48"
+  },
+  {
+   "type": "PERSON",
+   "start": 414,
+   "end": 431,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 455,
+   "end": 488,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 508,
+   "end": 518,
+   "value": "07/08/2025"
+  }
+ ]
+}

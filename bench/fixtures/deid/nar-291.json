@@ -1,0 +1,43 @@
+{
+ "id": "nar-291",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Luis Ramírez González, de 27 años, C.I. E-50.298.54, teléfono 0419-284.15.85.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 18/07/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 38,
+   "value": "Luis Ramírez González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 57,
+   "end": 68,
+   "value": "E-50.298.54"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 79,
+   "end": 93,
+   "value": "0419-284.15.85"
+  },
+  {
+   "type": "PERSON",
+   "start": 415,
+   "end": 441,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 465,
+   "end": 495,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 515,
+   "end": 525,
+   "value": "18/07/2026"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "dic-078",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Andrés Salazar Hernández.\nPaciente: María Pérez Silva.\nSu cédula es nueve dos cero nueve seis tres seis dos.\nTeléfono cero cuatro dos cinco seis seis cuatro siete seis cero cero.\nCorreo andres.salazar.hernandez@gmail.com.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 27/10/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 62,
+   "value": "Andrés Salazar Hernández"
+  },
+  {
+   "type": "PERSON",
+   "start": 74,
+   "end": 91,
+   "value": "María Pérez Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 106,
+   "end": 145,
+   "value": "nueve dos cero nueve seis tres seis dos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 156,
+   "end": 215,
+   "value": "cero cuatro dos cinco seis seis cuatro siete seis cero cero"
+  },
+  {
+   "type": "EMAIL",
+   "start": 224,
+   "end": 258,
+   "value": "andres.salazar.hernandez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 270,
+   "end": 329,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 337,
+   "end": 347,
+   "value": "27/10/2024"
+  }
+ ]
+}

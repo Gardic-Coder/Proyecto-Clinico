@@ -1,0 +1,7 @@
+{
+ "id": "neg-017",
+ "kind": "negative",
+ "text": "INDICACIÓN MÉDICA\nSe administra omeprazol 20 mg en ayunas. Control en 7 días.\nDiagnóstico: diabetes mellitus tipo 2. Síntoma: disnea de esfuerzo progresiva.",
+ "spans": [],
+ "expect_no_redaction": true
+}

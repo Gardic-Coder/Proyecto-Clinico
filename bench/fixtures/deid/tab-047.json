@@ -1,0 +1,49 @@
+{
+ "id": "tab-047",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Daniela González Vargas   C.I.: E-35.327.190\nTeléfono: 0417-142.69.98   Correo: daniela.gonzalez.vargas@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 02/06/2024\nAnalito | Resultado | Unidad | Referencia\nHematocrito | 38.2 | % | 36 - 46\nSodio | 138 | mEq/L | 135 - 145\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nTGP (ALT) | 28 | U/L | 5 - 41\nColesterol total | 185 | mg/dL | < 200\nUrea | 32 | mg/dL | 15 - 45\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 64,
+   "value": "Daniela González Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 73,
+   "end": 85,
+   "value": "E-35.327.190"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 96,
+   "end": 110,
+   "value": "0417-142.69.98"
+  },
+  {
+   "type": "EMAIL",
+   "start": 121,
+   "end": 155,
+   "value": "daniela.gonzalez.vargas@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 167,
+   "end": 224,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 243,
+   "end": 253,
+   "value": "02/06/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 591,
+   "end": 621,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

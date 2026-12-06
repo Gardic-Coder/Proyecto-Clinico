@@ -1,0 +1,49 @@
+{
+ "id": "nar-233",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Valentina González Ochoa, 33 años, quien presenta mareos y palpitaciones.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica metformina 850 mg cada 12 horas. Solicito laboratorio en LABORATORIO CENTRAL DE CARACAS.\nDatos de contacto: 0423-198.10.87 / valentina.gonzalez.ochoa@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 14/03/2025. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 64,
+   "value": "Valentina González Ochoa"
+  },
+  {
+   "type": "ORG",
+   "start": 250,
+   "end": 280,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 301,
+   "end": 315,
+   "value": "0423-198.10.87"
+  },
+  {
+   "type": "EMAIL",
+   "start": 318,
+   "end": 353,
+   "value": "valentina.gonzalez.ochoa@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 365,
+   "end": 422,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 437,
+   "end": 447,
+   "value": "14/03/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 462,
+   "end": 480,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

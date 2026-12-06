@@ -1,0 +1,49 @@
+{
+ "id": "tab-084",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Fernando Ramos Silva   C.I.: E-23.298.95\nTeléfono: 0421-187.55.55   Correo: fernando.ramos.silva@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 22/11/2026\nAnalito | Resultado | Unidad | Referencia\nPCR | 3.2 | mg/L | < 5\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nColesterol total | 185 | mg/dL | < 200\nSodio | 138 | mEq/L | 135 - 145\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nHDL | 48 | mg/dL | > 40\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nTGO (AST) | 24 | U/L | 5 - 40\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 61,
+   "value": "Fernando Ramos Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 70,
+   "end": 81,
+   "value": "E-23.298.95"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 92,
+   "end": 106,
+   "value": "0421-187.55.55"
+  },
+  {
+   "type": "EMAIL",
+   "start": 117,
+   "end": 148,
+   "value": "fernando.ramos.silva@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 160,
+   "end": 217,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 236,
+   "end": 246,
+   "value": "22/11/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 561,
+   "end": 590,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

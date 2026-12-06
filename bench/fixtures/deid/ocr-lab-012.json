@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-012",
+ "kind": "ocr_text",
+ "text": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO\nRIF: J-12599522-9\n\nPaciente: Beatriz Silva Rodríguez\nC.I.: E-53.377.61\nFecha: 21/12/2025\nTeléfono: 0426-800.46.15\nEmail: beatriz.silva.rodriguez@gmail.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nMédico solicitante: Dr. José Antonio Fernández\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nHemoglobina    12.5    g/dL    12.0 - 16.0\nTGP (ALT)    28    U/L    5 - 41\nHematocrito    38.2    %    36 - 46\nHbA1c    5.6    %    4.0 - 5.7\nPotasio    4.2    mEq/L    3.5 - 5.1\nColesterol total    185    mg/dL    < 200\nTSH    2.4    mUI/L    0.4 - 4.0\nLDL    110    mg/dL    < 130\nPlaquetas    245.000    /mm3    150.000 - 450.000\nTGO (AST)    24    U/L    5 - 40\nSodio    138    mEq/L    135 - 145\nGlicemia en ayunas    92    mg/dL    70 - 100\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nHDL    48    mg/dL    > 40\n\nObservaciones: muestra procesada el 21/12/2025\n\n____________________________\nDr. José Antonio Fernández\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 44,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "ID",
+   "start": 50,
+   "end": 62,
+   "value": "J-12599522-9"
+  },
+  {
+   "type": "PERSON",
+   "start": 74,
+   "end": 97,
+   "value": "Beatriz Silva Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 104,
+   "end": 115,
+   "value": "E-53.377.61"
+  },
+  {
+   "type": "FECHA",
+   "start": 123,
+   "end": 133,
+   "value": "21/12/2025"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 144,
+   "end": 158,
+   "value": "0426-800.46.15"
+  },
+  {
+   "type": "EMAIL",
+   "start": 166,
+   "end": 199,
+   "value": "beatriz.silva.rodriguez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 211,
+   "end": 268,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 289,
+   "end": 315,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "FECHA",
+   "start": 958,
+   "end": 968,
+   "value": "21/12/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 999,
+   "end": 1025,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

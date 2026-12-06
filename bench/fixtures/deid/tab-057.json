@@ -1,0 +1,49 @@
+{
+ "id": "tab-057",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Elena Rodríguez Ramírez   C.I.: E-84.130.002\nTeléfono: 0420-658.63.26   Correo: elena.rodriguez.ramirez@correo.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 09/08/2024\nAnalito | Resultado | Unidad | Referencia\nHbA1c | 5.6 | % | 4.0 - 5.7\nHDL | 48 | mg/dL | > 40\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nLDL | 110 | mg/dL | < 130\nHematocrito | 38.2 | % | 36 - 46\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 64,
+   "value": "Elena Rodríguez Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 73,
+   "end": 85,
+   "value": "E-84.130.002"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 96,
+   "end": 110,
+   "value": "0420-658.63.26"
+  },
+  {
+   "type": "EMAIL",
+   "start": 121,
+   "end": 155,
+   "value": "elena.rodriguez.ramirez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 167,
+   "end": 224,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 243,
+   "end": 253,
+   "value": "09/08/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 574,
+   "end": 604,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

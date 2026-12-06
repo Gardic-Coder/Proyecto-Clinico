@@ -1,0 +1,49 @@
+{
+ "id": "nar-107",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Miguel Castillo Ochoa, 27 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0419-573.77.81 / miguel.castillo.ochoa@example.org\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 23/06/2024. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 61,
+   "value": "Miguel Castillo Ochoa"
+  },
+  {
+   "type": "ORG",
+   "start": 244,
+   "end": 288,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 309,
+   "end": 323,
+   "value": "0419-573.77.81"
+  },
+  {
+   "type": "EMAIL",
+   "start": 326,
+   "end": 359,
+   "value": "miguel.castillo.ochoa@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 371,
+   "end": 426,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 441,
+   "end": 451,
+   "value": "23/06/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 466,
+   "end": 484,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

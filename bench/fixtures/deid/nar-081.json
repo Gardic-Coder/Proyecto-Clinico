@@ -1,0 +1,43 @@
+{
+ "id": "nar-081",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Alberto Salazar González, de 68 años, C.I. E-85.121.726, teléfono 0422-547.25.66.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Juan Rodríguez. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 10/12/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 41,
+   "value": "Alberto Salazar González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 60,
+   "end": 72,
+   "value": "E-85.121.726"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 83,
+   "end": 97,
+   "value": "0422-547.25.66"
+  },
+  {
+   "type": "PERSON",
+   "start": 417,
+   "end": 435,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 459,
+   "end": 503,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 523,
+   "end": 533,
+   "value": "10/12/2023"
+  }
+ ]
+}

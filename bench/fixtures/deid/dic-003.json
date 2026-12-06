@@ -1,0 +1,49 @@
+{
+ "id": "dic-003",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Valentina Ramos Martínez.\nPaciente: Carla Pérez Rodríguez.\nSu cédula es ocho dos siete uno cuatro dos cero dos.\nTeléfono cero cuatro uno tres uno siete cero tres cinco ocho cinco.\nCorreo valentina.ramos.martinez@correo.com.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 10/03/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 62,
+   "value": "Valentina Ramos Martínez"
+  },
+  {
+   "type": "PERSON",
+   "start": 74,
+   "end": 95,
+   "value": "Carla Pérez Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 110,
+   "end": 148,
+   "value": "ocho dos siete uno cuatro dos cero dos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 159,
+   "end": 216,
+   "value": "cero cuatro uno tres uno siete cero tres cinco ocho cinco"
+  },
+  {
+   "type": "EMAIL",
+   "start": 225,
+   "end": 260,
+   "value": "valentina.ramos.martinez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 272,
+   "end": 327,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 335,
+   "end": 345,
+   "value": "10/03/2026"
+  }
+ ]
+}

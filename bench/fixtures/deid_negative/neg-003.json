@@ -1,0 +1,7 @@
+{
+ "id": "neg-003",
+ "kind": "negative",
+ "text": "NOTA DE ENFERMERÍA\nSe toma muestra para Plaquetas; resultado 245.000 /mm3.\nDosis ajustada de acetaminofén a 500 mg cada 8 horas. Sin alergias conocidas.\nEvolución de fiebre intermitente y tos seca favorable.",
+ "spans": [],
+ "expect_no_redaction": true
+}

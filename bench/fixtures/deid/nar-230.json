@@ -1,0 +1,49 @@
+{
+ "id": "nar-230",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente José Vargas Rodríguez, 76 años, quien presenta mareos y palpitaciones.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en LABORATORIO CLÍNICO SANTA ROSA.\nDatos de contacto: 0416-541.79.79 / jose.vargas.rodriguez@outlook.es\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nPróxima cita: 09/02/2025. Evaluado por Dr. Luis Salazar.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 61,
+   "value": "José Vargas Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 241,
+   "end": 271,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 292,
+   "end": 306,
+   "value": "0416-541.79.79"
+  },
+  {
+   "type": "EMAIL",
+   "start": 309,
+   "end": 341,
+   "value": "jose.vargas.rodriguez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 353,
+   "end": 406,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 421,
+   "end": 431,
+   "value": "09/02/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 446,
+   "end": 462,
+   "value": "Dr. Luis Salazar"
+  }
+ ]
+}

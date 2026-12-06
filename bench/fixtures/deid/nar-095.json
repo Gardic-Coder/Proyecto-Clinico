@@ -1,0 +1,49 @@
+{
+ "id": "nar-095",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Andrés González Rojas, 76 años, quien presenta mareos y palpitaciones.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en CENTRO MÉDICO LOS CHAGUARAMOS.\nDatos de contacto: 0421-860.50.31 / andres.gonzalez.rojas@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 08/11/2024. Evaluado por Dr. Luis Salazar.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 61,
+   "value": "Andrés González Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 241,
+   "end": 270,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 291,
+   "end": 305,
+   "value": "0421-860.50.31"
+  },
+  {
+   "type": "EMAIL",
+   "start": 308,
+   "end": 340,
+   "value": "andres.gonzalez.rojas@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 352,
+   "end": 409,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 424,
+   "end": 434,
+   "value": "08/11/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 449,
+   "end": 465,
+   "value": "Dr. Luis Salazar"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "tab-029",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Alberto Blanco Hernández   C.I.: V-66.178.312\nTeléfono: 0426-749.43.85   Correo: alberto.blanco.hernandez@outlook.es\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 28/02/2024\nAnalito | Resultado | Unidad | Referencia\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nHDL | 48 | mg/dL | > 40\nLDL | 110 | mg/dL | < 130\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nTGP (ALT) | 28 | U/L | 5 - 41\nPCR | 3.2 | mg/L | < 5\nTriglicéridos | 140 | mg/dL | < 150\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 65,
+   "value": "Alberto Blanco Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 74,
+   "end": 86,
+   "value": "V-66.178.312"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 97,
+   "end": 111,
+   "value": "0426-749.43.85"
+  },
+  {
+   "type": "EMAIL",
+   "start": 122,
+   "end": 157,
+   "value": "alberto.blanco.hernandez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 169,
+   "end": 224,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 243,
+   "end": 253,
+   "value": "28/02/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 568,
+   "end": 598,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

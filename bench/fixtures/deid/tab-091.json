@@ -1,0 +1,49 @@
+{
+ "id": "tab-091",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: María Ramírez Ramos   C.I.: E-81.834.11\nTeléfono: 0412-636.68.84   Correo: maria.ramirez.ramos@correo.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 27/05/2026\nAnalito | Resultado | Unidad | Referencia\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nHDL | 48 | mg/dL | > 40\nColesterol total | 185 | mg/dL | < 200\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nTriglicéridos | 140 | mg/dL | < 150\nCloro | 101 | mEq/L | 98 - 107\nValidado por CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 60,
+   "value": "María Ramírez Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 69,
+   "end": 80,
+   "value": "E-81.834.11"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 91,
+   "end": 105,
+   "value": "0412-636.68.84"
+  },
+  {
+   "type": "EMAIL",
+   "start": 116,
+   "end": 146,
+   "value": "maria.ramirez.ramos@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 158,
+   "end": 215,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 234,
+   "end": 244,
+   "value": "27/05/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 584,
+   "end": 628,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

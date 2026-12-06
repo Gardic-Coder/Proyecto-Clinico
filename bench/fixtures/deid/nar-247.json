@@ -1,0 +1,55 @@
+{
+ "id": "nar-247",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Gabriela Ramos Méndez, C.I. V-42.089.03, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta omeprazol a 20 mg en ayunas. Se solicita control de laboratorio.\nFamiliar de contacto: Gabriela Ramos Méndez, teléfono 0413-873.18.13.\nCorreo para resultados: gabriela.ramos.mendez@example.org\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dr. Juan Rodríguez, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 40,
+   "value": "Gabriela Ramos Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 47,
+   "end": 58,
+   "value": "V-42.089.03"
+  },
+  {
+   "type": "PERSON",
+   "start": 289,
+   "end": 310,
+   "value": "Gabriela Ramos Méndez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 321,
+   "end": 335,
+   "value": "0413-873.18.13"
+  },
+  {
+   "type": "EMAIL",
+   "start": 361,
+   "end": 394,
+   "value": "gabriela.ramos.mendez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 417,
+   "end": 476,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 484,
+   "end": 502,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 504,
+   "end": 534,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

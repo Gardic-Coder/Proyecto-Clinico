@@ -1,0 +1,43 @@
+{
+ "id": "nar-024",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Daniela Fernández Hernández, de 25 años, C.I. E-88.489.54, teléfono 0421-801.82.99.\nMotivo de consulta: dolor abdominal en fosa ilíaca derecha.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 01/05/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 44,
+   "value": "Daniela Fernández Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 63,
+   "end": 74,
+   "value": "E-88.489.54"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 85,
+   "end": 99,
+   "value": "0421-801.82.99"
+  },
+  {
+   "type": "PERSON",
+   "start": 441,
+   "end": 458,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 482,
+   "end": 512,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 532,
+   "end": 542,
+   "value": "01/05/2025"
+  }
+ ]
+}

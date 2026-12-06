@@ -1,0 +1,43 @@
+{
+ "id": "nar-051",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Ricardo Mendoza Rojas, de 31 años, C.I. E-88.661.04, teléfono 0416-735.12.76.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar omeprazol 20 mg en ayunas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 12/01/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 38,
+   "value": "Ricardo Mendoza Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 57,
+   "end": 68,
+   "value": "E-88.661.04"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 79,
+   "end": 93,
+   "value": "0416-735.12.76"
+  },
+  {
+   "type": "PERSON",
+   "start": 416,
+   "end": 432,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 456,
+   "end": 489,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 509,
+   "end": 519,
+   "value": "12/01/2024"
+  }
+ ]
+}

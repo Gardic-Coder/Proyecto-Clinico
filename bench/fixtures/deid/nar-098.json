@@ -1,0 +1,49 @@
+{
+ "id": "nar-098",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Luis Vargas Castillo, 69 años, quien presenta mareos y palpitaciones.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en LABORATORIO CLÍNICO SANTA ROSA.\nDatos de contacto: 0424-280.25.70 / luis.vargas.castillo@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 04/05/2025. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 60,
+   "value": "Luis Vargas Castillo"
+  },
+  {
+   "type": "ORG",
+   "start": 240,
+   "end": 270,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 291,
+   "end": 305,
+   "value": "0424-280.25.70"
+  },
+  {
+   "type": "EMAIL",
+   "start": 308,
+   "end": 339,
+   "value": "luis.vargas.castillo@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 351,
+   "end": 408,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 423,
+   "end": 433,
+   "value": "04/05/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 448,
+   "end": 466,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

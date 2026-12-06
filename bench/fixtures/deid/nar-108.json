@@ -1,0 +1,43 @@
+{
+ "id": "nar-108",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Jorge Silva Fernández, de 21 años, C.I. V-68.566.24, teléfono 0415-282.13.25.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 22/05/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 38,
+   "value": "Jorge Silva Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 57,
+   "end": 68,
+   "value": "V-68.566.24"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 79,
+   "end": 93,
+   "value": "0415-282.13.25"
+  },
+  {
+   "type": "PERSON",
+   "start": 410,
+   "end": 427,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 451,
+   "end": 495,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 515,
+   "end": 525,
+   "value": "22/05/2025"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "nar-104",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Elena Mendoza Castillo, 58 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0416-134.21.44 / elena.mendoza.castillo@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 14/05/2023. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Elena Mendoza Castillo"
+  },
+  {
+   "type": "ORG",
+   "start": 258,
+   "end": 291,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 312,
+   "end": 326,
+   "value": "0416-134.21.44"
+  },
+  {
+   "type": "EMAIL",
+   "start": 329,
+   "end": 363,
+   "value": "elena.mendoza.castillo@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 375,
+   "end": 432,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 447,
+   "end": 457,
+   "value": "14/05/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 472,
+   "end": 498,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

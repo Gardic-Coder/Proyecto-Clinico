@@ -1,0 +1,49 @@
+{
+ "id": "dic-019",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Alberto Rojas González.\nPaciente: Lucía Silva Méndez.\nSu cédula es ocho siete tres cuatro cinco seis cero cero.\nTeléfono cero cuatro dos cinco seis dos tres ocho tres cinco nueve.\nCorreo alberto.rojas.gonzalez@example.org.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 25/07/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 60,
+   "value": "Alberto Rojas González"
+  },
+  {
+   "type": "PERSON",
+   "start": 72,
+   "end": 90,
+   "value": "Lucía Silva Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 105,
+   "end": 148,
+   "value": "ocho siete tres cuatro cinco seis cero cero"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 159,
+   "end": 216,
+   "value": "cero cuatro dos cinco seis dos tres ocho tres cinco nueve"
+  },
+  {
+   "type": "EMAIL",
+   "start": 225,
+   "end": 259,
+   "value": "alberto.rojas.gonzalez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 271,
+   "end": 328,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 336,
+   "end": 346,
+   "value": "25/07/2025"
+  }
+ ]
+}

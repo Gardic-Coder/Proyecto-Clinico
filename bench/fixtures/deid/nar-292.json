@@ -1,0 +1,55 @@
+{
+ "id": "nar-292",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Pedro Ramírez Silva, C.I. E-35.572.483, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Pedro Ramírez Silva, teléfono 0426-589.72.52.\nCorreo para resultados: pedro.ramirez.silva@outlook.es\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dra. Ana Rojas, CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "Pedro Ramírez Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 57,
+   "value": "E-35.572.483"
+  },
+  {
+   "type": "PERSON",
+   "start": 294,
+   "end": 313,
+   "value": "Pedro Ramírez Silva"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 324,
+   "end": 338,
+   "value": "0426-589.72.52"
+  },
+  {
+   "type": "EMAIL",
+   "start": 364,
+   "end": 394,
+   "value": "pedro.ramirez.silva@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 417,
+   "end": 476,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 484,
+   "end": 498,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 500,
+   "end": 529,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

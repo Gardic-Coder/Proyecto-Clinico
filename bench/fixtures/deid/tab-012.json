@@ -1,0 +1,49 @@
+{
+ "id": "tab-012",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Beatriz González Martínez   C.I.: E-25.296.59\nTeléfono: 0421-750.33.18   Correo: beatriz.gonzalez.martinez@example.org\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFecha de emisión: 23/12/2026\nAnalito | Resultado | Unidad | Referencia\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nSodio | 138 | mEq/L | 135 - 145\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nCloro | 101 | mEq/L | 98 - 107\nHbA1c | 5.6 | % | 4.0 - 5.7\nTriglicéridos | 140 | mg/dL | < 150\nPCR | 3.2 | mg/L | < 5\nUrea | 32 | mg/dL | 15 - 45\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 66,
+   "value": "Beatriz González Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 75,
+   "end": 86,
+   "value": "E-25.296.59"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 97,
+   "end": 111,
+   "value": "0421-750.33.18"
+  },
+  {
+   "type": "EMAIL",
+   "start": 122,
+   "end": 159,
+   "value": "beatriz.gonzalez.martinez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 171,
+   "end": 224,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 243,
+   "end": 253,
+   "value": "23/12/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 561,
+   "end": 590,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

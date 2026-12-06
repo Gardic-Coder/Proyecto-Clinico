@@ -1,0 +1,43 @@
+{
+ "id": "nar-117",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente José González Ramos, de 22 años, C.I. V-66.299.238, teléfono 0419-773.92.82.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 05/04/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 36,
+   "value": "José González Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 55,
+   "end": 67,
+   "value": "V-66.299.238"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 78,
+   "end": 92,
+   "value": "0419-773.92.82"
+  },
+  {
+   "type": "PERSON",
+   "start": 425,
+   "end": 442,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 466,
+   "end": 499,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 519,
+   "end": 529,
+   "value": "05/04/2026"
+  }
+ ]
+}

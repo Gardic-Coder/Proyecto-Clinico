@@ -1,0 +1,49 @@
+{
+ "id": "dic-021",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Rosa Pérez Blanco.\nPaciente: Andrés Pérez Méndez.\nSu cédula es uno seis nueve cinco tres nueve tres siete.\nTeléfono cero cuatro uno cinco siete cinco seis dos uno dos tres.\nCorreo rosa.perez.blanco@outlook.es.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 10/12/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 55,
+   "value": "Rosa Pérez Blanco"
+  },
+  {
+   "type": "PERSON",
+   "start": 67,
+   "end": 86,
+   "value": "Andrés Pérez Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 101,
+   "end": 143,
+   "value": "uno seis nueve cinco tres nueve tres siete"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 154,
+   "end": 209,
+   "value": "cero cuatro uno cinco siete cinco seis dos uno dos tres"
+  },
+  {
+   "type": "EMAIL",
+   "start": 218,
+   "end": 246,
+   "value": "rosa.perez.blanco@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 258,
+   "end": 313,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 321,
+   "end": 331,
+   "value": "10/12/2024"
+  }
+ ]
+}

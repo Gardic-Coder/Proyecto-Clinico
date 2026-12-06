@@ -1,0 +1,43 @@
+{
+ "id": "nar-072",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Fernando Méndez Méndez, de 26 años, C.I. V-63.791.414, teléfono 0422-763.68.38.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 12/07/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 39,
+   "value": "Fernando Méndez Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 58,
+   "end": 70,
+   "value": "V-63.791.414"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 81,
+   "end": 95,
+   "value": "0422-763.68.38"
+  },
+  {
+   "type": "PERSON",
+   "start": 425,
+   "end": 442,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 466,
+   "end": 499,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 519,
+   "end": 529,
+   "value": "12/07/2025"
+  }
+ ]
+}

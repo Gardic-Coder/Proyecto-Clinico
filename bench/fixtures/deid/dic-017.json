@@ -1,0 +1,49 @@
+{
+ "id": "dic-017",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Carla Ochoa Torres.\nPaciente: Ricardo Rojas Fernández.\nSu cédula es tres siete seis seis siete cuatro dos dos.\nTeléfono cero cuatro uno cuatro tres uno seis uno nueve nueve seis.\nCorreo carla.ochoa.torres@outlook.es.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 21/10/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 56,
+   "value": "Carla Ochoa Torres"
+  },
+  {
+   "type": "PERSON",
+   "start": 68,
+   "end": 91,
+   "value": "Ricardo Rojas Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 106,
+   "end": 147,
+   "value": "tres siete seis seis siete cuatro dos dos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 158,
+   "end": 215,
+   "value": "cero cuatro uno cuatro tres uno seis uno nueve nueve seis"
+  },
+  {
+   "type": "EMAIL",
+   "start": 224,
+   "end": 253,
+   "value": "carla.ochoa.torres@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 265,
+   "end": 318,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 326,
+   "end": 336,
+   "value": "21/10/2024"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "nar-193",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Camila Martínez Hernández, C.I. E-14.349.89, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Camila Martínez Hernández, teléfono 0420-339.61.40.\nCorreo para resultados: camila.martinez.hernandez@example.org\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dr. José Antonio Fernández, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 44,
+   "value": "Camila Martínez Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 51,
+   "end": 62,
+   "value": "E-14.349.89"
+  },
+  {
+   "type": "PERSON",
+   "start": 295,
+   "end": 320,
+   "value": "Camila Martínez Hernández"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 331,
+   "end": 345,
+   "value": "0420-339.61.40"
+  },
+  {
+   "type": "EMAIL",
+   "start": 371,
+   "end": 408,
+   "value": "camila.martinez.hernandez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 431,
+   "end": 490,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 498,
+   "end": 524,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 526,
+   "end": 556,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

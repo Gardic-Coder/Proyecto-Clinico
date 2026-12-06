@@ -1,0 +1,43 @@
+{
+ "id": "nar-234",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Fernando Martínez Ramos, de 82 años, C.I. V-62.780.791, teléfono 0426-217.53.81.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 16/08/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 40,
+   "value": "Fernando Martínez Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 59,
+   "end": 71,
+   "value": "V-62.780.791"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 82,
+   "end": 96,
+   "value": "0426-217.53.81"
+  },
+  {
+   "type": "PERSON",
+   "start": 433,
+   "end": 450,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 474,
+   "end": 504,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 524,
+   "end": 534,
+   "value": "16/08/2024"
+  }
+ ]
+}

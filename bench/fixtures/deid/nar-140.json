@@ -1,0 +1,49 @@
+{
+ "id": "nar-140",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Miguel Ochoa Torres, 32 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en CENTRO MÉDICO LOS CHAGUARAMOS.\nDatos de contacto: 0421-586.26.58 / miguel.ochoa.torres@correo.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 27/07/2023. Evaluado por Dra. Carla Méndez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 59,
+   "value": "Miguel Ochoa Torres"
+  },
+  {
+   "type": "ORG",
+   "start": 256,
+   "end": 285,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 306,
+   "end": 320,
+   "value": "0421-586.26.58"
+  },
+  {
+   "type": "EMAIL",
+   "start": 323,
+   "end": 353,
+   "value": "miguel.ochoa.torres@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 365,
+   "end": 420,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 435,
+   "end": 445,
+   "value": "27/07/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 460,
+   "end": 477,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

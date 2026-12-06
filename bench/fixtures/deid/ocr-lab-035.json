@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-035",
+ "kind": "ocr_text",
+ "text": "HOSPITAL UNIVERSITARIO DE CARACAS\nRIF: J-19876489-8\n\nPaciente: Elena Torres Blanco\nC.I.: V-42.137.83\nFecha: 26/04/2025\nTeléfono: 0417-782.91.62\nEmail: elena.torres.blanco@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nMédico solicitante: Dr. José Antonio Fernández\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nPotasio    4.2    mEq/L    3.5 - 5.1\nTriglicéridos    140    mg/dL    < 150\nCreatinina    1.1    mg/dL    0.6 - 1.2\nTGP (ALT)    28    U/L    5 - 41\nHemoglobina    12.5    g/dL    12.0 - 16.0\nHDL    48    mg/dL    > 40\nLDL    110    mg/dL    < 130\nTGO (AST)    24    U/L    5 - 40\nGlicemia en ayunas    92    mg/dL    70 - 100\nTSH    2.4    mUI/L    0.4 - 4.0\nPlaquetas    245.000    /mm3    150.000 - 450.000\nHbA1c    5.6    %    4.0 - 5.7\nColesterol total    185    mg/dL    < 200\nCloro    101    mEq/L    98 - 107\nUrea    32    mg/dL    15 - 45\nSodio    138    mEq/L    135 - 145\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nLeucocitos    7.800    /mm3    4.000 - 11.000\n\nObservaciones: muestra procesada el 26/04/2025\n\n____________________________\nDr. José Antonio Fernández\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 33,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 39,
+   "end": 51,
+   "value": "J-19876489-8"
+  },
+  {
+   "type": "PERSON",
+   "start": 63,
+   "end": 82,
+   "value": "Elena Torres Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 89,
+   "end": 100,
+   "value": "V-42.137.83"
+  },
+  {
+   "type": "FECHA",
+   "start": 108,
+   "end": 118,
+   "value": "26/04/2025"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 129,
+   "end": 143,
+   "value": "0417-782.91.62"
+  },
+  {
+   "type": "EMAIL",
+   "start": 151,
+   "end": 182,
+   "value": "elena.torres.blanco@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 194,
+   "end": 251,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 272,
+   "end": 298,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "FECHA",
+   "start": 1095,
+   "end": 1105,
+   "value": "26/04/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 1136,
+   "end": 1162,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

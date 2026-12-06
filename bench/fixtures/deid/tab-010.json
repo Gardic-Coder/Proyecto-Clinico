@@ -1,0 +1,49 @@
+{
+ "id": "tab-010",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Jorge Blanco Ochoa   C.I.: E-67.613.106\nTeléfono: 0419-832.56.26   Correo: jorge.blanco.ochoa@gmail.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 24/06/2024\nAnalito | Resultado | Unidad | Referencia\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nHematocrito | 38.2 | % | 36 - 46\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nCloro | 101 | mEq/L | 98 - 107\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 59,
+   "value": "Jorge Blanco Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 68,
+   "end": 80,
+   "value": "E-67.613.106"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 91,
+   "end": 105,
+   "value": "0419-832.56.26"
+  },
+  {
+   "type": "EMAIL",
+   "start": 116,
+   "end": 144,
+   "value": "jorge.blanco.ochoa@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 156,
+   "end": 211,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 230,
+   "end": 240,
+   "value": "24/06/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 587,
+   "end": 617,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

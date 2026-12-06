@@ -1,0 +1,49 @@
+{
+ "id": "dic-018",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Rosa Martínez Méndez.\nPaciente: Pedro Pérez Rojas.\nSu cédula es tres cinco cero nueve ocho nueve ocho cinco.\nTeléfono cero cuatro dos cinco ocho uno ocho cero cero tres siete.\nCorreo rosa.martinez.mendez@correo.com.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 20/04/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 58,
+   "value": "Rosa Martínez Méndez"
+  },
+  {
+   "type": "PERSON",
+   "start": 70,
+   "end": 87,
+   "value": "Pedro Pérez Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 102,
+   "end": 145,
+   "value": "tres cinco cero nueve ocho nueve ocho cinco"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 156,
+   "end": 212,
+   "value": "cero cuatro dos cinco ocho uno ocho cero cero tres siete"
+  },
+  {
+   "type": "EMAIL",
+   "start": 221,
+   "end": 252,
+   "value": "rosa.martinez.mendez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 264,
+   "end": 323,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 331,
+   "end": 341,
+   "value": "20/04/2023"
+  }
+ ]
+}

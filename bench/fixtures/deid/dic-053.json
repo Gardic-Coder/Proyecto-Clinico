@@ -1,0 +1,49 @@
+{
+ "id": "dic-053",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Miguel Méndez Mendoza.\nPaciente: Rosa Silva Castillo.\nSu cédula es cuatro siete uno uno ocho tres nueve nueve.\nTeléfono cero cuatro dos cinco tres nueve cuatro siete cinco ocho tres.\nCorreo miguel.mendez.mendoza@correo.com.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 03/11/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 59,
+   "value": "Miguel Méndez Mendoza"
+  },
+  {
+   "type": "PERSON",
+   "start": 71,
+   "end": 90,
+   "value": "Rosa Silva Castillo"
+  },
+  {
+   "type": "CEDULA",
+   "start": 105,
+   "end": 147,
+   "value": "cuatro siete uno uno ocho tres nueve nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 158,
+   "end": 219,
+   "value": "cero cuatro dos cinco tres nueve cuatro siete cinco ocho tres"
+  },
+  {
+   "type": "EMAIL",
+   "start": 228,
+   "end": 260,
+   "value": "miguel.mendez.mendoza@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 272,
+   "end": 329,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 337,
+   "end": 347,
+   "value": "03/11/2026"
+  }
+ ]
+}

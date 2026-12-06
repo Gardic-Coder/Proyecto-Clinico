@@ -1,0 +1,55 @@
+{
+ "id": "nar-202",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Rosa Silva Ramírez, C.I. E-81.734.140, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Rosa Silva Ramírez, teléfono 0412-302.54.83.\nCorreo para resultados: rosa.silva.ramirez@example.org\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dra. Carla Méndez, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 37,
+   "value": "Rosa Silva Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 44,
+   "end": 56,
+   "value": "E-81.734.140"
+  },
+  {
+   "type": "PERSON",
+   "start": 292,
+   "end": 310,
+   "value": "Rosa Silva Ramírez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 321,
+   "end": 335,
+   "value": "0412-302.54.83"
+  },
+  {
+   "type": "EMAIL",
+   "start": 361,
+   "end": 391,
+   "value": "rosa.silva.ramirez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 414,
+   "end": 473,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 481,
+   "end": 498,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 500,
+   "end": 530,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

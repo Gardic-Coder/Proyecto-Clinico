@@ -3,7 +3,7 @@ COMPOSE := docker compose --project-directory . -f infra/compose/compose.yaml
 GO ?= $(shell command -v go1.27.4 2>/dev/null || ([ -x "$(HOME)/sdk/go1.27.4/bin/go" ] && echo "$(HOME)/sdk/go1.27.4/bin/go") || echo go)
 
 .PHONY: help dev seed check contracts-check security security-pins locks models-check up up-core up-ai up-ocr up-asr down ps logs build models test test-go test-ai test-flutter e2e \
-        bench-deid bench-deid-hard bench-ocr bench-audio bench-dataset fmt lint clean apk-arm64 deploy-bundle
+        bench-deid bench-deid-hard bench-pii bench-ocr bench-audio bench-dataset fmt lint clean apk-arm64 deploy-bundle
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -88,6 +88,10 @@ bench-deid: ## Mide anonimización (recall, fugas) en el corpus sintético
 
 bench-deid-hard: ## Mide anonimización en la suite adversarial held-out
 	python bench/run_deid.py --dir bench/fixtures/deid_hard --out bench/results/hard
+
+bench-pii: ## Valida el corpus PII (500+) y falla ante fugas o baja cobertura (#214)
+	python bench/gen_phi.py
+	cd apps/mobile && flutter test test/ai/pii_corpus_test.dart
 
 bench-mlkit-entity: ## Calcula el techo de recall de ML Kit Entity Extraction (#209)
 	python bench/mlkit_entity_coverage.py

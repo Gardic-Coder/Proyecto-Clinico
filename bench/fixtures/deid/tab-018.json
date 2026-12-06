@@ -1,0 +1,49 @@
+{
+ "id": "tab-018",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Beatriz Rodríguez Fernández   C.I.: E-45.726.45\nTeléfono: 0413-767.90.66   Correo: beatriz.rodriguez.fernandez@example.org\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFecha de emisión: 28/06/2026\nAnalito | Resultado | Unidad | Referencia\nColesterol total | 185 | mg/dL | < 200\nTGO (AST) | 24 | U/L | 5 - 40\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nHematocrito | 38.2 | % | 36 - 46\nUrea | 32 | mg/dL | 15 - 45\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nTGP (ALT) | 28 | U/L | 5 - 41\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 68,
+   "value": "Beatriz Rodríguez Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 77,
+   "end": 88,
+   "value": "E-45.726.45"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 99,
+   "end": 113,
+   "value": "0413-767.90.66"
+  },
+  {
+   "type": "EMAIL",
+   "start": 124,
+   "end": 163,
+   "value": "beatriz.rodriguez.fernandez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 175,
+   "end": 234,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 253,
+   "end": 263,
+   "value": "28/06/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 599,
+   "end": 628,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

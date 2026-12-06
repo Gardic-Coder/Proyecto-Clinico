@@ -1,0 +1,49 @@
+{
+ "id": "tab-025",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Andrés Castillo Silva   C.I.: E-32.319.191\nTeléfono: 0425-301.69.82   Correo: andres.castillo.silva@example.org\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFecha de emisión: 08/02/2026\nAnalito | Resultado | Unidad | Referencia\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nHematocrito | 38.2 | % | 36 - 46\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nHDL | 48 | mg/dL | > 40\nTGP (ALT) | 28 | U/L | 5 - 41\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 62,
+   "value": "Andrés Castillo Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 71,
+   "end": 83,
+   "value": "E-32.319.191"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 94,
+   "end": 108,
+   "value": "0425-301.69.82"
+  },
+  {
+   "type": "EMAIL",
+   "start": 119,
+   "end": 152,
+   "value": "andres.castillo.silva@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 164,
+   "end": 217,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 236,
+   "end": 246,
+   "value": "08/02/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 586,
+   "end": 615,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

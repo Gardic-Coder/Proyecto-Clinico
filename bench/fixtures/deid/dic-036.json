@@ -1,0 +1,49 @@
+{
+ "id": "dic-036",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Alberto Vargas Ramírez.\nPaciente: Ana Torres Vargas.\nSu cédula es dos siete tres cero tres uno tres siete.\nTeléfono cero cuatro dos cuatro ocho dos tres nueve dos ocho cuatro.\nCorreo alberto.vargas.ramirez@gmail.com.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 26/07/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 60,
+   "value": "Alberto Vargas Ramírez"
+  },
+  {
+   "type": "PERSON",
+   "start": 72,
+   "end": 89,
+   "value": "Ana Torres Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 104,
+   "end": 143,
+   "value": "dos siete tres cero tres uno tres siete"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 154,
+   "end": 212,
+   "value": "cero cuatro dos cuatro ocho dos tres nueve dos ocho cuatro"
+  },
+  {
+   "type": "EMAIL",
+   "start": 221,
+   "end": 253,
+   "value": "alberto.vargas.ramirez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 265,
+   "end": 322,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 330,
+   "end": 340,
+   "value": "26/07/2026"
+  }
+ ]
+}

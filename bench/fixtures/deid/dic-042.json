@@ -1,0 +1,49 @@
+{
+ "id": "dic-042",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es José Vargas Rodríguez.\nPaciente: Elena Fernández Rojas.\nSu cédula es seis siete tres dos seis dos cero ocho.\nTeléfono cero cuatro dos uno cero ocho tres nueve cinco ocho cero.\nCorreo jose.vargas.rodriguez@gmail.com.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 19/12/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 59,
+   "value": "José Vargas Rodríguez"
+  },
+  {
+   "type": "PERSON",
+   "start": 71,
+   "end": 92,
+   "value": "Elena Fernández Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 107,
+   "end": 145,
+   "value": "seis siete tres dos seis dos cero ocho"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 156,
+   "end": 212,
+   "value": "cero cuatro dos uno cero ocho tres nueve cinco ocho cero"
+  },
+  {
+   "type": "EMAIL",
+   "start": 221,
+   "end": 252,
+   "value": "jose.vargas.rodriguez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 264,
+   "end": 323,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 331,
+   "end": 341,
+   "value": "19/12/2026"
+  }
+ ]
+}

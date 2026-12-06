@@ -1,0 +1,49 @@
+{
+ "id": "dic-099",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Ana Ochoa Vargas.\nPaciente: Rosa Rojas Castillo.\nSu cédula es dos seis seis ocho seis tres tres cinco.\nTeléfono cero cuatro dos cinco cuatro nueve cinco cuatro tres tres dos.\nCorreo ana.ochoa.vargas@correo.com.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 08/09/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 54,
+   "value": "Ana Ochoa Vargas"
+  },
+  {
+   "type": "PERSON",
+   "start": 66,
+   "end": 85,
+   "value": "Rosa Rojas Castillo"
+  },
+  {
+   "type": "CEDULA",
+   "start": 100,
+   "end": 139,
+   "value": "dos seis seis ocho seis tres tres cinco"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 150,
+   "end": 211,
+   "value": "cero cuatro dos cinco cuatro nueve cinco cuatro tres tres dos"
+  },
+  {
+   "type": "EMAIL",
+   "start": 220,
+   "end": 247,
+   "value": "ana.ochoa.vargas@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 259,
+   "end": 316,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 324,
+   "end": 334,
+   "value": "08/09/2026"
+  }
+ ]
+}

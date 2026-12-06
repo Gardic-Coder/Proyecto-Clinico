@@ -1,0 +1,43 @@
+{
+ "id": "nar-015",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Valentina Mendoza Ochoa, de 81 años, C.I. V-63.690.42, teléfono 0412-298.29.39.\nMotivo de consulta: dolor abdominal en fosa ilíaca derecha.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 24/10/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 40,
+   "value": "Valentina Mendoza Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 59,
+   "end": 70,
+   "value": "V-63.690.42"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 81,
+   "end": 95,
+   "value": "0412-298.29.39"
+  },
+  {
+   "type": "PERSON",
+   "start": 417,
+   "end": 443,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 467,
+   "end": 511,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 531,
+   "end": 541,
+   "value": "24/10/2023"
+  }
+ ]
+}

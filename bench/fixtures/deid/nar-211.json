@@ -1,0 +1,55 @@
+{
+ "id": "nar-211",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Pedro Ramos Rojas, C.I. V-85.243.59, evoluciona favorablemente. Refiere mejoría de cefalea de tres días de evolución.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Pedro Ramos Rojas, teléfono 0412-817.56.14.\nCorreo para resultados: pedro.ramos.rojas@example.org\nDirección registrada: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFirma: Dr. Luis Salazar, CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 36,
+   "value": "Pedro Ramos Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 43,
+   "end": 54,
+   "value": "V-85.243.59"
+  },
+  {
+   "type": "PERSON",
+   "start": 293,
+   "end": 310,
+   "value": "Pedro Ramos Rojas"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 321,
+   "end": 335,
+   "value": "0412-817.56.14"
+  },
+  {
+   "type": "EMAIL",
+   "start": 361,
+   "end": 390,
+   "value": "pedro.ramos.rojas@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 413,
+   "end": 466,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 474,
+   "end": 490,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 492,
+   "end": 521,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

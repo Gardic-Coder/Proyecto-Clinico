@@ -1,0 +1,55 @@
+{
+ "id": "nar-217",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Lucía Blanco Castillo, C.I. V-70.637.204, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Lucía Blanco Castillo, teléfono 0425-496.87.71.\nCorreo para resultados: lucia.blanco.castillo@example.org\nDirección registrada: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFirma: Dra. Carla Méndez, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 40,
+   "value": "Lucía Blanco Castillo"
+  },
+  {
+   "type": "CEDULA",
+   "start": 47,
+   "end": 59,
+   "value": "V-70.637.204"
+  },
+  {
+   "type": "PERSON",
+   "start": 287,
+   "end": 308,
+   "value": "Lucía Blanco Castillo"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 319,
+   "end": 333,
+   "value": "0425-496.87.71"
+  },
+  {
+   "type": "EMAIL",
+   "start": 359,
+   "end": 392,
+   "value": "lucia.blanco.castillo@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 415,
+   "end": 468,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 476,
+   "end": 493,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 495,
+   "end": 528,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "nar-257",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente José Rojas Martínez, 41 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica ibuprofeno 400 mg cada 8 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0420-961.30.27 / jose.rojas.martinez@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 18/12/2025. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 59,
+   "value": "José Rojas Martínez"
+  },
+  {
+   "type": "ORG",
+   "start": 263,
+   "end": 296,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 317,
+   "end": 331,
+   "value": "0420-961.30.27"
+  },
+  {
+   "type": "EMAIL",
+   "start": 334,
+   "end": 364,
+   "value": "jose.rojas.martinez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 376,
+   "end": 433,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 448,
+   "end": 458,
+   "value": "18/12/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 473,
+   "end": 487,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

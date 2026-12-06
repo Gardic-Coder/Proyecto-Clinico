@@ -1,0 +1,43 @@
+{
+ "id": "nar-099",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Jorge Vargas Silva, de 47 años, C.I. E-39.206.660, teléfono 0419-754.72.38.\nMotivo de consulta: dolor abdominal en fosa ilíaca derecha.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Juan Rodríguez. Estudio solicitado en LABORATORIO CLÍNICO SANTA ROSA.\nFecha de ingreso: 21/10/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 35,
+   "value": "Jorge Vargas Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 54,
+   "end": 66,
+   "value": "E-39.206.660"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 77,
+   "end": 91,
+   "value": "0419-754.72.38"
+  },
+  {
+   "type": "PERSON",
+   "start": 416,
+   "end": 434,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 458,
+   "end": 488,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "FECHA",
+   "start": 508,
+   "end": 518,
+   "value": "21/10/2023"
+  }
+ ]
+}

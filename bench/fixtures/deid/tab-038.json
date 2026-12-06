@@ -1,0 +1,49 @@
+{
+ "id": "tab-038",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: María Rodríguez Méndez   C.I.: V-49.436.590\nTeléfono: 0412-576.41.94   Correo: maria.rodriguez.mendez@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 09/05/2023\nAnalito | Resultado | Unidad | Referencia\nCloro | 101 | mEq/L | 98 - 107\nColesterol total | 185 | mg/dL | < 200\nHDL | 48 | mg/dL | > 40\nTGO (AST) | 24 | U/L | 5 - 40\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nTGP (ALT) | 28 | U/L | 5 - 41\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 63,
+   "value": "María Rodríguez Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 72,
+   "end": 84,
+   "value": "V-49.436.590"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 95,
+   "end": 109,
+   "value": "0412-576.41.94"
+  },
+  {
+   "type": "EMAIL",
+   "start": 120,
+   "end": 153,
+   "value": "maria.rodriguez.mendez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 165,
+   "end": 222,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 241,
+   "end": 251,
+   "value": "09/05/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 581,
+   "end": 610,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

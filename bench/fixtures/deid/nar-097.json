@@ -1,0 +1,55 @@
+{
+ "id": "nar-097",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Alberto Blanco Pérez, C.I. E-27.702.048, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Alberto Blanco Pérez, teléfono 0412-186.45.16.\nCorreo para resultados: alberto.blanco.perez@gmail.com\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dra. Ana Rojas, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 39,
+   "value": "Alberto Blanco Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 46,
+   "end": 58,
+   "value": "E-27.702.048"
+  },
+  {
+   "type": "PERSON",
+   "start": 293,
+   "end": 313,
+   "value": "Alberto Blanco Pérez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 324,
+   "end": 338,
+   "value": "0412-186.45.16"
+  },
+  {
+   "type": "EMAIL",
+   "start": 364,
+   "end": 394,
+   "value": "alberto.blanco.perez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 417,
+   "end": 472,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 480,
+   "end": 494,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 496,
+   "end": 526,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "tab-093",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: María Blanco Martínez   C.I.: V-77.833.376\nTeléfono: 0425-416.65.46   Correo: maria.blanco.martinez@correo.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFecha de emisión: 27/03/2024\nAnalito | Resultado | Unidad | Referencia\nCloro | 101 | mEq/L | 98 - 107\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nTGO (AST) | 24 | U/L | 5 - 40\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nSodio | 138 | mEq/L | 135 - 145\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 62,
+   "value": "María Blanco Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 71,
+   "end": 83,
+   "value": "V-77.833.376"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 94,
+   "end": 108,
+   "value": "0425-416.65.46"
+  },
+  {
+   "type": "EMAIL",
+   "start": 119,
+   "end": 151,
+   "value": "maria.blanco.martinez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 163,
+   "end": 216,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 235,
+   "end": 245,
+   "value": "27/03/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 596,
+   "end": 629,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

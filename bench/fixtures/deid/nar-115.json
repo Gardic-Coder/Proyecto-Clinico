@@ -1,0 +1,55 @@
+{
+ "id": "nar-115",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Pedro Silva Martínez, C.I. V-40.502.30, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Pedro Silva Martínez, teléfono 0426-584.92.51.\nCorreo para resultados: pedro.silva.martinez@outlook.es\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dr. José Antonio Fernández, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 39,
+   "value": "Pedro Silva Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 46,
+   "end": 57,
+   "value": "V-40.502.30"
+  },
+  {
+   "type": "PERSON",
+   "start": 283,
+   "end": 303,
+   "value": "Pedro Silva Martínez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 314,
+   "end": 328,
+   "value": "0426-584.92.51"
+  },
+  {
+   "type": "EMAIL",
+   "start": 354,
+   "end": 385,
+   "value": "pedro.silva.martinez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 408,
+   "end": 465,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 473,
+   "end": 499,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 501,
+   "end": 531,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

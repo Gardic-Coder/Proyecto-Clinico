@@ -1,0 +1,55 @@
+{
+ "id": "nar-109",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Andrés Castillo Martínez, C.I. V-80.794.985, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Andrés Castillo Martínez, teléfono 0420-328.87.89.\nCorreo para resultados: andres.castillo.martinez@outlook.es\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dr. José Antonio Fernández, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 43,
+   "value": "Andrés Castillo Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 50,
+   "end": 62,
+   "value": "V-80.794.985"
+  },
+  {
+   "type": "PERSON",
+   "start": 299,
+   "end": 323,
+   "value": "Andrés Castillo Martínez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 334,
+   "end": 348,
+   "value": "0420-328.87.89"
+  },
+  {
+   "type": "EMAIL",
+   "start": 374,
+   "end": 409,
+   "value": "andres.castillo.martinez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 432,
+   "end": 489,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 497,
+   "end": 523,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 525,
+   "end": 558,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "nar-070",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente José Ramírez Rojas, C.I. E-79.771.13, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: José Ramírez Rojas, teléfono 0426-845.35.81.\nCorreo para resultados: jose.ramirez.rojas@example.org\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dr. Juan Rodríguez, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 37,
+   "value": "José Ramírez Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 44,
+   "end": 55,
+   "value": "E-79.771.13"
+  },
+  {
+   "type": "PERSON",
+   "start": 290,
+   "end": 308,
+   "value": "José Ramírez Rojas"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 319,
+   "end": 333,
+   "value": "0426-845.35.81"
+  },
+  {
+   "type": "EMAIL",
+   "start": 359,
+   "end": 389,
+   "value": "jose.ramirez.rojas@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 412,
+   "end": 465,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 473,
+   "end": 491,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 493,
+   "end": 537,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "tab-040",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Luis Mendoza Salazar   C.I.: E-65.752.06\nTeléfono: 0415-857.51.12   Correo: luis.mendoza.salazar@example.org\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 17/10/2024\nAnalito | Resultado | Unidad | Referencia\nUrea | 32 | mg/dL | 15 - 45\nHematocrito | 38.2 | % | 36 - 46\nTGO (AST) | 24 | U/L | 5 - 40\nLDL | 110 | mg/dL | < 130\nCloro | 101 | mEq/L | 98 - 107\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nTriglicéridos | 140 | mg/dL | < 150\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 61,
+   "value": "Luis Mendoza Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 70,
+   "end": 81,
+   "value": "E-65.752.06"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 92,
+   "end": 106,
+   "value": "0415-857.51.12"
+  },
+  {
+   "type": "EMAIL",
+   "start": 117,
+   "end": 149,
+   "value": "luis.mendoza.salazar@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 161,
+   "end": 216,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 235,
+   "end": 245,
+   "value": "17/10/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 569,
+   "end": 599,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

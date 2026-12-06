@@ -1,0 +1,49 @@
+{
+ "id": "dic-090",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es María Blanco Méndez.\nPaciente: Valentina Castillo Vargas.\nSu cédula es siete ocho cero ocho nueve seis dos cinco.\nTeléfono cero cuatro uno seis cinco dos cuatro nueve cuatro siete seis.\nCorreo maria.blanco.mendez@gmail.com.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 08/10/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 57,
+   "value": "María Blanco Méndez"
+  },
+  {
+   "type": "PERSON",
+   "start": 69,
+   "end": 94,
+   "value": "Valentina Castillo Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 109,
+   "end": 150,
+   "value": "siete ocho cero ocho nueve seis dos cinco"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 161,
+   "end": 222,
+   "value": "cero cuatro uno seis cinco dos cuatro nueve cuatro siete seis"
+  },
+  {
+   "type": "EMAIL",
+   "start": 231,
+   "end": 260,
+   "value": "maria.blanco.mendez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 272,
+   "end": 325,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 333,
+   "end": 343,
+   "value": "08/10/2026"
+  }
+ ]
+}

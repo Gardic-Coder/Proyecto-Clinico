@@ -1,0 +1,49 @@
+{
+ "id": "nar-260",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Luis Rodríguez Mendoza, 55 años, quien presenta cefalea de tres días de evolución.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica omeprazol 20 mg en ayunas. Solicito laboratorio en CENTRO MÉDICO LOS CHAGUARAMOS.\nDatos de contacto: 0424-496.18.24 / luis.rodriguez.mendoza@correo.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nPróxima cita: 05/07/2024. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Luis Rodríguez Mendoza"
+  },
+  {
+   "type": "ORG",
+   "start": 246,
+   "end": 275,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 296,
+   "end": 310,
+   "value": "0424-496.18.24"
+  },
+  {
+   "type": "EMAIL",
+   "start": 313,
+   "end": 346,
+   "value": "luis.rodriguez.mendoza@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 358,
+   "end": 411,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 426,
+   "end": 436,
+   "value": "05/07/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 451,
+   "end": 477,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

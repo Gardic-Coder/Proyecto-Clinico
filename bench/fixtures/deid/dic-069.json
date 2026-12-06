@@ -1,0 +1,49 @@
+{
+ "id": "dic-069",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es María Hernández Blanco.\nPaciente: Gabriela Méndez Salazar.\nSu cédula es dos cinco nueve tres seis tres cinco seis.\nTeléfono cero cuatro dos tres seis cinco cero cuatro dos cuatro cero.\nCorreo maria.hernandez.blanco@example.org.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 17/11/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 60,
+   "value": "María Hernández Blanco"
+  },
+  {
+   "type": "PERSON",
+   "start": 72,
+   "end": 95,
+   "value": "Gabriela Méndez Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 110,
+   "end": 151,
+   "value": "dos cinco nueve tres seis tres cinco seis"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 162,
+   "end": 221,
+   "value": "cero cuatro dos tres seis cinco cero cuatro dos cuatro cero"
+  },
+  {
+   "type": "EMAIL",
+   "start": 230,
+   "end": 264,
+   "value": "maria.hernandez.blanco@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 276,
+   "end": 331,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 339,
+   "end": 349,
+   "value": "17/11/2026"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "tab-085",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Elena Castillo Martínez   C.I.: E-57.208.08\nTeléfono: 0425-234.82.10   Correo: elena.castillo.martinez@gmail.com\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFecha de emisión: 25/03/2024\nAnalito | Resultado | Unidad | Referencia\nTGO (AST) | 24 | U/L | 5 - 40\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nPCR | 3.2 | mg/L | < 5\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nHematocrito | 38.2 | % | 36 - 46\nCloro | 101 | mEq/L | 98 - 107\nLDL | 110 | mg/dL | < 130\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 64,
+   "value": "Elena Castillo Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 73,
+   "end": 84,
+   "value": "E-57.208.08"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 95,
+   "end": 109,
+   "value": "0425-234.82.10"
+  },
+  {
+   "type": "EMAIL",
+   "start": 120,
+   "end": 153,
+   "value": "elena.castillo.martinez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 165,
+   "end": 218,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 237,
+   "end": 247,
+   "value": "25/03/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 566,
+   "end": 595,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

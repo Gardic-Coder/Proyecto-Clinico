@@ -1,0 +1,49 @@
+{
+ "id": "nar-170",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Andrés Rodríguez Ochoa, 72 años, quien presenta mareos y palpitaciones.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica ibuprofeno 400 mg cada 8 horas. Solicito laboratorio en CENTRO MÉDICO LOS CHAGUARAMOS.\nDatos de contacto: 0423-697.42.61 / andres.rodriguez.ochoa@correo.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 16/08/2025. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Andrés Rodríguez Ochoa"
+  },
+  {
+   "type": "ORG",
+   "start": 240,
+   "end": 269,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 290,
+   "end": 304,
+   "value": "0423-697.42.61"
+  },
+  {
+   "type": "EMAIL",
+   "start": 307,
+   "end": 340,
+   "value": "andres.rodriguez.ochoa@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 352,
+   "end": 409,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 424,
+   "end": 434,
+   "value": "16/08/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 449,
+   "end": 475,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

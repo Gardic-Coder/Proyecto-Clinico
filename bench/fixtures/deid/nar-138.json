@@ -1,0 +1,43 @@
+{
+ "id": "nar-138",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Ana Vargas Vargas, de 55 años, C.I. E-56.196.163, teléfono 0423-712.53.66.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar omeprazol 20 mg en ayunas. Control en 7 días.\nMédico tratante: Dr. Juan Rodríguez. Estudio solicitado en LABORATORIO CLÍNICO SANTA ROSA.\nFecha de ingreso: 13/10/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 34,
+   "value": "Ana Vargas Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 53,
+   "end": 65,
+   "value": "E-56.196.163"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 76,
+   "end": 90,
+   "value": "0423-712.53.66"
+  },
+  {
+   "type": "PERSON",
+   "start": 400,
+   "end": 418,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 442,
+   "end": 472,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "FECHA",
+   "start": 492,
+   "end": 502,
+   "value": "13/10/2025"
+  }
+ ]
+}

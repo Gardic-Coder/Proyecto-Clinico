@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-019",
+ "kind": "ocr_text",
+ "text": "HOSPITAL UNIVERSITARIO DE CARACAS\nRIF: J-11363970-6\n\nPaciente: Daniela Ramírez Rodríguez\nC.I.: E-13.587.355\nFecha: 26/01/2025\nTeléfono: 0412-746.62.41\nEmail: daniela.ramirez.rodriguez@example.org\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nMédico solicitante: Dr. Juan Rodríguez\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nLeucocitos    7.800    /mm3    4.000 - 11.000\nColesterol total    185    mg/dL    < 200\nLDL    110    mg/dL    < 130\nPotasio    4.2    mEq/L    3.5 - 5.1\nHbA1c    5.6    %    4.0 - 5.7\nCloro    101    mEq/L    98 - 107\nHemoglobina    12.5    g/dL    12.0 - 16.0\nGlicemia en ayunas    92    mg/dL    70 - 100\nTSH    2.4    mUI/L    0.4 - 4.0\nCreatinina    1.1    mg/dL    0.6 - 1.2\nHDL    48    mg/dL    > 40\nTGO (AST)    24    U/L    5 - 40\nTriglicéridos    140    mg/dL    < 150\nTGP (ALT)    28    U/L    5 - 41\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\n\nObservaciones: muestra procesada el 26/01/2025\n\n____________________________\nDr. Juan Rodríguez\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 33,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 39,
+   "end": 51,
+   "value": "J-11363970-6"
+  },
+  {
+   "type": "PERSON",
+   "start": 63,
+   "end": 88,
+   "value": "Daniela Ramírez Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 95,
+   "end": 107,
+   "value": "E-13.587.355"
+  },
+  {
+   "type": "FECHA",
+   "start": 115,
+   "end": 125,
+   "value": "26/01/2025"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 136,
+   "end": 150,
+   "value": "0412-746.62.41"
+  },
+  {
+   "type": "EMAIL",
+   "start": 158,
+   "end": 195,
+   "value": "daniela.ramirez.rodriguez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 207,
+   "end": 266,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 287,
+   "end": 305,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "FECHA",
+   "start": 986,
+   "end": 996,
+   "value": "26/01/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 1027,
+   "end": 1045,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

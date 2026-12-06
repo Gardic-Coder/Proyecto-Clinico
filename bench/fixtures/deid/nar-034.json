@@ -1,0 +1,55 @@
+{
+ "id": "nar-034",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Ana Salazar Ramírez, C.I. E-92.454.618, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Ana Salazar Ramírez, teléfono 0419-783.18.56.\nCorreo para resultados: ana.salazar.ramirez@correo.com\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dr. Juan Rodríguez, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "Ana Salazar Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 57,
+   "value": "E-92.454.618"
+  },
+  {
+   "type": "PERSON",
+   "start": 295,
+   "end": 314,
+   "value": "Ana Salazar Ramírez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 325,
+   "end": 339,
+   "value": "0419-783.18.56"
+  },
+  {
+   "type": "EMAIL",
+   "start": 365,
+   "end": 395,
+   "value": "ana.salazar.ramirez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 418,
+   "end": 475,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 483,
+   "end": 501,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 503,
+   "end": 536,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

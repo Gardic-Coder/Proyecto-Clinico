@@ -1,0 +1,55 @@
+{
+ "id": "nar-226",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Carla Ramírez Martínez, C.I. E-31.704.597, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Carla Ramírez Martínez, teléfono 0416-990.58.18.\nCorreo para resultados: carla.ramirez.martinez@example.org\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dr. Juan Rodríguez, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 41,
+   "value": "Carla Ramírez Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 48,
+   "end": 60,
+   "value": "E-31.704.597"
+  },
+  {
+   "type": "PERSON",
+   "start": 297,
+   "end": 319,
+   "value": "Carla Ramírez Martínez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 330,
+   "end": 344,
+   "value": "0416-990.58.18"
+  },
+  {
+   "type": "EMAIL",
+   "start": 370,
+   "end": 404,
+   "value": "carla.ramirez.martinez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 427,
+   "end": 484,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 492,
+   "end": 510,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 512,
+   "end": 545,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "nar-205",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Lucía Mendoza Mendoza, C.I. V-26.932.55, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Lucía Mendoza Mendoza, teléfono 0424-510.91.10.\nCorreo para resultados: lucia.mendoza.mendoza@example.org\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dra. Carla Méndez, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 40,
+   "value": "Lucía Mendoza Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 47,
+   "end": 58,
+   "value": "V-26.932.55"
+  },
+  {
+   "type": "PERSON",
+   "start": 291,
+   "end": 312,
+   "value": "Lucía Mendoza Mendoza"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 323,
+   "end": 337,
+   "value": "0424-510.91.10"
+  },
+  {
+   "type": "EMAIL",
+   "start": 363,
+   "end": 396,
+   "value": "lucia.mendoza.mendoza@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 419,
+   "end": 472,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 480,
+   "end": 497,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 499,
+   "end": 529,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

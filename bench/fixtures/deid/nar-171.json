@@ -1,0 +1,43 @@
+{
+ "id": "nar-171",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Daniela Ramírez Mendoza, de 75 años, C.I. V-22.916.320, teléfono 0426-670.48.57.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en LABORATORIO CLÍNICO SANTA ROSA.\nFecha de ingreso: 08/01/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 40,
+   "value": "Daniela Ramírez Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 59,
+   "end": 71,
+   "value": "V-22.916.320"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 82,
+   "end": 96,
+   "value": "0426-670.48.57"
+  },
+  {
+   "type": "PERSON",
+   "start": 402,
+   "end": 419,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 443,
+   "end": 473,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "FECHA",
+   "start": 493,
+   "end": 503,
+   "value": "08/01/2024"
+  }
+ ]
+}

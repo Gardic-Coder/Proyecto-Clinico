@@ -1,0 +1,49 @@
+{
+ "id": "nar-263",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente María Ochoa Rodríguez, 70 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica ibuprofeno 400 mg cada 8 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0420-559.38.76 / maria.ochoa.rodriguez@gmail.com\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 05/12/2025. Evaluado por Dra. Carla Méndez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 61,
+   "value": "María Ochoa Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 246,
+   "end": 290,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 311,
+   "end": 325,
+   "value": "0420-559.38.76"
+  },
+  {
+   "type": "EMAIL",
+   "start": 328,
+   "end": 359,
+   "value": "maria.ochoa.rodriguez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 371,
+   "end": 424,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 439,
+   "end": 449,
+   "value": "05/12/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 464,
+   "end": 481,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

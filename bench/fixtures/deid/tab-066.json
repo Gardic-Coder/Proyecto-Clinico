@@ -1,0 +1,49 @@
+{
+ "id": "tab-066",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Fernando Ramírez Rojas   C.I.: V-96.711.18\nTeléfono: 0412-850.88.74   Correo: fernando.ramirez.rojas@correo.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 11/12/2026\nAnalito | Resultado | Unidad | Referencia\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nTGP (ALT) | 28 | U/L | 5 - 41\nLDL | 110 | mg/dL | < 130\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nSodio | 138 | mEq/L | 135 - 145\nHbA1c | 5.6 | % | 4.0 - 5.7\nColesterol total | 185 | mg/dL | < 200\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 63,
+   "value": "Fernando Ramírez Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 72,
+   "end": 83,
+   "value": "V-96.711.18"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 94,
+   "end": 108,
+   "value": "0412-850.88.74"
+  },
+  {
+   "type": "EMAIL",
+   "start": 119,
+   "end": 152,
+   "value": "fernando.ramirez.rojas@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 164,
+   "end": 219,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 238,
+   "end": 248,
+   "value": "11/12/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 584,
+   "end": 614,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

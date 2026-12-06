@@ -1,0 +1,49 @@
+{
+ "id": "tab-034",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: José Rodríguez Silva   C.I.: E-71.694.613\nTeléfono: 0412-189.13.23   Correo: jose.rodriguez.silva@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFecha de emisión: 14/04/2024\nAnalito | Resultado | Unidad | Referencia\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nSodio | 138 | mEq/L | 135 - 145\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nTGP (ALT) | 28 | U/L | 5 - 41\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nLDL | 110 | mg/dL | < 130\nTGO (AST) | 24 | U/L | 5 - 40\nCloro | 101 | mEq/L | 98 - 107\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 61,
+   "value": "José Rodríguez Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 70,
+   "end": 82,
+   "value": "E-71.694.613"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 93,
+   "end": 107,
+   "value": "0412-189.13.23"
+  },
+  {
+   "type": "EMAIL",
+   "start": 118,
+   "end": 149,
+   "value": "jose.rodriguez.silva@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 161,
+   "end": 214,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 233,
+   "end": 243,
+   "value": "14/04/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 565,
+   "end": 595,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

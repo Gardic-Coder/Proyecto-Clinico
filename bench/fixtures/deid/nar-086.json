@@ -1,0 +1,49 @@
+{
+ "id": "nar-086",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Miguel Mendoza Rodríguez, 75 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0421-191.79.30 / miguel.mendoza.rodriguez@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 24/04/2025. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 64,
+   "value": "Miguel Mendoza Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 261,
+   "end": 294,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 315,
+   "end": 329,
+   "value": "0421-191.79.30"
+  },
+  {
+   "type": "EMAIL",
+   "start": 332,
+   "end": 367,
+   "value": "miguel.mendoza.rodriguez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 379,
+   "end": 432,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 447,
+   "end": 457,
+   "value": "24/04/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 472,
+   "end": 490,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

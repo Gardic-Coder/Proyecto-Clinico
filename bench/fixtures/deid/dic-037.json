@@ -1,0 +1,49 @@
+{
+ "id": "dic-037",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Gabriela Mendoza Salazar.\nPaciente: Camila Castillo Méndez.\nSu cédula es seis ocho tres ocho cuatro siete cinco cuatro.\nTeléfono cero cuatro dos dos seis cinco siete nueve siete cuatro cinco.\nCorreo gabriela.mendoza.salazar@outlook.es.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 27/03/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 62,
+   "value": "Gabriela Mendoza Salazar"
+  },
+  {
+   "type": "PERSON",
+   "start": 74,
+   "end": 96,
+   "value": "Camila Castillo Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 111,
+   "end": 156,
+   "value": "seis ocho tres ocho cuatro siete cinco cuatro"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 167,
+   "end": 228,
+   "value": "cero cuatro dos dos seis cinco siete nueve siete cuatro cinco"
+  },
+  {
+   "type": "EMAIL",
+   "start": 237,
+   "end": 272,
+   "value": "gabriela.mendoza.salazar@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 284,
+   "end": 343,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 351,
+   "end": 361,
+   "value": "27/03/2024"
+  }
+ ]
+}

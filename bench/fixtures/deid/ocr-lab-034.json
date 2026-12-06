@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-034",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CLÍNICO SANTA ROSA\nRIF: J-34068463-7\n\nPaciente: Pedro Castillo González\nC.I.: E-71.048.323\nFecha: 17/06/2026\nTeléfono: 0413-967.83.68\nEmail: pedro.castillo.gonzalez@gmail.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nMédico solicitante: Dr. José Antonio Fernández\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nUrea    32    mg/dL    15 - 45\nCreatinina    1.1    mg/dL    0.6 - 1.2\nHDL    48    mg/dL    > 40\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nPlaquetas    245.000    /mm3    150.000 - 450.000\nLDL    110    mg/dL    < 130\nCloro    101    mEq/L    98 - 107\nHbA1c    5.6    %    4.0 - 5.7\nColesterol total    185    mg/dL    < 200\nHemoglobina    12.5    g/dL    12.0 - 16.0\nGlicemia en ayunas    92    mg/dL    70 - 100\nTriglicéridos    140    mg/dL    < 150\nPCR    3.2    mg/L    < 5\nTGP (ALT)    28    U/L    5 - 41\nTGO (AST)    24    U/L    5 - 40\nTSH    2.4    mUI/L    0.4 - 4.0\nPotasio    4.2    mEq/L    3.5 - 5.1\nHematocrito    38.2    %    36 - 46\nLeucocitos    7.800    /mm3    4.000 - 11.000\n\nObservaciones: muestra procesada el 17/06/2026\n\n____________________________\nDr. José Antonio Fernández\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-34068463-7"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 83,
+   "value": "Pedro Castillo González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 90,
+   "end": 102,
+   "value": "E-71.048.323"
+  },
+  {
+   "type": "FECHA",
+   "start": 110,
+   "end": 120,
+   "value": "17/06/2026"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 131,
+   "end": 145,
+   "value": "0413-967.83.68"
+  },
+  {
+   "type": "EMAIL",
+   "start": 153,
+   "end": 186,
+   "value": "pedro.castillo.gonzalez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 198,
+   "end": 253,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 274,
+   "end": 300,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "FECHA",
+   "start": 1124,
+   "end": 1134,
+   "value": "17/06/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 1165,
+   "end": 1191,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

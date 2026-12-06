@@ -1,0 +1,43 @@
+{
+ "id": "nar-222",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Miguel Blanco Ramos, de 28 años, C.I. V-16.661.30, teléfono 0426-855.18.92.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: asma bronquial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: asma bronquial descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 20/09/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 36,
+   "value": "Miguel Blanco Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 55,
+   "end": 66,
+   "value": "V-16.661.30"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 77,
+   "end": 91,
+   "value": "0426-855.18.92"
+  },
+  {
+   "type": "PERSON",
+   "start": 407,
+   "end": 423,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 447,
+   "end": 480,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 500,
+   "end": 510,
+   "value": "20/09/2025"
+  }
+ ]
+}

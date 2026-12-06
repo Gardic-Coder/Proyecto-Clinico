@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-025",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CENTRAL DE CARACAS\nRIF: J-30606574-1\n\nPaciente: Ricardo Ochoa Ochoa\nC.I.: E-12.158.10\nFecha: 10/03/2024\nTeléfono: 0422-903.27.13\nEmail: ricardo.ochoa.ochoa@correo.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nMédico solicitante: Dra. Ana Rojas\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nLDL    110    mg/dL    < 130\nPotasio    4.2    mEq/L    3.5 - 5.1\nCreatinina    1.1    mg/dL    0.6 - 1.2\nColesterol total    185    mg/dL    < 200\nHbA1c    5.6    %    4.0 - 5.7\nTGO (AST)    24    U/L    5 - 40\nTriglicéridos    140    mg/dL    < 150\nSodio    138    mEq/L    135 - 145\nLeucocitos    7.800    /mm3    4.000 - 11.000\nGlicemia en ayunas    92    mg/dL    70 - 100\nTGP (ALT)    28    U/L    5 - 41\nHDL    48    mg/dL    > 40\nPlaquetas    245.000    /mm3    150.000 - 450.000\n\nObservaciones: muestra procesada el 10/03/2024\n\n____________________________\nDra. Ana Rojas\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-30606574-1"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 79,
+   "value": "Ricardo Ochoa Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 86,
+   "end": 97,
+   "value": "E-12.158.10"
+  },
+  {
+   "type": "FECHA",
+   "start": 105,
+   "end": 115,
+   "value": "10/03/2024"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 126,
+   "end": 140,
+   "value": "0422-903.27.13"
+  },
+  {
+   "type": "EMAIL",
+   "start": 148,
+   "end": 178,
+   "value": "ricardo.ochoa.ochoa@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 190,
+   "end": 247,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 268,
+   "end": 282,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "FECHA",
+   "start": 891,
+   "end": 901,
+   "value": "10/03/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 932,
+   "end": 946,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

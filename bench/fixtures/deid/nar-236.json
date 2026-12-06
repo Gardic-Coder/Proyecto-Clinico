@@ -1,0 +1,49 @@
+{
+ "id": "nar-236",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente María Fernández Ochoa, 57 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0418-369.67.46 / maria.fernandez.ochoa@outlook.es\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nPróxima cita: 26/11/2024. Evaluado por Dra. Carla Méndez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 61,
+   "value": "María Fernández Ochoa"
+  },
+  {
+   "type": "ORG",
+   "start": 253,
+   "end": 286,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 307,
+   "end": 321,
+   "value": "0418-369.67.46"
+  },
+  {
+   "type": "EMAIL",
+   "start": 324,
+   "end": 356,
+   "value": "maria.fernandez.ochoa@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 368,
+   "end": 421,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 436,
+   "end": 446,
+   "value": "26/11/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 461,
+   "end": 478,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

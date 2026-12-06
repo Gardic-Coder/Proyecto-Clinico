@@ -1,0 +1,55 @@
+{
+ "id": "nar-118",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Camila Torres Rojas, C.I. V-65.124.29, evoluciona favorablemente. Refiere mejoría de dolor abdominal en fosa ilíaca derecha.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Camila Torres Rojas, teléfono 0426-129.40.92.\nCorreo para resultados: camila.torres.rojas@example.org\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dr. Juan Rodríguez, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "Camila Torres Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 56,
+   "value": "V-65.124.29"
+  },
+  {
+   "type": "PERSON",
+   "start": 300,
+   "end": 319,
+   "value": "Camila Torres Rojas"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 330,
+   "end": 344,
+   "value": "0426-129.40.92"
+  },
+  {
+   "type": "EMAIL",
+   "start": 370,
+   "end": 401,
+   "value": "camila.torres.rojas@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 424,
+   "end": 481,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 489,
+   "end": 507,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 509,
+   "end": 539,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

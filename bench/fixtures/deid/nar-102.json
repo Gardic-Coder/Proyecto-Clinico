@@ -1,0 +1,43 @@
+{
+ "id": "nar-102",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Alberto Salazar Ramírez, de 78 años, C.I. E-13.209.22, teléfono 0424-836.84.50.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Juan Rodríguez. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 07/05/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 40,
+   "value": "Alberto Salazar Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 59,
+   "end": 70,
+   "value": "E-13.209.22"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 81,
+   "end": 95,
+   "value": "0424-836.84.50"
+  },
+  {
+   "type": "PERSON",
+   "start": 412,
+   "end": 430,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 454,
+   "end": 487,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 507,
+   "end": 517,
+   "value": "07/05/2023"
+  }
+ ]
+}

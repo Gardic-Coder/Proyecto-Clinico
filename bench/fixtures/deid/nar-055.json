@@ -1,0 +1,55 @@
+{
+ "id": "nar-055",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Fernando Rodríguez Castillo, C.I. E-77.948.40, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Fernando Rodríguez Castillo, teléfono 0413-473.18.61.\nCorreo para resultados: fernando.rodriguez.castillo@outlook.es\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dra. Ana Rojas, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 46,
+   "value": "Fernando Rodríguez Castillo"
+  },
+  {
+   "type": "CEDULA",
+   "start": 53,
+   "end": 64,
+   "value": "E-77.948.40"
+  },
+  {
+   "type": "PERSON",
+   "start": 294,
+   "end": 321,
+   "value": "Fernando Rodríguez Castillo"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 332,
+   "end": 346,
+   "value": "0413-473.18.61"
+  },
+  {
+   "type": "EMAIL",
+   "start": 372,
+   "end": 410,
+   "value": "fernando.rodriguez.castillo@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 433,
+   "end": 492,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 500,
+   "end": 514,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 516,
+   "end": 549,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "nar-151",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Luis González Rojas, C.I. E-86.585.438, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Luis González Rojas, teléfono 0413-574.13.55.\nCorreo para resultados: luis.gonzalez.rojas@correo.com\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dra. Carla Méndez, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "Luis González Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 57,
+   "value": "E-86.585.438"
+  },
+  {
+   "type": "PERSON",
+   "start": 293,
+   "end": 312,
+   "value": "Luis González Rojas"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 323,
+   "end": 337,
+   "value": "0413-574.13.55"
+  },
+  {
+   "type": "EMAIL",
+   "start": 363,
+   "end": 393,
+   "value": "luis.gonzalez.rojas@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 416,
+   "end": 473,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 481,
+   "end": 498,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 500,
+   "end": 530,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

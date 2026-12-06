@@ -1,0 +1,49 @@
+{
+ "id": "dic-050",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Valentina Silva Rodríguez.\nPaciente: José Castillo Torres.\nSu cédula es cinco cinco dos dos tres siete tres cuatro.\nTeléfono cero cuatro dos cinco uno cero seis seis cuatro uno seis.\nCorreo valentina.silva.rodriguez@correo.com.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 05/01/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 63,
+   "value": "Valentina Silva Rodríguez"
+  },
+  {
+   "type": "PERSON",
+   "start": 75,
+   "end": 95,
+   "value": "José Castillo Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 110,
+   "end": 152,
+   "value": "cinco cinco dos dos tres siete tres cuatro"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 163,
+   "end": 219,
+   "value": "cero cuatro dos cinco uno cero seis seis cuatro uno seis"
+  },
+  {
+   "type": "EMAIL",
+   "start": 228,
+   "end": 264,
+   "value": "valentina.silva.rodriguez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 276,
+   "end": 329,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 337,
+   "end": 347,
+   "value": "05/01/2023"
+  }
+ ]
+}

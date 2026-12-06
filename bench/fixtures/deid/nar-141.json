@@ -1,0 +1,43 @@
+{
+ "id": "nar-141",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Andrés Hernández Torres, de 34 años, C.I. V-56.709.81, teléfono 0419-591.41.53.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 09/09/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 40,
+   "value": "Andrés Hernández Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 59,
+   "end": 70,
+   "value": "V-56.709.81"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 81,
+   "end": 95,
+   "value": "0419-591.41.53"
+  },
+  {
+   "type": "PERSON",
+   "start": 427,
+   "end": 443,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 467,
+   "end": 500,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 520,
+   "end": 530,
+   "value": "09/09/2023"
+  }
+ ]
+}

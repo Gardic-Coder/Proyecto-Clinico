@@ -1,0 +1,7 @@
+{
+ "id": "neg-006",
+ "kind": "negative",
+ "text": "RESULTADOS DE ANÁLISIS\nUrea: 32 mg/dL (referencia 15 - 45).\nLeucocitos 5384/mm3, plaquetas 291256/mm3.\nSin hallazgos de alarma.",
+ "spans": [],
+ "expect_no_redaction": true
+}

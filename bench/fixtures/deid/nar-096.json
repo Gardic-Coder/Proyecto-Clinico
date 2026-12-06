@@ -1,0 +1,43 @@
+{
+ "id": "nar-096",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Ricardo Ochoa Salazar, de 66 años, C.I. E-55.389.62, teléfono 0416-754.22.91.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Ana Rojas. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 22/01/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 38,
+   "value": "Ricardo Ochoa Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 57,
+   "end": 68,
+   "value": "E-55.389.62"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 79,
+   "end": 93,
+   "value": "0416-754.22.91"
+  },
+  {
+   "type": "PERSON",
+   "start": 412,
+   "end": 426,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 450,
+   "end": 479,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 499,
+   "end": 509,
+   "value": "22/01/2026"
+  }
+ ]
+}

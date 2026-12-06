@@ -1,0 +1,49 @@
+{
+ "id": "dic-005",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Jorge Fernández Martínez.\nPaciente: Beatriz Ramírez Silva.\nSu cédula es nueve tres cero tres uno ocho dos tres.\nTeléfono cero cuatro uno cinco ocho cinco siete dos tres cero cinco.\nCorreo jorge.fernandez.martinez@correo.com.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 06/10/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 62,
+   "value": "Jorge Fernández Martínez"
+  },
+  {
+   "type": "PERSON",
+   "start": 74,
+   "end": 95,
+   "value": "Beatriz Ramírez Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 110,
+   "end": 148,
+   "value": "nueve tres cero tres uno ocho dos tres"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 159,
+   "end": 217,
+   "value": "cero cuatro uno cinco ocho cinco siete dos tres cero cinco"
+  },
+  {
+   "type": "EMAIL",
+   "start": 226,
+   "end": 261,
+   "value": "jorge.fernandez.martinez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 273,
+   "end": 330,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 338,
+   "end": 348,
+   "value": "06/10/2025"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "id": "nar-039",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente María Vargas Ramos, de 70 años, C.I. E-42.298.170, teléfono 0414-901.94.27.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 15/01/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 35,
+   "value": "María Vargas Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 54,
+   "end": 66,
+   "value": "E-42.298.170"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 77,
+   "end": 91,
+   "value": "0414-901.94.27"
+  },
+  {
+   "type": "PERSON",
+   "start": 431,
+   "end": 447,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 471,
+   "end": 500,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 520,
+   "end": 530,
+   "value": "15/01/2024"
+  }
+ ]
+}

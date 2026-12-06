@@ -1,0 +1,49 @@
+{
+ "id": "nar-053",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Fernando Salazar Silva, 23 años, quien presenta mareos y palpitaciones.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica metformina 850 mg cada 12 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0418-629.55.38 / fernando.salazar.silva@correo.com\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 19/01/2025. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Fernando Salazar Silva"
+  },
+  {
+   "type": "ORG",
+   "start": 251,
+   "end": 295,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 316,
+   "end": 330,
+   "value": "0418-629.55.38"
+  },
+  {
+   "type": "EMAIL",
+   "start": 333,
+   "end": 366,
+   "value": "fernando.salazar.silva@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 378,
+   "end": 431,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 446,
+   "end": 456,
+   "value": "19/01/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 471,
+   "end": 497,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

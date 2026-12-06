@@ -1,0 +1,43 @@
+{
+ "id": "nar-174",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Valentina Hernández Salazar, de 30 años, C.I. V-95.404.782, teléfono 0426-178.97.45.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. Juan Rodríguez. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 25/07/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 44,
+   "value": "Valentina Hernández Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 63,
+   "end": 75,
+   "value": "V-95.404.782"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 86,
+   "end": 100,
+   "value": "0426-178.97.45"
+  },
+  {
+   "type": "PERSON",
+   "start": 435,
+   "end": 453,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 477,
+   "end": 521,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 541,
+   "end": 551,
+   "value": "25/07/2024"
+  }
+ ]
+}

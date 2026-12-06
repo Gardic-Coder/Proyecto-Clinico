@@ -1,0 +1,49 @@
+{
+ "id": "dic-089",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Rosa Fernández Ramos.\nPaciente: Ricardo Fernández Ramírez.\nSu cédula es tres tres dos dos uno dos uno seis.\nTeléfono cero cuatro dos cero ocho uno ocho siete siete ocho seis.\nCorreo rosa.fernandez.ramos@outlook.es.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 03/11/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 58,
+   "value": "Rosa Fernández Ramos"
+  },
+  {
+   "type": "PERSON",
+   "start": 70,
+   "end": 95,
+   "value": "Ricardo Fernández Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 110,
+   "end": 144,
+   "value": "tres tres dos dos uno dos uno seis"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 155,
+   "end": 211,
+   "value": "cero cuatro dos cero ocho uno ocho siete siete ocho seis"
+  },
+  {
+   "type": "EMAIL",
+   "start": 220,
+   "end": 251,
+   "value": "rosa.fernandez.ramos@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 263,
+   "end": 322,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 330,
+   "end": 340,
+   "value": "03/11/2024"
+  }
+ ]
+}

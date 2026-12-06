@@ -1,0 +1,49 @@
+{
+ "id": "nar-197",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Ana Hernández Torres, 53 años, quien presenta mareos y palpitaciones.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica omeprazol 20 mg en ayunas. Solicito laboratorio en LABORATORIO CENTRAL DE CARACAS.\nDatos de contacto: 0421-126.72.47 / ana.hernandez.torres@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 10/02/2024. Evaluado por Dra. Carla Méndez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 60,
+   "value": "Ana Hernández Torres"
+  },
+  {
+   "type": "ORG",
+   "start": 240,
+   "end": 270,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 291,
+   "end": 305,
+   "value": "0421-126.72.47"
+  },
+  {
+   "type": "EMAIL",
+   "start": 308,
+   "end": 339,
+   "value": "ana.hernandez.torres@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 351,
+   "end": 404,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 419,
+   "end": 429,
+   "value": "10/02/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 444,
+   "end": 461,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

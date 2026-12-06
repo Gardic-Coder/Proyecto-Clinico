@@ -1,0 +1,7 @@
+{
+ "id": "neg-012",
+ "kind": "negative",
+ "text": "CONTROL DE SIGNOS VITALES\nTA 110/83 mmHg, FC 65 lpm, T 36.6 °C, SatO2 95%.\nPaciente estable, afebril, tolerando vía oral.",
+ "spans": [],
+ "expect_no_redaction": true
+}

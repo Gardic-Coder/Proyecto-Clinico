@@ -1,0 +1,49 @@
+{
+ "id": "dic-044",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Lucía Mendoza Vargas.\nPaciente: Gabriela Rojas Méndez.\nSu cédula es seis siete cero cuatro seis cuatro uno nueve.\nTeléfono cero cuatro dos cero siete cero tres ocho ocho ocho uno.\nCorreo lucia.mendoza.vargas@outlook.es.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 18/05/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 58,
+   "value": "Lucía Mendoza Vargas"
+  },
+  {
+   "type": "PERSON",
+   "start": 70,
+   "end": 91,
+   "value": "Gabriela Rojas Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 106,
+   "end": 150,
+   "value": "seis siete cero cuatro seis cuatro uno nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 161,
+   "end": 216,
+   "value": "cero cuatro dos cero siete cero tres ocho ocho ocho uno"
+  },
+  {
+   "type": "EMAIL",
+   "start": 225,
+   "end": 256,
+   "value": "lucia.mendoza.vargas@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 268,
+   "end": 325,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 333,
+   "end": 343,
+   "value": "18/05/2023"
+  }
+ ]
+}

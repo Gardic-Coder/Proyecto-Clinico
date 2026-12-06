@@ -1,0 +1,43 @@
+{
+ "id": "nar-159",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Elena Rodríguez Méndez, de 68 años, C.I. V-47.435.02, teléfono 0421-337.84.88.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: asma bronquial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: asma bronquial descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Ana Rojas. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 28/03/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 39,
+   "value": "Elena Rodríguez Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 58,
+   "end": 69,
+   "value": "V-47.435.02"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 80,
+   "end": 94,
+   "value": "0421-337.84.88"
+  },
+  {
+   "type": "PERSON",
+   "start": 403,
+   "end": 417,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 441,
+   "end": 470,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 490,
+   "end": 500,
+   "value": "28/03/2024"
+  }
+ ]
+}

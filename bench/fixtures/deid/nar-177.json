@@ -1,0 +1,43 @@
+{
+ "id": "nar-177",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Gabriela Torres Hernández, de 39 años, C.I. E-65.322.614, teléfono 0416-829.32.64.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Ana Rojas. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 19/08/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 42,
+   "value": "Gabriela Torres Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 61,
+   "end": 73,
+   "value": "E-65.322.614"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 84,
+   "end": 98,
+   "value": "0416-829.32.64"
+  },
+  {
+   "type": "PERSON",
+   "start": 416,
+   "end": 430,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 454,
+   "end": 498,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 518,
+   "end": 528,
+   "value": "19/08/2023"
+  }
+ ]
+}

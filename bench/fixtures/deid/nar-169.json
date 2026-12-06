@@ -1,0 +1,55 @@
+{
+ "id": "nar-169",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Ricardo Salazar Martínez, C.I. V-70.121.83, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Ricardo Salazar Martínez, teléfono 0421-674.42.46.\nCorreo para resultados: ricardo.salazar.martinez@correo.com\nDirección registrada: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFirma: Dra. Ana Rojas, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 43,
+   "value": "Ricardo Salazar Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 50,
+   "end": 61,
+   "value": "V-70.121.83"
+  },
+  {
+   "type": "PERSON",
+   "start": 298,
+   "end": 322,
+   "value": "Ricardo Salazar Martínez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 333,
+   "end": 347,
+   "value": "0421-674.42.46"
+  },
+  {
+   "type": "EMAIL",
+   "start": 373,
+   "end": 408,
+   "value": "ricardo.salazar.martinez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 431,
+   "end": 484,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 492,
+   "end": 506,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 508,
+   "end": 541,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

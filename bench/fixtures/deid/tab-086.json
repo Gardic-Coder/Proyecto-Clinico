@@ -1,0 +1,49 @@
+{
+ "id": "tab-086",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Daniela Ramírez Ramírez   C.I.: V-38.642.72\nTeléfono: 0418-995.14.48   Correo: daniela.ramirez.ramirez@example.org\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFecha de emisión: 20/05/2025\nAnalito | Resultado | Unidad | Referencia\nHematocrito | 38.2 | % | 36 - 46\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nLDL | 110 | mg/dL | < 130\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nTGP (ALT) | 28 | U/L | 5 - 41\nHDL | 48 | mg/dL | > 40\nHbA1c | 5.6 | % | 4.0 - 5.7\nCloro | 101 | mEq/L | 98 - 107\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 64,
+   "value": "Daniela Ramírez Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 73,
+   "end": 84,
+   "value": "V-38.642.72"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 95,
+   "end": 109,
+   "value": "0418-995.14.48"
+  },
+  {
+   "type": "EMAIL",
+   "start": 120,
+   "end": 155,
+   "value": "daniela.ramirez.ramirez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 167,
+   "end": 220,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 239,
+   "end": 249,
+   "value": "20/05/2025"
+  },
+  {
+   "type": "ORG",
+   "start": 560,
+   "end": 590,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}
