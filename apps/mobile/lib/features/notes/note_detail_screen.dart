@@ -59,7 +59,6 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
 
     final storage = StorageScope.maybeOf(context);
     final noteRepo = storage?.noteRepository;
-    final templateStore = storage?.templateStore;
     final templateRegistry = storage?.templateRegistry;
 
     if (noteRepo == null) {
@@ -81,7 +80,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
         return;
       }
 
-      final version = await templateStore?.getTemplateVersion(
+      final version = await storage?.getTemplateVersion(
             note.templateId,
             note.templateVersion,
           ) ??

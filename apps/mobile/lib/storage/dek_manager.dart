@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'secure_key_value_store.dart';
+import '../platform/secure/keystore_secure_store.dart';
 import 'storage_exceptions.dart';
 
 /// Gestor de la Clave de Cifrado de Datos (DEK) de 256 bits en Keystore.

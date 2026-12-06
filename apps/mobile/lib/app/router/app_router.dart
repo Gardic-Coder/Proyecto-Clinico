@@ -20,7 +20,7 @@ import '../../features/settings/storage_settings_screen.dart';
 import '../../features/storage/storage_recovery_screen.dart';
 import '../../features/templates/template_editor_screen.dart';
 import '../../features/templates/template_preview_screen.dart';
-import '../../storage/local_storage_controller.dart';
+import '../../platform/storage/clinical_storage.dart';
 import '../shell/app_shell.dart';
 import '../state/app_scope.dart';
 import 'app_routes.dart';

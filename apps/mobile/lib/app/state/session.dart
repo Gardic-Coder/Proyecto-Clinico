@@ -6,7 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../api/api_client.dart';
 import '../../api/models.dart';
 import '../../features/auth/google_auth_client.dart';
-import '../../storage/secure_key_value_store.dart';
+import '../../platform/secure/secure_store.dart';
+import '../../platform/secure/secure_store_factory.dart';
 
 /// Estado de sesión de la aplicación.
 ///
@@ -22,7 +23,7 @@ class Session extends ChangeNotifier {
     User? initialUser,
     bool restoring = true,
   })  : api = client ?? ApiClient(),
-        _secureStore = secureStore ?? FlutterSecureKeyValueStore(),
+        _secureStore = secureStore ?? createSecretKeyValueStore(),
         _googleAuth = googleAuth ?? GoogleSignInClient(),
         _user = initialUser,
         _email = initialUser?.email,

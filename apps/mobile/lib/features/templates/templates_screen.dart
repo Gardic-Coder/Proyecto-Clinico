@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../design_system/design_system.dart';
-import '../../storage/local_storage_controller.dart';
+import '../../platform/storage/clinical_storage.dart';
 import '../../templates/models/template_models.dart';
 import 'template_editor_helpers.dart';
 import 'template_editor_screen.dart';
@@ -24,7 +24,7 @@ class TemplatesScreen extends StatefulWidget {
 
 class _TemplatesScreenState extends State<TemplatesScreen> {
   final _searchController = TextEditingController();
-  LocalStorageController? _attachedStorage;
+  ClinicalStorage? _attachedStorage;
   _TemplateFilter _filter = _TemplateFilter.all;
 
   @override

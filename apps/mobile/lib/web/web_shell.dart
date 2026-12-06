@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../platform/platform_backend.dart';
 import '../platform/platform_capabilities.dart';
 
 /// Shell mínimo de la PWA.
@@ -7,7 +8,9 @@ import '../platform/platform_capabilities.dart';
 /// Esta pantalla existe para validar el target web y la selección condicional
 /// de bootstrap (#248a). La UI compartida de la PWA se conecta en #249/#250.
 class MedNexoWebShell extends StatelessWidget {
-  const MedNexoWebShell({super.key});
+  const MedNexoWebShell({super.key, this.backend});
+
+  final PlatformBackend? backend;
 
   static const _capabilities = PlatformCapabilities.web;
 
@@ -130,6 +133,7 @@ class MedNexoWebShell extends StatelessWidget {
                         ),
                         const SizedBox(height: 24),
                         Text(
+                          'Plataforma: ${backend?.name ?? 'web'}. '
                           'Siguiente: #249 shell PWA, #251 cifrado ZK, '
                           '#253 API de blobs y #256 sesión web.',
                           style: theme.textTheme.bodySmall?.copyWith(

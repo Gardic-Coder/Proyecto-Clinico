@@ -6,8 +6,10 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../calculators/registry/asset_calculator_source.dart';
 import '../../calculators/registry/calculator_registry.dart';
+import '../../templates/models/template_models.dart';
 import '../../templates/registry/asset_template_source.dart';
 import '../../templates/registry/template_registry.dart';
+import '../platform/storage/clinical_storage.dart';
 import 'dek_manager.dart';
 import 'mednexo_database.dart';
 import 'migrations/database_migrations.dart';
@@ -18,24 +20,13 @@ import 'repositories/drift_note_fragment_repository.dart';
 import 'repositories/drift_note_repository.dart';
 import 'repositories/drift_patient_repository.dart';
 import 'repositories/drift_template_store.dart';
-import 'secure_key_value_store.dart';
+import '../platform/secure/keystore_secure_store.dart';
 import 'storage_exceptions.dart';
-
-/// Estado del ciclo de vida del almacenamiento clínico local cifrado.
-enum StorageStatus {
-  uninitialized,
-  initializing,
-  ready,
-
-  /// Fallo de descifrado o pérdida/corrupción de DEK en Keystore con BD existente
-  /// en disco. Nunca borra los archivos automáticamente (ADR 0005 §2.4.3).
-  decryptionError,
-  error,
-}
+export '../platform/storage/clinical_storage.dart' show StorageStatus;
 
 /// Controlador raíz del ciclo de vida de la base de datos cifrada, los stores
 /// Drift y los registros de plantillas/calculadoras.
-class LocalStorageController extends ChangeNotifier {
+class LocalStorageController extends ChangeNotifier implements ClinicalStorage {
   LocalStorageController({
     Future<Directory> Function()? directoryProvider,
     SecureKeyValueStore? secureStore,
@@ -77,27 +68,46 @@ class LocalStorageController extends ChangeNotifier {
   TemplateRegistry? _templateRegistry;
   CalculatorRegistry? _calculatorRegistry;
 
+  @override
   StorageStatus get status => _status;
+  @override
   String? get errorMessage => _errorMessage;
   DatabaseDecryptionException? get decryptionError => _decryptionError;
   File? get databaseFile => _databaseFile;
 
+  @override
+  String? get databaseFilePath => _databaseFile?.path;
+
+  @override
   bool get isReady => _status == StorageStatus.ready;
+  @override
   bool get hasDecryptionError => _status == StorageStatus.decryptionError;
 
   MedNexoDatabase? get database => _database;
   DriftTemplateStore? get templateStore => _templateStore;
   DriftCalculatorStore? get calculatorStore => _calculatorStore;
+  @override
   DriftNoteRepository? get noteRepository => _noteRepository;
+  @override
   DriftNoteDraftStore? get noteDraftStore => _noteDraftStore;
   DriftNoteFragmentRepository? get noteFragmentRepository =>
       _noteFragmentRepository;
   DriftPatientRepository? get patientRepository => _patientRepository;
   DriftEncounterRepository? get encounterRepository => _encounterRepository;
+  @override
   TemplateRegistry? get templateRegistry => _templateRegistry;
+  @override
   CalculatorRegistry? get calculatorRegistry => _calculatorRegistry;
 
+  @override
+  Future<TemplateVersion?> getTemplateVersion(
+    String templateId,
+    int version,
+  ) async =>
+      _templateStore?.getTemplateVersion(templateId, version);
+
   /// Inicializa la DEK en Keystore, abre la BD SQLCipher v4 y carga registros.
+  @override
   Future<void> initialize() async {
     if (_status == StorageStatus.ready ||
         _status == StorageStatus.initializing) {
@@ -194,6 +204,7 @@ class LocalStorageController extends ChangeNotifier {
   /// 2. Elimina físicamente `.db`, `-wal` y `-shm`.
   /// 3. Destruye la DEK en Android Keystore.
   /// 4. Limpia referencias en memoria (y opcionalmente reinicializa en limpio).
+  @override
   Future<void> wipeAllLocalData({bool reinitialize = false}) async {
     await close();
 
@@ -220,6 +231,7 @@ class LocalStorageController extends ChangeNotifier {
   }
 
   /// Realiza checkpoint WAL y cierra la conexión activa sin borrar datos.
+  @override
   Future<void> close() async {
     final db = _database;
     _database = null;

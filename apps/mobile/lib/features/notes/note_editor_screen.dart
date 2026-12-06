@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../app/state/app_scope.dart';
 import '../../design_system/design_system.dart';
 import '../../patients/models/patient.dart';
-import '../../storage/repositories/drift_note_draft_store.dart';
+import '../../platform/storage/clinical_storage.dart';
 import '../../storage/uuid_v7.dart';
 import '../../templates/models/field_definition.dart';
 import '../../templates/models/field_type.dart';
@@ -126,7 +126,6 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     final storage = StorageScope.maybeOf(context);
     final noteRepo = storage?.noteRepository;
     final draftStore = storage?.noteDraftStore;
-    final templateStore = storage?.templateStore;
     final templateRegistry = storage?.templateRegistry;
 
     if (noteRepo == null || templateRegistry == null) {
@@ -156,7 +155,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
             draftToRestore.sourceNoteId!.isNotEmpty) {
           existing = await noteRepo.getNoteById(draftToRestore.sourceNoteId!);
         }
-        version = await templateStore?.getTemplateVersion(
+        version = await storage?.getTemplateVersion(
               draftToRestore.templateId,
               draftToRestore.templateVersion,
             ) ??
@@ -171,7 +170,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
           });
           return;
         }
-        version = await templateStore?.getTemplateVersion(
+        version = await storage?.getTemplateVersion(
               existing.templateId,
               existing.templateVersion,
             ) ??

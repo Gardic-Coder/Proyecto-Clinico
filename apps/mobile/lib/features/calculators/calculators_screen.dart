@@ -4,7 +4,7 @@ import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../calculators/calculators.dart';
 import '../../design_system/design_system.dart';
-import '../../storage/local_storage_controller.dart';
+import '../../platform/storage/clinical_storage.dart';
 import 'calculator_category_metadata.dart';
 import 'calculator_favorites_controller.dart';
 
@@ -33,7 +33,7 @@ class _CalculatorsScreenState extends State<CalculatorsScreen> {
   late final CalculatorFavoritesController _favorites;
   late final bool _ownsFavorites;
 
-  LocalStorageController? _attachedStorage;
+  ClinicalStorage? _attachedStorage;
   CalculatorRegistry? _fallbackRegistry;
   bool _loadingFallback = false;
   String? _loadError;

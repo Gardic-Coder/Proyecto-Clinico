@@ -1,16 +1,12 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import 'storage_exceptions.dart';
+import '../../storage/storage_exceptions.dart';
+import 'secure_store.dart';
 
-/// Contrato mínimo clave-valor respaldado por el almacén seguro del SO
-/// (Android Keystore en producción, memoria controlada en tests).
-abstract interface class SecureKeyValueStore {
-  Future<String?> read(String key);
-
-  Future<void> write(String key, String value);
-
-  Future<void> delete(String key);
-}
+export 'secure_store.dart';
 
 /// Implementación de producción sobre `flutter_secure_storage` v11+.
 ///
@@ -18,7 +14,7 @@ abstract interface class SecureKeyValueStore {
 /// + `AES_GCM_NoPadding`, sin el deprecado `encryptedSharedPreferences`) con
 /// `resetOnError: false` para impedir el borrado silencioso de la DEK ante un
 /// fallo transitorio o anómalo del Keystore (ADR 0005 §2.4.3).
-class FlutterSecureKeyValueStore implements SecureKeyValueStore {
+class FlutterSecureKeyValueStore implements SecretKeyValueStore {
   FlutterSecureKeyValueStore({FlutterSecureStorage? storage})
       : _storage = storage ??
             const FlutterSecureStorage(
@@ -73,7 +69,7 @@ class FlutterSecureKeyValueStore implements SecureKeyValueStore {
 }
 
 /// Implementación determinista en memoria para pruebas unitarias y de widgets.
-class InMemorySecureKeyValueStore implements SecureKeyValueStore {
+class InMemorySecureKeyValueStore implements SecretKeyValueStore {
   InMemorySecureKeyValueStore({
     Map<String, String>? initialValues,
     this.failReadsWith,
@@ -112,4 +108,35 @@ class InMemorySecureKeyValueStore implements SecureKeyValueStore {
   Future<void> delete(String key) async {
     _values.remove(key);
   }
+}
+
+/// Cifrador de secretos que delega en el almacén seguro del SO.
+///
+/// El ciphertext se persiste en base64 dentro del mismo Keystore/Keychain, de
+/// modo que el material en claro nunca toca disco ni `SharedPreferences`.
+class KeystoreSecretStore implements SecureStore {
+  KeystoreSecretStore(this._keyValueStore);
+
+  final SecretKeyValueStore _keyValueStore;
+
+  @override
+  Future<Uint8List?> readEncrypted(String key) async {
+    final encoded = await _keyValueStore.read(key);
+    if (encoded == null) return null;
+    try {
+      return Uint8List.fromList(base64.decode(encoded));
+    } on FormatException {
+      throw SecureStorageException(
+        'El secreto "$key" del almacén seguro está corrupto.',
+      );
+    }
+  }
+
+  @override
+  Future<void> writeEncrypted(String key, Uint8List ciphertext) {
+    return _keyValueStore.write(key, base64.encode(ciphertext));
+  }
+
+  @override
+  Future<void> delete(String key) => _keyValueStore.delete(key);
 }

@@ -1,0 +1,14 @@
+/// Contratos neutrales de plataforma para la UI compartida.
+///
+/// Todo lo exportado aquí debe poder compilarse en web e importarse sin
+/// arrastrar Drift, `dart:io`, plugins nativos ni `sqlite3`.
+library;
+
+export 'platform_backend.dart';
+export 'platform_backend_factory.dart';
+export 'platform_capabilities.dart';
+export 'platform_info.dart';
+export 'secure/secure_store.dart';
+export 'secure/secure_store_factory.dart';
+export 'storage/clinical_storage.dart';
+export 'storage/storage_factory.dart';

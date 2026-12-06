@@ -16,7 +16,7 @@ import 'package:mednexo/design_system/design_system.dart';
 import 'package:mednexo/features/settings/storage_settings_screen.dart';
 import 'package:mednexo/privacy/privacy_settings.dart';
 import 'package:mednexo/storage/local_storage_controller.dart';
-import 'package:mednexo/storage/secure_key_value_store.dart';
+import 'package:mednexo/platform/secure/keystore_secure_store.dart';
 import 'package:mednexo/storage/storage_usage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

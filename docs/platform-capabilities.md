@@ -25,6 +25,29 @@ Pendiente en #248b–#248d:
 - Conectar la UI compartida a la PWA.
 - Implementar el storage web cifrado y la nube ZK.
 
+## 2.1. Slice de abstracción de plataforma (#248b)
+
+Implementado en esta rama:
+
+- `lib/platform/storage/clinical_storage.dart` define los contratos neutrales:
+  `ClinicalStorage`, `NoteRepository`, `NoteDraftStore`, `StorageUsage`,
+  `StorageUsageSnapshot`, `NoteAutosaveDraft`, `NoteSortOrder` y `StorageStatus`.
+- `lib/platform/secure/secure_store.dart` define `SecretKeyValueStore`
+  (`SecureKeyValueStore` como alias) y `SecureStore`.
+- `lib/platform/platform_backend.dart` agrupa las implementaciones resueltas.
+- Fábricas con importación condicional (`dart.library.js_interop`):
+  - `storage_factory.dart` → `NativeClinicalStorage` (Drift/SQLCipher) o
+    `WebClinicalStorage` (sin persistencia local todavía).
+  - `secure_store_factory.dart` → Keystore/Keychain o almacén efímero web.
+  - `platform_info.dart` → `isWebPlatform` resuelto en compilación.
+- `LocalStorageController`, `DriftNoteRepository` y `DriftNoteDraftStore`
+  implementan los contratos; la UI ya no importa Drift ni
+  `LocalStorageController`.
+- Token de sesión y DEK se resuelven con `createSecretKeyValueStore()`; en web
+  no se persiste nada en `localStorage` (la sesión web segura llega en #256).
+- Tests: `test/platform/storage_abstraction_test.dart` cubre selección
+  nativo/web, fallback sin repositorios y round-trip de `SecureStore`.
+
 ## 3. Inventario de acoplamiento
 
 | Dependencia | Archivos principales | Uso | Destino |
@@ -59,10 +82,10 @@ La fuente de verdad en código es `PlatformCapabilities` (`lib/platform/platform
 
 | Slice | Alcance | Criterio |
 |---|---|---|
-| **#248a** | Web target, bootstrap condicional, shell mínimo, matriz, test | `flutter build web --release` compila y shell web carga. |
-| **#248b** | `PlatformStorage`, `FileStore`, `SecureStore`, `DatabaseFactory`; storage nativo detrás de interfaces; stub web | UI compartida compila en web sin Drift. |
-| **#248c** | `Recorder`, `FilePicker`, `Camera`, `NotificationService`, `ShareService`; implementaciones web o stubs | Captura/archivos no bloquean el build web. |
-| **#248d** | `OcrBackend`, `AsrBackend`, `FieldMapBackend`, `RagBackend`; `CapabilityRegistry`; selección por plataforma | Web usa server/heurístico; nativo usa local/DLC. |
+| **#248a** | Web target, bootstrap condicional, shell mínimo, matriz, test | `flutter build web --release` compila y shell web carga. **Mergeado.** |
+| **#248b** | `ClinicalStorage`, `SecureStore`, `StorageUsage`; storage nativo detrás de interfaces; web sin Drift | UI compartida compila en web sin Drift. **Implementado en esta rama**; el backend web con IndexedDB/OPFS queda en #250/#266. |
+| **#248c** | `Recorder`, `FilePicker`, `Camera`, `NotificationService`, `ShareService`; implementaciones web o stubs | Captura/archivos no bloquean el build web. Seguimiento en #267. |
+| **#248d** | `OcrBackend`, `AsrBackend`, `FieldMapBackend`, `RagBackend`; `CapabilityRegistry`; selección por plataforma | Web usa server/heurístico; nativo usa local/DLC. Seguimiento en #268. |
 
 ## 6. Estrategia de storage web (para #248b/#250)
 
@@ -80,6 +103,13 @@ flutter analyze
 flutter test
 flutter build web --release
 ```
+
+Resultados de esta rama (Linux x64):
+
+- `flutter analyze`: **No issues found**.
+- `flutter test`: **218 tests verdes**.
+- `flutter build web --release`: **✓ Built build/web**, sin Drift, `sqlite3`,
+  `dart:ffi`, `flutter_secure_storage` ni plugins de captura en el grafo web.
 
 Android/iOS:
 

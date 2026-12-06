@@ -2,63 +2,17 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../../platform/storage/clinical_storage.dart';
 import '../../patients/models/patient.dart';
 import '../../templates/models/note_fragment.dart';
 import '../../templates/models/note_models.dart';
 import '../mednexo_database.dart';
-import 'drift_note_repository.dart';
-
-/// Copia temporal cifrada de edición de una nota clínica (slot único `id = 1`).
-///
-/// Permite autoguardar cualquier creación o edición (borrador o nota finalizada)
-/// sin sobrescribir silenciosamente la nota original hasta que el usuario pulse
-/// **Guardar**.
-class NoteAutosaveDraft {
-  const NoteAutosaveDraft({
-    this.sourceNoteId,
-    this.patientId = kPlaceholderPatientId,
-    this.encounterId,
-    required this.templateId,
-    required this.templateVersion,
-    required this.title,
-    required this.status,
-    required this.values,
-    this.fragments,
-    required this.updatedAt,
-    this.contractVersion = kNoteContractVersion,
-  });
-
-  /// ID de la nota original si se está editando una nota existente; `null` si
-  /// corresponde a una nota nueva aún no guardada.
-  final String? sourceNoteId;
-  final String patientId;
-  final String? encounterId;
-  final String templateId;
-  final int templateVersion;
-  final int contractVersion;
-  final String title;
-  final NoteStatus status;
-  final List<NoteFieldValue> values;
-
-  /// `null` significa “no gestionado por este llamador”; el store preserva la
-  /// copia existente en `fragments_json`.
-  final List<NoteFragment>? fragments;
-  final DateTime updatedAt;
-
-  bool get isEditingExistingNote =>
-      sourceNoteId != null && sourceNoteId!.trim().isNotEmpty;
-
-  NoteFieldValue? valueByKey(String fieldKey) {
-    for (final item in values) {
-      if (item.fieldKey == fieldKey) return item;
-    }
-    return null;
-  }
-}
+export '../../platform/storage/clinical_storage.dart'
+    show NoteAutosaveDraft;
 
 /// Repositorio cifrado del slot único de autoguardado (`note_autosave_draft`)
 /// sobre [MedNexoDatabase] (`Drift` + SQLCipher v4).
-class DriftNoteDraftStore {
+class DriftNoteDraftStore implements NoteDraftStore {
   DriftNoteDraftStore(this.db);
 
   static const int _singletonSlotId = 1;
@@ -66,6 +20,7 @@ class DriftNoteDraftStore {
   final MedNexoDatabase db;
 
   /// Devuelve la copia temporal activa o `null` si no existe ninguna pendiente.
+  @override
   Future<NoteAutosaveDraft?> loadDraft() async {
     final rows = await db
         .customSelect(
@@ -115,6 +70,7 @@ class DriftNoteDraftStore {
   }
 
   /// Indica si existe una copia temporal pendiente sin guardar.
+  @override
   Future<bool> hasDraft() async {
     final row = await db
         .customSelect(
@@ -126,6 +82,7 @@ class DriftNoteDraftStore {
   }
 
   /// Guarda o reemplaza la copia temporal en el slot único (`id = 1`).
+  @override
   Future<void> saveDraft(NoteAutosaveDraft draft) async {
     final valuesJson = jsonEncode(
       draft.values.map((v) => v.toJson()).toList(growable: false),
@@ -184,6 +141,7 @@ class DriftNoteDraftStore {
   }
 
   /// Elimina la copia temporal sin modificar la nota original.
+  @override
   Future<void> clearDraft() async {
     await db.customStatement(
       'DELETE FROM note_autosave_draft WHERE id = ?',
@@ -193,9 +151,10 @@ class DriftNoteDraftStore {
 
   /// Guarda [note] en [noteRepository] (creando o reemplazando la versión previa)
   /// y elimina la copia temporal en una única transacción atómica.
+  @override
   Future<void> commitNoteAndClearDraft(
     Note note,
-    DriftNoteRepository noteRepository,
+    NoteRepository noteRepository,
   ) async {
     final draft = await loadDraft();
     final fragments = draft?.fragments;

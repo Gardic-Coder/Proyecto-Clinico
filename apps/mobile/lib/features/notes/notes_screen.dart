@@ -7,9 +7,7 @@ import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../config.dart';
 import '../../design_system/design_system.dart';
-import '../../storage/local_storage_controller.dart';
-import '../../storage/repositories/drift_note_draft_store.dart';
-import '../../storage/repositories/drift_note_repository.dart';
+import '../../platform/storage/clinical_storage.dart';
 import '../../templates/models/note_models.dart';
 import '../../templates/models/template_models.dart';
 import '../capture/capture_mode.dart';
@@ -41,7 +39,7 @@ class _NotesScreenState extends State<NotesScreen> {
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
 
-  LocalStorageController? _attachedStorage;
+  ClinicalStorage? _attachedStorage;
   bool _loading = false;
   String? _error;
   List<Note> _notes = const [];

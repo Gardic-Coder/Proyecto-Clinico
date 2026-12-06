@@ -5,7 +5,7 @@ import 'package:mednexo/api/api_client.dart';
 import 'package:mednexo/app/state/app_scope.dart';
 import 'package:mednexo/app/state/session.dart';
 import 'package:mednexo/features/auth/login_screen.dart';
-import 'package:mednexo/storage/secure_key_value_store.dart';
+import 'package:mednexo/platform/secure/keystore_secure_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
