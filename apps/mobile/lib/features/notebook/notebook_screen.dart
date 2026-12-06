@@ -289,6 +289,35 @@ class _NotebookScreenState extends State<NotebookScreen> {
     }
   }
 
+  Future<void> _editFragmentText(NoteFragment fragment) async {
+    final controller = _controller;
+    if (controller == null) return;
+    final updated = await showDialog<String>(
+      context: context,
+      builder: (_) => _EditFragmentDialog(initialText: fragment.text),
+    );
+    if (updated == null || updated.isEmpty || !mounted) return;
+    controller.editFragmentText(fragment.id, updated);
+  }
+
+  void _discardFragment(NoteFragment fragment) {
+    final controller = _controller;
+    if (controller == null) return;
+    controller.discardFragment(fragment.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: const Text('Fragmento descartado.'),
+          action: SnackBarAction(
+            label: 'Deshacer',
+            onPressed: controller.undo,
+          ),
+        ),
+      );
+  }
+
   Future<void> _reassign(NoteFragment fragment) async {
     final controller = _controller;
     if (controller == null) return;
@@ -455,145 +484,194 @@ class _NotebookScreenState extends State<NotebookScreen> {
               constraints: const BoxConstraints(
                 maxWidth: AppSpacing.contentMaxWidth,
               ),
-              child: Column(
-                children: [
+              child: CustomScrollView(
+                key: const ValueKey('notebook_fragments_list'),
+                slivers: [
                   if (_restoredDraft)
-                    Padding(
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          AppSpacing.xs,
+                          AppSpacing.md,
+                          0,
+                        ),
+                        child: AppInlineBanner(
+                          tone: AppBannerTone.info,
+                          icon: Icons.restore,
+                          message: 'Se restauró la libreta pendiente de guardar.',
+                        ),
+                      ),
+                    ),
+                  SliverToBoxAdapter(
+                    child: Padding(
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.md,
                         AppSpacing.xs,
                         AppSpacing.md,
                         0,
                       ),
-                      child: AppInlineBanner(
-                        tone: AppBannerTone.info,
-                        icon: Icons.restore,
-                        message: 'Se restauró la libreta pendiente de guardar.',
-                      ),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.md,
-                      AppSpacing.xs,
-                      AppSpacing.md,
-                      0,
-                    ),
-                    child: TextField(
-                      key: const ValueKey('notebook_title_field'),
-                      controller: _titleController,
-                      decoration: const InputDecoration(
-                        labelText: 'Título de la nota',
-                      ),
-                    ),
-                  ),
-                  _Legend(styles: _styles.values.toList(growable: false)),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.md,
-                      AppSpacing.xs,
-                      AppSpacing.md,
-                      AppSpacing.xs,
-                    ),
-                    child: Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.sm),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            TextField(
-                              key: const ValueKey('notebook_paste_field'),
-                              controller: _pasteController,
-                              minLines: 3,
-                              maxLines: 7,
-                              decoration: const InputDecoration(
-                                hintText:
-                                    'Pega, escribe o dicta el texto libre. '
-                                    'Cada línea o párrafo se convertirá en un '
-                                    'fragmento asignable.',
-                                border: OutlineInputBorder(),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    controller.lastMap == null
-                                        ? 'Mapeo heurístico local, sin red.'
-                                        : '${controller.assignedCount} asignados · '
-                                            '${controller.reviewCount} por revisar · '
-                                            '${controller.lastMap!.latencyMs.toStringAsFixed(1)} ms',
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                                ),
-                                FilledButton.icon(
-                                  key: const ValueKey('notebook_analyze_button'),
-                                  onPressed:
-                                      controller.busy ? null : _analyzePastedText,
-                                  icon: const Icon(Icons.auto_awesome_outlined),
-                                  label: const Text('Analizar'),
-                                ),
-                              ],
-                            ),
-                            if (controller.busy) ...[
-                              const SizedBox(height: 8),
-                              const LinearProgressIndicator(),
-                            ],
-                            if (controller.error != null) ...[
-                              const SizedBox(height: 8),
-                              AppInlineBanner(
-                                tone: AppBannerTone.error,
-                                message: controller.error!,
-                              ),
-                            ],
-                          ],
+                      child: TextField(
+                        key: const ValueKey('notebook_title_field'),
+                        controller: _titleController,
+                        decoration: const InputDecoration(
+                          labelText: 'Título de la nota',
                         ),
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: controller.fragments.isEmpty
-                        ? const AppEmptyState(
-                            icon: Icons.auto_stories_outlined,
-                            title: 'Libreta vacía',
-                            description:
-                                'Pega el texto de una historia o dictado. '
-                                'La app lo dividirá en fragmentos y sugerirá '
-                                'un campo para cada uno.',
-                          )
-                        : ListView.builder(
-                            key: const ValueKey('notebook_fragments_list'),
-                            padding: const EdgeInsets.fromLTRB(
-                              AppSpacing.md,
-                              0,
-                              AppSpacing.md,
-                              AppSpacing.xl,
-                            ),
-                            itemCount: controller.fragments.length,
-                            itemBuilder: (context, index) {
-                              final fragment = controller.fragments[index];
-                              final style =
-                                  _styles[fragment.fieldKey ?? ''];
-                              final suggestion = controller.suggestionFor(
-                                fragment.id,
-                              );
-                              return RepaintBoundary(
-                                child: _FragmentTile(
-                                  fragment: fragment,
-                                  style: style,
-                                  suggestedStyle:
-                                      _styles[suggestion?.fieldKey ?? ''],
-                                  confidence:
-                                      controller.confidenceFor(fragment),
-                                  needsReview:
-                                      controller.fragmentNeedsReview(fragment),
-                                  isManual: controller.isManual(fragment.id),
-                                  onTap: () => _reassign(fragment),
-                                ),
-                              );
-                            },
-                          ),
+                  SliverToBoxAdapter(
+                    child: _Legend(
+                      styles: _styles.values.toList(growable: false),
+                    ),
                   ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.md,
+                        AppSpacing.xs,
+                        AppSpacing.md,
+                        AppSpacing.xs,
+                      ),
+                      child: Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.sm),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              TextField(
+                                key: const ValueKey('notebook_paste_field'),
+                                controller: _pasteController,
+                                minLines: 1,
+                                maxLines: 4,
+                                decoration: const InputDecoration(
+                                  hintText:
+                                      'Pega, escribe o dicta el texto libre. '
+                                      'Cada línea o párrafo se convertirá en un '
+                                      'fragmento asignable.',
+                                  border: OutlineInputBorder(),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      controller.lastMap == null
+                                          ? 'Mapeo heurístico local, sin red.'
+                                          : '${controller.assignedCount} asignados · '
+                                              '${controller.reviewCount} por revisar · '
+                                              '${controller.lastMap!.latencyMs.toStringAsFixed(1)} ms',
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  ),
+                                  FilledButton.icon(
+                                    key: const ValueKey('notebook_analyze_button'),
+                                    onPressed: controller.busy
+                                        ? null
+                                        : _analyzePastedText,
+                                    icon: const Icon(Icons.auto_awesome_outlined),
+                                    label: const Text('Analizar'),
+                                  ),
+                                ],
+                              ),
+                              if (controller.busy) ...[
+                                const SizedBox(height: 8),
+                                const LinearProgressIndicator(),
+                              ],
+                              if (controller.error != null) ...[
+                                const SizedBox(height: 8),
+                                AppInlineBanner(
+                                  tone: AppBannerTone.error,
+                                  message: controller.error!,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (controller.fragments.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: _FilterBar(
+                        selected: controller.filter,
+                        totalCount: controller.fragments.length,
+                        reviewCount: controller.reviewCount,
+                        unassignedCount: controller.unassignedCount,
+                        onChanged: controller.setFilter,
+                      ),
+                    ),
+                  if (controller.fragments.isEmpty)
+                    const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: AppEmptyState(
+                        icon: Icons.auto_stories_outlined,
+                        title: 'Libreta vacía',
+                        description:
+                            'Pega el texto de una historia o dictado. '
+                            'La app lo dividirá en fragmentos y sugerirá '
+                            'un campo para cada uno.',
+                      ),
+                    )
+                  else if (controller.filteredFragments.isEmpty)
+                    const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: AppEmptyState(
+                        icon: Icons.verified_outlined,
+                        title: 'Nada pendiente en este filtro',
+                        description:
+                            'Todos los fragmentos de esta vista ya '
+                            'fueron revisados o asignados.',
+                      ),
+                    )
+                  else
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.md,
+                        2,
+                        AppSpacing.md,
+                        AppSpacing.xl,
+                      ),
+                      sliver: SliverList.builder(
+                        itemCount: controller.filteredFragments.length,
+                        itemBuilder: (context, index) {
+                          final fragment = controller.filteredFragments[index];
+                          final style = _styles[fragment.fieldKey ?? ''];
+                          final suggestion = controller.suggestionFor(
+                            fragment.id,
+                          );
+                          final needsReview =
+                              controller.fragmentNeedsReview(fragment);
+                          final canAccept = needsReview &&
+                              (fragment.fieldKey != null ||
+                                  suggestion?.fieldKey != null);
+                          return RepaintBoundary(
+                            child: _FragmentTile(
+                              fragment: fragment,
+                              style: style,
+                              suggestedStyle:
+                                  _styles[suggestion?.fieldKey ?? ''],
+                              provenanceLabel: controller.provenanceLabelFor(
+                                fragment,
+                              ),
+                              isServerProvenance:
+                                  controller.isServerProvenance(fragment.id),
+                              confidence: controller.confidenceFor(fragment),
+                              needsReview: needsReview,
+                              isManual: controller.isManual(fragment.id),
+                              onTap: () => _reassign(fragment),
+                              onAccept: canAccept
+                                  ? () =>
+                                      controller.acceptSuggestion(fragment.id)
+                                  : null,
+                              onEdit: () => _editFragmentText(fragment),
+                              onDiscard: () => _discardFragment(fragment),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -613,7 +691,7 @@ class _Legend extends StatelessWidget {
   Widget build(BuildContext context) {
     if (styles.isEmpty) return const SizedBox.shrink();
     return SizedBox(
-      height: 42,
+      height: 34,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -623,8 +701,9 @@ class _Legend extends StatelessWidget {
           final style = styles[index];
           return Center(
             child: Chip(
-              visualDensity: VisualDensity.compact,
-              avatar: Icon(style.icon, size: 15, color: style.color),
+              visualDensity: const VisualDensity(horizontal: -2, vertical: -4),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              avatar: Icon(style.icon, size: 14, color: style.color),
               label: Text(style.label),
               side: BorderSide(color: style.color.withValues(alpha: 0.45)),
             ),
@@ -635,24 +714,89 @@ class _Legend extends StatelessWidget {
   }
 }
 
+class _FilterBar extends StatelessWidget {
+  const _FilterBar({
+    required this.selected,
+    required this.totalCount,
+    required this.reviewCount,
+    required this.unassignedCount,
+    required this.onChanged,
+  });
+
+  final NotebookFragmentFilter selected;
+  final int totalCount;
+  final int reviewCount;
+  final int unassignedCount;
+  final ValueChanged<NotebookFragmentFilter> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 32,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        children: [
+          ChoiceChip(
+            key: const ValueKey('notebook_filter_all'),
+            visualDensity: const VisualDensity(horizontal: -2, vertical: -4),
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            label: Text('Todos ($totalCount)'),
+            selected: selected == NotebookFragmentFilter.all,
+            onSelected: (_) => onChanged(NotebookFragmentFilter.all),
+          ),
+          const SizedBox(width: 6),
+          ChoiceChip(
+            key: const ValueKey('notebook_filter_review'),
+            visualDensity: const VisualDensity(horizontal: -2, vertical: -4),
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            label: Text('Por revisar ($reviewCount)'),
+            selected: selected == NotebookFragmentFilter.needsReview,
+            onSelected: (_) => onChanged(NotebookFragmentFilter.needsReview),
+          ),
+          const SizedBox(width: 6),
+          ChoiceChip(
+            key: const ValueKey('notebook_filter_unassigned'),
+            visualDensity: const VisualDensity(horizontal: -2, vertical: -4),
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            label: Text('Sin asignar ($unassignedCount)'),
+            selected: selected == NotebookFragmentFilter.unassigned,
+            onSelected: (_) => onChanged(NotebookFragmentFilter.unassigned),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _FragmentTile extends StatelessWidget {
   const _FragmentTile({
     required this.fragment,
     required this.style,
     required this.suggestedStyle,
+    required this.provenanceLabel,
+    required this.isServerProvenance,
     required this.confidence,
     required this.needsReview,
     required this.isManual,
     required this.onTap,
+    required this.onAccept,
+    required this.onEdit,
+    required this.onDiscard,
   });
 
   final NoteFragment fragment;
   final FieldStyle? style;
   final FieldStyle? suggestedStyle;
+  final String provenanceLabel;
+  final bool isServerProvenance;
   final double confidence;
   final bool needsReview;
   final bool isManual;
   final VoidCallback onTap;
+  final VoidCallback? onAccept;
+  final VoidCallback onEdit;
+  final VoidCallback onDiscard;
 
   @override
   Widget build(BuildContext context) {
@@ -660,16 +804,18 @@ class _FragmentTile extends StatelessWidget {
     final accent = style?.color ?? theme.colorScheme.outline;
     final confidenceLabel = confidence <= 0
         ? 'Sin asignar'
-        : confidence >= FieldMapSuggestion.reviewThreshold
-            ? 'Confianza ${(confidence * 100).round()}%'
-            : 'Revisar ${(confidence * 100).round()}%';
+        : isManual
+            ? 'Confirmado'
+            : confidence >= FieldMapSuggestion.reviewThreshold
+                ? 'Confianza ${(confidence * 100).round()}%'
+                : 'Revisar ${(confidence * 100).round()}%';
     final semanticField = style?.label ?? 'sin asignar';
     return Semantics(
-      button: true,
-      label: 'Fragmento asignado a $semanticField. '
+      container: true,
+      label: 'Fragmento ($provenanceLabel) asignado a $semanticField. '
           '$confidenceLabel. ${fragment.text}',
       child: Card(
-        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+        margin: const EdgeInsets.only(bottom: AppSpacing.xs + 2),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -680,17 +826,20 @@ class _FragmentTile extends StatelessWidget {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Row(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.xs,
+              ),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Wrap(
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Wrap(
                           spacing: 6,
-                          runSpacing: 4,
+                          runSpacing: 2,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             _FieldBadge(style: style),
@@ -700,10 +849,14 @@ class _FragmentTile extends StatelessWidget {
                                   ? theme.colorScheme.error
                                   : theme.colorScheme.primary,
                               icon: isManual
-                                  ? Icons.edit_outlined
+                                  ? Icons.check_circle_outline
                                   : needsReview
                                       ? Icons.rate_review_outlined
                                       : Icons.verified_outlined,
+                            ),
+                            _ProvenanceBadge(
+                              label: provenanceLabel,
+                              isServer: isServerProvenance,
                             ),
                             if (suggestedStyle != null &&
                                 suggestedStyle!.key != fragment.fieldKey)
@@ -715,28 +868,153 @@ class _FragmentTile extends StatelessWidget {
                               ),
                           ],
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          fragment.text,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            height: 1.35,
+                      ),
+                      if (onAccept != null)
+                        IconButton(
+                          key: ValueKey('fragment_accept_${fragment.id}'),
+                          tooltip: 'Aceptar sugerencia',
+                          visualDensity: VisualDensity.compact,
+                          constraints: const BoxConstraints(
+                            minWidth: 26,
+                            minHeight: 26,
                           ),
+                          padding: EdgeInsets.zero,
+                          color: theme.colorScheme.primary,
+                          onPressed: onAccept,
+                          icon: const Icon(Icons.check_circle_outline, size: 17),
                         ),
-                      ],
-                    ),
+                      IconButton(
+                        key: ValueKey('fragment_edit_${fragment.id}'),
+                        tooltip: 'Editar fragmento',
+                        visualDensity: VisualDensity.compact,
+                        constraints: const BoxConstraints(
+                          minWidth: 26,
+                          minHeight: 26,
+                        ),
+                        padding: EdgeInsets.zero,
+                        onPressed: onEdit,
+                        icon: const Icon(Icons.edit_outlined, size: 16),
+                      ),
+                      IconButton(
+                        key: ValueKey('fragment_discard_${fragment.id}'),
+                        tooltip: 'Descartar fragmento',
+                        visualDensity: VisualDensity.compact,
+                        constraints: const BoxConstraints(
+                          minWidth: 26,
+                          minHeight: 26,
+                        ),
+                        padding: EdgeInsets.zero,
+                        color: theme.colorScheme.error,
+                        onPressed: onDiscard,
+                        icon: const Icon(Icons.delete_outline, size: 16),
+                      ),
+                    ],
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 6),
-                    child: Icon(
-                      Icons.chevron_right,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                  const SizedBox(height: 2),
+                  Text(
+                    fragment.text,
+                    style: theme.textTheme.bodyMedium?.copyWith(height: 1.25),
                   ),
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _EditFragmentDialog extends StatefulWidget {
+  const _EditFragmentDialog({required this.initialText});
+
+  final String initialText;
+
+  @override
+  State<_EditFragmentDialog> createState() => _EditFragmentDialogState();
+}
+
+class _EditFragmentDialogState extends State<_EditFragmentDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialText);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Editar fragmento'),
+      content: TextField(
+        key: const ValueKey('fragment_edit_text_field'),
+        controller: _controller,
+        minLines: 2,
+        maxLines: 6,
+        autofocus: true,
+        decoration: const InputDecoration(
+          hintText: 'Corrige errores de OCR o ajusta el texto clínico.',
+          border: OutlineInputBorder(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          key: const ValueKey('fragment_edit_save_button'),
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          child: const Text('Aplicar'),
+        ),
+      ],
+    );
+  }
+}
+
+class _ProvenanceBadge extends StatelessWidget {
+  const _ProvenanceBadge({
+    required this.label,
+    required this.isServer,
+  });
+
+  final String label;
+  final bool isServer;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = isServer
+        ? theme.colorScheme.tertiary
+        : theme.colorScheme.onSurfaceVariant;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isServer ? Icons.cloud_outlined : Icons.phone_android_outlined,
+            size: 12,
+            color: color,
+          ),
+          const SizedBox(width: 3),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(color: color),
+          ),
+        ],
       ),
     );
   }
