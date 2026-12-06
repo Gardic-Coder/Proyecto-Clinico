@@ -1,17 +1,25 @@
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../ai/field_mapping.dart';
+import '../../ai/ingestion/ingestion_models.dart';
+import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../design_system/design_system.dart';
-import '../../platform/storage/clinical_storage.dart';
 import '../../patients/models/patient.dart';
+import '../../platform/storage/clinical_storage.dart';
 import '../../storage/uuid_v7.dart';
 import '../../templates/models/note_fragment.dart';
 import '../../templates/models/note_models.dart';
 import '../../templates/models/template_models.dart';
 import '../../templates/registry/template_registry.dart';
+import '../capture/capture_to_template_flow.dart';
+import '../capture/page_train/page_train_models.dart';
+import '../import/document_import_models.dart';
+import '../import/document_import_sheet.dart';
+import '../import/document_importer_factory.dart';
 import 'notebook_controller.dart';
 import 'notebook_preview_screen.dart';
 import 'notebook_style.dart';
@@ -28,12 +36,30 @@ class NotebookScreen extends StatefulWidget {
     this.noteId,
     this.templateId,
     this.patientId,
+    this.initialTitle,
+    this.initialFragments,
+    this.initialFieldMap,
+    this.initialPiiMapping,
+    this.initialUsedServer = false,
+    this.captureCoordinator = const CaptureToTemplateCoordinator(),
+    this.onCapturePhotos,
+    this.onImportDocument,
     this.autosaveDebounce = const Duration(milliseconds: 1200),
   });
 
   final String? noteId;
   final String? templateId;
   final String? patientId;
+  final String? initialTitle;
+  final List<NoteFragment>? initialFragments;
+  final FieldMapResult? initialFieldMap;
+  final Map<String, String>? initialPiiMapping;
+  final bool initialUsedServer;
+  final CaptureToTemplateCoordinator captureCoordinator;
+  final Future<PageTrainResult?> Function(BuildContext context)?
+      onCapturePhotos;
+  final Future<ImportedDocument?> Function(BuildContext context)?
+      onImportDocument;
   final Duration autosaveDebounce;
 
   @override
@@ -55,6 +81,10 @@ class _NotebookScreenState extends State<NotebookScreen> {
   String? _error;
   bool _loading = true;
   bool _saving = false;
+  bool _ingesting = false;
+  bool _ingestCancelled = false;
+  String? _ingestStageLabel;
+  Future<void> Function()? _retryLastIngestion;
   bool _restoredDraft = false;
   bool _dirty = false;
 
@@ -138,7 +168,9 @@ class _NotebookScreenState extends State<NotebookScreen> {
       final resolvedNote = note;
 
       final draftStore = storage.noteDraftStore;
-      final draft = await draftStore?.loadDraft();
+      final hasInitialFragments =
+          widget.initialFragments != null && widget.initialFragments!.isNotEmpty;
+      final draft = hasInitialFragments ? null : await draftStore?.loadDraft();
       if (draft != null && await _canRestoreDraft(draft, resolvedNote, noteRepository)) {
         note = resolvedNote.copyWith(
           title: draft.title,
@@ -156,7 +188,10 @@ class _NotebookScreenState extends State<NotebookScreen> {
         ];
         _restoredDraft = true;
       } else {
-        note = resolvedNote;
+        note = widget.initialTitle != null &&
+                widget.initialTitle!.trim().isNotEmpty
+            ? resolvedNote.copyWith(title: widget.initialTitle!.trim())
+            : resolvedNote;
       }
 
       _noteRepository = noteRepository;
@@ -171,6 +206,14 @@ class _NotebookScreenState extends State<NotebookScreen> {
         template: resolvedVersion,
         fragments: fragments,
       );
+      if (hasInitialFragments) {
+        await controller.ingestFragments(
+          widget.initialFragments!,
+          precomputedMap: widget.initialFieldMap,
+          piiMapping: widget.initialPiiMapping,
+          usedServer: widget.initialUsedServer,
+        );
+      }
       controller.addListener(_onControllerChanged);
 
       if (!mounted) return;
@@ -262,6 +305,158 @@ class _NotebookScreenState extends State<NotebookScreen> {
     }
     await _controller?.importText(text);
     _pasteController.clear();
+  }
+
+  Future<void> _captureFromPhotos() async {
+    final controller = _controller;
+    if (controller == null || _ingesting || controller.busy) return;
+
+    final result = widget.onCapturePhotos != null
+        ? await widget.onCapturePhotos!(context)
+        : await Navigator.of(context).pushNamed<PageTrainResult>(
+            AppRoutes.pageTrain,
+          );
+    if (result == null || !mounted) return;
+
+    final jobId = UuidV7.generate();
+    await _runUnifiedIngestion(
+      jobId: jobId,
+      run: () => widget.captureCoordinator.runFromPageTrainResult(
+        result: result,
+        template: controller.template,
+        noteId: controller.note.id,
+        jobId: jobId,
+        patient: ActivePatientScope.maybeOf(context)?.patient,
+        isCancelled: () => _ingestCancelled,
+        onProgress: _onIngestionProgress,
+      ),
+    );
+  }
+
+  Future<void> _importDocumentToNotebook() async {
+    final controller = _controller;
+    if (controller == null || _ingesting || controller.busy) return;
+
+    ImportedDocument? document;
+    if (widget.onImportDocument != null) {
+      document = await widget.onImportDocument!(context);
+    } else {
+      final picked = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['pdf', 'docx', 'doc'],
+      );
+      if (picked.isEmpty || !mounted) return;
+      final file = picked.first;
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      final importer = createDocumentImporter();
+      try {
+        document = await showDocumentImportSheet(
+          context,
+          fileName: file.name,
+          bytes: bytes,
+          importer: importer,
+        );
+      } finally {
+        await importer.dispose();
+      }
+    }
+    if (document == null || !mounted) return;
+
+    final resolvedDoc = document;
+    final jobId = UuidV7.generate();
+    await _runUnifiedIngestion(
+      jobId: jobId,
+      run: () => widget.captureCoordinator.runFromDocumentImport(
+        document: resolvedDoc,
+        template: controller.template,
+        noteId: controller.note.id,
+        jobId: jobId,
+        patient: ActivePatientScope.maybeOf(context)?.patient,
+        isCancelled: () => _ingestCancelled,
+        onProgress: _onIngestionProgress,
+      ),
+    );
+  }
+
+  void _onIngestionProgress(IngestionProgress progress) {
+    if (!mounted) return;
+    final label = switch (progress.stage) {
+      IngestionStage.extracting => 'Extrayendo texto…',
+      IngestionStage.normalizing => 'Creando fragmentos…',
+      IngestionStage.filtering => 'Verificando privacidad (PII)…',
+      IngestionStage.mapping => 'Mapeando a campos de la plantilla…',
+      IngestionStage.done => 'Completado',
+    };
+    setState(() => _ingestStageLabel = label);
+  }
+
+  Future<void> _runUnifiedIngestion({
+    required String jobId,
+    required Future<IngestionResult> Function() run,
+  }) async {
+    final controller = _controller;
+    if (controller == null) return;
+    setState(() {
+      _ingesting = true;
+      _ingestCancelled = false;
+      _ingestStageLabel = 'Procesando captura…';
+      _retryLastIngestion = null;
+    });
+    try {
+      final result = await run();
+      if (!mounted) return;
+      if (result.status == IngestionStatus.cancelled) {
+        setState(() {
+          _ingesting = false;
+          _ingestStageLabel = null;
+        });
+        _showMessage('Ingesta cancelada. La nota no fue modificada.');
+        return;
+      }
+      if (!result.isDone) {
+        setState(() {
+          _ingesting = false;
+          _ingestStageLabel = null;
+          _retryLastIngestion = () => _runUnifiedIngestion(
+                jobId: jobId,
+                run: run,
+              );
+        });
+        _showMessage(
+          result.errorMessage ?? 'No se pudo completar la ingesta.',
+        );
+        return;
+      }
+      final added = await controller.ingestFragments(
+        result.fragments,
+        precomputedMap: result.fieldMap,
+        piiMapping: result.egress?.mapping,
+        usedServer: result.telemetry.usedServer,
+      );
+      if (!mounted) return;
+      setState(() {
+        _ingesting = false;
+        _ingestStageLabel = null;
+        _retryLastIngestion = null;
+      });
+      _showMessage(
+        added > 0
+            ? 'Se añadieron $added fragmento(s) y se sugirieron campos.'
+            : 'Los fragmentos de esta captura ya estaban añadidos.',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _ingesting = false;
+        _ingestStageLabel = null;
+        _retryLastIngestion = () => _runUnifiedIngestion(
+              jobId: jobId,
+              run: run,
+            );
+      });
+      _showMessage('Error al procesar la ingesta: $e');
+    }
   }
 
   Future<void> _save() async {
@@ -619,31 +814,88 @@ class _NotebookScreenState extends State<NotebookScreen> {
                                   border: OutlineInputBorder(),
                                 ),
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 6),
                               Row(
                                 children: [
+                                  IconButton(
+                                    key: const ValueKey(
+                                      'notebook_capture_photos_button',
+                                    ),
+                                    tooltip: 'Capturar fotos (OCR)',
+                                    visualDensity: VisualDensity.compact,
+                                    onPressed: controller.busy || _ingesting
+                                        ? null
+                                        : _captureFromPhotos,
+                                    icon: const Icon(
+                                      Icons.document_scanner_outlined,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    key: const ValueKey(
+                                      'notebook_import_doc_button',
+                                    ),
+                                    tooltip: 'Importar PDF/DOCX',
+                                    visualDensity: VisualDensity.compact,
+                                    onPressed: controller.busy || _ingesting
+                                        ? null
+                                        : _importDocumentToNotebook,
+                                    icon: const Icon(
+                                      Icons.upload_file_outlined,
+                                      size: 20,
+                                    ),
+                                  ),
                                   Expanded(
                                     child: Text(
-                                      controller.lastMap == null
-                                          ? 'Mapeo heurístico local, sin red.'
-                                          : '${controller.assignedCount} asignados · '
-                                              '${controller.reviewCount} por revisar · '
-                                              '${controller.lastMap!.latencyMs.toStringAsFixed(1)} ms',
+                                      _ingesting
+                                          ? (_ingestStageLabel ??
+                                              'Procesando…')
+                                          : controller.lastMap == null
+                                              ? 'Mapeo heurístico local, sin red.'
+                                              : '${controller.assignedCount} asignados · '
+                                                  '${controller.reviewCount} por revisar · '
+                                                  '${controller.lastMap!.latencyMs.toStringAsFixed(1)} ms',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: theme.textTheme.bodySmall,
                                     ),
                                   ),
-                                  FilledButton.icon(
-                                    key: const ValueKey('notebook_analyze_button'),
-                                    onPressed: controller.busy
-                                        ? null
-                                        : _analyzePastedText,
-                                    icon: const Icon(Icons.auto_awesome_outlined),
-                                    label: const Text('Analizar'),
-                                  ),
+                                  if (_ingesting)
+                                    TextButton(
+                                      key: const ValueKey(
+                                        'notebook_cancel_ingest_button',
+                                      ),
+                                      onPressed: () => setState(
+                                        () => _ingestCancelled = true,
+                                      ),
+                                      child: const Text('Cancelar'),
+                                    )
+                                  else ...[
+                                    if (_retryLastIngestion != null)
+                                      TextButton(
+                                        key: const ValueKey(
+                                          'notebook_retry_ingest_button',
+                                        ),
+                                        onPressed: _retryLastIngestion,
+                                        child: const Text('Reintentar'),
+                                      ),
+                                    FilledButton.icon(
+                                      key: const ValueKey(
+                                        'notebook_analyze_button',
+                                      ),
+                                      onPressed: controller.busy
+                                          ? null
+                                          : _analyzePastedText,
+                                      icon: const Icon(
+                                        Icons.auto_awesome_outlined,
+                                      ),
+                                      label: const Text('Analizar'),
+                                    ),
+                                  ],
                                 ],
                               ),
-                              if (controller.busy) ...[
-                                const SizedBox(height: 8),
+                              if (controller.busy || _ingesting) ...[
+                                const SizedBox(height: 6),
                                 const LinearProgressIndicator(),
                               ],
                               if (controller.error != null) ...[

@@ -91,7 +91,14 @@ class _NotebookPreviewScreenState extends State<NotebookPreviewScreen> {
       if (field.type == FieldType.text ||
           field.type == FieldType.multiline ||
           field.type == FieldType.number) {
-        final text = initial == null ? '' : '$initial';
+        final text = initial == null
+            ? ''
+            : (initial is num &&
+                    field.type == FieldType.number &&
+                    field.validation?.integer == true &&
+                    initial == initial.roundToDouble())
+                ? '${initial.toInt()}'
+                : '$initial';
         _fieldControllers[field.key] = TextEditingController(text: text);
       }
     }

@@ -255,7 +255,14 @@ class NotebookController extends ChangeNotifier {
         if (field != null &&
             field.type != FieldType.text &&
             field.type != FieldType.multiline) {
-          typedOverrides[suggestion.fieldKey] = suggestion.value;
+          var normalized = suggestion.value;
+          if (field.type == FieldType.number &&
+              field.validation?.integer == true &&
+              normalized is num &&
+              normalized == normalized.roundToDouble()) {
+            normalized = normalized.toInt();
+          }
+          typedOverrides[suggestion.fieldKey] = normalized;
         }
       }
     }

@@ -100,6 +100,7 @@ class NoteFragmentService {
       for (var i = 0; i < fresh.length; i++)
         fresh[i].copyWith(
           noteId: _note.id,
+          page: fresh[i].page != null && fresh[i].page! < 1 ? 1 : fresh[i].page,
           orderIndex: baseOrder + i,
           updatedAt: now,
         ),
