@@ -1,9 +1,8 @@
 name: Build & Release Android APK
 
+# Modo manual por ahorro de minutos de GitHub Actions.
+# Ejecutar desde Actions -> "Build & Release Android APK" -> Run workflow.
 on:
-  pull_request:
-    branches: [develop, master]
-    types: [closed]
   workflow_dispatch:
     inputs:
       bump:
@@ -16,12 +15,16 @@ on:
         required: false
         default: ""
 
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
 jobs:
-  build-apk:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+  release-apk:
+
     runs-on: ubuntu-latest
 
     steps:
