@@ -49,6 +49,7 @@ class Settings(BaseSettings):
     allow_model_download: bool = Field(True, validation_alias="AI_ALLOW_MODEL_DOWNLOAD")
 
     spacy_model: str = Field("es_core_news_md", validation_alias="SPACY_MODEL")
+    embeddings_dir: str = Field("/models/embeddings", validation_alias="EMBEDDINGS_DIR")
 
     @property
     def max_upload_bytes(self) -> int:

@@ -1,0 +1,4 @@
+# Dependencias aisladas del fetcher de artefactos RAG.
+# Se instalan en scripts/rag/.venv/ (ignorado por git) al ejecutar `make rag-fetch`.
+huggingface_hub>=0.30,<3
+cryptography>=41
