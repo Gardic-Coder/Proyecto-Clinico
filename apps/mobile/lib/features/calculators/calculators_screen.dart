@@ -378,39 +378,29 @@ class _CalculatorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final semantic = MedNexoSemanticColors.of(context);
     final categoryLabel =
         CalculatorCategoryMetadata.labelFor(definition.category);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
-    return Material(
-      color: scheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.mdAll,
-        side: BorderSide(color: semantic.borderSubtle),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return AppSectionCard(
+      padding: EdgeInsets.zero,
       child: InkWell(
         key: ValueKey('calc-card-${definition.id}'),
+        borderRadius: AppRadius.mdAll,
         onTap: onTap,
         child: Padding(
           padding: AppSpacing.cardPadding,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: scheme.primaryContainer,
-                  borderRadius: AppRadius.smAll,
-                ),
-                child: Icon(
-                  CalculatorCategoryMetadata.iconFor(definition.category),
-                  size: 20,
-                  color: scheme.onPrimaryContainer,
-                ),
+              AppIconBadge(
+                icon: CalculatorCategoryMetadata.iconFor(definition.category),
+                size: 46,
+                iconSize: 22,
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+                useGradient: true,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.sm + 2),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,37 +409,65 @@ class _CalculatorCard extends StatelessWidget {
                       definition.title,
                       style: theme.textTheme.titleMedium,
                     ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      categoryLabel,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: scheme.primary,
-                        fontWeight: FontWeight.w600,
+                    const SizedBox(height: AppSpacing.xxs + 2),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xs,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.primaryContainer.withValues(alpha: 0.65),
+                        borderRadius: AppRadius.pillAll,
+                      ),
+                      child: Text(
+                        categoryLabel,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     if (definition.description.isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.xxs),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         definition.description,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall,
+                        style: theme.textTheme.bodySmall?.copyWith(height: 1.4),
                       ),
                     ],
                   ],
                 ),
               ),
-              IconButton(
-                key: ValueKey('calc-fav-${definition.id}'),
-                tooltip:
-                    isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos',
-                icon: Icon(
-                  isFavorite ? Icons.star : Icons.star_border,
-                  color: isFavorite
-                      ? scheme.primary
-                      : scheme.onSurfaceVariant,
-                ),
-                onPressed: onToggleFavorite,
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    key: ValueKey('calc-fav-${definition.id}'),
+                    tooltip: isFavorite
+                        ? 'Quitar de favoritos'
+                        : 'Añadir a favoritos',
+                    icon: AnimatedScale(
+                      scale: isFavorite ? 1.12 : 1.0,
+                      duration: disableAnimations
+                          ? Duration.zero
+                          : const Duration(milliseconds: 160),
+                      curve: Curves.easeOut,
+                      child: Icon(
+                        isFavorite ? Icons.star : Icons.star_border,
+                        color: isFavorite
+                            ? scheme.primary
+                            : scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    onPressed: onToggleFavorite,
+                  ),
+                  Icon(
+                    Icons.chevron_right,
+                    size: 18,
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+                  ),
+                ],
               ),
             ],
           ),

@@ -108,6 +108,8 @@ class _PaletteSwatch extends StatelessWidget {
     final checkColor = palette.onSwatchColor(brightness);
     final semantic = MedNexoSemanticColors.of(context);
 
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+
     return Semantics(
       button: true,
       selected: selected,
@@ -116,31 +118,40 @@ class _PaletteSwatch extends StatelessWidget {
         key: ValueKey<String>('palette_swatch_${palette.storageKey}'),
         onTap: onTap,
         customBorder: const CircleBorder(),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
+        child: AnimatedScale(
+          scale: selected ? 1.08 : 1.0,
+          duration: disableAnimations
+              ? Duration.zero
+              : const Duration(milliseconds: 160),
           curve: Curves.easeOut,
-          width: 40,
-          height: 40,
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: selected ? color : semantic.borderSubtle,
-              width: selected ? 2.2 : 1,
-            ),
-          ),
-          child: DecoratedBox(
+          child: AnimatedContainer(
+            duration: disableAnimations
+                ? Duration.zero
+                : const Duration(milliseconds: 160),
+            curve: Curves.easeOut,
+            width: 42,
+            height: 42,
+            padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              color: color,
               shape: BoxShape.circle,
+              border: Border.all(
+                color: selected ? color : semantic.borderSubtle,
+                width: selected ? 2.2 : 1,
+              ),
             ),
-            child: selected
-                ? Icon(
-                    Icons.check,
-                    size: 18,
-                    color: checkColor,
-                  )
-                : null,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+              ),
+              child: selected
+                  ? Icon(
+                      Icons.check,
+                      size: 18,
+                      color: checkColor,
+                    )
+                  : null,
+            ),
           ),
         ),
       ),

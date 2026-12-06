@@ -12,6 +12,7 @@ export 'tokens/app_spacing.dart';
 export 'tokens/app_typography.dart';
 export 'widgets/app_empty_state.dart';
 export 'widgets/app_error_state.dart';
+export 'widgets/app_icon_badge.dart';
 export 'widgets/app_inline_banner.dart';
 export 'widgets/app_loading_state.dart';
 export 'widgets/app_section_card.dart';

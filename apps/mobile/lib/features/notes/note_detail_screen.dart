@@ -257,6 +257,8 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
     final version = _templateVersion;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final semantic = MedNexoSemanticColors.of(context);
+    final isFinalized = note.status == NoteStatus.finalized;
 
     return Align(
       alignment: Alignment.topCenter,
@@ -269,6 +271,9 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
           children: [
             AppSectionCard(
               padding: const EdgeInsets.all(AppSpacing.md),
+              accentColor: isFinalized
+                  ? semantic.success
+                  : scheme.primary.withValues(alpha: 0.45),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -285,22 +290,73 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                       NoteStatusBadge(status: note.status),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    '${version?.title ?? note.templateId} · v${note.templateVersion}',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    'Actualizada: ${formatClinicalTimestamp(note.updatedAt)}',
-                    style: AppTypography.tabular(theme.textTheme.bodySmall!),
-                  ),
                   const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xxs,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: semantic.surfaceSubtle,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.view_list_outlined,
+                              size: 13,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${version?.title ?? note.templateId} · v${note.templateVersion}',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: semantic.surfaceSubtle,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.schedule,
+                              size: 13,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Actualizada: ${formatClinicalTimestamp(note.updatedAt)}',
+                              style: AppTypography.tabular(
+                                theme.textTheme.labelSmall!,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   Wrap(
                     spacing: AppSpacing.xs,
                     runSpacing: AppSpacing.xs,
                     children: [
-                      OutlinedButton.icon(
+                      FilledButton.tonalIcon(
                         onPressed: _openEditor,
                         icon: const Icon(Icons.edit_outlined, size: 16),
                         label: const Text('Editar'),

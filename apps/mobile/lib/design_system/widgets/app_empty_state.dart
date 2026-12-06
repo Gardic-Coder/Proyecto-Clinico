@@ -49,19 +49,33 @@ class AppEmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 68,
-                height: 68,
+                width: 84,
+                height: 84,
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: scheme.primaryContainer,
-                  borderRadius: AppRadius.lgAll,
-                  border: Border.all(
-                    color: scheme.primary.withValues(alpha: 0.16),
-                  ),
+                  color: scheme.primaryContainer.withValues(alpha: 0.36),
+                  borderRadius: BorderRadius.circular(24),
                 ),
-                child: Icon(
-                  icon,
-                  size: 32,
-                  color: scheme.onPrimaryContainer,
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        scheme.primaryContainer,
+                        scheme.primaryContainer.withValues(alpha: 0.72),
+                      ],
+                    ),
+                    borderRadius: AppRadius.lgAll,
+                    border: Border.all(
+                      color: scheme.primary.withValues(alpha: 0.18),
+                    ),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 30,
+                    color: scheme.onPrimaryContainer,
+                  ),
                 ),
               ),
               if (badgeText != null) ...[
@@ -72,15 +86,32 @@ class AppEmptyState extends StatelessWidget {
                     vertical: AppSpacing.xxs + 1,
                   ),
                   decoration: BoxDecoration(
-                    color: semantic.surfaceSubtle,
+                    color: scheme.surface,
                     borderRadius: AppRadius.pillAll,
                     border: Border.all(color: semantic.borderSubtle),
                   ),
-                  child: Text(
-                    badgeText!,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: scheme.primary,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          badgeText!,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

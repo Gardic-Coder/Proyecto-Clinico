@@ -41,19 +41,26 @@ class AppErrorState extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                width: 64,
-                height: 64,
+                width: 82,
+                height: 82,
+                padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
-                  color: scheme.errorContainer,
-                  borderRadius: AppRadius.lgAll,
-                  border: Border.all(
-                    color: scheme.error.withValues(alpha: 0.25),
-                  ),
+                  color: scheme.errorContainer.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(24),
                 ),
-                child: Icon(
-                  icon,
-                  size: 30,
-                  color: scheme.onErrorContainer,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: scheme.errorContainer,
+                    borderRadius: AppRadius.lgAll,
+                    border: Border.all(
+                      color: scheme.error.withValues(alpha: 0.28),
+                    ),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 30,
+                    color: scheme.onErrorContainer,
+                  ),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),

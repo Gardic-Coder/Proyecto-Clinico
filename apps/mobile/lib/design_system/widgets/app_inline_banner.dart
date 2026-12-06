@@ -61,12 +61,12 @@ class AppInlineBanner extends StatelessWidget {
       liveRegion: tone == AppBannerTone.error,
       child: Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
+          horizontal: AppSpacing.sm + 2,
           vertical: AppSpacing.sm,
         ),
         decoration: BoxDecoration(
           color: background,
-          borderRadius: AppRadius.smAll,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           border: Border.all(color: borderColor),
         ),
         child: Row(
@@ -74,8 +74,16 @@ class AppInlineBanner extends StatelessWidget {
               ? CrossAxisAlignment.start
               : CrossAxisAlignment.center,
           children: [
-            Icon(icon ?? defaultIcon, size: 20, color: foreground),
-            const SizedBox(width: AppSpacing.xs + 2),
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: foreground.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(icon ?? defaultIcon, size: 18, color: foreground),
+            ),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
