@@ -363,7 +363,7 @@ class IngestionOrchestrator {
           source: block.source ?? _sourceFor(request.source),
           confidence: block.confidence,
           bbox: block.bbox,
-          page: block.page,
+          page: block.page < 1 ? 1 : block.page,
           orderIndex: order,
           revision: 1,
           createdAt: now,

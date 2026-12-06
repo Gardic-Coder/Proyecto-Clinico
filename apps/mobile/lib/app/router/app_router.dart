@@ -12,9 +12,12 @@ import '../../features/calculators/calculator_detail_screen.dart';
 import '../../features/capture/capture_mode.dart';
 import '../../features/capture/capture_screen.dart';
 import '../../features/capture/image_review_screen.dart';
+import '../../features/capture/page_train/page_train_models.dart';
+import '../../features/capture/page_train/page_train_screen.dart';
 import '../../features/notes/note_detail_screen.dart';
 import '../../features/notes/note_editor_screen.dart';
 import '../../features/notebook/notebook_screen.dart';
+import '../../features/patients/patient_timeline_screen.dart';
 import '../../features/settings/ai_settings_screen.dart';
 import '../../features/settings/privacy_settings_screen.dart';
 import '../../features/settings/storage_settings_screen.dart';
@@ -109,7 +112,27 @@ class AppRouter {
             noteId: notebookArgs.noteId,
             templateId: notebookArgs.templateId,
             patientId: notebookArgs.patientId,
+            initialTitle: notebookArgs.initialTitle,
+            initialFragments: notebookArgs.initialFragments,
+            initialFieldMap: notebookArgs.initialFieldMap,
+            initialPiiMapping: notebookArgs.initialPiiMapping,
+            initialUsedServer: notebookArgs.initialUsedServer,
           ),
+        );
+
+      case AppRoutes.patientTimeline:
+        final args = settings.arguments;
+        if (args is! PatientTimelineRouteArgs) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => const _RouteErrorScreen(
+              message: 'Falta el identificador del paciente.',
+            ),
+          );
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => PatientTimelineScreen(patientId: args.patientId),
         );
 
       case AppRoutes.templateEditor:
@@ -175,6 +198,12 @@ class AppRouter {
               ),
             ),
           ),
+        );
+
+      case AppRoutes.pageTrain:
+        return MaterialPageRoute<PageTrainResult>(
+          settings: settings,
+          builder: (_) => const PageTrainScreen(),
         );
 
       case AppRoutes.imageReview:

@@ -78,6 +78,92 @@ class NoteFragmentService {
     return added;
   }
 
+  /// Añade fragmentos provenientes de ingesta externa (OCR, PDF/DOCX, dictado)
+  /// de forma idempotente por `fragment.id` para que reintentar nunca duplique.
+  List<NoteFragment> addExternalFragments(List<NoteFragment> incoming) {
+    if (incoming.isEmpty) return const [];
+    final existingIds = {for (final f in _fragments) f.id};
+    final fresh = <NoteFragment>[];
+    for (final fragment in incoming) {
+      if (fragment.isDeleted || fragment.text.trim().isEmpty) continue;
+      if (existingIds.contains(fragment.id)) continue;
+      existingIds.add(fragment.id);
+      fresh.add(fragment);
+    }
+    if (fresh.isEmpty) return const [];
+    _pushSnapshot();
+    final now = _now();
+    final baseOrder = _fragments.isEmpty
+        ? 0
+        : _fragments.map((f) => f.orderIndex).reduce((a, b) => a > b ? a : b) + 1;
+    final normalized = <NoteFragment>[
+      for (var i = 0; i < fresh.length; i++)
+        fresh[i].copyWith(
+          noteId: _note.id,
+          page: fresh[i].page != null && fresh[i].page! < 1 ? 1 : fresh[i].page,
+          orderIndex: baseOrder + i,
+          updatedAt: now,
+        ),
+    ];
+    _fragments.addAll(normalized);
+    _rebuildFields();
+    return normalized;
+  }
+
+  /// Elimina un fragmento de la libreta en un paso de undo/redo y recalcula los
+  /// valores derivados de la nota.
+  void removeFragment(String fragmentId) {
+    final index = _indexOf(fragmentId);
+    _pushSnapshot();
+    _fragments.removeAt(index);
+    _reindex();
+    _rebuildFields();
+  }
+
+  /// Aplica valores directos de campos (p. ej. valores tipados sugeridos por el
+  /// mapeador o ediciones inline de la vista previa) en un solo paso de undo.
+  void setFieldValues(
+    Map<String, Object?> overrides, {
+    NoteValueSource source = NoteValueSource.manual,
+  }) {
+    if (overrides.isEmpty) return;
+    final fieldsByKey = {for (final f in _version.fields) f.key: f};
+    final validEntries = <String, Object?>{};
+    for (final entry in overrides.entries) {
+      if (fieldsByKey.containsKey(entry.key)) {
+        validEntries[entry.key] = entry.value;
+      }
+    }
+    if (validEntries.isEmpty) return;
+    _pushSnapshot();
+
+    final byKey = <String, NoteFieldValue>{
+      for (final value in _note.values) value.fieldKey: value,
+    };
+    for (final entry in validEntries.entries) {
+      final field = fieldsByKey[entry.key]!;
+      final raw = entry.value;
+      final isEmptyText = raw is String && raw.trim().isEmpty;
+      final isEmptyList = raw is List && raw.isEmpty;
+      if (raw == null || isEmptyText || isEmptyList) {
+        byKey.remove(entry.key);
+        _needsReview.remove(entry.key);
+      } else {
+        byKey[entry.key] = NoteFieldValue(
+          fieldKey: field.key,
+          fieldType: field.type,
+          value: raw,
+          source: source,
+        );
+        _needsReview.remove(entry.key);
+      }
+    }
+    _note = _note.copyWith(
+      values: byKey.values.toList(growable: false),
+      updatedAt: _now(),
+    );
+  }
+
   /// Aplica asignaciones de fragmento → campo en un solo paso de undo/redo.
   ///
   /// Un valor `null` deja el fragmento sin asignar.
@@ -472,6 +558,23 @@ class NoteFragmentService {
             ),
           );
         }
+      } else if (entry.value.length == 1) {
+        final parsed = _parseTyped(field, entry.value.single.text);
+        if (parsed != null) {
+          updatedValues.add(
+            NoteFieldValue(
+              fieldKey: field.key,
+              fieldType: field.type,
+              value: parsed,
+              source: _valueSourceFor(entry.value),
+            ),
+          );
+          _needsReview.remove(field.key);
+        } else {
+          _needsReview.add(field.key);
+        }
+      } else if (entry.value.length > 1) {
+        _needsReview.add(field.key);
       }
     }
 
