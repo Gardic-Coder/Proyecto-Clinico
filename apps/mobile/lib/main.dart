@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
-import 'app/app.dart';
+import 'bootstrap/app_bootstrap.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const MedNexoApp());
+  runApp(buildMedNexoApp());
 }
