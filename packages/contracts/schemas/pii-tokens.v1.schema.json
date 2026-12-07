@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mednexo.local/contracts/schemas/pii-tokens.v1.schema.json",
+  "title": "MedNexo PII Pseudonymization Tokens v1",
+  "description": "Contrato único de tokens de seudonimización PII compartido entre el cliente móvil (PiiFilter), el backend Go (apps/api) y el servicio de IA (services/ai). Alineado con ADR 0019 y ADR 0021.",
+  "$defs": {
+    "token_label": {
+      "type": "string",
+      "enum": [
+        "PACIENTE",
+        "DOC",
+        "TEL",
+        "EMAIL",
+        "DIRECCION",
+        "FECHA",
+        "ORG"
+      ]
+    },
+    "pii_token": {
+      "type": "string",
+      "pattern": "^\\[(PACIENTE|DOC|TEL|EMAIL|DIRECCION|FECHA|ORG)_[1-9][0-9]*\\]$"
+    },
+    "residual_fallback_token": {
+      "type": "string",
+      "pattern": "^\\[REDACTED_(PACIENTE|DOC|TEL|EMAIL|DIRECCION|FECHA|ORG|DATO)\\]$"
+    },
+    "entity_count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "count"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "redaction_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "entities"],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entity_count"
+          }
+        }
+      }
+    }
+  }
+}

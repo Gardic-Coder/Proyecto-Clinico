@@ -1,7 +1,7 @@
 # Pacientes, encuentros y notas v2
 
 > Referencia: [ADR 0017](adr/0017-modelo-v2-paciente-fragmento-ancla.md) y
-> [ADR 0018](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/247)
+> [ADR 0018](adr/0018-pwa-ios-nube-zero-knowledge.md)
 > (nube Zero-Knowledge y sincronización).
 
 ## 1. Modelo
@@ -65,10 +65,9 @@ make contracts-check
 
 ## 6. Privacidad
 
-- `Patient` se cifra en reposo con SQLCipher; nunca se envía al servidor.
+- `Patient` se cifra en reposo con SQLCipher; en modo local-first nunca sale del dispositivo y, si se activa sincronización opcional, solo viaja como blob cifrado en cliente.
 - No se registran nombres, documentos ni contactos en logs ni telemetría.
-- El formato de blob cifrado para sincronización se define en el ADR 0018
-  (#247); este modelo solo prepara IDs, revisión y tombstones.
+- El formato de blob cifrado para sincronización se define en el [ADR 0018](adr/0018-pwa-ios-nube-zero-knowledge.md); este modelo solo prepara IDs, revisión y tombstones.
 
 ## 7. Paciente activo, timeline y PII (#208)
 

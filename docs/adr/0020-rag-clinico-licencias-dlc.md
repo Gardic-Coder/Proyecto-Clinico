@@ -3,7 +3,7 @@
 - **Estado:** Aceptado (con revisión de privacidad/licencias interna; revisión legal externa pendiente antes de producción)
 - **Fecha:** 2026-12-05
 - **Issue:** [#200](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/200)
-- **Relacionado:** [ADR 0005](0005-local-first-cifrado.md), [ADR 0007](0007-telemetria-pii-free.md), [ADR 0008](0008-recorte-backend-mvp.md), [ADR 0010](0010-ocr-on-device-y-mapeo-heuristico.md), [ADR 0017](0017-modelo-v2-paciente-fragmento-ancla.md), [ADR 0018](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/247) (PWA/ZK), [ADR 0019](0019-ia-servidor-seudonimizada-tee-cuotas.md).
+- **Relacionado:** [ADR 0005](0005-local-first-cifrado.md), [ADR 0007](0007-telemetria-pii-free.md), [ADR 0008](0008-recorte-backend-mvp.md), [ADR 0010](0010-ocr-on-device-y-mapeo-heuristico.md), [ADR 0017](0017-modelo-v2-paciente-fragmento-ancla.md), [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) (PWA/ZK), [ADR 0019](0019-ia-servidor-seudonimizada-tee-cuotas.md).
 - **Desbloquea:** #220, #221, #222, #223, #224, #225, #235, #236.
 
 ---
@@ -352,6 +352,6 @@ Si el paquete no cabe, el fallback es:
 - [ADR 0008](0008-recorte-backend-mvp.md) — activación de IA de servidor.
 - [ADR 0010](0010-ocr-on-device-y-mapeo-heuristico.md) — OCR on-device.
 - [ADR 0017](0017-modelo-v2-paciente-fragmento-ancla.md) — modelo v2.
-- [ADR 0018](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/247) — PWA/ZK; la PWA usa RAG server-side, no DLC.
+- [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) — PWA/ZK; la PWA usa RAG server-side, no DLC.
 - [ADR 0019](0019-ia-servidor-seudonimizada-tee-cuotas.md) — IA de servidor.
 - Issues: #220, #221, #222, #223, #224, #225, #235, #236.

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../ai/field_mapping.dart';
 import '../../ai/heuristic_field_mapper.dart';
 import '../models/field_definition.dart';
 import '../models/field_type.dart';
@@ -75,40 +76,10 @@ abstract final class MlSchemaAdapter {
   }
 
   /// Proyecta [version] a [TemplateSpec] para el mapeador heurístico on-device (#9/#29).
-  static TemplateSpec toHeuristicTemplateSpec(TemplateVersion version) {
-    final sectionMap = <String, String>{
-      for (final s in version.orderedSections) s.key: s.title,
-    };
-
-    final fields = <TemplateFieldSpec>[
-      for (final f in version.orderedFields)
-        TemplateFieldSpec(
-          key: f.key,
-          label: f.label,
-          type: _mapToHeuristicType(f.type),
-          sectionKey: f.sectionKey,
-          unit: f.unit,
-          options: [
-            for (final opt in f.options)
-              FieldOptionSpec(
-                value: opt.value,
-                label: opt.label,
-                synonyms: opt.synonyms,
-              ),
-          ],
-          min: f.validation?.min,
-          max: f.validation?.max,
-          aiHints: f.aiHints,
-        ),
-    ];
-
-    return TemplateSpec(
-      id: version.slug ?? version.templateId,
-      title: version.title,
-      fields: fields,
-      sections: sectionMap,
-    );
-  }
+  ///
+  /// Delega en [templateSpecFromVersion] para mantener una única fuente de verdad.
+  static TemplateSpec toHeuristicTemplateSpec(TemplateVersion version) =>
+      templateSpecFromVersion(version);
 
   static Map<String, dynamic> _projectFieldToMl(FieldDefinition field) {
     final mlType = switch (field.type) {
@@ -151,18 +122,6 @@ abstract final class MlSchemaAdapter {
       if (enumValues != null && enumValues.isNotEmpty) 'enum': enumValues,
       if (field.pii) 'pii': true,
       if (field.unit != null && field.unit!.isNotEmpty) 'unit': field.unit,
-    };
-  }
-
-  static TemplateFieldType _mapToHeuristicType(FieldType type) {
-    return switch (type) {
-      FieldType.text => TemplateFieldType.text,
-      FieldType.multiline => TemplateFieldType.multiline,
-      FieldType.number => TemplateFieldType.number,
-      FieldType.date || FieldType.datetime => TemplateFieldType.date,
-      FieldType.select => TemplateFieldType.select,
-      FieldType.boolean => TemplateFieldType.boolean,
-      FieldType.multiselect => TemplateFieldType.multiselect,
     };
   }
 

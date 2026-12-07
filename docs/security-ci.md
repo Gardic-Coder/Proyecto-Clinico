@@ -24,7 +24,7 @@ Para actualizar:
 gh api repos/OWNER/REPO/commits/vX.Y.Z -q .sha
 ```
 
-Dependabot también actualiza estos pins semanalmente y conserva el comentario.
+Dependabot está configurado para actualizar estos pins conservando el comentario *(actualmente pausado con `open-pull-requests-limit: 0` por política `#262`, ver [`CONTRIBUTING.md`](../CONTRIBUTING.md))*.
 
 ## 2. Imágenes fijadas por digest
 

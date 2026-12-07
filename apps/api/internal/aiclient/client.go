@@ -136,7 +136,8 @@ func (c *Client) ASR(ctx context.Context, file File, language string) (ASRResult
 	if language != "" {
 		fields["language"] = language
 	}
-	err := c.postFile(ctx, ServiceASR, c.asrURL+"/v1/asr", file, fields, 20*time.Minute, &out)
+	// 60 s de margen sobre ASR_TIMEOUT_S (1200 s) en services/ai para recibir 504 limpio.
+	err := c.postFile(ctx, ServiceASR, c.asrURL+"/v1/asr", file, fields, 21*time.Minute, &out)
 	return out, err
 }
 
@@ -173,6 +174,10 @@ func (c *Client) DeID(ctx context.Context, text, mode string, debug bool) (DeIDR
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
+		snippet := readSnippet(resp.Body)
+		if resp.StatusCode == http.StatusInternalServerError && strings.Contains(snippet, "residual_pii") {
+			return out, ErrResidualPII
+		}
 		return out, &UpstreamError{
 			Service:       ServiceDeID,
 			Reason:        ReasonStatus,

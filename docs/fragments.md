@@ -1,7 +1,7 @@
 # Fragmentos de nota (libreta)
 
 > Referencia: [ADR 0017](adr/0017-modelo-v2-paciente-fragmento-ancla.md) y
-> [ADR 0018](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/247)
+> [ADR 0018](adr/0018-pwa-ios-nube-zero-knowledge.md)
 > (sync cifrada).
 
 ## 1. Modelo

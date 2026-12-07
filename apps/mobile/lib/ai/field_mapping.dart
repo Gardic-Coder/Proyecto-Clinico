@@ -264,7 +264,7 @@ TemplateSpec templateSpecFromVersion(TemplateVersion version) {
     id: version.id,
     title: version.title,
     sections: {
-      for (final section in version.sections) section.key: section.title,
+      for (final section in version.orderedSections) section.key: section.title,
     },
     fields: [
       for (final field in version.orderedFields)

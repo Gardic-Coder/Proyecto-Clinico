@@ -89,11 +89,15 @@ def _transcribe_file(path: str, language: str = "es") -> dict:
         initial_prompt=MEDICAL_PROMPT,
         word_timestamps=False,
     )
+    vad_used = settings.whisper_vad
     try:
-        segments_iter, info = model.transcribe(path, vad_filter=settings.whisper_vad, **kwargs)
+        segments_iter, info = model.transcribe(path, vad_filter=vad_used, **kwargs)
         segments = list(segments_iter)
     except Exception:
+        if not vad_used:
+            raise
         # Si el VAD no está disponible (sin red para descargarlo), reintenta sin VAD.
+        vad_used = False
         segments_iter, info = model.transcribe(path, vad_filter=False, **kwargs)
         segments = list(segments_iter)
 
@@ -118,7 +122,7 @@ def _transcribe_file(path: str, language: str = "es") -> dict:
             "real_time_factor": round(latency / duration, 3) if duration > 0 else None,
             "compute_type": settings.whisper_compute_type,
             "cpu_threads": settings.whisper_cpu_threads,
-            "vad": settings.whisper_vad,
+            "vad": vad_used,
             "segments": len(segments_out),
         },
     }

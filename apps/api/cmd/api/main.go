@@ -5,9 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -76,6 +78,9 @@ func run() error {
 
 	st := store.New(pool)
 
+	// Purga periódica de telemetría conforme a ADR 0007 (90 d eventos, 60 d errores).
+	go runTelemetryPurge(ctx, log, st)
+
 	srv := &http.Server{
 		Addr:              cfg.Addr,
 		Handler:           httpapi.New(cfg, log, st, bl, queue, ai).Router(),
@@ -109,9 +114,53 @@ func run() error {
 	}
 }
 
+func runTelemetryPurge(ctx context.Context, log *slog.Logger, st *store.Store) {
+	const (
+		eventsRetention = 90 * 24 * time.Hour
+		errorsRetention = 60 * 24 * time.Hour
+		purgeInterval   = 6 * time.Hour
+	)
+	purgeOnce := func() {
+		pCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		defer cancel()
+		ev, er, err := st.PurgeExpiredTelemetry(pCtx, eventsRetention, errorsRetention)
+		if err != nil {
+			if ctx.Err() == nil {
+				log.Warn("telemetry purge failed", "error", err)
+			}
+			return
+		}
+		if ev > 0 || er > 0 {
+			log.Info("telemetry purged", "events_deleted", ev, "errors_deleted", er)
+		}
+	}
+	purgeOnce()
+	ticker := time.NewTicker(purgeInterval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			purgeOnce()
+		}
+	}
+}
+
 func healthcheck() int {
+	addr := strings.TrimSpace(os.Getenv("API_ADDR"))
+	if addr == "" {
+		addr = ":8080"
+	}
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil || port == "" {
+		port = "8080"
+	}
+	if host == "" || host == "0.0.0.0" || host == "::" {
+		host = "127.0.0.1"
+	}
 	client := &http.Client{Timeout: 3 * time.Second}
-	resp, err := client.Get("http://127.0.0.1:8080/healthz")
+	resp, err := client.Get("http://" + net.JoinHostPort(host, port) + "/healthz")
 	if err != nil {
 		return 1
 	}
