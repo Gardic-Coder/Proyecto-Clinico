@@ -579,6 +579,15 @@ class SmartNotepadController extends TextEditingController {
         );
         if (overlapsManual) continue;
 
+        final normTrim = HeuristicFieldMapper.normalize(lr.text);
+        if (normTrim.startsWith('signos vitales') &&
+            (highlighterFor('ta_sistolica') != null ||
+                highlighterFor('temperatura') != null)) {
+          activeSectionFieldKey = null;
+          fallbackLines.add(lr);
+          continue;
+        }
+
         final detectedHeader = _detectSectionHeaderField(lr.text);
         if (detectedHeader != null) {
           activeSectionFieldKey = detectedHeader;
@@ -644,10 +653,14 @@ class SmartNotepadController extends TextEditingController {
         final now = DateTime.now().toUtc();
         final fragments = <NoteFragment>[];
         final rangeByFragId = <String, ({int start, int end})>{};
+        final concatStartByFragId = <String, int>{};
+        var concatCursor = 0;
         for (var i = 0; i < fallbackLines.length; i++) {
           final lr = fallbackLines[i];
           final fragId = 'np-$i';
           rangeByFragId[fragId] = (start: lr.start, end: lr.end);
+          concatStartByFragId[fragId] = concatCursor;
+          concatCursor += lr.text.length + 1;
           fragments.add(
             NoteFragment(
               id: fragId,
@@ -668,11 +681,13 @@ class SmartNotepadController extends TextEditingController {
         );
         _lastBackendId = result.backendId;
 
-        // Garantizar máximo UNA sugerencia ganadora por línea/fragmento para
-        // evitar párrafos duplicados en distintos campos del documento final.
         const vitalSubfields = {
           'ta_sistolica',
           'ta_diastolica',
+          'frecuencia_cardiaca',
+          'frecuencia_respiratoria',
+          'saturacion_o2',
+          'temperatura',
           'fc',
           'fr',
           'temp',
@@ -684,18 +699,77 @@ class SmartNotepadController extends TextEditingController {
           for (final f in fragments) f.id: f.text,
         };
         final bestByFrag = <String, FieldMapSuggestion>{};
+        final vitalSpans = <HighlightSpan>[];
+
         for (final suggestion in result.suggestions) {
           final fragId = suggestion.fragmentId;
           if (fragId == null || !rangeByFragId.containsKey(fragId)) continue;
-          final fragLen = fragTextById[fragId]?.trim().length ?? 0;
-          // Una línea narrativa larga (> 55 chars) no debe ser absorbida por un
-          // subcampo numérico de signo vital (p. ej. TA Sistólica/Diastólica).
-          if (fragLen > 55 && vitalSubfields.contains(suggestion.fieldKey)) {
-            continue;
+          final fragText = fragTextById[fragId] ?? '';
+          final fragTrim = fragText.trim();
+          final isVital = vitalSubfields.contains(suggestion.fieldKey);
+          final looksLikeVitalsLine =
+              fragTrim.toLowerCase().contains('signos vitales') ||
+                  RegExp(r'\b(?:ta|fc|fr|sato2|spo2|temp)\b', caseSensitive: false)
+                      .hasMatch(fragTrim);
+
+          if (isVital) {
+            if (fragTrim.length > 120 ||
+                (fragTrim.length > 55 && !looksLikeVitalsLine)) {
+              continue;
+            }
+            // Extraer el sub-span exacto del signo vital dentro de la línea
+            // para no duplicar la línea entera ni solapar TA sistólica/diastólica.
+            final src = suggestion.sourceSpan;
+            final concatStart = concatStartByFragId[fragId];
+            final lr = rangeByFragId[fragId]!;
+            if (src != null && concatStart != null) {
+              var localStart = src.start - concatStart;
+              var localEnd = src.end - concatStart;
+              if (localStart >= 0 &&
+                  localEnd > localStart &&
+                  localEnd <= fragText.length) {
+                final slice = fragText.substring(localStart, localEnd);
+                final slashIdx = slice.indexOf('/');
+                if (slashIdx != -1) {
+                  if (suggestion.fieldKey == 'ta_sistolica') {
+                    localEnd = localStart + slashIdx;
+                  } else if (suggestion.fieldKey == 'ta_diastolica') {
+                    localStart = localStart + slashIdx + 1;
+                  }
+                }
+                final absStart = lr.start + localStart;
+                final absEnd = lr.start + localEnd;
+                if (absEnd > absStart) {
+                  vitalSpans.add(
+                    HighlightSpan(
+                      start: absStart,
+                      end: absEnd,
+                      fieldKey: _resolveHighlighterKey(suggestion.fieldKey),
+                      isManual: false,
+                      confidence: suggestion.confidence,
+                      source: defaultSource,
+                    ),
+                  );
+                  continue;
+                }
+              }
+            }
           }
+
           final prev = bestByFrag[fragId];
           if (prev == null || suggestion.confidence > prev.confidence) {
             bestByFrag[fragId] = suggestion;
+          }
+        }
+
+        // Si una línea tuvo múltiples vitales puntuales con sub-span, priorizarlos;
+        // si no, asignar la sugerencia ganadora única de la línea.
+        for (final vs in vitalSpans) {
+          final overlaps = autoSpans.any(
+            (s) => s.end > vs.start && s.start < vs.end,
+          );
+          if (!overlaps) {
+            autoSpans.add(vs);
           }
         }
 
@@ -759,21 +833,26 @@ class SmartNotepadController extends TextEditingController {
         norm.startsWith('historia clinica')) {
       return _firstAvailableField(['datos_paciente']);
     }
-    if (norm.startsWith('motivo de consulta') || norm.startsWith('motivo de ingreso')) {
+    if (norm.startsWith('motivo de consulta') ||
+        norm.startsWith('motivo de ingreso') ||
+        RegExp(r'^mc\s*[:\-]').hasMatch(norm)) {
       return _firstAvailableField(['motivo_consulta', 'motivo_ingreso']);
     }
     if (norm.startsWith('enfermedad actual') ||
-        norm.startsWith('historia de la enfermedad actual')) {
+        norm.startsWith('historia de la enfermedad actual') ||
+        RegExp(r'^(?:h?ea)\s*[:\-]').hasMatch(norm)) {
       return _firstAvailableField(['enfermedad_actual']);
     }
     if (norm.startsWith('antecedentes personales') ||
         norm.startsWith('antecedentes patologicos') ||
         norm.startsWith('antecedentes epidemiologicos') ||
-        norm.startsWith('habitos psicobiologicos')) {
+        norm.startsWith('habitos psicobiologicos') ||
+        RegExp(r'^ap\s*[:\-]').hasMatch(norm)) {
       return _firstAvailableField(['antecedentes_personales', 'antecedentes']);
     }
     if (norm.startsWith('antecedentes familiares') ||
-        norm.startsWith('historia familiar')) {
+        norm.startsWith('historia familiar') ||
+        RegExp(r'^af\s*[:\-]').hasMatch(norm)) {
       return _firstAvailableField(['antecedentes_familiares', 'antecedentes']);
     }
     if (norm.startsWith('examen funcional') ||
@@ -782,7 +861,9 @@ class SmartNotepadController extends TextEditingController {
       return _firstAvailableField(['examen_funcional', 'enfermedad_actual']);
     }
     if (norm.startsWith('examen fisico') ||
-        norm.startsWith('exploracion fisica')) {
+        norm.startsWith('exploracion fisica') ||
+        norm.startsWith('al examen fisico') ||
+        RegExp(r'^ef\s*[:\-]').hasMatch(norm)) {
       return _firstAvailableField(['examen_fisico', 'hallazgos']);
     }
     if (norm.startsWith('paraclinicos') ||
@@ -791,24 +872,51 @@ class SmartNotepadController extends TextEditingController {
         norm.startsWith('rx de torax') ||
         norm.startsWith('electrocardiograma') ||
         norm.startsWith('ecocardiograma') ||
-        norm.startsWith('tomografia')) {
+        norm.startsWith('tomografia') ||
+        RegExp(r'^labs?\s*[:\-]').hasMatch(norm)) {
       return _firstAvailableField(['paraclinicos', 'plan_trabajo', 'indicaciones']);
     }
     if (norm.startsWith('impresion diagnostica') ||
         norm.startsWith('diagnosticos presuntivos') ||
         norm.startsWith('diagnosticos de ingreso') ||
-        norm.startsWith('diagnostico presuntivo')) {
+        norm.startsWith('diagnostico presuntivo') ||
+        RegExp(r'^i?dx\s*[:\-]').hasMatch(norm)) {
       return _firstAvailableField([
         'diagnosticos_presuntivos',
         'impresion_diagnostica',
         'diagnosticos_ingreso',
       ]);
     }
+    if (norm.startsWith('tendencia clinica')) {
+      return _firstAvailableField(['tendencia_clinica']);
+    }
+    if (RegExp(r'^indicaciones\s*[:\-]').hasMatch(norm)) {
+      return _firstAvailableField([
+        'indicaciones',
+        'plan_trabajo',
+        'plan_terapeutico',
+        'conducta',
+      ]);
+    }
+    if (RegExp(r'^conducta\s*[:\-]').hasMatch(norm)) {
+      return _firstAvailableField([
+        'conducta',
+        'plan_trabajo',
+        'plan_terapeutico',
+        'indicaciones',
+      ]);
+    }
     if (norm.startsWith('plan de trabajo') ||
         norm.startsWith('plan terapeutico') ||
         norm.startsWith('ordenes medicas') ||
-        norm.startsWith('conducta:')) {
-      return _firstAvailableField(['plan_trabajo', 'ordenes_medicas', 'indicaciones']);
+        RegExp(r'^plan\s*[:\-]').hasMatch(norm)) {
+      return _firstAvailableField([
+        'plan_trabajo',
+        'plan_terapeutico',
+        'ordenes_medicas',
+        'conducta',
+        'indicaciones',
+      ]);
     }
     return null;
   }
@@ -822,6 +930,20 @@ class SmartNotepadController extends TextEditingController {
     ).hasMatch(norm)) {
       return _firstAvailableField(['datos_paciente']);
     }
+    // Línea demográfica en prosa libre (sin narrativa de enfermedad actual)
+    if (RegExp(r'^(?:paciente|masculino|femenino)\b.*\b\d{1,3}\s*anos\b')
+            .hasMatch(norm) &&
+        !norm.contains('se trata de paciente') &&
+        !norm.contains('con antecedente') &&
+        !norm.contains('acude por') &&
+        !norm.contains('quien presenta') &&
+        !norm.contains('desde hace')) {
+      return _firstAvailableField(['datos_paciente']);
+    }
+    if (RegExp(r'^(?:acude|consulta|traido|remitido)\s+por\b').hasMatch(norm)) {
+      return _firstAvailableField(
+          ['motivo_consulta', 'motivo_ingreso', 'enfermedad_actual']);
+    }
     if (norm.startsWith('se trata de paciente') ||
         norm.startsWith('paciente refiere') ||
         norm.startsWith('familiar refiere') ||
@@ -829,18 +951,25 @@ class SmartNotepadController extends TextEditingController {
       return _firstAvailableField(['enfermedad_actual', 'motivo_consulta']);
     }
     if (RegExp(
-      r'^(?:cardiovasculares|endocrinometabolicos|endrocrinometabolicos|'
+      r'^(?:antecedentes?(?:\s+personales?)?\s+de\b|niega\s+alergias?|'
+      r'alergic[oa]\s+a\b|fumador\b|extabaquista\b|etilico\b|'
+      r'cardiovasculares|endocrinometabolicos|endrocrinometabolicos|'
       r'infectocontagioso|infectocontagiosos|quirurgicos|traumaticos|'
       r'gineco\s*obstetricos|ginecoobstetricos|alergias?|alergia a medicamentos|'
       r'hospitalizaciones recientes|inmunizaciones|alimentacion|tabaquicos|'
-      r'etilicos|cafe|sueno|sexualidad)\s*[:.]',
+      r'etilicos|cafe|sueno|sexualidad)\b',
     ).hasMatch(norm)) {
       return _firstAvailableField(['antecedentes_personales', 'antecedentes']);
     }
-    if (RegExp(r'^(?:madre|padre|hermanos?|hijos?|abuelos?|conyuge)\s*:').hasMatch(norm)) {
+    if (RegExp(
+      r'^(?:madre|padre|hermanos?|hijos?|abuelos?|conyuge)\s*(?::|fallecid|viv[oa]|con\s|san[oa])',
+    ).hasMatch(norm)) {
       return _firstAvailableField(['antecedentes_familiares', 'antecedentes']);
     }
-    if (RegExp(r'^(?:ecg|ekg|tac|rx)\s*:').hasMatch(norm)) {
+    if (RegExp(
+      r'^(?:ecg|ekg|tac|rx|troponina|dimero\s*d|procalcitonina|pcr|'
+      r'hemograma|biometria|quimica|glicemia|creatinina|ecografia|tomografia)\b',
+    ).hasMatch(norm)) {
       return _firstAvailableField(['paraclinicos', 'plan_trabajo']);
     }
     return null;
