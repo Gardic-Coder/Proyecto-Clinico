@@ -11,6 +11,7 @@ import '../../templates/models/field_definition.dart';
 import '../../templates/models/field_type.dart';
 import '../../templates/models/note_fragment.dart';
 import '../../templates/models/note_models.dart';
+import '../../templates/models/section_definition.dart';
 import '../../templates/models/template_models.dart';
 
 /// Resaltador disponible en la barra superior del bloc de notas.
@@ -823,7 +824,8 @@ class SmartNotepadController extends TextEditingController {
     return null;
   }
 
-  /// Construye las secciones ordenadas como documento Word/PDF según la plantilla.
+  /// Construye las secciones ordenadas como documento Word/PDF según la plantilla
+  /// (respetando secciones y `SectionStyle`: narrative, table, bullets).
   List<DocumentSectionEntry> buildOrderedDocumentSections() {
     final grouped = <String, List<String>>{};
     for (final s in _spans) {
@@ -833,14 +835,21 @@ class SmartNotepadController extends TextEditingController {
       grouped.putIfAbsent(s.fieldKey, () => <String>[]).add(chunk);
     }
 
+    final sectionsByKey = <String, SectionDefinition>{
+      for (final sec in template.orderedSections) sec.key: sec,
+    };
+
     final entries = <DocumentSectionEntry>[];
     for (final h in _highlighters) {
       final parts = grouped[h.fieldKey];
       if (parts == null || parts.isEmpty) continue;
+      final sec = h.sectionKey != null ? sectionsByKey[h.sectionKey] : null;
       entries.add(
         DocumentSectionEntry(
           label: h.label,
           body: parts.join('\n'),
+          sectionTitle: sec?.title,
+          style: sec?.style ?? SectionStyle.narrative,
         ),
       );
     }
@@ -852,6 +861,8 @@ class SmartNotepadController extends TextEditingController {
         DocumentSectionEntry(
           label: 'Observaciones adicionales',
           body: unhighlighted,
+          sectionTitle: 'Observaciones',
+          style: SectionStyle.narrative,
         ),
       );
     }

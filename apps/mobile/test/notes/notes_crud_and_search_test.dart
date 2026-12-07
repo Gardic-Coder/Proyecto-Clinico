@@ -251,7 +251,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Control cefalea tensional'), findsOneWidget);
 
-      // 3. Abrir detalle y verificar contenido.
+      // 3. Abrir nota existente -> abre primero el bloc de notas en blanco.
       await tester.tap(find.text('Control cefalea tensional'));
       await tester.pump();
       await tester.runAsync(
@@ -259,12 +259,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Detalle de nota'), findsOneWidget);
+      expect(find.byKey(const ValueKey('smart_notepad_editor')), findsOneWidget);
       expect(find.text('Control cefalea tensional'), findsOneWidget);
       expect(find.textContaining('Cefalea occipital leve sin fiebre'), findsWidgets);
 
       // 4. Eliminar nota con confirmación y luego pulsar Deshacer.
-      await tester.tap(find.byTooltip('Eliminar'));
+      await tester.tap(find.byKey(const ValueKey('smart_notepad_delete_button')));
       await tester.pumpAndSettle();
       expect(find.text('¿Eliminar nota clínica?'), findsOneWidget);
 

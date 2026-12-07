@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../ai/field_mapping.dart';
@@ -12,11 +13,14 @@ import '../../platform/storage/clinical_storage.dart';
 import '../../templates/models/template_models.dart';
 import '../../templates/registry/template_registry.dart';
 import '../capture/page_train/page_train_models.dart';
+import '../import/document_import_models.dart';
+import '../import/document_import_sheet.dart';
+import '../import/document_importer_factory.dart';
 import 'notepad_document_preview_screen.dart';
 import 'smart_notepad_controller.dart';
 
 /// Bloc de notas clínico libre con resaltado inline por campo de plantilla,
-/// creación dinámica de resaltadores, subrayado azul CIE-10 y burbuja de fotos.
+/// creación dinámica de resaltadores, subrayado azul CIE-10 y burbuja de fotos/archivos.
 class SmartNotepadScreen extends StatefulWidget {
   const SmartNotepadScreen({
     super.key,
@@ -26,6 +30,7 @@ class SmartNotepadScreen extends StatefulWidget {
     this.initialTitle,
     this.initialText,
     this.onCapturePhotos,
+    this.onImportDocument,
   });
 
   final String? noteId;
@@ -35,6 +40,8 @@ class SmartNotepadScreen extends StatefulWidget {
   final String? initialText;
   final Future<PageTrainResult?> Function(BuildContext context)?
       onCapturePhotos;
+  final Future<ImportedDocument?> Function(BuildContext context)?
+      onImportDocument;
 
   @override
   State<SmartNotepadScreen> createState() => _SmartNotepadScreenState();
@@ -264,6 +271,77 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
 
     controller.appendOrInsertText(buffer.toString());
     await _runAnalyze(ragEngine: RagEngineScope.maybeOf(context));
+  }
+
+  Future<void> _importDocumentIntoNotepad() async {
+    final controller = _controller;
+    if (controller == null) return;
+
+    ImportedDocument? document;
+    if (widget.onImportDocument != null) {
+      document = await widget.onImportDocument!(context);
+    } else {
+      final picked = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['pdf', 'docx', 'doc'],
+      );
+      if (picked.isEmpty || !mounted) return;
+      final file = picked.first;
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+
+      final importer = createDocumentImporter();
+      try {
+        document = await showDocumentImportSheet(
+          context,
+          fileName: file.name,
+          bytes: bytes,
+          importer: importer,
+        );
+      } finally {
+        await importer.dispose();
+      }
+    }
+    if (document == null || !mounted) return;
+
+    final extracted = document.text.trim();
+    if (extracted.isEmpty) {
+      _showSnack('El archivo no contiene texto legible.');
+      return;
+    }
+
+    controller.appendOrInsertText(extracted);
+    await _runAnalyze(ragEngine: RagEngineScope.maybeOf(context));
+  }
+
+  Future<void> _deleteCurrentNote() async {
+    final repo = _noteRepository;
+    final noteId = _loadedNoteId ?? widget.noteId;
+    if (repo == null || noteId == null) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: const Text('¿Eliminar nota clínica?'),
+        content: const Text(
+          'La nota se moverá a la papelera y podrás deshacerlo desde la lista.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await repo.softDeleteNote(noteId);
+    if (!mounted) return;
+    Navigator.of(context).pop(true);
   }
 
   Future<void> _onHighlighterTapped(NotepadHighlighter h) async {
@@ -525,6 +603,13 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
                   )
                 : const Icon(Icons.auto_awesome_outlined),
           ),
+          if (_loadedNoteId != null || widget.noteId != null)
+            IconButton(
+              key: const ValueKey('smart_notepad_delete_button'),
+              tooltip: 'Eliminar',
+              onPressed: _deleteCurrentNote,
+              icon: const Icon(Icons.delete_outline),
+            ),
           FilledButton(
             key: const ValueKey('smart_notepad_continue_button'),
             onPressed: _continueToDocumentPreview,
@@ -740,17 +825,31 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
             ],
           ),
 
-          // --- Burbuja flotante en la esquina para cargar fotos (OCR) ---
+          // --- Burbujas flotantes en la esquina para importar PDF/DOCX o fotos (OCR) ---
           Positioned(
             right: 24,
             bottom: 24,
             child: SafeArea(
-              child: FloatingActionButton(
-                key: const ValueKey('smart_notepad_photo_bubble'),
-                heroTag: 'notepad_photo_bubble',
-                tooltip: 'Cargar fotos (OCR)',
-                onPressed: _capturePhotosIntoNotepad,
-                child: const Icon(Icons.add_a_photo_outlined),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  FloatingActionButton.small(
+                    key: const ValueKey('smart_notepad_import_doc_bubble'),
+                    heroTag: 'notepad_import_doc_bubble',
+                    tooltip: 'Importar PDF / DOC / DOCX',
+                    onPressed: _importDocumentIntoNotepad,
+                    child: const Icon(Icons.upload_file_outlined),
+                  ),
+                  const SizedBox(height: 10),
+                  FloatingActionButton(
+                    key: const ValueKey('smart_notepad_photo_bubble'),
+                    heroTag: 'notepad_photo_bubble',
+                    tooltip: 'Cargar fotos (OCR)',
+                    onPressed: _capturePhotosIntoNotepad,
+                    child: const Icon(Icons.add_a_photo_outlined),
+                  ),
+                ],
               ),
             ),
           ),

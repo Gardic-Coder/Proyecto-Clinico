@@ -20,7 +20,6 @@ import '../capture/page_train/page_train_models.dart';
 import '../import/document_import_sheet.dart';
 import '../import/document_importer_factory.dart';
 import '../patients/patient_selector.dart';
-import 'note_detail_screen.dart';
 import 'note_draft_conflict_dialog.dart';
 import 'note_field_widgets.dart';
 
@@ -336,52 +335,14 @@ class _NotesScreenState extends State<NotesScreen> {
       final available = registry?.all() ?? const <Template>[];
       final resolvedTemplateId = _defaultTemplateId ??
           (available.isNotEmpty ? available.first.id : null);
-      final templateVersion = resolvedTemplateId == null
-          ? null
-          : registry?.byId(resolvedTemplateId)?.activeVersion;
 
-      if (templateVersion != null) {
-        final ragEngine = RagEngineScope.maybeOf(context);
-        final coordinator = CaptureToTemplateCoordinator(
-          fieldMapBackend: ragEngine?.activeFieldMapBackend() ??
-              const HeuristicFieldMapBackend(),
-        );
-        final ingestion = await coordinator.runFromDocumentImport(
-          document: document,
-          template: templateVersion,
-          noteId: UuidV7.generate(),
-          patient: _activePatient?.patient,
-        );
-        if (!mounted) return;
-        if (ingestion.isDone && ingestion.fragments.isNotEmpty) {
-          await Navigator.of(context).pushNamed<bool>(
-            AppRoutes.notebook,
-            arguments: NotebookRouteArgs(
-              templateId: resolvedTemplateId,
-              patientId: _activePatientId,
-              initialTitle: title,
-              initialFragments: ingestion.fragments,
-              initialFieldMap: ingestion.fieldMap,
-              initialPiiMapping: ingestion.egress?.mapping,
-              initialUsedServer: ingestion.telemetry.usedServer,
-            ),
-          );
-          if (mounted) await _reloadNotes();
-          return;
-        }
-      }
-
-      final source = document.usedOcr
-          ? NoteValueSource.ocr
-          : NoteValueSource.pdfImport;
-      await Navigator.of(context).pushNamed<String>(
-        AppRoutes.noteEditor,
-        arguments: NoteEditorRouteArgs(
-          templateId: _defaultTemplateId,
+      await Navigator.of(context).pushNamed<bool>(
+        AppRoutes.smartNotepad,
+        arguments: SmartNotepadRouteArgs(
+          templateId: resolvedTemplateId,
           patientId: _activePatientId,
-          initialText: document.text,
           initialTitle: title,
-          initialTextSource: source,
+          initialText: document.text,
         ),
       );
       if (mounted) await _reloadNotes();
@@ -549,15 +510,15 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 
   Future<void> _openDetail(Note note) async {
-    final result = await Navigator.of(context).pushNamed<NoteDetailResult>(
-      AppRoutes.noteDetail,
-      arguments: NoteDetailRouteArgs(noteId: note.id),
+    await Navigator.of(context).pushNamed<bool>(
+      AppRoutes.smartNotepad,
+      arguments: SmartNotepadRouteArgs(noteId: note.id),
     );
     if (!mounted) return;
-    if (result?.deletedNoteId != null) {
-      final deletedId = result!.deletedNoteId!;
-      await _reloadNotes();
-      if (!mounted) return;
+    final repo = _attachedStorage?.noteRepository;
+    final stillThere = repo == null ? note : await repo.getNoteById(note.id);
+    await _reloadNotes();
+    if (stillThere == null && mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -566,16 +527,14 @@ class _NotesScreenState extends State<NotesScreen> {
             action: SnackBarAction(
               label: 'Deshacer',
               onPressed: () async {
-                final repo = _attachedStorage?.noteRepository;
-                if (repo == null) return;
-                await repo.restoreNote(deletedId);
+                final r = _attachedStorage?.noteRepository;
+                if (r == null) return;
+                await r.restoreNote(note.id);
                 await _reloadNotes();
               },
             ),
           ),
         );
-    } else if (result?.mutated == true) {
-      await _reloadNotes();
     }
   }
 

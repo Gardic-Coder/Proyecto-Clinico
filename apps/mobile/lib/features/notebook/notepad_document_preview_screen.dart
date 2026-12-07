@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../design_system/design_system.dart';
 import '../../platform/export/pdf_exporter.dart';
+import '../../templates/models/field_type.dart';
 import '../../templates/models/note_models.dart';
 
 /// Hoja clínica estructurada tipo Word/PDF antes de exportar o finalizar.
@@ -193,25 +194,7 @@ class _NotepadDocumentPreviewScreenState
                               ),
                             )
                           else
-                            for (final section in widget.sections) ...[
-                              Text(
-                                section.label.toUpperCase(),
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: const Color(0xFF0F62FE),
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.6,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              SelectableText(
-                                section.body,
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  color: const Color(0xFF1E232A),
-                                  height: 1.45,
-                                ),
-                              ),
-                              const SizedBox(height: 18),
-                            ],
+                            ..._buildStyledSections(theme),
                         ],
                       ),
                     ),
@@ -267,5 +250,164 @@ class _NotepadDocumentPreviewScreenState
         ),
       ),
     );
+  }
+
+  List<Widget> _buildStyledSections(ThemeData theme) {
+    final widgets = <Widget>[];
+    String? lastSectionTitle;
+
+    for (final entry in widget.sections) {
+      final groupTitle = entry.sectionTitle?.trim();
+      if (groupTitle != null &&
+          groupTitle.isNotEmpty &&
+          groupTitle != lastSectionTitle) {
+        if (lastSectionTitle != null) {
+          widgets.add(const SizedBox(height: 8));
+        }
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  groupTitle.toUpperCase(),
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: const Color(0xFF12263F),
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Container(height: 1.5, color: const Color(0xFF0F62FE)),
+              ],
+            ),
+          ),
+        );
+        lastSectionTitle = groupTitle;
+      }
+
+      switch (entry.style) {
+        case SectionStyle.table:
+          widgets.add(
+            Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF7F9FC),
+                border: Border.all(color: const Color(0xFFD7DEE8)),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 120,
+                    child: Text(
+                      entry.label,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: const Color(0xFF0F62FE),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: SelectableText(
+                      entry.body,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: const Color(0xFF1E232A),
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+          break;
+
+        case SectionStyle.bullets:
+          final lines = entry.body
+              .split('\n')
+              .map((l) => l.trim())
+              .where((l) => l.isNotEmpty)
+              .toList(growable: false);
+          widgets.add(
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    entry.label,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: const Color(0xFF0F62FE),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  for (final line in lines)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 6, bottom: 3),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            '•  ',
+                            style: TextStyle(
+                              color: Color(0xFF0F62FE),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Expanded(
+                            child: SelectableText(
+                              line,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: const Color(0xFF1E232A),
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+          break;
+
+        case SectionStyle.narrative:
+          widgets.add(
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    entry.label.toUpperCase(),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: const Color(0xFF0F62FE),
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  SelectableText(
+                    entry.body,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: const Color(0xFF1E232A),
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+          break;
+      }
+    }
+    return widgets;
   }
 }

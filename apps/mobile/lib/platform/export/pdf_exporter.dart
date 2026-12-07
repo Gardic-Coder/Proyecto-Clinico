@@ -3,15 +3,21 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Sección ordenada lista para renderizar o exportar en PDF.
+import '../../templates/models/field_type.dart';
+
+/// Sección ordenada lista para renderizar o exportar en PDF según el estilo de la plantilla.
 class DocumentSectionEntry {
   const DocumentSectionEntry({
     required this.label,
     required this.body,
+    this.sectionTitle,
+    this.style = SectionStyle.narrative,
   });
 
   final String label;
   final String body;
+  final String? sectionTitle;
+  final SectionStyle style;
 }
 
 /// Exportador nativo de notas clínicas a PDF A4 multipágina (sin red).
@@ -38,7 +44,13 @@ class PdfExporter {
       'subtitle': subtitle,
       'fileName': fileName,
       'sections': [
-        for (final s in sections) {'label': s.label, 'body': s.body},
+        for (final s in sections)
+          {
+            'label': s.label,
+            'body': s.body,
+            if (s.sectionTitle != null) 'sectionTitle': s.sectionTitle,
+            'style': s.style.wireName,
+          },
       ],
     });
   }
