@@ -866,7 +866,8 @@ class OfflineRagEngine {
 
       if (bestFieldKey == null) continue;
       final margin = secondScore > 0 ? (bestScore - secondScore) : 1.0;
-      if (bestScore < semanticFieldThreshold || margin < semanticFieldMinMargin) {
+      if (bestScore < semanticFieldThreshold ||
+          (bestScore < 0.865 && margin < semanticFieldMinMargin)) {
         continue;
       }
 

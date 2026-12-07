@@ -972,6 +972,10 @@ class SmartNotepadController extends TextEditingController {
     ).hasMatch(norm)) {
       return _firstAvailableField(['paraclinicos', 'plan_trabajo']);
     }
+    if (RegExp(r'^(?:solicitar|pedir|indicar|ordenar)\b').hasMatch(norm)) {
+      return _firstAvailableField(
+          ['plan_trabajo', 'plan_terapeutico', 'conducta', 'indicaciones']);
+    }
     return null;
   }
 
