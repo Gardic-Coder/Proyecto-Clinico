@@ -1,32 +1,20 @@
-import 'dart:io';
+import 'client_pdf_builder.dart';
+import 'document_section_entry.dart';
+import 'export_transport.dart';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+export 'document_section_entry.dart';
 
-import '../../templates/models/field_type.dart';
-
-/// Sección ordenada lista para renderizar o exportar en PDF según el estilo de la plantilla.
-class DocumentSectionEntry {
-  const DocumentSectionEntry({
-    required this.label,
-    required this.body,
-    this.sectionTitle,
-    this.style = SectionStyle.narrative,
-  });
-
-  final String label;
-  final String body;
-  final String? sectionTitle;
-  final SectionStyle style;
-}
-
-/// Exportador nativo de notas clínicas a PDF A4 multipágina (sin red).
+/// Exportador de notas clínicas a PDF A4 multipágina (sin red).
+///
+/// - En Android usa `PdfDocument` nativo y la hoja de compartir (`FileProvider`).
+/// - En Web/PWA genera el PDF en cliente (`ClientPdfBuilder`) y lo descarga en
+///   memoria sin persistir PHI en caché web ni service worker.
 class PdfExporter {
   const PdfExporter._();
 
-  static const MethodChannel _channel = MethodChannel('mednexo/pdf_exporter');
+  static const String mimeType = 'application/pdf';
 
-  static bool get isSupported => !kIsWeb && Platform.isAndroid;
+  static bool get isSupported => isAndroidNative || isWebExport;
 
   static Future<String?> exportAndShare({
     required String title,
@@ -36,10 +24,27 @@ class PdfExporter {
   }) async {
     if (!isSupported) {
       throw UnsupportedError(
-        'La exportación directa a PDF está disponible en la app Android.',
+        'La exportación directa a PDF está disponible en Android y en la PWA.',
       );
     }
-    return _channel.invokeMethod<String>('exportAndSharePdf', {
+    if (isWebExport) {
+      final bytes = ClientPdfBuilder.buildPdfBytes(
+        title: title,
+        subtitle: subtitle,
+        sections: sections,
+      );
+      final normalized = fileName.trim().toLowerCase().endsWith('.pdf')
+          ? fileName.trim()
+          : '${fileName.trim()}.pdf';
+      return shareOrDownloadBytes(
+        bytes: bytes,
+        fileName: normalized.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_'),
+        mimeType: mimeType,
+        title: title,
+        chooserTitle: 'Exportar nota en PDF',
+      );
+    }
+    return invokeNativePdfExport({
       'title': title,
       'subtitle': subtitle,
       'fileName': fileName,
