@@ -176,6 +176,7 @@ class _ImageReviewScreenState extends State<ImageReviewScreen> {
                         _previewBytes!,
                         fit: BoxFit.contain,
                         gaplessPlayback: true,
+                        cacheWidth: 1600,
                       ),
                     )
                   else
