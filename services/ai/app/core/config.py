@@ -32,7 +32,6 @@ class Settings(BaseSettings):
 
     tesseract_cmd: str = Field("tesseract", validation_alias="TESSERACT_CMD")
     ocr_engine: str = Field("rapidocr", validation_alias="OCR_ENGINE")
-    enable_paddle: bool = Field(False, validation_alias="AI_ENABLE_PADDLE")
 
     whisper_model: str = Field("small", validation_alias="WHISPER_MODEL")
     whisper_model_repo: str = Field(
@@ -49,6 +48,7 @@ class Settings(BaseSettings):
     allow_model_download: bool = Field(True, validation_alias="AI_ALLOW_MODEL_DOWNLOAD")
 
     spacy_model: str = Field("es_core_news_md", validation_alias="SPACY_MODEL")
+    embeddings_dir: str = Field("/models/embeddings", validation_alias="EMBEDDINGS_DIR")
 
     @property
     def max_upload_bytes(self) -> int:

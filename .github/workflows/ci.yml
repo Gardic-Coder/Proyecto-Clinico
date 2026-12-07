@@ -40,6 +40,7 @@ jobs:
       mobile: ${{ steps.filter.outputs.mobile }}
       mobile_android: ${{ steps.filter.outputs.mobile_android }}
       infra: ${{ steps.filter.outputs.infra }}
+      rag: ${{ steps.filter.outputs.rag }}
     steps:
       - name: Determinar perfil de ejecución (esencial vs completo)
         id: mode
@@ -93,6 +94,13 @@ jobs:
               - 'Makefile'
               - '.env.example'
               - '.github/workflows/ci.yml'
+            rag:
+              - 'docs/rag/**'
+              - 'configs/rag/**'
+              - 'infra/rag/**'
+              - 'scripts/rag/**'
+              - 'AGENTS.md'
+              - 'Makefile'
 
   api:
     name: API Go
@@ -336,6 +344,19 @@ jobs:
           bash ../../scripts/check-apk-signature.sh \
             build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 
+  rag:
+    name: RAG docs y lock
+    needs: changes
+    if: needs.changes.outputs.rag == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verificar lock, clave pública, docs y binarios
+        run: python3 scripts/rag/check.py
+
   secrets:
     name: Secretos de ejemplo
     needs: changes
@@ -419,7 +440,7 @@ jobs:
   # un job omitido por filtro de rutas no deje el PR esperando para siempre.
   required:
     name: ci/required
-    needs: [changes, api, ai, mobile, pii-corpus, mobile-release, infra, secrets, security, api-security, ai-security]
+    needs: [changes, api, ai, mobile, pii-corpus, mobile-release, infra, rag, secrets, security, api-security, ai-security]
     if: >-
       always() && (
         github.event_name == 'workflow_dispatch' ||
@@ -437,6 +458,7 @@ jobs:
           echo "pii-corpus=${{ needs.pii-corpus.result }}"
           echo "mobile-release=${{ needs.mobile-release.result }}"
           echo "infra=${{ needs.infra.result }}"
+          echo "rag=${{ needs.rag.result }}"
           echo "secrets=${{ needs.secrets.result }}"
           echo "security=${{ needs.security.result }}"
           echo "api-security=${{ needs.api-security.result }}"
@@ -447,7 +469,7 @@ jobs:
             exit 1
           fi
 
-          for result in "${{ needs.api.result }}" "${{ needs.ai.result }}" "${{ needs.mobile.result }}" "${{ needs.pii-corpus.result }}" "${{ needs.mobile-release.result }}" "${{ needs.infra.result }}" "${{ needs.secrets.result }}" "${{ needs.security.result }}" "${{ needs.api-security.result }}" "${{ needs.ai-security.result }}"; do
+          for result in "${{ needs.api.result }}" "${{ needs.ai.result }}" "${{ needs.mobile.result }}" "${{ needs.pii-corpus.result }}" "${{ needs.mobile-release.result }}" "${{ needs.infra.result }}" "${{ needs.rag.result }}" "${{ needs.secrets.result }}" "${{ needs.security.result }}" "${{ needs.api-security.result }}" "${{ needs.ai-security.result }}"; do
             if [ "$result" = "failure" ] || [ "$result" = "cancelled" ]; then
               echo "::error::Un job requerido falló o fue cancelado."
               exit 1

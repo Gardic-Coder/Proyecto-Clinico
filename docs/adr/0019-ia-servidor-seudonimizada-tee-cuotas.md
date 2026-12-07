@@ -4,8 +4,9 @@
 - **Fecha:** 2026-12-05
 - **Issue:** [#199](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/199)
 - **Supersede:** [ADR 0005](0005-local-first-cifrado.md) §2.1 en lo relativo a “cero texto clínico en servidor”; [ADR 0008](0008-recorte-backend-mvp.md) §2.3 se actualiza como protocolo de activación por fases.
-- **Amendado por:** [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) §2.11 — se añade media transitoria para OCR/ASR de PWA; el flujo de texto seudonimizado no cambia.
-- **Relacionado:** [ADR 0003](0003-anonimizacion-tres-puertas.md), [ADR 0007](0007-telemetria-pii-free.md), [ADR 0014](0014-tls-trust-store.md), [ADR 0017](0017-modelo-v2-paciente-fragmento-ancla.md), [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) (PWA/ZK), [ADR 0020](0020-rag-clinico-licencias-dlc.md).
+- **Amendado por:** [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) §2.11 (media transitoria para OCR/ASR de PWA) y [ADR 0021](0021-mlkit-entity-extraction-pii.md) (filtro PII local de 2 capas deterministas en lugar de 3; sin ML Kit Entity Extraction).
+- **Contrato de tokens:** [`packages/contracts/schemas/pii-tokens.v1.schema.json`](../../packages/contracts/schemas/pii-tokens.v1.schema.json).
+- **Relacionado:** [ADR 0003](0003-anonimizacion-tres-puertas.md), [ADR 0007](0007-telemetria-pii-free.md), [ADR 0014](0014-tls-trust-store.md), [ADR 0017](0017-modelo-v2-paciente-fragmento-ancla.md), [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) (PWA/ZK), [ADR 0020](0020-rag-clinico-licencias-dlc.md), [ADR 0021](0021-mlkit-entity-extraction-pii.md).
 - **Desbloquea:** #210, #227, #229, #231, #232, #136, #142.
 
 ---
@@ -47,7 +48,7 @@ Esto cambia la postura de privacidad: ya no se puede afirmar “cero texto clín
 
 ```mermaid
 flowchart LR
-    A[App: texto, dictado o documento] --> B[Filtro PII local 3 capas]
+    A[App: texto, dictado o documento] --> B[Filtro PII local 2 capas - ADR 0021]
     B -->|Texto seudonimizado| C[HTTPS/TLS]
     C --> D[API MedNexo]
     D --> E{¿PII detectada en servidor?}
@@ -70,24 +71,24 @@ flowchart LR
 
 #### Tokens canónicos
 
+Fuente única de verdad: [`packages/contracts/schemas/pii-tokens.v1.schema.json`](../../packages/contracts/schemas/pii-tokens.v1.schema.json) (compartido por `apps/mobile`, `apps/api` y `services/ai`).
+
 | Categoría | Token | Ejemplo |
 |---|---|---|
-| Paciente | `[PACIENTE_A]` | “Paciente [PACIENTE_A] refiere…” |
-| Profesional | `[PROFESIONAL_A]` | “Dr. [PROFESIONAL_A] indica…” |
-| Documento | `[DOC_A]` | “[DOC_A]” |
-| Teléfono | `[TEL_A]` | “[TEL_A]” |
-| Correo | `[EMAIL_A]` | “[EMAIL_A]” |
-| Dirección | `[DIR_A]` | “[DIR_A]” |
-| Fecha exacta | `[FECHA_A]` | “[FECHA_A]” |
-| Otro identificador | `[ID_A]` | “[ID_A]” |
-| Centro | `[CENTRO_A]` | “[CENTRO_A]” |
+| Persona (paciente o profesional) | `[PACIENTE_1]` | “Paciente [PACIENTE_1] refiere…” |
+| Documento / Cédula / RIF / HC | `[DOC_1]` | “[DOC_1]” |
+| Teléfono | `[TEL_1]` | “[TEL_1]” |
+| Correo | `[EMAIL_1]` | “[EMAIL_1]” |
+| Dirección / Lugar | `[DIRECCION_1]` | “[DIRECCION_1]” |
+| Fecha exacta | `[FECHA_1]` | “[FECHA_1]” |
+| Organización / Centro | `[ORG_1]` | “[ORG_1]” |
 
-Formato canónico: `\[(PACIENTE|PROFESIONAL|DOC|TEL|EMAIL|DIR|FECHA|ID|CENTRO)_[A-Z]+\]`.
+Formato canónico: `\[(PACIENTE|DOC|TEL|EMAIL|DIRECCION|FECHA|ORG)_[1-9][0-9]*\]` (y `[REDACTED_<LABEL>]` como fallback de segunda pasada en servidor).
 
 Reglas:
 
 1. **Determinismo por petición:** la misma entidad recibe el mismo token dentro de una petición.
-2. **Sufijo incremental:** `A`, `B`, `C`, …, `Z`, `AA`, `AB`…
+2. **Sufijo incremental numérico:** `1`, `2`, `3`… por categoría.
 3. **No reutilización entre peticiones:** los tokens pueden cambiar entre peticiones para reducir correlación.
 4. **Opacidad:** el servidor trata los tokens como cadenas opacas; no intenta reidentificarlos.
 5. **Contenido clínico intacto:** no se tokenizan diagnósticos, medicación, dosis, signos vitales ni valores de laboratorio; solo identificadores.
@@ -97,11 +98,9 @@ Reglas:
 #### Mapping local
 
 - Estructura: `{ "token": "valor original" }`.
-- Cifrado en reposo; clave en Keystore.
-- TTL: 1 hora o hasta completar la petición; se borra tras la reidentificación.
+- **Solo en RAM** (`PiiRedaction.mapping`, alineado con [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) y [`docs/pii-filter.md`](../pii-filter.md)): nunca se persiste en disco ni en caché estática; se descarta al completar la petición o cerrar la sesión.
 - Nunca se registra en logs, telemetría, errores ni backups de sesión.
 - Nunca se envía al servidor ni a proveedores externos.
-- Para conversaciones multi-turno, el mapping persiste durante la sesión con el mismo TTL.
 
 ### 2.4 Qué se envía y qué nunca se envía
 
@@ -109,7 +108,7 @@ Reglas:
 |---|---|
 | Texto seudonimizado. | Texto original con PII. |
 | Esquema de plantilla: `field_key`, `label`, `description`, `type`, `unit`, `options`. | Nombres, cédulas, teléfonos, direcciones, emails de pacientes. |
-| Tipo de tarea (`mapping`, `qa`, `embedding`). | Imágenes, audio, PDFs originales. |
+| Tipo de tarea (`mapping`, `qa`, `embedding`). | Imágenes, audio, PDFs originales *(salvo excepción de media transitoria en PWA con consentimiento explícito, ver [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) §2.11)*. |
 | Idioma y pistas de modelo. | IDs locales de notas, pacientes o dispositivos. |
 | `request_id` efímero. | Mapping token → valor original. |
 | Métricas de uso sin texto. | Base de datos local, backups o claves. |
@@ -149,7 +148,7 @@ Si un proveedor no cumple TEE/ZDR:
 
 ### 2.7 Inferencia en servidor propio
 
-> **TEE ≠ Zero-Knowledge.** El TEE protege el procesamiento de IA; el cifrado Zero-Knowledge protege el almacenamiento en nube. El modelo de blobs cifrados, claves y sincronización se define en el [ADR 0018](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/247) (PWA/iOS). Este ADR no custodia claves de contenido ni blobs clínicos.
+> **TEE ≠ Zero-Knowledge.** El TEE protege el procesamiento de IA; el cifrado Zero-Knowledge protege el almacenamiento en nube. El modelo de blobs cifrados, claves y sincronización se define en el [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) (PWA/iOS). Este ADR no custodia claves de contenido ni blobs clínicos.
 
 La inferencia en infraestructura de MedNexo (modelo local del servidor, RAG pesado, embeddings) está permitida sin TEE porque no hay un tercero procesando el dato. Requisitos:
 
@@ -263,8 +262,8 @@ Declarar:
 
 La IA de servidor **no se activa en producción** hasta que:
 
-- [ ] ADR 0019 aprobado.
-- [ ] Filtro PII (#210) con 0 fugas en el corpus (#214).
+- [x] ADR 0019 aprobado.
+- [x] Filtro PII (#210) con 0 fugas en el corpus (#214).
 - [ ] TEE/ZDR verificado con al menos un proveedor/modelo (#226).
 - [ ] Gateway y cuotas implementados (#229/#231).
 - [ ] Kill switch y presupuesto de coste (#232).
@@ -368,6 +367,6 @@ Riesgos específicos:
 - [ADR 0008](0008-recorte-backend-mvp.md) — activación de IA de servidor.
 - [ADR 0014](0014-tls-trust-store.md) — TLS y pinning.
 - [ADR 0017](0017-modelo-v2-paciente-fragmento-ancla.md) — modelo local v2.
-- [ADR 0018](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/247) — PWA/iOS, nube Zero-Knowledge y sincronización (TEE ≠ ZK).
+- [ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) — PWA/iOS, nube Zero-Knowledge y sincronización (TEE ≠ ZK).
 - [ADR 0020](0020-rag-clinico-licencias-dlc.md) — RAG y DLC.
 - Issues: #210, #214, #226, #227, #229, #231, #232, #136, #142.

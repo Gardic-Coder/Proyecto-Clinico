@@ -16,6 +16,8 @@ La PWA usa capa 1 + capa 2; no hay ML Kit ni modelos en el grafo web.
 
 ## 2. Tokens y mapping
 
+Contrato canónico compartido con `apps/api` y `services/ai`: [`packages/contracts/schemas/pii-tokens.v1.schema.json`](../packages/contracts/schemas/pii-tokens.v1.schema.json) (alineado con [ADR 0019](adr/0019-ia-servidor-seudonimizada-tee-cuotas.md)).
+
 Tipos de token:
 
 - `[PACIENTE_n]` — nombres del paciente o personas detectadas.

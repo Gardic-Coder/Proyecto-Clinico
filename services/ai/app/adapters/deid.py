@@ -25,14 +25,14 @@ from . import spoken_numbers
 
 LABELS = {
     "PERSON": "PACIENTE",
-    "ORG": "ORGANIZACION",
-    "LOC": "LUGAR",
-    "CEDULA": "CEDULA",
-    "TELEFONO": "TELEFONO",
+    "ORG": "ORG",
+    "LOC": "DIRECCION",
+    "CEDULA": "DOC",
+    "TELEFONO": "TEL",
     "EMAIL": "EMAIL",
     "DIRECCION": "DIRECCION",
-    "ID": "ID",
-    "RIF": "ID",
+    "ID": "DOC",
+    "RIF": "DOC",
     "FECHA": "FECHA",
 }
 

@@ -16,7 +16,7 @@ MedNexo aplica una política **default-deny**: ningún dato clínico ni identifi
   - `user_id` (UUID interno de la cuenta — derivado exclusivamente del JWT en servidor, nunca enviado en el body)
   - `event_name` (enum cerrado de 19 eventos del catálogo)
   - `occurred_at` (UTC RFC 3339, ventana `[now - 30 días, now + 15 min]`)
-  - `app_version` (SemVer), `build_number` (entero), `platform` (`android` \| `ios`), `os_major` (ej. `"14"`), `ram_bucket` (`lt_4gb` \| `4_6gb` \| `6_8gb` \| `8_12gb` \| `gt_12gb` \| `unknown`)
+  - `app_version` (SemVer), `build_number` (entero), `platform` (`android` \| `ios` \| `web`), `os_major` (ej. `"14"`), `ram_bucket` (`lt_4gb` \| `4_6gb` \| `6_8gb` \| `8_12gb` \| `gt_12gb` \| `unknown`)
   - `properties`: mapa cerrado por evento con **solo enums, booleanos, contadores acotados o slugs oficiales** (ej. `template_origin`, `seed_slug`, `duration_bucket`, `calculator_id` oficial o `"custom"` para calculadoras de usuario, `success`, `fields_accepted_count`).
 - **Retención máxima:** **90 días** (purga automática en `#34`).
 

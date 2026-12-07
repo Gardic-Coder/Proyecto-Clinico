@@ -102,8 +102,8 @@ def test_deid_batch_redacts_all_texts_with_shared_tokens() -> None:
     assert "ANA PÉREZ" not in body["texts"][1]
     assert "[PACIENTE_1]" in body["texts"][0]
     assert "[PACIENTE_1]" in body["texts"][1]
-    assert "[CEDULA_1]" in body["texts"][0]
-    assert "[CEDULA_1]" in body["texts"][1]
+    assert "[DOC_1]" in body["texts"][0]
+    assert "[DOC_1]" in body["texts"][1]
     assert body["mapping"]["[PACIENTE_1]"] == "Ana Pérez"
     assert body["meta"]["texts"] == 2
 
@@ -228,11 +228,11 @@ def test_deid_failure_is_generic_and_scrubbed(monkeypatch, caplog) -> None:
     )
 
     assert r.status_code == 500
-    assert r.json()["detail"] == "deid_failed"
+    assert r.json()["detail"] == "residual_pii"
     for forbidden in ["Paciente", "Ana", "V-12345678", "/tmp"]:
         assert forbidden not in r.text
         assert forbidden not in caplog.text
-    assert "deid_failed" in caplog.text
+    assert "deid_residual_pii" in caplog.text
 
 
 def test_ocr_preprocess_scales_both_directions() -> None:

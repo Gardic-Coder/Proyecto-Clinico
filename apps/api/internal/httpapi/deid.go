@@ -47,6 +47,14 @@ func (s *Server) deidScan(w http.ResponseWriter, r *http.Request) {
 	ctx := aiclient.WithCorrelationID(r.Context(), correlationID)
 	res, err := s.ai.DeID(ctx, in.Text, mode, false)
 	if err != nil {
+		if errors.Is(err, aiclient.ErrResidualPII) {
+			s.log.Warn("deid residual pii detected",
+				"request_id", middleware.GetReqID(r.Context()),
+				"correlation_id", correlationID,
+			)
+			httpx.Error(w, r, http.StatusBadRequest, "pii_detected", "el texto aún contiene identificadores personales; revise y vuelva a intentar")
+			return
+		}
 		upstreamStatus := 0
 		var up *aiclient.UpstreamError
 		if errors.As(err, &up) {

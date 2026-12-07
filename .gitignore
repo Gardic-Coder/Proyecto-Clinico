@@ -19,9 +19,12 @@ __pycache__/
 .mypy_cache/
 *.egg-info/
 
-# Modelos (se descargan con `make models`)
+# Modelos y artefactos RAG (se descargan con `make models` / `make rag-fetch`)
 infra/models/*
 !infra/models/.gitkeep
+
+# Entorno aislado del fetcher de artefactos RAG
+scripts/rag/.venv/
 
 # Datos generados por el benchmark
 bench/fixtures/ocr/*

@@ -1,8 +1,13 @@
 SHELL := /bin/bash
 COMPOSE := docker compose --project-directory . -f infra/compose/compose.yaml
 GO ?= $(shell command -v go1.27.4 2>/dev/null || ([ -x "$(HOME)/sdk/go1.27.4/bin/go" ] && echo "$(HOME)/sdk/go1.27.4/bin/go") || echo go)
+RAG_PY := scripts/rag/.venv/bin/python
+RAG_VERSION ?= 0.1.0
+RAG_PROFILE ?= release
+EMBEDDINGS ?= all
 
-.PHONY: help dev seed check contracts-check security security-pins locks models-check up up-core up-ai up-ocr up-asr down ps logs build models test test-go test-ai test-flutter e2e \
+.PHONY: help dev seed check contracts-check security security-pins locks models-check models-embeddings up up-core up-ai up-ocr up-asr down ps logs build models test test-go test-ai test-flutter e2e \
+        rag-venv rag-fetch rag-verify rag-check \
         bench-deid bench-deid-hard bench-pii bench-ocr bench-audio bench-dataset fmt lint clean apk-arm64 deploy-bundle
 
 help:
@@ -62,6 +67,26 @@ build: ## Construye las imágenes del stack MVP
 
 models: ## Descarga modelos de IA al volumen infra/models
 	$(COMPOSE) --profile tools run --rm models
+
+models-embeddings: ## Descarga embeddings (EMBEDDINGS=mobile|server|all) al volumen infra/models
+	$(COMPOSE) --profile tools run --rm models --embeddings $(EMBEDDINGS)
+
+rag-venv: scripts/rag/.venv/.installed ## Crea el entorno aislado del fetcher RAG
+
+scripts/rag/.venv/.installed: scripts/rag/requirements.txt
+	python3 -m venv scripts/rag/.venv
+	$(RAG_PY) -m pip install --upgrade pip
+	$(RAG_PY) -m pip install -r scripts/rag/requirements.txt
+	@touch $@
+
+rag-fetch: scripts/rag/.venv/.installed ## Descarga artefactos RAG de HF (RAG_PROFILE=release|server|mobile)
+	$(RAG_PY) scripts/rag/fetch.py --version $(RAG_VERSION) --profile $(RAG_PROFILE)
+
+rag-verify: scripts/rag/.venv/.installed ## Verifica hashes y firma Ed25519 de los artefactos RAG
+	$(RAG_PY) scripts/rag/fetch.py --version $(RAG_VERSION) --profile $(RAG_PROFILE) --verify-only
+
+rag-check: ## Verifica offline lock, clave pública, enlaces y que no haya binarios versionados
+	python3 scripts/rag/check.py
 
 test: test-go test-ai ## Tests de backend y IA
 

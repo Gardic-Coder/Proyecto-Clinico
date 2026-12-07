@@ -9,6 +9,7 @@ from app.core.models import (
     load_manifest,
     sha256_file,
     validate_manifest,
+    verify_embeddings,
     verify_files,
     verify_rapidocr,
     verify_spacy_wheel,
@@ -33,6 +34,9 @@ def test_manifest_is_complete_and_hashes_are_valid() -> None:
     assert manifest["whisper"]["repo"] == "Systran/faster-whisper-small"
     assert "model.bin" in manifest["whisper"]["files"]
     assert "latin_PP-OCRv5_rec_mobile.onnx" in manifest["rapidocr"]["models"]
+    assert manifest["embeddings"]["mobile"]["repo"] == "intfloat/multilingual-e5-small"
+    assert manifest["embeddings"]["server"]["repo"] == "BAAI/bge-m3"
+    assert "onnx/model_qint8_avx512_vnni.onnx" in manifest["embeddings"]["mobile"]["files"]
 
 
 def test_config_defaults_match_manifest() -> None:
@@ -78,6 +82,22 @@ def test_verify_rapidocr_ok(tmp_path: Path) -> None:
     digest = _write(tmp_path / name, b"onnx")
     manifest = {"version": 1, "rapidocr": {"models": {name: digest}}}
     assert verify_rapidocr(tmp_path, manifest) == []
+
+
+def test_verify_embeddings_ok(tmp_path: Path) -> None:
+    name = "onnx/model_qint8_avx512_vnni.onnx"
+    (tmp_path / "onnx").mkdir()
+    digest = _write(tmp_path / name, b"onnx-e5")
+    manifest = {
+        "version": 1,
+        "embeddings": {"mobile": {"files": {name: digest}}},
+    }
+    assert verify_embeddings(tmp_path, "mobile", manifest) == []
+
+
+def test_verify_embeddings_unknown_kind(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="desconocido"):
+        verify_embeddings(tmp_path, "otro", {"version": 1, "embeddings": {}})
 
 
 def test_verify_spacy_wheel_detects_mismatch(tmp_path: Path) -> None:

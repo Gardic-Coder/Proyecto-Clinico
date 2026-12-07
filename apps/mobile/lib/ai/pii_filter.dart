@@ -30,7 +30,8 @@ class PiiRedaction {
     required this.entities,
   });
 
-  /// Texto con tokens `[PACIENTE_1]`, `[DOC_1]`, etc.
+  /// Texto con tokens del contrato `packages/contracts/schemas/pii-tokens.v1.schema.json`
+  /// (`[PACIENTE_1]`, `[DOC_1]`, `[TEL_1]`, `[EMAIL_1]`, `[DIRECCION_1]`, `[FECHA_1]`, `[ORG_1]`).
   final String text;
 
   /// Token → valor original. Nunca debe persistirse ni enviarse al servidor.

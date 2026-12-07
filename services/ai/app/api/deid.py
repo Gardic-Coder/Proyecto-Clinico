@@ -2,6 +2,7 @@ import logging
 import time
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 
 from ..adapters import deid
 from ..core.config import settings
@@ -28,16 +29,16 @@ async def scan(request: Request, req: DeIDRequest) -> DeIDResponse:
         raise HTTPException(status_code=403, detail="debug no permitido")
     started = time.perf_counter()
     try:
-        redacted, spans, mapping = deid.redact(req.text, req.mode)
+        redacted, spans, mapping = await run_in_threadpool(deid.redact, req.text, req.mode)
     except deid.ResidualPII as exc:
         # Fail-closed: nunca devolvemos texto que aún contenga PII.
         logger.error(
-            "deid_failed correlation_id=%s error_type=%s detail=%s",
+            "deid_residual_pii correlation_id=%s error_type=%s detail=%s",
             getattr(request.state, "correlation_id", ""),
             type(exc).__name__,
             scrub_for_log(exc),
         )
-        raise HTTPException(status_code=500, detail="deid_failed") from exc
+        raise HTTPException(status_code=500, detail="residual_pii") from exc
     except Exception as exc:  # noqa: BLE001
         logger.error(
             "deid_failed correlation_id=%s error_type=%s detail=%s",
@@ -84,7 +85,7 @@ async def scan_multi(request: Request, req: DeIDBatchRequest) -> DeIDBatchRespon
 
     started = time.perf_counter()
     try:
-        redacted, spans, mapping = deid.redact_many(req.texts, req.mode)
+        redacted, spans, mapping = await run_in_threadpool(deid.redact_many, req.texts, req.mode)
     except deid.ResidualPII as exc:
         logger.error(
             "deid_residual_pii correlation_id=%s error_type=%s detail=%s",

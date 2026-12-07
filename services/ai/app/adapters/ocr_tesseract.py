@@ -1,8 +1,4 @@
-"""OCR con Tesseract + preprocesado OpenCV.
-
-PaddleOCR es opcional y experimental: se usa solo en el benchmark, nunca en el
-camino crítico (agrega ~1 GB de imagen y RAM).
-"""
+"""OCR con Tesseract + preprocesado OpenCV."""
 
 from __future__ import annotations
 
@@ -24,8 +20,6 @@ cv2.setNumThreads(1)
 
 _version_lock = threading.Lock()
 _version: str | None = None
-_paddle = None
-_paddle_lock = threading.Lock()
 
 
 def tesseract_version() -> str:
@@ -203,49 +197,6 @@ def _run_tesseract(img: np.ndarray, lang: str, psm: int) -> tuple[str, list[dict
     return text, blocks
 
 
-def _get_paddle():
-    global _paddle
-    if not settings.enable_paddle:
-        raise ValueError("PaddleOCR deshabilitado (AI_ENABLE_PADDLE=false)")
-    if _paddle is None:
-        with _paddle_lock:
-            if _paddle is None:
-                from paddleocr import PaddleOCR  # import perezoso y opcional
-
-                _paddle = PaddleOCR(lang="es")
-    return _paddle
-
-
-def _run_paddle(img: np.ndarray) -> tuple[str, list[dict]]:
-    engine = _get_paddle()
-    if hasattr(engine, "predict"):
-        raw = engine.predict(img)
-    else:  # API 2.x
-        raw = engine.ocr(img, cls=True)
-
-    blocks: list[dict] = []
-    for page in raw or []:
-        items = page.get("rec_texts") if isinstance(page, dict) else page
-        if not isinstance(items, list):
-            continue
-        for item in items:
-            if isinstance(item, (list, tuple)) and len(item) == 2 and isinstance(item[1], (list, tuple)):
-                box, (txt, conf) = item
-            else:
-                continue
-            xs = [p[0] for p in box]
-            ys = [p[1] for p in box]
-            blocks.append(
-                {
-                    "text": txt,
-                    "bbox": [float(min(xs)), float(min(ys)), float(max(xs)), float(max(ys))],
-                    "confidence": float(conf),
-                    "line": len(blocks),
-                }
-            )
-    return "\n".join(b["text"] for b in blocks), blocks
-
-
 def _extract_image(
     img: np.ndarray,
     lang: str,
@@ -256,12 +207,8 @@ def _extract_image(
 ) -> dict:
     height, width = img.shape[:2]
 
-    if engine == "paddle":
-        text, blocks = _run_paddle(img)
-        model, version = "paddleocr", "3.x"
-    else:
-        text, blocks = _run_tesseract(img, lang, psm)
-        model, version = "tesseract", tesseract_version()
+    text, blocks = _run_tesseract(img, lang, psm)
+    model, version = "tesseract", tesseract_version()
 
     return {
         "text": text,

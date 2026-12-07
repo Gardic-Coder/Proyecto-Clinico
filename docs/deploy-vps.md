@@ -4,9 +4,9 @@ Esta guía explica cómo desplegar y actualizar el backend MVP de **MedNexo** (`
 
 ---
 
-## 1. Publicación automática de la imagen (`GHCR`)
+## 1. Publicación de la imagen (`GHCR`)
 
-El workflow [`.github/workflows/publish-api.yml`](../.github/workflows/publish-api.yml) corre automáticamente cada vez que cambia el backend (`apps/api/**` o `infra/docker/api.Dockerfile`):
+El workflow [`.github/workflows/publish-api.yml`](../.github/workflows/publish-api.yml) se dispara manualmente vía `workflow_dispatch` (ver política `#262` en [`CONTRIBUTING.md`](../CONTRIBUTING.md)):
 
 1. Ejecuta `go vet ./...` y `go test -race ./...`.
 2. Compila en cruce nativo Go una imagen minimalista multi-arch (`linux/amd64`, `linux/arm64`) sobre `gcr.io/distroless/static-debian12:nonroot` (~15 MB, solo los binarios `api` y `worker`, sin código fuente ni shell).

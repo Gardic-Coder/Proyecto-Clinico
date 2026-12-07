@@ -189,8 +189,7 @@ func (s *Server) Router() http.Handler {
 				r.Post("/telemetry/events", s.ingestTelemetryEvents)
 				r.Post("/telemetry/errors", s.ingestTelemetryError)
 			})
-			// En MVP (SERVER_AI_ENABLED=false) las rutas clínicas permanecen apagadas.
-			// Siguiente ruta MVP pendiente: #53 (OAuth Google).
+			// En MVP (SERVER_AI_ENABLED=false) las rutas de IA de servidor permanecen apagadas.
 			if s.serverAIActive() {
 				r.Post("/deid/scan", s.deidScan)
 				r.Post("/jobs", s.createJob)

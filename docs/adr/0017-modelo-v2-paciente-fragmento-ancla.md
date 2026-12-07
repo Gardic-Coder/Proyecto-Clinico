@@ -56,7 +56,7 @@ UserAnchor (aprendizaje adaptativo por médico)
 
 ### 2.2 `Patient`
 
-Entidad local, cifrada, nunca sincronizada con el servidor.
+Entidad local cifrada en reposo con SQLCipher. En modo local-first no sale del dispositivo; si el usuario activa la nube Zero-Knowledge opcional, solo viaja como blob cifrado en cliente ([ADR 0018](0018-pwa-ios-nube-zero-knowledge.md) §2.4).
 
 | Columna | Tipo | Nulable | Descripción |
 |---|---|---|---|
@@ -249,7 +249,7 @@ Aprendizaje adaptativo por médico. **Sí se incluye en backups**, porque no es 
 
 Tres ejes independientes, como en el ADR 0006:
 
-1. **`db_schema_version`**: pasa de `2` a `3`.
+1. **`db_schema_version`**: evoluciona de `2` a `3` (`patients`, `encounters`, `notes.patient_id`, columnas v2 en `template_versions`, `patients_fts`) y `4` (`note_fragments`, `note_autosave_draft.fragments_json`), dejando `embeddings` y `user_anchors` para `v5` cuando aterrice la capa semántica/RAG (ver [`docs/database-migrations.md`](../database-migrations.md)).
 2. **`contract_version`**: pasa de `1` a `2` para plantillas y notas.
 3. **`template_version`**: sigue siendo Copy-on-Write por plantilla.
 
