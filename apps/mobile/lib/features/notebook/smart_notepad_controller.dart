@@ -521,7 +521,8 @@ class SmartNotepadController extends TextEditingController {
   }
 
   /// Ejecuta el mapeo automático (heurístico en Lite o `e5-small` en Pro) sobre
-  /// las líneas del bloc de notas que no tengan asignación manual.
+  /// las líneas del bloc de notas que no tengan asignación manual, propagando
+  /// encabezados de sección (`EXAMEN FUNCIONAL:`, `EXAMEN FÍSICO:`, etc.).
   Future<void> runAutoMap({
     required FieldMapBackend backend,
     NoteFragmentSource defaultSource = NoteFragmentSource.manual,
@@ -540,75 +541,231 @@ class SmartNotepadController extends TextEditingController {
       // Conservar asignaciones manuales vigentes.
       final manualSpans = _spans.where((s) => s.isManual).toList();
       final lineRanges = _splitLinesWithOffsets(raw);
-      final candidateLines = <({int start, int end, String text})>[];
+
+      final autoSpans = <HighlightSpan>[];
+      final fallbackLines = <({int start, int end, String text})>[];
+      String? activeSectionFieldKey;
+
       for (final lr in lineRanges) {
         final overlapsManual = manualSpans.any(
           (m) => m.end > lr.start && m.start < lr.end,
         );
-        if (!overlapsManual) {
-          candidateLines.add(lr);
+        if (overlapsManual) continue;
+
+        final detectedHeader = _detectSectionHeaderField(lr.text);
+        if (detectedHeader != null) {
+          activeSectionFieldKey = detectedHeader;
+          // Si la línea solo es título de sección (`EXAMEN FÍSICO:`), no es necesario
+          // forzarla si viene contenido debajo, pero la marcamos dentro del mismo campo.
+          autoSpans.add(
+            HighlightSpan(
+              start: lr.start,
+              end: lr.end,
+              fieldKey: detectedHeader,
+              isManual: false,
+              confidence: 0.96,
+              source: defaultSource,
+            ),
+          );
+          continue;
+        }
+
+        // Si estamos dentro de una sección explícita (p. ej. ANTECEDENTES PERSONALES,
+        // EXAMEN FUNCIONAL, EXAMEN FÍSICO, PLAN DE TRABAJO), heredarla para sub-ítems.
+        if (activeSectionFieldKey != null) {
+          autoSpans.add(
+            HighlightSpan(
+              start: lr.start,
+              end: lr.end,
+              fieldKey: activeSectionFieldKey,
+              isManual: false,
+              confidence: 0.92,
+              source: defaultSource,
+            ),
+          );
+          continue;
+        }
+
+        // Coincidencia directa con líneas demográficas o narrativa de ingreso.
+        final directField = _detectDirectAdmissionField(lr.text);
+        if (directField != null) {
+          autoSpans.add(
+            HighlightSpan(
+              start: lr.start,
+              end: lr.end,
+              fieldKey: directField,
+              isManual: false,
+              confidence: 0.90,
+              source: defaultSource,
+            ),
+          );
+          continue;
+        }
+
+        fallbackLines.add(lr);
+      }
+
+      if (fallbackLines.isNotEmpty) {
+        final now = DateTime.now().toUtc();
+        final fragments = <NoteFragment>[];
+        final rangeByFragId = <String, ({int start, int end})>{};
+        for (var i = 0; i < fallbackLines.length; i++) {
+          final lr = fallbackLines[i];
+          final fragId = 'np-$i';
+          rangeByFragId[fragId] = (start: lr.start, end: lr.end);
+          fragments.add(
+            NoteFragment(
+              id: fragId,
+              noteId: 'notepad-live',
+              text: lr.text,
+              startOffset: lr.start,
+              endOffset: lr.end,
+              source: defaultSource,
+              orderIndex: i,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+        }
+
+        final result = await backend.map(
+          FieldMapRequest(fragments: fragments, template: template),
+        );
+        _lastBackendId = result.backendId;
+
+        for (final suggestion in result.suggestions) {
+          final fragId = suggestion.fragmentId;
+          if (fragId == null) continue;
+          final lr = rangeByFragId[fragId];
+          if (lr == null) continue;
+          final resolvedKey = _resolveHighlighterKey(suggestion.fieldKey);
+          autoSpans.add(
+            HighlightSpan(
+              start: lr.start,
+              end: lr.end,
+              fieldKey: resolvedKey,
+              isManual: false,
+              confidence: suggestion.confidence,
+              source: defaultSource,
+            ),
+          );
         }
       }
 
-      if (candidateLines.isEmpty) {
-        _spans = manualSpans;
-        return;
-      }
-
-      final now = DateTime.now().toUtc();
-      final fragments = <NoteFragment>[];
-      final rangeByFragId = <String, ({int start, int end})>{};
-      for (var i = 0; i < candidateLines.length; i++) {
-        final lr = candidateLines[i];
-        final fragId = 'np-$i';
-        rangeByFragId[fragId] = (start: lr.start, end: lr.end);
-        fragments.add(
-          NoteFragment(
-            id: fragId,
-            noteId: 'notepad-live',
-            text: lr.text,
-            startOffset: lr.start,
-            endOffset: lr.end,
-            source: defaultSource,
-            orderIndex: i,
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
-      }
-
-      final result = await backend.map(
-        FieldMapRequest(fragments: fragments, template: template),
+      _spans = _mergeAdjacentSameField(
+        [...manualSpans, ...autoSpans]..sort((a, b) => a.start.compareTo(b.start)),
       );
-      _lastBackendId = result.backendId;
-
-      final autoSpans = <HighlightSpan>[];
-      for (final suggestion in result.suggestions) {
-        final fragId = suggestion.fragmentId;
-        if (fragId == null) continue;
-        final lr = rangeByFragId[fragId];
-        if (lr == null) continue;
-        autoSpans.add(
-          HighlightSpan(
-            start: lr.start,
-            end: lr.end,
-            fieldKey: suggestion.fieldKey,
-            isManual: false,
-            confidence: suggestion.confidence,
-            source: defaultSource,
-          ),
-        );
-      }
-
-      _spans = [...manualSpans, ...autoSpans]
-        ..sort((a, b) => a.start.compareTo(b.start));
     } finally {
       _analyzing = false;
       notifyListeners();
     }
   }
 
-  /// Escanea cláusulas del texto buscando términos reemplazables por CIE-10
+  String _resolveHighlighterKey(String fieldKey) {
+    if (highlighterFor(fieldKey) != null) return fieldKey;
+    // Si el mapeador heurístico detectó un campo numérico de vitales (p. ej.
+    // ta_sistolica) pero la plantilla agrupa vitales en examen_fisico, redirigir.
+    if (fieldKey.startsWith('ta_') ||
+        fieldKey.contains('frecuencia') ||
+        fieldKey.contains('saturacion') ||
+        fieldKey == 'temperatura' ||
+        fieldKey == 'fiebre') {
+      if (highlighterFor('examen_fisico') != null) return 'examen_fisico';
+      if (highlighterFor('hallazgos') != null) return 'hallazgos';
+    }
+    return fieldKey;
+  }
+
+  String? _firstAvailableField(List<String> keys) {
+    for (final k in keys) {
+      if (highlighterFor(k) != null) return k;
+    }
+    return null;
+  }
+
+  String? _detectSectionHeaderField(String line) {
+    final norm = HeuristicFieldMapper.normalize(line);
+    if (norm.startsWith('resumen de ingreso') || norm.startsWith('datos del paciente')) {
+      return _firstAvailableField(['datos_paciente']);
+    }
+    if (norm.startsWith('motivo de consulta') || norm.startsWith('motivo de ingreso')) {
+      return _firstAvailableField(['motivo_consulta', 'motivo_ingreso']);
+    }
+    if (norm.startsWith('enfermedad actual')) {
+      return _firstAvailableField(['enfermedad_actual']);
+    }
+    if (norm.startsWith('antecedentes personales')) {
+      return _firstAvailableField(['antecedentes_personales', 'antecedentes']);
+    }
+    if (norm.startsWith('antecedentes familiares') ||
+        norm.startsWith('habitos psicobiologicos')) {
+      return _firstAvailableField(['antecedentes_familiares', 'antecedentes']);
+    }
+    if (norm.startsWith('examen funcional')) {
+      return _firstAvailableField(['examen_funcional', 'enfermedad_actual']);
+    }
+    if (norm.startsWith('examen fisico')) {
+      return _firstAvailableField(['examen_fisico', 'hallazgos']);
+    }
+    if (norm.startsWith('paraclinicos') ||
+        norm.startsWith('laboratorios:') ||
+        norm.startsWith('rx de torax')) {
+      return _firstAvailableField(['paraclinicos', 'plan_trabajo', 'indicaciones']);
+    }
+    if (norm.startsWith('impresion diagnostica') ||
+        norm.startsWith('diagnosticos presuntivos') ||
+        norm.startsWith('diagnosticos de ingreso')) {
+      return _firstAvailableField([
+        'diagnosticos_presuntivos',
+        'impresion_diagnostica',
+        'diagnosticos_ingreso',
+      ]);
+    }
+    if (norm.startsWith('plan de trabajo') ||
+        norm.startsWith('plan terapeutico') ||
+        norm.startsWith('ordenes medicas')) {
+      return _firstAvailableField(['plan_trabajo', 'ordenes_medicas', 'indicaciones']);
+    }
+    return null;
+  }
+
+  String? _detectDirectAdmissionField(String line) {
+    final norm = HeuristicFieldMapper.normalize(line);
+    if (RegExp(
+      r'^(?:apellidos|nombres|edad|c\.?i\b|fecha de nacimiento|lugar de nacimiento|'
+      r'direccion|ocupacion|grado de instruccion|religion|estado civil|fecha de ingreso)\b',
+    ).hasMatch(norm)) {
+      return _firstAvailableField(['datos_paciente']);
+    }
+    if (norm.startsWith('se trata de paciente')) {
+      return _firstAvailableField(['enfermedad_actual', 'motivo_consulta']);
+    }
+    return null;
+  }
+
+  /// Extiende un span existente para incluir la línea siguiente (ajuste con 1 toque).
+  void expandSpanToNextLine(HighlightSpan span) {
+    if (span.end >= text.length) return;
+    var nextEnd = span.end;
+    while (nextEnd < text.length && text[nextEnd] == '\n') {
+      nextEnd++;
+    }
+    while (nextEnd < text.length && text[nextEnd] != '\n') {
+      nextEnd++;
+    }
+    if (nextEnd <= span.end) return;
+    _applySpan(
+      start: span.start,
+      end: nextEnd,
+      fieldKey: span.fieldKey,
+      isManual: true,
+      confidence: 1.0,
+      source: span.source,
+    );
+    notifyListeners();
+  }
+
+  /// Escanea términos médicos puntuales reemplazables por CIE-10
   /// (subrayado azul estilo Word en Modo Pro).
   Future<void> scanCie10Terms(OfflineRagEngine? engine) async {
     if (engine == null || !engine.isProActive || _scanningCie10) return;
@@ -621,25 +778,16 @@ class SmartNotepadController extends TextEditingController {
         _cie10Spans = const [];
         return;
       }
-      final clauses = _splitClausesWithOffsets(raw);
-      final found = <Cie10UnderlineSpan>[];
-      for (final c in clauses) {
-        if (c.text.length < 5) continue;
-        final suggestions = await engine.suggestCie10(c.text, topK: 4);
-        if (suggestions.isEmpty) continue;
-        // No subrayar si el texto ya incluye exactamente el código CIE-10 elegido.
-        final alreadyHasCode = suggestions.any((s) => c.text.contains(s.code));
-        if (alreadyHasCode) continue;
-        found.add(
+      final hits = await engine.findCie10TermsInText(raw);
+      _cie10Spans = [
+        for (final h in hits)
           Cie10UnderlineSpan(
-            start: c.start,
-            end: c.end,
-            rawTerm: c.text,
-            suggestions: suggestions,
+            start: h.start,
+            end: h.end,
+            rawTerm: h.term,
+            suggestions: h.suggestions,
           ),
-        );
-      }
-      _cie10Spans = found;
+      ];
     } finally {
       _scanningCie10 = false;
       notifyListeners();
@@ -925,38 +1073,5 @@ class SmartNotepadController extends TextEditingController {
       i = nl + 1;
     }
     return out;
-  }
-
-  static List<({int start, int end, String text})> _splitClausesWithOffsets(
-    String raw,
-  ) {
-    final out = <({int start, int end, String text})>[];
-    final sepRe = RegExp(r'[.;\n]+');
-    var cursor = 0;
-    for (final m in sepRe.allMatches(raw)) {
-      _addTrimmedRange(raw, cursor, m.start, out);
-      cursor = m.end;
-    }
-    _addTrimmedRange(raw, cursor, raw.length, out);
-    return out;
-  }
-
-  static void _addTrimmedRange(
-    String raw,
-    int start,
-    int end,
-    List<({int start, int end, String text})> out,
-  ) {
-    var s = start;
-    var e = end;
-    while (s < e && raw[s].trim().isEmpty) {
-      s++;
-    }
-    while (e > s && raw[e - 1].trim().isEmpty) {
-      e--;
-    }
-    if (e > s) {
-      out.add((start: s, end: e, text: raw.substring(s, e)));
-    }
   }
 }

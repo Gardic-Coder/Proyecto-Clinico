@@ -500,6 +500,184 @@ class OfflineRagEngine {
     return scored.take(topK).toList(growable: false);
   }
 
+  /// Detecta **solo términos médicos/diagnósticos puntuales** dentro de un texto
+  /// libre que tengan correspondencia real en CIE-10 (#241), devolviendo su
+  /// rango exacto `[start, end)` para el subrayado azul estilo Word.
+  ///
+  /// Nunca subraya frases completas de examen normal, negaciones (`niega ...`),
+  /// signos vitales, datos demográficos ni indicaciones farmacológicas.
+  Future<List<({int start, int end, String term, List<Cie10Suggestion> suggestions})>>
+      findCie10TermsInText(String rawText) async {
+    if (rawText.trim().length < 4) return const [];
+    if (!await ensureReady()) return const [];
+
+    _ensureCie10Loaded();
+    final matrix = _cie10Matrix;
+    if (matrix == null || _cie10Meta.isEmpty) return const [];
+
+    final candidates = _extractCie10CandidateTerms(rawText);
+    if (candidates.isEmpty) return const [];
+
+    final results =
+        <({int start, int end, String term, List<Cie10Suggestion> suggestions})>[];
+    final dim = LocalEmbeddingService.embeddingDim;
+
+    for (final cand in candidates) {
+      // Consultar FTS5 para comprobar si hay raíz léxica real en CIE-10.
+      final ftsMatched = <String>{};
+      final ftsQuery = _buildFtsQuery(cand.queryTerm);
+      if (ftsQuery.isNotEmpty) {
+        try {
+          final ftsRows = _db!.select(
+            'SELECT code FROM cie10_fts WHERE cie10_fts MATCH ? ORDER BY bm25(cie10_fts) LIMIT 20',
+            [ftsQuery],
+          );
+          for (final row in ftsRows) {
+            ftsMatched.add(row['code'] as String);
+          }
+        } catch (_) {}
+      }
+
+      final qVec = await _embedder.embedQuery(cand.queryTerm);
+      final scored = <Cie10Suggestion>[];
+      for (var i = 0; i < _cie10Meta.length; i++) {
+        final meta = _cie10Meta[i];
+        final rawCos =
+            LocalEmbeddingService.dotMatrixRow(qVec, matrix, i * dim, dim);
+        final isFts = ftsMatched.contains(meta.code);
+        // Exigir coincidencia léxica + umbral alto (0.85) o similitud muy alta (0.875)
+        // para evitar subrayar palabras genéricas o frases no diagnósticas.
+        final passes = isFts ? rawCos >= 0.85 : rawCos >= 0.875;
+        if (!passes) continue;
+        scored.add(
+          Cie10Suggestion(
+            code: meta.code,
+            description: meta.description,
+            score: isFts ? rawCos + cie10FtsBoost : rawCos,
+            matchedFts: isFts,
+          ),
+        );
+      }
+
+      if (scored.isEmpty) continue;
+      scored.sort((a, b) => b.score.compareTo(a.score));
+      results.add((
+        start: cand.start,
+        end: cand.end,
+        term: cand.rawTerm,
+        suggestions: scored.take(4).toList(growable: false),
+      ));
+    }
+    return results;
+  }
+
+  static final RegExp _nonDiagnosticLineRe = RegExp(
+    r'^(?:apellidos|nombres|edad|c\.?i\.?|fecha\s+de|lugar\s+de|direcci[oó]n|'
+    r'ocupaci[oó]n|grado\s+de|religi[oó]n|estado\s+civil|signos\s+vitales|'
+    r'ta\b|pa\b|fc\b|fr\b|sato2|plan\s+de\s+trabajo|terap[eé]utico|educacional|'
+    r'paracl[ií]nicos|laboratorios|rx\s+de|alimentaci[oó]n|sue[ñn]o|sexualidad|'
+    r'piel|cabeza|ojos?|o[ií]dos?|nariz|orofaringe|cuello|abdomen|mamas|osteoarticular)\b',
+    caseSensitive: false,
+  );
+
+  static final RegExp _negationTermRe = RegExp(
+    r'^(?:niega|sin\b|no\s+(?:refiere|presenta|se\s+palpan?|se\s+auscultan?|hay)|'
+    r'afebril|normoc[eé]falo|sim[eé]tric[oa]s?|conservad[oa]s?|permeables?|'
+    r'presentes?|r[ií]tmic[oa]s?|blando|deprimible|vigil|consciente|orientad[oa])\b',
+    caseSensitive: false,
+  );
+
+  static final RegExp _medicationVerbRe = RegExp(
+    r'\b(?:mg|mcg|ml|horas|d[ií]as|v[ií]a\s+oral|sublingual|se\s+indica|'
+    r'administrar|solicitar|dieta|control\s+en|orientar)\b',
+    caseSensitive: false,
+  );
+
+  static final RegExp _leadingFillerRe = RegExp(
+    r'^(?:se\s+trata\s+de\s+paciente[^,.;]*?(?:con|por)\s+|'
+    r'quien\s+es\s+tra[ií]d[oa]\s+por\s+(?:familiar(?:es)?\s+)?por\s+presentar\s+|'
+    r'comienza\s+a\s+presentar\s+|acude\s+por\s+|consulta\s+por\s+|refiere\s+|'
+    r'presenta\s+|cuadro\s+compatible\s+con\s+|impresi[oó]n\s+diagn[oó]stica\s*:\s*|'
+    r'diagn[oó]sticos?\s+patol[oó]gicos?\s+conocidos?\s*(?:de)?\s*|'
+    r'cardiovasculares\s*:\s*|endocrinometab[oó]licos\s*:\s*|'
+    r'infectocontagioso\s*:\s*|respiratorio\s*:\s*|neurol[oó]gico\s*:\s*)',
+    caseSensitive: false,
+  );
+
+  static List<({int start, int end, String rawTerm, String queryTerm})>
+      _extractCie10CandidateTerms(String rawText) {
+    final out = <({int start, int end, String rawTerm, String queryTerm})>[];
+    final seenRanges = <String>{};
+
+    // Recorrer línea por línea para filtrar encabezados no diagnósticos y planes.
+    var lineStart = 0;
+    while (lineStart < rawText.length) {
+      final nl = rawText.indexOf('\n', lineStart);
+      final lineEnd = nl < 0 ? rawText.length : nl;
+      final line = rawText.substring(lineStart, lineEnd);
+      final trimmedLine = line.trim();
+
+      if (trimmedLine.length >= 4 &&
+          !_nonDiagnosticLineRe.hasMatch(trimmedLine) &&
+          !_medicationVerbRe.hasMatch(trimmedLine)) {
+        // Dividir por comas, puntos, punto y coma y " y " para aislar términos.
+        final sepRe = RegExp(r'[,.;]+|\s+y\s+', caseSensitive: false);
+        var cur = 0;
+        final pieces = <({int start, int end})>[];
+        for (final m in sepRe.allMatches(line)) {
+          pieces.add((start: cur, end: m.start));
+          cur = m.end;
+        }
+        pieces.add((start: cur, end: line.length));
+
+        for (final p in pieces) {
+          var s = p.start;
+          var e = p.end;
+          while (s < e && line[s].trim().isEmpty) {
+            s++;
+          }
+          while (e > s && line[e - 1].trim().isEmpty) {
+            e--;
+          }
+          if (e - s < 4) continue;
+
+          var segment = line.substring(s, e);
+          // Recortar frases introductorias ("Acude por ", "Cuadro compatible con ")
+          // para que el subrayado azul caiga SOLO sobre el término clínico.
+          final filler = _leadingFillerRe.firstMatch(segment);
+          if (filler != null && filler.end < segment.length - 3) {
+            s += filler.end;
+            segment = line.substring(s, e).trimLeft();
+            s = e - segment.length;
+          }
+
+          if (_negationTermRe.hasMatch(segment)) continue;
+          final words = segment.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+          if (words.isEmpty || words.length > 6) continue;
+
+          final norm = HeuristicFieldMapper.normalize(segment);
+          final expanded = _colloquialExpansions[norm] ?? segment;
+          final absStart = lineStart + s;
+          final absEnd = lineStart + e;
+          final key = '$absStart:$absEnd';
+          if (seenRanges.add(key)) {
+            out.add((
+              start: absStart,
+              end: absEnd,
+              rawTerm: segment,
+              queryTerm: expanded,
+            ));
+          }
+        }
+      }
+
+      if (nl < 0) break;
+      lineStart = nl + 1;
+    }
+
+    return out;
+  }
+
   /// Relaciona la consulta/nota actual con historias previas del mismo paciente (#242).
   Future<List<RelatedNoteMatch>> findRelatedPatientNotes({
     required String queryText,
@@ -716,7 +894,6 @@ class OfflineRagEngine {
                 ),
         ),
       );
-      alreadyClaimedFields.add(bestFieldKey);
     }
 
     return suggestions;

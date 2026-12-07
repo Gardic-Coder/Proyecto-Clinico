@@ -51,6 +51,7 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
   String _patientId = kPlaceholderPatientId;
   String? _loadedNoteId;
   bool _loading = true;
+  bool _brushMode = false;
   String? _error;
 
   @override
@@ -324,10 +325,19 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
 
   Future<void> _handleEditorTap() async {
     final controller = _controller;
-    if (controller == null || !controller.showHighlights) return;
+    if (controller == null) return;
     final offset = controller.selection.baseOffset;
     if (offset < 0) return;
 
+    if (_brushMode && controller.activeFieldKey != null) {
+      await controller.assignSelectionToField(
+        controller.activeFieldKey,
+        ragEngine: RagEngineScope.maybeOf(context),
+      );
+      return;
+    }
+
+    if (!controller.showHighlights) return;
     final cieSpan = controller.cie10AtOffset(offset);
     if (cieSpan != null && cieSpan.suggestions.isNotEmpty) {
       await _showCie10ReplaceSheet(cieSpan);
@@ -527,126 +537,162 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
         children: [
           Column(
             children: [
-              // --- Barra superior de resaltadores por campo ---
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerLow,
-                  border: Border(
-                    bottom: BorderSide(color: scheme.outlineVariant),
+              // --- Barra superior de resaltadores por campo (TextFieldTapRegion preserva selección) ---
+              TextFieldTapRegion(
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: 6,
                   ),
-                ),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final h in controller.highlighters) ...[
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerLow,
+                    border: Border(
+                      bottom: BorderSide(color: scheme.outlineVariant),
+                    ),
+                  ),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
                         FilterChip(
-                          key: ValueKey('highlighter_${h.fieldKey}'),
-                          selected: controller.activeFieldKey == h.fieldKey,
+                          key: const ValueKey('highlighter_brush_mode'),
+                          selected: _brushMode,
                           showCheckmark: false,
-                          avatar: CircleAvatar(
-                            radius: 7,
-                            backgroundColor: h.color,
+                          avatar: Icon(
+                            _brushMode
+                                ? Icons.brush
+                                : Icons.edit_outlined,
+                            size: 16,
                           ),
                           label: Text(
-                            h.label,
+                            _brushMode ? 'Pincel 1-toque' : 'Redactar',
                             style: theme.textTheme.labelMedium,
                           ),
-                          selectedColor: h.color.withValues(alpha: 0.22),
-                          side: BorderSide(
-                            color: controller.activeFieldKey == h.fieldKey
-                                ? h.color
-                                : scheme.outlineVariant,
-                          ),
-                          onSelected: (_) => _onHighlighterTapped(h),
+                          onSelected: (v) => setState(() => _brushMode = v),
                         ),
                         const SizedBox(width: 6),
+                        for (final h in controller.highlighters) ...[
+                          FilterChip(
+                            key: ValueKey('highlighter_${h.fieldKey}'),
+                            selected: controller.activeFieldKey == h.fieldKey,
+                            showCheckmark: false,
+                            avatar: CircleAvatar(
+                              radius: 7,
+                              backgroundColor: h.color,
+                            ),
+                            label: Text(
+                              h.label,
+                              style: theme.textTheme.labelMedium,
+                            ),
+                            selectedColor: h.color.withValues(alpha: 0.22),
+                            side: BorderSide(
+                              color: controller.activeFieldKey == h.fieldKey
+                                  ? h.color
+                                  : scheme.outlineVariant,
+                            ),
+                            onSelected: (_) => _onHighlighterTapped(h),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        ActionChip(
+                          key: const ValueKey('highlighter_eraser'),
+                          avatar: const Icon(Icons.format_clear, size: 16),
+                          label: const Text('Quitar'),
+                          onPressed: _clearSelectionHighlight,
+                        ),
+                        const SizedBox(width: 6),
+                        ActionChip(
+                          key: const ValueKey('highlighter_add_custom'),
+                          avatar: const Icon(Icons.add, size: 16),
+                          label: const Text('Nuevo'),
+                          onPressed: _openCreateHighlighterDialog,
+                        ),
                       ],
-                      ActionChip(
-                        key: const ValueKey('highlighter_eraser'),
-                        avatar: const Icon(Icons.format_clear, size: 16),
-                        label: const Text('Quitar'),
-                        onPressed: _clearSelectionHighlight,
-                      ),
-                      const SizedBox(width: 6),
-                      ActionChip(
-                        key: const ValueKey('highlighter_add_custom'),
-                        avatar: const Icon(Icons.add, size: 16),
-                        label: const Text('Nuevo'),
-                        onPressed: _openCreateHighlighterDialog,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
 
               // --- Contextual bar cuando el cursor está sobre CIE-10 azul o un campo ---
               if (currentCie != null || currentSpan != null || (dlc?.isSupported == true && !dlc!.isProActive))
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: 4,
-                  ),
-                  color: scheme.surfaceContainerLowest,
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      if (currentCie != null)
-                        ActionChip(
-                          key: const ValueKey('smart_notepad_cie10_tap_chip'),
-                          backgroundColor: const Color(0xFFE3F2FD),
-                          avatar: const Icon(
-                            Icons.medical_information_outlined,
-                            size: 16,
-                            color: Color(0xFF1565C0),
+                TextFieldTapRegion(
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: 4,
+                    ),
+                    color: scheme.surfaceContainerLowest,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (currentCie != null)
+                          ActionChip(
+                            key: const ValueKey('smart_notepad_cie10_tap_chip'),
+                            backgroundColor: const Color(0xFFE3F2FD),
+                            avatar: const Icon(
+                              Icons.medical_information_outlined,
+                              size: 16,
+                              color: Color(0xFF1565C0),
+                            ),
+                            label: Text(
+                              'CIE-10 "${currentCie.rawTerm}" → ${currentCie.suggestions.first.code}',
+                              style: const TextStyle(color: Color(0xFF1565C0)),
+                            ),
+                            onPressed: () => _showCie10ReplaceSheet(currentCie),
                           ),
-                          label: Text(
-                            'CIE-10 sugerido (${currentCie.suggestions.first.code}) · Tocar para reemplazar',
-                            style: const TextStyle(color: Color(0xFF1565C0)),
-                          ),
-                          onPressed: () => _showCie10ReplaceSheet(currentCie),
-                        ),
-                      if (currentSpan != null)
-                        Text(
-                          'Campo: ${controller.highlighterFor(currentSpan.fieldKey)?.label ?? currentSpan.fieldKey}',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: controller
-                                    .highlighterFor(currentSpan.fieldKey)
-                                    ?.color ??
-                                scheme.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      if (dlc != null && dlc.isSupported && !dlc.isProActive)
-                        InkWell(
-                          onTap: () async {
-                            final ragEngine = RagEngineScope.maybeOf(context);
-                            await Navigator.of(context)
-                                .pushNamed(AppRoutes.aiProDlc);
-                            if (mounted) {
-                              await _runAnalyze(
-                                ragEngine: ragEngine,
-                                quiet: true,
-                              );
-                            }
-                          },
-                          child: Text(
-                            'Modo Lite · Activar IA Pro',
+                        if (currentSpan != null) ...[
+                          Text(
+                            'Campo: ${controller.highlighterFor(currentSpan.fieldKey)?.label ?? currentSpan.fieldKey}',
                             style: theme.textTheme.labelSmall?.copyWith(
-                              color: scheme.primary,
-                              decoration: TextDecoration.underline,
+                              color: controller
+                                      .highlighterFor(currentSpan.fieldKey)
+                                      ?.color ??
+                                  scheme.primary,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                        ),
-                    ],
+                          ActionChip(
+                            avatar: const Icon(Icons.unfold_more, size: 14),
+                            label: const Text('+ Línea'),
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () =>
+                                controller.expandSpanToNextLine(currentSpan),
+                          ),
+                          ActionChip(
+                            avatar: const Icon(Icons.close, size: 14),
+                            label: const Text('Quitar'),
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () =>
+                                controller.reassignSpan(currentSpan, null),
+                          ),
+                        ],
+                        if (dlc != null && dlc.isSupported && !dlc.isProActive)
+                          InkWell(
+                            onTap: () async {
+                              final ragEngine = RagEngineScope.maybeOf(context);
+                              await Navigator.of(context)
+                                  .pushNamed(AppRoutes.aiProDlc);
+                              if (mounted) {
+                                await _runAnalyze(
+                                  ragEngine: ragEngine,
+                                  quiet: true,
+                                );
+                              }
+                            },
+                            child: Text(
+                              'Modo Lite · Activar IA Pro',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: scheme.primary,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
 
