@@ -149,7 +149,8 @@ func (s *Server) createJob(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) getJob(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
-	job, err := s.store.JobByIDForUser(r.Context(), id, userID(r.Context()))
+	uid := userID(r.Context())
+	job, err := s.jobStore.JobByIDForUser(r.Context(), id, uid)
 	if err != nil {
 		httpx.Error(w, r, http.StatusNotFound, "not_found", "job no encontrado")
 		return
@@ -159,12 +160,22 @@ func (s *Server) getJob(w http.ResponseWriter, r *http.Request) {
 	// Defensa en lectura: una fila antigua pudo guardar un mensaje crudo. La API
 	// solo expone códigos públicos, nunca texto clínico, rutas ni hosts.
 	resp.Error = domain.PublicJobError(job.Error)
-	if ct, err := s.store.Mapping(r.Context(), job.ID); err == nil {
-		if plain, err := cryptox.Open(s.cfg.MappingKey, ct); err == nil {
+	if ct, err := s.jobStore.Mapping(r.Context(), job.ID); err == nil {
+		aad := cryptox.MappingAAD(job.ID, cryptox.MappingKeyVersion)
+		if plain, err := cryptox.OpenVersioned(s.cfg.MappingKey, cryptox.MappingKeyVersion, ct, aad); err == nil {
 			var mapping map[string]string
-			if json.Unmarshal(plain, &mapping) == nil {
+			if json.Unmarshal(plain, &mapping) == nil && len(mapping) > 0 {
 				resp.Mapping = mapping
+				s.audit(r.Context(), uid, "job.mapping_read", "job_mapping", r, map[string]any{
+					"job_id":      job.ID,
+					"token_count": len(mapping),
+				})
 			}
+		} else {
+			// Nunca exponer el ciphertext ni detalles de PII en logs o respuestas.
+			s.audit(r.Context(), uid, "job.mapping_decrypt_failed", "job_mapping", r, map[string]any{
+				"job_id": job.ID,
+			})
 		}
 	}
 	httpx.JSON(w, http.StatusOK, resp)

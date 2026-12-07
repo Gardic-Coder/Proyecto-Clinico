@@ -41,11 +41,23 @@ type AuthStore interface {
 
 var _ AuthStore = (*store.Store)(nil)
 
+// JobStore desacopla los handlers de jobs respecto a Postgres para pruebas unitarias (#134).
+type JobStore interface {
+	CreateJob(ctx context.Context, j domain.Job) error
+	SetJobStatus(ctx context.Context, id string, status domain.JobStatus, errMsg string) error
+	JobByIDForUser(ctx context.Context, id, userID string) (domain.Job, error)
+	DeleteJob(ctx context.Context, id, userID string) (string, error)
+	Mapping(ctx context.Context, jobID string) ([]byte, error)
+}
+
+var _ JobStore = (*store.Store)(nil)
+
 type Server struct {
 	cfg                    config.Config
 	log                    *slog.Logger
 	store                  *store.Store
 	authStore              AuthStore
+	jobStore               JobStore
 	telemetryStore         TelemetryStore
 	googleVerifier         authn.OAuthVerifier
 	mailer                 mailer.Mailer
@@ -91,11 +103,13 @@ const (
 func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q *asynq.Client, ai *aiclient.Client) *Server {
 	var (
 		authSt      AuthStore
+		jobSt       JobStore
 		telemetrySt TelemetryStore
 		googleVer   authn.OAuthVerifier
 	)
 	if st != nil {
 		authSt = st
+		jobSt = st
 		telemetrySt = st
 	}
 	if cfg.GoogleOAuthEnabled() {
@@ -112,6 +126,7 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		log:                    log,
 		store:                  st,
 		authStore:              authSt,
+		jobStore:               jobSt,
 		telemetryStore:         telemetrySt,
 		googleVerifier:         googleVer,
 		mailer:                 mailer.NewFromConfig(cfg.Mail),

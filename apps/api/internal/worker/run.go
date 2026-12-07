@@ -12,6 +12,16 @@ import (
 	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
+// PurgeStore abstrae la purga periódica de jobs/mappings vencidos (#134).
+type PurgeStore interface {
+	PurgeExpired(ctx context.Context) ([]string, error)
+}
+
+// BlobDeleter abstrae el borrado de artefactos temporales expirados.
+type BlobDeleter interface {
+	Delete(ctx context.Context, key string) error
+}
+
 // Run arranca dos servidores asynq con concurrencia separada. La concurrencia es
 // lo que realmente consume RAM: ASR siempre 1.
 func Run(ctx context.Context, redisAddr string, st *store.Store, bl *blob.Store, ai *aiclient.Client, log *slog.Logger, mappingKey []byte) error {
@@ -31,7 +41,7 @@ func Run(ctx context.Context, redisAddr string, st *store.Store, bl *blob.Store,
 	errCh := make(chan error, 2)
 	go func() { errCh <- ocrServer.Run(mux) }()
 	go func() { errCh <- asrServer.Run(mux) }()
-	go purgeLoop(ctx, st, bl, log)
+	go purgeLoop(ctx, st, bl, log, 10*time.Minute)
 
 	select {
 	case <-ctx.Done():
@@ -43,27 +53,31 @@ func Run(ctx context.Context, redisAddr string, st *store.Store, bl *blob.Store,
 	}
 }
 
-func purgeLoop(ctx context.Context, st *store.Store, bl *blob.Store, log *slog.Logger) {
-	ticker := time.NewTicker(10 * time.Minute)
+func purgeLoop(ctx context.Context, st PurgeStore, bl BlobDeleter, log *slog.Logger, interval time.Duration) {
+	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			keys, err := st.PurgeExpired(ctx)
-			if err != nil {
-				log.Warn("purge falló", "error", err)
-				continue
-			}
-			for _, k := range keys {
-				if err := bl.Delete(ctx, k); err != nil {
-					log.Warn("no se pudo borrar artefacto", "error", err)
-				}
-			}
-			if len(keys) > 0 {
-				log.Info("artefactos purgados", "count", len(keys))
-			}
+			runPurgeOnce(ctx, st, bl, log)
 		}
+	}
+}
+
+func runPurgeOnce(ctx context.Context, st PurgeStore, bl BlobDeleter, log *slog.Logger) {
+	keys, err := st.PurgeExpired(ctx)
+	if err != nil {
+		log.Warn("purge falló", "error", err)
+		return
+	}
+	for _, k := range keys {
+		if err := bl.Delete(ctx, k); err != nil {
+			log.Warn("no se pudo borrar artefacto", "error", err)
+		}
+	}
+	if len(keys) > 0 {
+		log.Info("artefactos purgados", "count", len(keys))
 	}
 }
