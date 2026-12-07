@@ -13,6 +13,7 @@ import (
 	"github.com/proyectoclinico/mednexo/apps/api/internal/aiclient"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/config"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/piigateway"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/authn"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/blob"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
@@ -64,6 +65,7 @@ type Server struct {
 	blob                   *blob.Store
 	queue                  *asynq.Client
 	ai                     *aiclient.Client
+	piiGateway             *piigateway.Gateway
 	authRateLimit          func(http.Handler) http.Handler
 	oauthRateLimit         func(http.Handler) http.Handler
 	passwordResetRateLimit func(http.Handler) http.Handler
@@ -133,6 +135,7 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		blob:                   bl,
 		queue:                  q,
 		ai:                     ai,
+		piiGateway:             piigateway.New(nil),
 		authRateLimit:          httpx.SharedRateLimit(counter, "auth-ip", authIPLimit, authIPWindow, cfg.TrustedProxies),
 		oauthRateLimit:         httpx.SharedRateLimit(counter, "oauth-ip", oauthIPLimit, oauthIPWindow, cfg.TrustedProxies),
 		passwordResetRateLimit: httpx.SharedRateLimit(counter, "reset-ip", resetIPLimit, resetIPWindow, cfg.TrustedProxies),
@@ -199,6 +202,7 @@ func (s *Server) Router() http.Handler {
 			r.Get("/capabilities", s.capabilities)
 			r.Get("/dlc/catalog", s.dlcCatalog)
 			r.Get("/dlc/{version}/files/{artifactId}", s.dlcDownloadArtifact)
+			r.Post("/ai/gateway/verify", s.piiGatewayVerify)
 			r.Group(func(r chi.Router) {
 				if s.telemetryRateLimit != nil {
 					r.Use(s.telemetryRateLimit)
