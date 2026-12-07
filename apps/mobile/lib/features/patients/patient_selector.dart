@@ -126,20 +126,33 @@ class _PatientSelectorSheetState extends State<PatientSelectorSheet> {
             children: [
               Row(
                 children: [
+                  const AppIconBadge(
+                    icon: Icons.people_outline,
+                    size: 34,
+                    iconSize: 18,
+                  ),
+                  const SizedBox(width: AppSpacing.xs + 2),
                   Expanded(
                     child: Text(
                       'Paciente activo',
                       style: theme.textTheme.titleMedium,
                     ),
                   ),
-                  TextButton.icon(
+                  FilledButton.tonalIcon(
                     key: const ValueKey('new_patient_from_selector'),
                     onPressed: _createPatient,
-                    icon: const Icon(Icons.person_add_alt_1_outlined),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 38),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                      ),
+                    ),
+                    icon: const Icon(Icons.person_add_alt_1_outlined, size: 17),
                     label: const Text('Nuevo paciente'),
                   ),
                 ],
               ),
+              const SizedBox(height: AppSpacing.sm),
               TextField(
                 key: const ValueKey('patient_search_field'),
                 controller: _search,
@@ -167,35 +180,71 @@ class _PatientSelectorSheetState extends State<PatientSelectorSheet> {
                                 'Crea un paciente para vincular sus notas y '
                                 'construir su historia local.',
                           )
-                        : ListView.builder(
+                        : ListView.separated(
                             itemCount: _patients.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: AppSpacing.xs),
                             itemBuilder: (context, index) {
                               final patient = _patients[index];
                               final selected =
                                   patient.id == widget.selectedPatientId;
-                              return ListTile(
-                                leading: CircleAvatar(
-                                  child: Text(
-                                    patient.displayName.trim().isEmpty
-                                        ? '?'
-                                        : patient.displayName
-                                            .trim()[0]
-                                            .toUpperCase(),
+                              final scheme = theme.colorScheme;
+                              final semantic =
+                                  MedNexoSemanticColors.of(context);
+                              final initial = patient.displayName.trim().isEmpty
+                                  ? '?'
+                                  : patient.displayName
+                                      .trim()[0]
+                                      .toUpperCase();
+                              return Material(
+                                color: selected
+                                    ? scheme.primaryContainer
+                                        .withValues(alpha: 0.45)
+                                    : scheme.surface,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: AppRadius.mdAll,
+                                  side: BorderSide(
+                                    color: selected
+                                        ? scheme.primary.withValues(alpha: 0.4)
+                                        : semantic.borderSubtle,
                                   ),
                                 ),
-                                title: Text(patient.displayName),
-                                subtitle: patient.documentNumber == null
-                                    ? null
-                                    : Text(
-                                        '${patient.documentType?.wireName ?? 'Doc'}: '
-                                        '${patient.documentNumber}',
+                                clipBehavior: Clip.antiAlias,
+                                child: ListTile(
+                                  leading: CircleAvatar(
+                                    backgroundColor: selected
+                                        ? scheme.primary
+                                        : scheme.primaryContainer,
+                                    foregroundColor: selected
+                                        ? scheme.onPrimary
+                                        : scheme.onPrimaryContainer,
+                                    child: Text(
+                                      initial,
+                                      style:
+                                          theme.textTheme.titleSmall?.copyWith(
+                                        color: selected
+                                            ? scheme.onPrimary
+                                            : scheme.onPrimaryContainer,
                                       ),
-                                trailing: selected
-                                    ? const Icon(Icons.check)
-                                    : null,
-                                selected: selected,
-                                onTap: () =>
-                                    Navigator.of(context).pop(patient),
+                                    ),
+                                  ),
+                                  title: Text(patient.displayName),
+                                  subtitle: patient.documentNumber == null
+                                      ? null
+                                      : Text(
+                                          '${patient.documentType?.wireName ?? 'Doc'}: '
+                                          '${patient.documentNumber}',
+                                        ),
+                                  trailing: selected
+                                      ? Icon(
+                                          Icons.check_circle,
+                                          color: scheme.primary,
+                                        )
+                                      : null,
+                                  selected: selected,
+                                  onTap: () =>
+                                      Navigator.of(context).pop(patient),
+                                ),
                               );
                             },
                           ),

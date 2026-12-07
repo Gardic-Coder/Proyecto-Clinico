@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../design_system/tokens/app_colors.dart';
 import '../../templates/models/field_definition.dart';
 import '../../templates/models/field_type.dart';
 import '../../templates/models/template_models.dart';
@@ -28,24 +29,11 @@ Map<String, FieldStyle> buildFieldStyles(
   TemplateVersion version,
   ColorScheme scheme,
 ) {
-  const palette = [
-    Color(0xFF00695C),
-    Color(0xFF4527A0),
-    Color(0xFFAD1457),
-    Color(0xFFEF6C00),
-    Color(0xFF2E7D32),
-    Color(0xFF37474F),
-    Color(0xFF6A1B9A),
-    Color(0xFF00838F),
-  ];
   final ordered = version.orderedFields;
   final result = <String, FieldStyle>{};
   for (var i = 0; i < ordered.length; i++) {
     final field = ordered[i];
-    var color = palette[i % palette.length];
-    if (scheme.brightness == Brightness.dark) {
-      color = Color.lerp(color, Colors.white, 0.28) ?? color;
-    }
+    final color = AppFieldPalette.colorAt(i, brightness: scheme.brightness);
     result[field.key] = FieldStyle(
       field: field,
       color: color,

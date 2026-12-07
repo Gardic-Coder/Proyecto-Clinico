@@ -23,11 +23,13 @@ Aplicación móvil **local-first** de MedNexo para médicos y estudiantes de med
   - **Orquestador de ingesta y mapeo heurístico (`IngestionOrchestrator`, `HeuristicFieldMapBackend`, `NoteFragmentService`):** convierte bloques OCR/documento/texto en `NoteFragment`s deterministas y sugiere campos de plantilla en local (`#29`, `#204`, `#213`). *Pendiente de conectar en la UI del editor de notas como siguiente paso hacia la beta cerrada.*
   - **Filtro PII determinista fail-closed (`PiiFilter` / `PiiGateway`, `#210`):** 2 capas locales (paciente activo + regex/números dictados) con 0 fugas en el corpus adversarial (`#214`) y contrato único de tokens en `packages/contracts/schemas/pii-tokens.v1.schema.json`.
   - **Dictado / ASR (`lib/ai/local_asr_service.dart`, `#28`):** dictado nativo del teclado Android en campos de texto; Whisper local (`sherpa_onnx`) y captura remota permanecen detrás de `ENABLE_AI_CAPTURE=false`.
-- **Ajustes de privacidad, almacenamiento y temas (`lib/features/settings/`, `lib/design_system/`):**
-  - `PrivacySettingsScreen` (política `/privacy` + toggles opt-in de telemetría PII-free), `StorageSettingsScreen` (uso real y borrado seguro), y `ThemeController` con 5 paletas + modo claro/oscuro/sistema.
+- **Ajustes de privacidad, almacenamiento y sistema de diseño (`lib/features/settings/`, `lib/design_system/`, tema v2 `#154`):**
+  - `PrivacySettingsScreen` (política `/privacy` + toggles opt-in de telemetría PII-free) y `StorageSettingsScreen` (uso real y borrado seguro).
+  - **Tokens v2 (`package:mednexo/design_system/design_system.dart`):** `AppSpacing`, `AppRadius`, `AppElevation`, `AppMotion`, `AppPlatformTokens` (paridad Android/iOS/PWA sin `kIsWeb`), `AppTypography` (cifras tabulares), `AppFieldPalette` (paleta categórica WCAG AA), `MedNexoPalette` (5 paletas AA claro/oscuro) y `MedNexoSemanticColors`.
+  - **Componentes base y goldens:** `AppIconBadge`, `AppSectionCard`/`AppSectionHeader`, `AppEmptyState`, `AppErrorState`, `AppInlineBanner`, `AppLoadingState` y `ThemeAppearancePicker`; golden tests claro/oscuro en `test/design_system/design_system_v2_test.dart` (`flutter test --update-goldens test/design_system/design_system_v2_test.dart`).
 - **Calculadoras clínicas (`lib/calculators/` y `lib/features/calculators/`):**
   - Motor declarativo JSON `v1` 100 % offline (ADR 0011) con 7 calculadoras oficiales (`imc`, `superficie_corporal`, `cockcroft_gault`, `ckd_epi_2021`, `dosis_peso`, `edad_gestacional`, `sodio_corregido`), búsqueda sin tildes y favoritos.
-- **Base futura (en pausa para beta Android):** primitivas criptográficas Zero-Knowledge (`lib/security/`, `#251`) y shell inicial web/PWA (`lib/web/web_shell.dart`, `#248`).
+- **Base futura (en pausa para beta Android):** primitivas criptográficas Zero-Knowledge (`lib/security/`, `#251`) y shell inicial web/PWA con soporte claro/oscuro (`lib/web/web_shell.dart`, `#248`, `#154`).
 
 ## Pruebas
 

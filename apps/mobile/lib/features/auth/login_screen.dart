@@ -269,6 +269,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final session = SessionScope.of(context);
 
     final effectiveAuthSlot = widget.externalAuthSlot ??
@@ -284,166 +285,220 @@ class _LoginScreenState extends State<LoginScreen> {
             : null);
 
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppSpacing.authMaxWidth,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: scheme.primaryContainer,
-                        borderRadius: AppRadius.mdAll,
-                        border: Border.all(
-                          color: scheme.primary.withValues(alpha: 0.18),
-                        ),
+      body: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 250,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      scheme.primaryContainer.withValues(
+                        alpha: isDark ? 0.20 : 0.48,
                       ),
-                      child: Icon(
-                        Icons.health_and_safety_outlined,
-                        size: 32,
-                        color: scheme.onPrimaryContainer,
-                      ),
-                    ),
+                      scheme.primaryContainer.withValues(alpha: 0),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    'MedNexo',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    'Asistente clínico',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  AppSectionCard(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          TextFormField(
-                            controller: _email,
-                            keyboardType: TextInputType.emailAddress,
-                            autofillHints: const [AutofillHints.email],
-                            textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(
-                              labelText: 'Correo',
-                              prefixIcon: Icon(Icons.alternate_email),
-                            ),
-                            validator: AuthValidators.validateEmail,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          TextFormField(
-                            controller: _password,
-                            obscureText: _obscure,
-                            autofillHints: const [AutofillHints.password],
-                            textInputAction: TextInputAction.done,
-                            onFieldSubmitted: (_) => _submit(),
-                            decoration: InputDecoration(
-                              labelText: 'Contraseña',
-                              prefixIcon: const Icon(Icons.lock_outline),
-                              suffixIcon: IconButton(
-                                tooltip: _obscure ? 'Mostrar' : 'Ocultar',
-                                icon: Icon(
-                                  _obscure
-                                      ? Icons.visibility_off
-                                      : Icons.visibility,
-                                ),
-                                onPressed: () =>
-                                    setState(() => _obscure = !_obscure),
-                              ),
-                            ),
-                            validator: AuthValidators.validatePassword,
-                          ),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton(
-                              onPressed: _busy ? null : _openPasswordRecovery,
-                              child: const Text('¿Olvidaste tu contraseña?'),
-                            ),
-                          ),
-                          if (_error != null) ...[
-                            const SizedBox(height: AppSpacing.xs),
-                            AppInlineBanner(
-                              message: _error!,
-                              tone: AppBannerTone.error,
-                            ),
-                          ],
-                          const SizedBox(height: AppSpacing.sm),
-                          FilledButton(
-                            onPressed: _busy ? null : _submit,
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(48),
-                            ),
-                            child: _busy
-                                ? const SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Text('Entrar'),
-                          ),
-                          if (effectiveAuthSlot != null) ...[
-                            const SizedBox(height: AppSpacing.md),
-                            Row(
-                              children: [
-                                const Expanded(child: Divider()),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.sm,
-                                  ),
-                                  child: Text(
-                                    'o',
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                                ),
-                                const Expanded(child: Divider()),
-                              ],
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                            effectiveAuthSlot,
-                          ],
-                          const SizedBox(height: AppSpacing.xs),
-                          TextButton(
-                            onPressed: _busy ? null : _openRegister,
-                            child: const Text('Crear una cuenta nueva'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (widget.allowServerOverride) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    TextButton.icon(
-                      onPressed: _busy ? null : _openServerDialog,
-                      icon: const Icon(Icons.dns_outlined, size: 18),
-                      label: Text(
-                        'Servidor: ${session.serverUrl}',
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
           ),
-        ),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xl,
+                  vertical: AppSpacing.sm,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSpacing.authMaxWidth,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 56,
+                          height: 56,
+                          padding: const EdgeInsets.all(5),
+                          decoration: BoxDecoration(
+                            color: scheme.primaryContainer.withValues(
+                              alpha: isDark ? 0.35 : 0.65,
+                            ),
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  scheme.primary,
+                                  scheme.primary.withValues(alpha: 0.85),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(13),
+                              boxShadow: isDark
+                                  ? null
+                                  : [
+                                      BoxShadow(
+                                        color: scheme.primary
+                                            .withValues(alpha: 0.25),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
+                            ),
+                            child: Icon(
+                              Icons.health_and_safety_outlined,
+                              size: 26,
+                              color: scheme.onPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'MedNexo',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        'Asistente clínico',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      AppSectionCard(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              TextFormField(
+                                controller: _email,
+                                keyboardType: TextInputType.emailAddress,
+                                autofillHints: const [AutofillHints.email],
+                                textInputAction: TextInputAction.next,
+                                decoration: const InputDecoration(
+                                  labelText: 'Correo',
+                                  prefixIcon: Icon(Icons.alternate_email),
+                                ),
+                                validator: AuthValidators.validateEmail,
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              TextFormField(
+                                controller: _password,
+                                obscureText: _obscure,
+                                autofillHints: const [AutofillHints.password],
+                                textInputAction: TextInputAction.done,
+                                onFieldSubmitted: (_) => _submit(),
+                                decoration: InputDecoration(
+                                  labelText: 'Contraseña',
+                                  prefixIcon: const Icon(Icons.lock_outline),
+                                  suffixIcon: IconButton(
+                                    tooltip: _obscure ? 'Mostrar' : 'Ocultar',
+                                    icon: Icon(
+                                      _obscure
+                                          ? Icons.visibility_off
+                                          : Icons.visibility,
+                                    ),
+                                    onPressed: () =>
+                                        setState(() => _obscure = !_obscure),
+                                  ),
+                                ),
+                                validator: AuthValidators.validatePassword,
+                              ),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed:
+                                      _busy ? null : _openPasswordRecovery,
+                                  child:
+                                      const Text('¿Olvidaste tu contraseña?'),
+                                ),
+                              ),
+                              if (_error != null) ...[
+                                const SizedBox(height: AppSpacing.xs),
+                                AppInlineBanner(
+                                  message: _error!,
+                                  tone: AppBannerTone.error,
+                                ),
+                              ],
+                              const SizedBox(height: AppSpacing.sm),
+                              FilledButton(
+                                onPressed: _busy ? null : _submit,
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(48),
+                                ),
+                                child: _busy
+                                    ? const SizedBox(
+                                        height: 20,
+                                        width: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Text('Entrar'),
+                              ),
+                              if (effectiveAuthSlot != null) ...[
+                                const SizedBox(height: AppSpacing.sm),
+                                Row(
+                                  children: [
+                                    const Expanded(child: Divider()),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: AppSpacing.sm,
+                                      ),
+                                      child: Text(
+                                        'o',
+                                        style: theme.textTheme.bodySmall,
+                                      ),
+                                    ),
+                                    const Expanded(child: Divider()),
+                                  ],
+                                ),
+                                const SizedBox(height: AppSpacing.sm),
+                                effectiveAuthSlot,
+                              ],
+                              const SizedBox(height: AppSpacing.xs),
+                              TextButton(
+                                onPressed: _busy ? null : _openRegister,
+                                child: const Text('Crear una cuenta nueva'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (widget.allowServerOverride) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        TextButton.icon(
+                          onPressed: _busy ? null : _openServerDialog,
+                          icon: const Icon(Icons.dns_outlined, size: 18),
+                          label: Text(
+                            'Servidor: ${session.serverUrl}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

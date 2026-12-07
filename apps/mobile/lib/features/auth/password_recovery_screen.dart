@@ -147,25 +147,52 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Recuperar contraseña')),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppSpacing.authMaxWidth,
+      body: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 200,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      scheme.primaryContainer.withValues(
+                        alpha: isDark ? 0.16 : 0.36,
+                      ),
+                      scheme.primaryContainer.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
               ),
-              child: switch (_step) {
-                _RecoveryStep.request => _buildRequestStep(theme, scheme),
-                _RecoveryStep.confirm => _buildConfirmStep(theme, scheme),
-                _RecoveryStep.done => _buildDoneStep(theme, scheme),
-              },
             ),
           ),
-        ),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSpacing.authMaxWidth,
+                  ),
+                  child: switch (_step) {
+                    _RecoveryStep.request => _buildRequestStep(theme, scheme),
+                    _RecoveryStep.confirm => _buildConfirmStep(theme, scheme),
+                    _RecoveryStep.done => _buildDoneStep(theme, scheme),
+                  },
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -176,6 +203,16 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: AppIconBadge(
+            icon: Icons.lock_reset_outlined,
+            size: 48,
+            iconSize: 24,
+            useGradient: true,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
         Text(
           'Restablece el acceso a tu cuenta',
           style: theme.textTheme.headlineSmall,

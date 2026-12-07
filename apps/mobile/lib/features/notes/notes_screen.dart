@@ -489,7 +489,17 @@ class _NotesScreenState extends State<NotesScreen> {
                     const Divider(height: 1),
                     for (final tpl in ordered)
                       ListTile(
-                        leading: const Icon(Icons.view_list_outlined),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.xxs,
+                        ),
+                        leading: AppIconBadge(
+                          icon: tpl.id == _defaultTemplateId
+                              ? Icons.verified_outlined
+                              : Icons.view_list_outlined,
+                          size: 38,
+                          iconSize: 19,
+                        ),
                         title: Row(
                           children: [
                             Flexible(
@@ -507,12 +517,13 @@ class _NotesScreenState extends State<NotesScreen> {
                                 ),
                                 decoration: BoxDecoration(
                                   color: scheme.primaryContainer,
-                                  borderRadius: AppRadius.smAll,
+                                  borderRadius: AppRadius.pillAll,
                                 ),
                                 child: Text(
                                   'Predeterminada',
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     color: scheme.onPrimaryContainer,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
@@ -683,6 +694,11 @@ class _NotesScreenState extends State<NotesScreen> {
     final showEmptyCta =
         !_loading && _error == null && _notes.isEmpty && !hasActiveFilters;
 
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final semantic = MedNexoSemanticColors.of(context);
+    final activePatient = _activePatient?.patient;
+
     return Scaffold(
       floatingActionButton: showEmptyCta
           ? null
@@ -713,25 +729,51 @@ class _NotesScreenState extends State<NotesScreen> {
                   children: [
                     Row(
                       children: [
-                        IconButton(
-                          key: const ValueKey('active_patient_selector'),
-                          tooltip: _activePatient?.patient?.displayName ??
-                              'Seleccionar paciente',
-                          onPressed: _selectPatient,
-                          icon: _activePatient?.patient == null
-                              ? const Icon(Icons.person_search_outlined)
-                              : CircleAvatar(
-                                  radius: 15,
-                                  child: Text(
-                                    _activePatient!.patient!.displayName
-                                            .trim()
-                                            .isEmpty
-                                        ? '?'
-                                        : _activePatient!.patient!.displayName
-                                            .trim()[0]
-                                            .toUpperCase(),
+                        Container(
+                          height: 46,
+                          width: 46,
+                          decoration: BoxDecoration(
+                            color: activePatient != null
+                                ? scheme.primaryContainer
+                                : scheme.surface,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(12),
+                            ),
+                            border: Border.all(
+                              color: activePatient != null
+                                  ? scheme.primary.withValues(alpha: 0.3)
+                                  : semantic.borderSubtle,
+                            ),
+                          ),
+                          child: IconButton(
+                            key: const ValueKey('active_patient_selector'),
+                            padding: EdgeInsets.zero,
+                            tooltip: activePatient?.displayName ??
+                                'Seleccionar paciente',
+                            onPressed: _selectPatient,
+                            icon: activePatient == null
+                                ? Icon(
+                                    Icons.person_search_outlined,
+                                    color: scheme.onSurfaceVariant,
+                                  )
+                                : CircleAvatar(
+                                    radius: 15,
+                                    backgroundColor: scheme.primary,
+                                    foregroundColor: scheme.onPrimary,
+                                    child: Text(
+                                      activePatient.displayName.trim().isEmpty
+                                          ? '?'
+                                          : activePatient.displayName
+                                              .trim()[0]
+                                              .toUpperCase(),
+                                      style:
+                                          theme.textTheme.labelMedium?.copyWith(
+                                        color: scheme.onPrimary,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                          ),
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Expanded(
@@ -757,24 +799,6 @@ class _NotesScreenState extends State<NotesScreen> {
                           ),
                         ),
                         const SizedBox(width: AppSpacing.xs),
-                        IconButton(
-                          key: const ValueKey('capture_photos_to_note_button'),
-                          tooltip: 'Llenar plantilla desde fotos (OCR)',
-                          onPressed: _capturePhotosToNote,
-                          icon: const Icon(Icons.document_scanner_outlined),
-                        ),
-                        IconButton(
-                          key: const ValueKey('notebook_button'),
-                          tooltip: 'Libreta inteligente',
-                          onPressed: () => _openNotebook(),
-                          icon: const Icon(Icons.auto_stories_outlined),
-                        ),
-                        IconButton(
-                          key: const ValueKey('import_document_button'),
-                          tooltip: 'Importar documento (.docx/.pdf)',
-                          onPressed: _importDocument,
-                          icon: const Icon(Icons.upload_file_outlined),
-                        ),
                         PopupMenuButton<NoteSortOrder>(
                           key: const ValueKey('notes_sort_button'),
                           tooltip: 'Ordenar: ${_sortLabel(_sortOrder)}',
@@ -791,37 +815,35 @@ class _NotesScreenState extends State<NotesScreen> {
                                   children: [
                                     Expanded(child: Text(_sortLabel(order))),
                                     if (order == _sortOrder)
-                                      const Icon(Icons.check, size: 18),
+                                      Icon(
+                                        Icons.check,
+                                        size: 18,
+                                        color: scheme.primary,
+                                      ),
                                   ],
                                 ),
                               ),
                           ],
                           child: Container(
-                            height: 48,
-                            width: 48,
+                            height: 46,
+                            width: 46,
                             decoration: BoxDecoration(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .surfaceContainerHigh,
-                              borderRadius: AppRadius.mdAll,
-                              border: Border.all(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .outlineVariant,
+                              color: scheme.surface,
+                              borderRadius: const BorderRadius.all(
+                                Radius.circular(12),
                               ),
+                              border: Border.all(color: semantic.borderSubtle),
                             ),
                             child: Icon(
                               Icons.sort,
                               size: 20,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.xs),
+                    const SizedBox(height: AppSpacing.xs + 2),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
@@ -848,12 +870,16 @@ class _NotesScreenState extends State<NotesScreen> {
                             ),
                             const SizedBox(width: AppSpacing.xs),
                           ],
-                          if (_activePatient?.patient != null) ...[
+                          if (activePatient != null) ...[
                             ActionChip(
                               key: const ValueKey('open_patient_timeline'),
-                              avatar: const Icon(Icons.history, size: 16),
+                              avatar: Icon(
+                                Icons.history,
+                                size: 16,
+                                color: scheme.primary,
+                              ),
                               label: Text(
-                                _activePatient!.patient!.displayName,
+                                activePatient.displayName,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               tooltip: 'Ver historia del paciente activo',
@@ -863,6 +889,7 @@ class _NotesScreenState extends State<NotesScreen> {
                               key: const ValueKey('clear_active_patient'),
                               tooltip: 'Quitar paciente activo',
                               onPressed: _clearActivePatient,
+                              visualDensity: VisualDensity.compact,
                               icon: const Icon(Icons.close, size: 16),
                             ),
                             const SizedBox(width: AppSpacing.xs),
@@ -896,6 +923,56 @@ class _NotesScreenState extends State<NotesScreen> {
                               );
                               _reloadNotes();
                             },
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Container(
+                            width: 1,
+                            height: 22,
+                            color: semantic.borderSubtle,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Tooltip(
+                            message: 'Llenar plantilla desde fotos (OCR)',
+                            child: ActionChip(
+                              key: const ValueKey(
+                                'capture_photos_to_note_button',
+                              ),
+                              avatar: Icon(
+                                Icons.document_scanner_outlined,
+                                size: 16,
+                                color: scheme.primary,
+                              ),
+                              label: const Text('Escanear'),
+                              onPressed: _capturePhotosToNote,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Tooltip(
+                            message: 'Libreta inteligente',
+                            child: ActionChip(
+                              key: const ValueKey('notebook_button'),
+                              avatar: Icon(
+                                Icons.auto_stories_outlined,
+                                size: 16,
+                                color: scheme.primary,
+                              ),
+                              label: const Text('Libreta'),
+                              onPressed: () => _openNotebook(),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Tooltip(
+                            message: 'Importar documento (.docx/.pdf)',
+                            child: ActionChip(
+                              key: const ValueKey('import_document_button'),
+                              avatar: Icon(
+                                Icons.upload_file_outlined,
+                                size: 16,
+                                color: scheme.primary,
+                              ),
+                              label: const Text('Importar'),
+                              onPressed: _importDocument,
+                            ),
                           ),
                         ],
                       ),
@@ -1000,6 +1077,8 @@ class _NotesScreenState extends State<NotesScreen> {
     }
 
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final semantic = MedNexoSemanticColors.of(context);
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -1012,60 +1091,91 @@ class _NotesScreenState extends State<NotesScreen> {
       itemBuilder: (context, index) {
         final note = _notes[index];
         final excerpt = buildNoteExcerpt(note);
+        final isFinalized = note.status == NoteStatus.finalized;
         return AppSectionCard(
-          padding: EdgeInsets.zero,
-          child: InkWell(
-            onTap: () => _openDetail(note),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          accentColor: isFinalized
+              ? semantic.success
+              : scheme.primary.withValues(alpha: 0.45),
+          onTap: () => _openDetail(note),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          note.title,
-                          style: theme.textTheme.titleMedium,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      NoteStatusBadge(status: note.status),
-                    ],
-                  ),
-                  if (excerpt.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      excerpt,
-                      style: theme.textTheme.bodySmall,
-                      maxLines: 2,
+                  Expanded(
+                    child: Text(
+                      note.title,
+                      style: theme.textTheme.titleMedium,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                  ],
-                  const SizedBox(height: AppSpacing.xs),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _templateTitle(note.templateId),
-                          style: theme.textTheme.labelSmall,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  NoteStatusBadge(status: note.status),
+                ],
+              ),
+              if (excerpt.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  excerpt,
+                  style: theme.textTheme.bodySmall?.copyWith(height: 1.45),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xs,
+                        vertical: 3,
                       ),
-                      Text(
-                        formatClinicalTimestamp(note.updatedAt),
-                        style: AppTypography.tabular(
-                          theme.textTheme.labelSmall!,
-                        ),
+                      decoration: BoxDecoration(
+                        color: semantic.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(6),
                       ),
-                    ],
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.article_outlined,
+                            size: 13,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              _templateTitle(note.templateId),
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Icon(
+                    Icons.schedule,
+                    size: 13,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    formatClinicalTimestamp(note.updatedAt),
+                    style: AppTypography.tabular(
+                      theme.textTheme.labelSmall!,
+                    ),
                   ),
                 ],
               ),
-            ),
+            ],
           ),
         );
       },

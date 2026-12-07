@@ -395,37 +395,46 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextField(
-                      key: const ValueKey('templates_search_field'),
-                      controller: _searchController,
-                      onChanged: (_) => setState(() {}),
-                      textInputAction: TextInputAction.search,
-                      decoration: InputDecoration(
-                        hintText: 'Buscar plantillas o campos...',
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon: _searchController.text.isNotEmpty
-                            ? IconButton(
-                                tooltip: 'Limpiar búsqueda',
-                                icon: const Icon(Icons.close, size: 18),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  setState(() {});
-                                },
-                              )
-                            : null,
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            key: const ValueKey('templates_search_field'),
+                            controller: _searchController,
+                            onChanged: (_) => setState(() {}),
+                            textInputAction: TextInputAction.search,
+                            decoration: InputDecoration(
+                              hintText: 'Buscar plantillas o campos...',
+                              prefixIcon: const Icon(Icons.search),
+                              suffixIcon: _searchController.text.isNotEmpty
+                                  ? IconButton(
+                                      tooltip: 'Limpiar búsqueda',
+                                      icon: const Icon(Icons.close, size: 18),
+                                      onPressed: () {
+                                        _searchController.clear();
+                                        setState(() {});
+                                      },
+                                    )
+                                  : null,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        FilledButton.tonalIcon(
+                          key: const ValueKey('import_template_json'),
+                          onPressed: _importTemplateFromJson,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 46),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                            ),
+                          ),
+                          icon: const Icon(Icons.file_upload_outlined, size: 18),
+                          label: const Text('Importar JSON v2'),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton.icon(
-                        key: const ValueKey('import_template_json'),
-                        onPressed: _importTemplateFromJson,
-                        icon: const Icon(Icons.file_upload_outlined),
-                        label: const Text('Importar JSON v2'),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
+                    const SizedBox(height: AppSpacing.xs + 2),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
@@ -558,141 +567,221 @@ class _TemplateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final semantic = MedNexoSemanticColors.of(context);
     final active = template.activeVersion;
     final isSeed = template.origin == TemplateOrigin.seed;
     final fieldCount = active?.fields.length ?? 0;
     final sectionCount = active?.sections.length ?? 0;
 
+    final badgeIcon = template.isArchived
+        ? Icons.archive_outlined
+        : (isSeed ? Icons.verified_outlined : Icons.edit_note_outlined);
+    final badgeBg = template.isArchived
+        ? semantic.surfaceSubtle
+        : (isSeed ? scheme.secondaryContainer : scheme.primaryContainer);
+    final badgeFg = template.isArchived
+        ? scheme.onSurfaceVariant
+        : (isSeed ? scheme.onSecondaryContainer : scheme.onPrimaryContainer);
+
     return AppSectionCard(
       padding: EdgeInsets.zero,
-      child: InkWell(
-        onTap: onOpenPreview,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.sm,
-            AppSpacing.xs,
-            AppSpacing.sm,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            active?.title ?? template.id,
-                            style: theme.textTheme.titleMedium,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+      onTap: onOpenPreview,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.xs,
+          AppSpacing.md,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppIconBadge(
+              icon: badgeIcon,
+              size: 42,
+              iconSize: 20,
+              backgroundColor: badgeBg,
+              foregroundColor: badgeFg,
+              borderColor: badgeFg.withValues(alpha: 0.14),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          active?.title ?? template.id,
+                          style: theme.textTheme.titleMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs + 2,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: badgeBg,
+                          borderRadius: AppRadius.pillAll,
+                        ),
+                        child: Text(
+                          template.isArchived
+                              ? 'Archivada'
+                              : (isSeed ? 'Oficial' : 'Propia'),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: badgeFg,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.xs,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSeed
-                                ? scheme.secondaryContainer
-                                : scheme.primaryContainer,
-                            borderRadius: AppRadius.smAll,
-                          ),
-                          child: Text(
-                            template.isArchived
-                                ? 'Archivada'
-                                : (isSeed ? 'Oficial' : 'Propia'),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: isSeed
-                                  ? scheme.onSecondaryContainer
-                                  : scheme.onPrimaryContainer,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (active?.description != null &&
-                        active!.description!.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        active.description!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
-                    const SizedBox(height: AppSpacing.xs),
+                  ),
+                  if (active?.description != null &&
+                      active!.description!.isNotEmpty) ...[
+                    const SizedBox(height: 4),
                     Text(
-                      [
-                        'v${template.currentVersion}',
-                        '$fieldCount ${fieldCount == 1 ? 'campo' : 'campos'}',
-                        if (sectionCount > 0)
-                          '$sectionCount ${sectionCount == 1 ? 'sección' : 'secciones'}',
-                      ].join(' · '),
-                      style: theme.textTheme.labelSmall?.copyWith(
+                      active.description!,
+                      style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
+                        height: 1.4,
                       ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
-                ),
-              ),
-              PopupMenuButton<String>(
-                tooltip: 'Acciones de plantilla',
-                onSelected: (value) {
-                  switch (value) {
-                    case 'use':
-                      onUseForNote();
-                    case 'preview':
-                      onOpenPreview();
-                    case 'edit':
-                      onEdit();
-                    case 'duplicate':
-                      onDuplicate();
-                    case 'export':
-                      onExport();
-                    case 'archive':
-                      onArchiveOrDelete();
-                  }
-                },
-                itemBuilder: (_) => [
-                  if (!template.isArchived)
-                    const PopupMenuItem<String>(
-                      value: 'use',
-                      child: Text('Crear nota con esta plantilla'),
-                    ),
-                  const PopupMenuItem<String>(
-                    value: 'preview',
-                    child: Text('Ver estructura'),
+                  const SizedBox(height: AppSpacing.xs + 2),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xxs,
+                    children: [
+                      _TemplateMetaPill(text: 'v${template.currentVersion}'),
+                      _TemplateMetaPill(
+                        text:
+                            '$fieldCount ${fieldCount == 1 ? 'campo' : 'campos'}',
+                      ),
+                      if (sectionCount > 0)
+                        _TemplateMetaPill(
+                          text:
+                              '$sectionCount ${sectionCount == 1 ? 'sección' : 'secciones'}',
+                        ),
+                    ],
                   ),
-                  if (!isSeed && !template.isArchived)
-                    const PopupMenuItem<String>(
-                      value: 'edit',
-                      child: Text('Editar plantilla'),
-                    ),
-                  const PopupMenuItem<String>(
-                    value: 'duplicate',
-                    child: Text('Duplicar y personalizar'),
-                  ),
-                  const PopupMenuItem<String>(
-                    value: 'export',
-                    child: Text('Exportar JSON v2'),
-                  ),
-                  if (!isSeed && !template.isArchived)
-                    const PopupMenuItem<String>(
-                      value: 'archive',
-                      child: Text('Archivar o eliminar'),
-                    ),
                 ],
               ),
-            ],
-          ),
+            ),
+            PopupMenuButton<String>(
+              tooltip: 'Acciones de plantilla',
+              onSelected: (value) {
+                switch (value) {
+                  case 'use':
+                    onUseForNote();
+                  case 'preview':
+                    onOpenPreview();
+                  case 'edit':
+                    onEdit();
+                  case 'duplicate':
+                    onDuplicate();
+                  case 'export':
+                    onExport();
+                  case 'archive':
+                    onArchiveOrDelete();
+                }
+              },
+              itemBuilder: (_) => [
+                if (!template.isArchived)
+                  const PopupMenuItem<String>(
+                    value: 'use',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.note_add_outlined, size: 19),
+                      title: Text('Crear nota con esta plantilla'),
+                    ),
+                  ),
+                const PopupMenuItem<String>(
+                  value: 'preview',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.visibility_outlined, size: 19),
+                    title: Text('Ver estructura'),
+                  ),
+                ),
+                if (!isSeed && !template.isArchived)
+                  const PopupMenuItem<String>(
+                    value: 'edit',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.edit_outlined, size: 19),
+                      title: Text('Editar plantilla'),
+                    ),
+                  ),
+                const PopupMenuItem<String>(
+                  value: 'duplicate',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.copy_all_outlined, size: 19),
+                    title: Text('Duplicar y personalizar'),
+                  ),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'export',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.ios_share_outlined, size: 19),
+                    title: Text('Exportar JSON v2'),
+                  ),
+                ),
+                if (!isSeed && !template.isArchived)
+                  const PopupMenuItem<String>(
+                    value: 'archive',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.archive_outlined, size: 19),
+                      title: Text('Archivar o eliminar'),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TemplateMetaPill extends StatelessWidget {
+  const _TemplateMetaPill({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final semantic = MedNexoSemanticColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: 2,
+      ),
+      decoration: BoxDecoration(
+        color: semantic.surfaceSubtle,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        text,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w500,
         ),
       ),
     );

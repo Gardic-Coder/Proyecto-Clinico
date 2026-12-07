@@ -58,6 +58,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final semantic = MedNexoSemanticColors.of(context);
 
     final passwordLen = _password.text.length;
@@ -68,154 +69,196 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Crear cuenta')),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppSpacing.authMaxWidth,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Registra tu cuenta de MedNexo',
-                    style: theme.textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    'Tu cuenta solo gestiona el acceso; las notas clínicas se '
-                    'guardan cifradas únicamente en tu dispositivo.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  AppSectionCard(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          TextFormField(
-                            controller: _email,
-                            keyboardType: TextInputType.emailAddress,
-                            autofillHints: const [AutofillHints.email],
-                            textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(
-                              labelText: 'Correo',
-                              prefixIcon: Icon(Icons.alternate_email),
-                            ),
-                            validator: AuthValidators.validateEmail,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          TextFormField(
-                            controller: _password,
-                            obscureText: _obscurePassword,
-                            autofillHints: const [AutofillHints.newPassword],
-                            textInputAction: TextInputAction.next,
-                            onChanged: (_) => setState(() {}),
-                            decoration: InputDecoration(
-                              labelText: 'Contraseña',
-                              prefixIcon: const Icon(Icons.lock_outline),
-                              suffixIcon: IconButton(
-                                tooltip:
-                                    _obscurePassword ? 'Mostrar' : 'Ocultar',
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_off
-                                      : Icons.visibility,
-                                ),
-                                onPressed: () => setState(
-                                  () => _obscurePassword = !_obscurePassword,
-                                ),
-                              ),
-                            ),
-                            validator: AuthValidators.validatePassword,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          TextFormField(
-                            controller: _confirmPassword,
-                            obscureText: _obscureConfirm,
-                            autofillHints: const [AutofillHints.newPassword],
-                            textInputAction: TextInputAction.done,
-                            onChanged: (_) => setState(() {}),
-                            onFieldSubmitted: (_) => _submit(),
-                            decoration: InputDecoration(
-                              labelText: 'Confirmar contraseña',
-                              prefixIcon: const Icon(Icons.lock_outline),
-                              suffixIcon: IconButton(
-                                tooltip:
-                                    _obscureConfirm ? 'Mostrar' : 'Ocultar',
-                                icon: Icon(
-                                  _obscureConfirm
-                                      ? Icons.visibility_off
-                                      : Icons.visibility,
-                                ),
-                                onPressed: () => setState(
-                                  () => _obscureConfirm = !_obscureConfirm,
-                                ),
-                              ),
-                            ),
-                            validator: (value) =>
-                                AuthValidators.validatePasswordConfirmation(
-                              value,
-                              original: _password.text,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          _PasswordRequirementRow(
-                            met: lengthOk,
-                            label: 'Entre 10 y 128 caracteres',
-                            metColor: semantic.success,
-                          ),
-                          const SizedBox(height: AppSpacing.xxs),
-                          _PasswordRequirementRow(
-                            met: matchOk,
-                            label: 'Ambas contraseñas coinciden',
-                            metColor: semantic.success,
-                          ),
-                          if (_error != null) ...[
-                            const SizedBox(height: AppSpacing.md),
-                            AppInlineBanner(
-                              message: _error!,
-                              tone: AppBannerTone.error,
-                            ),
-                          ],
-                          const SizedBox(height: AppSpacing.lg),
-                          FilledButton(
-                            onPressed: _busy ? null : _submit,
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(48),
-                            ),
-                            child: _busy
-                                ? const SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Text('Crear cuenta'),
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          TextButton(
-                            onPressed: _busy
-                                ? null
-                                : () => Navigator.of(context).maybePop(),
-                            child: const Text('Ya tengo cuenta'),
-                          ),
-                        ],
+      body: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 200,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      scheme.primaryContainer.withValues(
+                        alpha: isDark ? 0.16 : 0.36,
                       ),
-                    ),
+                      scheme.primaryContainer.withValues(alpha: 0),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSpacing.authMaxWidth,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: AppIconBadge(
+                          icon: Icons.person_add_alt_1_outlined,
+                          size: 48,
+                          iconSize: 24,
+                          useGradient: true,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        'Registra tu cuenta de MedNexo',
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        'Tu cuenta solo gestiona el acceso; las notas clínicas se '
+                        'guardan cifradas únicamente en tu dispositivo.',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppSectionCard(
+                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              TextFormField(
+                                controller: _email,
+                                keyboardType: TextInputType.emailAddress,
+                                autofillHints: const [AutofillHints.email],
+                                textInputAction: TextInputAction.next,
+                                decoration: const InputDecoration(
+                                  labelText: 'Correo',
+                                  prefixIcon: Icon(Icons.alternate_email),
+                                ),
+                                validator: AuthValidators.validateEmail,
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              TextFormField(
+                                controller: _password,
+                                obscureText: _obscurePassword,
+                                autofillHints: const [
+                                  AutofillHints.newPassword,
+                                ],
+                                textInputAction: TextInputAction.next,
+                                onChanged: (_) => setState(() {}),
+                                decoration: InputDecoration(
+                                  labelText: 'Contraseña',
+                                  prefixIcon: const Icon(Icons.lock_outline),
+                                  suffixIcon: IconButton(
+                                    tooltip: _obscurePassword
+                                        ? 'Mostrar'
+                                        : 'Ocultar',
+                                    icon: Icon(
+                                      _obscurePassword
+                                          ? Icons.visibility_off
+                                          : Icons.visibility,
+                                    ),
+                                    onPressed: () => setState(
+                                      () =>
+                                          _obscurePassword = !_obscurePassword,
+                                    ),
+                                  ),
+                                ),
+                                validator: AuthValidators.validatePassword,
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              TextFormField(
+                                controller: _confirmPassword,
+                                obscureText: _obscureConfirm,
+                                autofillHints: const [
+                                  AutofillHints.newPassword,
+                                ],
+                                textInputAction: TextInputAction.done,
+                                onChanged: (_) => setState(() {}),
+                                onFieldSubmitted: (_) => _submit(),
+                                decoration: InputDecoration(
+                                  labelText: 'Confirmar contraseña',
+                                  prefixIcon: const Icon(Icons.lock_outline),
+                                  suffixIcon: IconButton(
+                                    tooltip:
+                                        _obscureConfirm ? 'Mostrar' : 'Ocultar',
+                                    icon: Icon(
+                                      _obscureConfirm
+                                          ? Icons.visibility_off
+                                          : Icons.visibility,
+                                    ),
+                                    onPressed: () => setState(
+                                      () => _obscureConfirm = !_obscureConfirm,
+                                    ),
+                                  ),
+                                ),
+                                validator: (value) =>
+                                    AuthValidators.validatePasswordConfirmation(
+                                  value,
+                                  original: _password.text,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              _PasswordRequirementRow(
+                                met: lengthOk,
+                                label: 'Entre 10 y 128 caracteres',
+                                metColor: semantic.success,
+                              ),
+                              const SizedBox(height: AppSpacing.xxs),
+                              _PasswordRequirementRow(
+                                met: matchOk,
+                                label: 'Ambas contraseñas coinciden',
+                                metColor: semantic.success,
+                              ),
+                              if (_error != null) ...[
+                                const SizedBox(height: AppSpacing.md),
+                                AppInlineBanner(
+                                  message: _error!,
+                                  tone: AppBannerTone.error,
+                                ),
+                              ],
+                              const SizedBox(height: AppSpacing.lg),
+                              FilledButton(
+                                onPressed: _busy ? null : _submit,
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(48),
+                                ),
+                                child: _busy
+                                    ? const SizedBox(
+                                        height: 20,
+                                        width: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Text('Crear cuenta'),
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              TextButton(
+                                onPressed: _busy
+                                    ? null
+                                    : () => Navigator.of(context).maybePop(),
+                                child: const Text('Ya tengo cuenta'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -237,19 +280,28 @@ class _PasswordRequirementRow extends StatelessWidget {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final color = met ? metColor : muted;
+    final duration = AppMotion.durationOf(context, AppMotion.fast);
 
     return Row(
       children: [
-        Icon(
-          met ? Icons.check_circle_outline : Icons.radio_button_unchecked,
-          size: 16,
-          color: color,
+        AnimatedSwitcher(
+          duration: duration,
+          child: Icon(
+            met ? Icons.check_circle : Icons.radio_button_unchecked,
+            key: ValueKey<bool>(met),
+            size: 16,
+            color: color,
+          ),
         ),
         const SizedBox(width: AppSpacing.xs),
         Expanded(
-          child: Text(
-            label,
-            style: theme.textTheme.bodySmall?.copyWith(color: color),
+          child: AnimatedDefaultTextStyle(
+            duration: duration,
+            style: theme.textTheme.bodySmall!.copyWith(
+              color: color,
+              fontWeight: met ? FontWeight.w600 : FontWeight.w400,
+            ),
+            child: Text(label),
           ),
         ),
       ],

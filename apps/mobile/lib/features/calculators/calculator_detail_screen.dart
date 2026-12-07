@@ -303,10 +303,17 @@ class _CalculatorDetailScreenState extends State<CalculatorDetailScreen> {
                   _buildHeader(context, def),
                   const SizedBox(height: AppSpacing.md),
                   _buildFormCard(context, def),
-                  if (_result != null) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    _buildResultSection(context, def, _result!),
-                  ],
+                  AnimatedSize(
+                    duration: AppMotion.durationOf(context, AppMotion.normal),
+                    curve: AppMotion.emphasized,
+                    alignment: Alignment.topCenter,
+                    child: _result != null
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.md),
+                            child: _buildResultSection(context, def, _result!),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                   if (def.clinicalNote != null &&
                       def.clinicalNote!.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.md),
@@ -710,10 +717,19 @@ class _CalculatorDetailScreenState extends State<CalculatorDetailScreen> {
     final hasTrace =
         result.unitConversions.isNotEmpty || result.visibleSteps.isNotEmpty;
 
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppSectionCard(
+          backgroundColor: scheme.primaryContainer.withValues(
+            alpha: isDark ? 0.24 : 0.34,
+          ),
+          borderColor: scheme.primary.withValues(alpha: 0.35),
+          accentColor: scheme.primary,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -722,7 +738,9 @@ class _CalculatorDetailScreenState extends State<CalculatorDetailScreen> {
                   Expanded(
                     child: Text(
                       primary?.label ?? 'Resultado',
-                      style: Theme.of(context).textTheme.titleSmall,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: scheme.onSurface,
+                      ),
                     ),
                   ),
                   IconButton(
@@ -795,6 +813,8 @@ class _CalculatorDetailScreenState extends State<CalculatorDetailScreen> {
           key: ValueKey('calc-output-${output.key}'),
           style: AppTypography.tabular(
             theme.textTheme.headlineMedium!.copyWith(
+              fontSize: 32,
+              fontWeight: FontWeight.w700,
               color: theme.colorScheme.primary,
             ),
           ),

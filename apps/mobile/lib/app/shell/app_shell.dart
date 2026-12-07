@@ -7,6 +7,7 @@ import '../../features/notes/notes_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/templates/templates_screen.dart';
 import '../state/app_scope.dart';
+import '../state/navigation_state.dart';
 
 /// Contenedor principal de la aplicación autenticada con las 4 secciones base
 /// del MVP: Notas, Plantillas, Calculadoras y Ajustes.
@@ -21,11 +22,32 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final navigation = NavigationScope.of(context);
+    final theme = Theme.of(context);
     final semantic = MedNexoSemanticColors.of(context);
+
+    final tabIcon = switch (navigation.currentTab) {
+      AppTab.notes => Icons.description_rounded,
+      AppTab.templates => Icons.view_list_rounded,
+      AppTab.calculators => Icons.calculate_rounded,
+      AppTab.settings => Icons.settings_rounded,
+    };
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(navigation.currentTab.label),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppIconBadge(
+              icon: tabIcon,
+              size: 32,
+              iconSize: 18,
+              borderRadius: AppRadius.smAll,
+              useGradient: true,
+            ),
+            const SizedBox(width: AppSpacing.xs + 2),
+            Text(navigation.currentTab.label),
+          ],
+        ),
       ),
       body: IndexedStack(
         index: navigation.currentIndex,
@@ -39,6 +61,7 @@ class AppShell extends StatelessWidget {
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(top: BorderSide(color: semantic.borderSubtle)),
+          boxShadow: AppElevation.navBar(theme.brightness),
         ),
         child: NavigationBar(
           selectedIndex: navigation.currentIndex,
