@@ -266,16 +266,31 @@ PLAN DE TRABAJO:
       expect(seTrataMatches.single.label, contains('Enfermedad actual'));
 
       expect(bodyOf('Datos del paciente'), contains('EDAD: 68 AÑOS'));
+      expect(bodyOf('Datos del paciente'), isNot(contains('RESUMEN DE INGRESO')));
       expect(bodyOf('Antecedentes personales'), contains('CARDIOVASCULARES:'));
       expect(bodyOf('Antecedentes personales'), contains('TABÁQUICOS:'));
+      expect(bodyOf('Antecedentes personales'),
+          isNot(contains('ANTECEDENTES PERSONALES:')));
       expect(bodyOf('Antecedentes familiares'), contains('MADRE:'));
       expect(bodyOf('Antecedentes familiares'), contains('PADRE:'));
       expect(bodyOf('Examen funcional'), contains('RESPIRATORIO:'));
+      expect(bodyOf('Examen funcional'), isNot(contains('EXAMEN FUNCIONAL:')));
       expect(bodyOf('Examen físico'), contains('TA: 145/90 mmHg'));
+      expect(bodyOf('Examen físico'), isNot(contains('EXAMEN FÍSICO:')));
       expect(bodyOf('Diagnósticos presuntivos'), contains('Neumonía adquirida'));
       expect(bodyOf('Paraclínicos'), contains('Leucocitos 14.500'));
       expect(bodyOf('Plan de trabajo'), contains('Antibioticoterapia'));
+      expect(bodyOf('Plan de trabajo'), isNot(contains('PLAN DE TRABAJO:')));
       expect(bodyOf('Observaciones adicionales'), isNull);
+
+      // Cambiar de plantilla dentro de la libreta debe re-mapear los campos.
+      await controller.switchTemplate(
+        _testTemplate(),
+        backend: const HeuristicFieldMapBackend(),
+      );
+      expect(controller.template.title, 'Nota SOAP');
+      expect(controller.highlighters.map((h) => h.fieldKey),
+          contains('impresion_diagnostica'));
     });
   });
 }

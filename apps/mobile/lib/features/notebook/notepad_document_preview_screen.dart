@@ -210,38 +210,43 @@ class _NotepadDocumentPreviewScreenState
                     AppSpacing.md,
                     AppSpacing.sm,
                   ),
-                  child: Row(
-                    children: [
-                      OutlinedButton.icon(
-                        key: const ValueKey('doc_preview_export_pdf_button'),
-                        onPressed: _busy ? null : _exportPdf,
-                        icon: const Icon(Icons.picture_as_pdf_outlined),
-                        label: const Text('Exportar PDF'),
-                      ),
-                      const SizedBox(width: 8),
-                      TextButton(
-                        key: const ValueKey('doc_preview_save_draft_button'),
-                        onPressed:
-                            _busy ? null : () => _save(NoteStatus.draft),
-                        child: const Text('Borrador'),
-                      ),
-                      const Spacer(),
-                      FilledButton.icon(
-                        key: const ValueKey('doc_preview_finalize_button'),
-                        onPressed:
-                            _busy ? null : () => _save(NoteStatus.finalized),
-                        icon: _busy
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.check_circle_outline),
-                        label: const Text('Guardar terminado'),
-                      ),
-                    ],
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        OutlinedButton.icon(
+                          key: const ValueKey('doc_preview_export_pdf_button'),
+                          onPressed: _busy ? null : _exportPdf,
+                          icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                          label: const Text('PDF'),
+                        ),
+                        TextButton(
+                          key: const ValueKey('doc_preview_save_draft_button'),
+                          onPressed:
+                              _busy ? null : () => _save(NoteStatus.draft),
+                          child: const Text('Borrador'),
+                        ),
+                        FilledButton.icon(
+                          key: const ValueKey('doc_preview_finalize_button'),
+                          onPressed:
+                              _busy ? null : () => _save(NoteStatus.finalized),
+                          icon: _busy
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.check_circle_outline, size: 18),
+                          label: const Text('Guardar terminado'),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

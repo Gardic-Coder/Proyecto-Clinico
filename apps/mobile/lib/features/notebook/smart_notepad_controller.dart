@@ -165,6 +165,32 @@ class SmartNotepadController extends TextEditingController {
     }
   }
 
+  /// Cambia la plantilla activa de la libreta, reconstruye los resaltadores
+  /// y vuelve a mapear automáticamente todo el texto con el backend actual.
+  Future<void> switchTemplate(
+    TemplateVersion nextTemplate, {
+    required FieldMapBackend backend,
+  }) async {
+    if (template.id == nextTemplate.id &&
+        template.templateId == nextTemplate.templateId) {
+      return;
+    }
+    final customHighlighters =
+        _highlighters.where((h) => h.isCustom).toList(growable: false);
+    template = nextTemplate;
+    _initHighlightersFromTemplate();
+    for (final custom in customHighlighters) {
+      if (highlighterFor(custom.fieldKey) == null) {
+        _highlighters.add(custom);
+      }
+    }
+    _spans = const [];
+    notifyListeners();
+    if (text.trim().isNotEmpty) {
+      await runAutoMap(backend: backend);
+    }
+  }
+
   NotepadHighlighter? highlighterFor(String fieldKey) {
     for (final h in _highlighters) {
       if (h.fieldKey == fieldKey) return h;
@@ -917,13 +943,32 @@ class SmartNotepadController extends TextEditingController {
 
     final entries = <DocumentSectionEntry>[];
     for (final h in _highlighters) {
-      final parts = grouped[h.fieldKey];
-      if (parts == null || parts.isEmpty) continue;
+      final rawParts = grouped[h.fieldKey];
+      if (rawParts == null || rawParts.isEmpty) continue;
       final sec = h.sectionKey != null ? sectionsByKey[h.sectionKey] : null;
+      final cleanedParts = <String>[];
+      for (final chunk in rawParts) {
+        final keptLines = <String>[];
+        for (final line in chunk.split('\n')) {
+          if (_isPureSectionHeadingLine(
+            line,
+            fieldLabel: h.label,
+            sectionTitle: sec?.title,
+          )) {
+            continue;
+          }
+          keptLines.add(line);
+        }
+        final joined = keptLines.join('\n').trim();
+        if (joined.isNotEmpty) {
+          cleanedParts.add(joined);
+        }
+      }
+      if (cleanedParts.isEmpty) continue;
       entries.add(
         DocumentSectionEntry(
           label: h.label,
-          body: parts.join('\n'),
+          body: cleanedParts.join('\n'),
           sectionTitle: sec?.title,
           style: sec?.style ?? SectionStyle.narrative,
         ),
@@ -943,6 +988,58 @@ class SmartNotepadController extends TextEditingController {
       );
     }
     return entries;
+  }
+
+  static bool _isPureSectionHeadingLine(
+    String line, {
+    required String fieldLabel,
+    String? sectionTitle,
+  }) {
+    final trimmed = line.trim();
+    if (trimmed.isEmpty) return true;
+    // Si tiene contenido significativo después de `:`, no es un título vacío.
+    final colonIdx = trimmed.indexOf(':');
+    if (colonIdx != -1) {
+      final afterColon = trimmed.substring(colonIdx + 1).trim();
+      if (afterColon.isNotEmpty) return false;
+    }
+    final norm = HeuristicFieldMapper.normalize(
+      trimmed.replaceAll(RegExp(r'[:.\-]+$'), '').trim(),
+    );
+    if (norm.isEmpty) return true;
+    final normLabel = HeuristicFieldMapper.normalize(fieldLabel);
+    if (norm == normLabel) return true;
+    if (sectionTitle != null &&
+        norm == HeuristicFieldMapper.normalize(sectionTitle)) {
+      return true;
+    }
+    const pureHeadings = {
+      'resumen de ingreso',
+      'datos del paciente',
+      'identificacion del paciente',
+      'historia clinica',
+      'motivo de consulta',
+      'motivo de ingreso',
+      'enfermedad actual',
+      'antecedentes personales',
+      'antecedentes patologicos',
+      'antecedentes epidemiologicos',
+      'antecedentes familiares',
+      'examen funcional',
+      'interrogatorio por aparatos',
+      'revision por sistemas',
+      'examen fisico',
+      'exploracion fisica',
+      'impresion diagnostica',
+      'diagnosticos presuntivos',
+      'diagnosticos de ingreso',
+      'paraclinicos',
+      'paraclinicos de ingreso',
+      'plan de trabajo',
+      'plan terapeutico',
+      'ordenes medicas',
+    };
+    return pureHeadings.contains(norm);
   }
 
   String _extractUnhighlightedText() {

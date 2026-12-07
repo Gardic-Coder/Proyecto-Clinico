@@ -60,6 +60,7 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
   bool _loading = true;
   bool _brushMode = false;
   String? _error;
+  List<Template> _availableTemplates = const [];
 
   @override
   void initState() {
@@ -96,6 +97,7 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
     }
 
     try {
+      _availableTemplates = registry.all();
       TemplateVersion? version;
       var initialText = widget.initialText ?? '';
       var initialSpans = <HighlightSpan>[];
@@ -310,8 +312,139 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
       return;
     }
 
+    final wasEmpty = controller.text.trim().isEmpty;
+    final detected = _detectTemplateForText(extracted);
+    if (detected != null && detected.id != controller.template.templateId) {
+      await _switchToTemplate(detected, remapNow: false);
+    } else if (detected == null && wasEmpty && _availableTemplates.length > 1) {
+      final chosen = await _showTemplatePickerSheet(
+        title: 'Elige la plantilla para este documento',
+      );
+      if (chosen != null && chosen.id != controller.template.templateId) {
+        await _switchToTemplate(chosen, remapNow: false);
+      }
+    }
+    if (!mounted) return;
+
     controller.appendOrInsertText(extracted);
     await _runAnalyze(ragEngine: RagEngineScope.maybeOf(context));
+  }
+
+  Template? _detectTemplateForText(String text) {
+    if (_availableTemplates.isEmpty) return null;
+    final upper = text.toUpperCase();
+    final isIngreso = upper.contains('RESUMEN DE INGRESO') ||
+        upper.contains('EXAMEN FUNCIONAL') ||
+        (upper.contains('ANTECEDENTES PERSONALES') &&
+            upper.contains('PLAN DE TRABAJO')) ||
+        (upper.contains('SE TRATA DE PACIENTE') &&
+            upper.contains('EXAMEN F'));
+    if (isIngreso) {
+      for (final tpl in _availableTemplates) {
+        final slug = (tpl.slug ?? '').toLowerCase();
+        final title = (tpl.activeVersion?.title ?? '').toLowerCase();
+        if (slug == 'ingreso' || title.contains('ingreso')) return tpl;
+      }
+    }
+    if (upper.contains('NOTA DE EVOLUCI') ||
+        (upper.contains('SUBJETIVO') && upper.contains('OBJETIVO'))) {
+      for (final tpl in _availableTemplates) {
+        final slug = (tpl.slug ?? '').toLowerCase();
+        final title = (tpl.activeVersion?.title ?? '').toLowerCase();
+        if (slug == 'evolucion' ||
+            slug == 'soap' ||
+            title.contains('evoluci') ||
+            title.contains('soap')) {
+          return tpl;
+        }
+      }
+    }
+    return null;
+  }
+
+  Future<Template?> _showTemplatePickerSheet({
+    String title = 'Cambiar plantilla',
+  }) async {
+    if (_availableTemplates.isEmpty) return null;
+    final currentId = _controller?.template.templateId;
+    return showModalBottomSheet<Template>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  0,
+                  AppSpacing.md,
+                  AppSpacing.xs,
+                ),
+                child: Text(
+                  title,
+                  style: Theme.of(sheetCtx).textTheme.titleMedium,
+                ),
+              ),
+              const Divider(height: 1),
+              for (final tpl in _availableTemplates)
+                ListTile(
+                  leading: Icon(
+                    tpl.id == currentId
+                        ? Icons.check_circle
+                        : Icons.description_outlined,
+                    color: tpl.id == currentId
+                        ? Theme.of(sheetCtx).colorScheme.primary
+                        : null,
+                  ),
+                  title: Text(tpl.activeVersion?.title ?? tpl.id),
+                  subtitle: tpl.activeVersion?.description != null
+                      ? Text(
+                          tpl.activeVersion!.description!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        )
+                      : null,
+                  onTap: () => Navigator.of(sheetCtx).pop(tpl),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _pickAndSwitchTemplate() async {
+    final chosen = await _showTemplatePickerSheet();
+    if (chosen == null || !mounted) return;
+    await _switchToTemplate(chosen, remapNow: true);
+  }
+
+  Future<void> _switchToTemplate(
+    Template tpl, {
+    required bool remapNow,
+  }) async {
+    final controller = _controller;
+    final version = tpl.activeVersion;
+    if (controller == null || version == null) return;
+    final prevTitle = controller.template.title;
+    final ragEngine = RagEngineScope.maybeOf(context);
+    final backend =
+        ragEngine?.activeFieldMapBackend() ?? const HeuristicFieldMapBackend();
+
+    await controller.switchTemplate(version, backend: backend);
+    if (!mounted) return;
+    if (remapNow && ragEngine != null && ragEngine.isProActive) {
+      await controller.scanCie10Terms(ragEngine);
+      if (!mounted) return;
+    }
+    if (_titleController.text.startsWith('$prevTitle —')) {
+      _titleController.text =
+          _titleController.text.replaceFirst('$prevTitle —', '${version.title} —');
+    }
+    setState(() {});
   }
 
   Future<void> _deleteCurrentNote() async {
@@ -640,6 +773,30 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
+                        if (_availableTemplates.length > 1) ...[
+                          ActionChip(
+                            key: const ValueKey('smart_notepad_template_chip'),
+                            avatar: const Icon(
+                              Icons.description_outlined,
+                              size: 16,
+                            ),
+                            label: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  controller.template.title,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(width: 2),
+                                const Icon(Icons.arrow_drop_down, size: 16),
+                              ],
+                            ),
+                            onPressed: _pickAndSwitchTemplate,
+                          ),
+                          const SizedBox(width: 6),
+                        ],
                         FilterChip(
                           key: const ValueKey('highlighter_brush_mode'),
                           selected: _brushMode,
