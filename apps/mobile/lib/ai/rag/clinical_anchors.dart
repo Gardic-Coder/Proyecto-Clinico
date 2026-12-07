@@ -6,66 +6,100 @@ import '../../templates/models/field_definition.dart';
 import '../heuristic_field_mapper.dart';
 import '../pii_filter.dart';
 
-/// Secciones clínicas canónicas y sus 8 anclas calibradas de
-/// `configs/rag/field_anchors_v1.yaml` para mapeo semántico con `e5-small`.
+/// Secciones clínicas canónicas y sus anclas calibradas para mapeo semántico
+/// con `intfloat/multilingual-e5-small` (incluye SOAP y Nota de Ingreso).
 class ClinicalAnchors {
   const ClinicalAnchors._();
 
   static const Map<String, List<String>> sectionAnchors = {
+    'DATOS_PACIENTE': [
+      'Apellidos y nombres del paciente, edad, documento de identidad',
+      'Fecha de nacimiento, lugar de nacimiento, dirección de domicilio',
+      'Ocupación, grado de instrucción, religión, estado civil, fecha de ingreso',
+    ],
     'MOTIVO_CONSULTA': [
       'Acude por dolor abdominal de 3 días de evolución',
       'Consulta por fiebre, malestar general y tos seca',
       'Viene a control de tensión arterial y resultados de laboratorio',
       'Refiere cefalea intensa pulsátil desde ayer por la tarde',
       'Paciente traído a urgencias por dificultad respiratoria progresiva',
+      'Sensación de falta de aire progresiva al caminar y opresión en el pecho',
       'Presenta dolor torácico opresivo irradiado a brazo izquierdo',
       'Acude por cuadro de diarrea acuosa y vómitos desde hace 24 horas',
       'Consulta por caída desde su propia altura con dolor en tobillo derecho',
     ],
-    'ANTECEDENTES': [
+    'ENFERMEDAD_ACTUAL': [
+      'Se trata de paciente masculino o femenino natural y procedente de la localidad',
+      'Quien es traído por familiares por presentar disnea en reposo y tos con expectoración',
+      'Familiar refiere inicio de enfermedad actual hace tres horas cuando comienza a presentar síntomas',
+      'Inicio progresivo limitante de sus actividades motivo por el cual acude al centro hospitalario',
+      'Evaluado por equipo médico de guardia y se decide su ingreso hospitalario',
+    ],
+    'ANTECEDENTES_PERSONALES': [
       'Hipertenso diagnosticado hace 5 años en tratamiento con losartán',
-      'Alérgico a la penicilina y a los AINES',
-      'Cirugía de apendicectomía en la infancia sin complicaciones',
-      'El paciente cuenta que es diabético tipo 2 y toma metformina diaria',
-      'Niega alergias medicamentosas conocidas y niega cirugías previas',
-      'Antecedente familiar de madre diabética y padre con infarto de miocardio',
-      'Fumador de 10 cigarrillos diarios desde hace 15 años, niega alcohol',
-      'Asma bronquial en la niñez, actualmente sin crisis ni inhaladores',
+      'Cardiovasculares: hipertensión arterial, insuficiencia cardíaca, EPOC diagnosticada previamente',
+      'Endocrinometabólicos: niega diabetes mellitus, hipertiroidismo, hipotiroidismo',
+      'Infectocontagiosos: niega paludismo, dengue, COVID-19, infecciones de transmisión sexual',
+      'Quirúrgicos: apendicectomía, cesárea segmentaria, tonsilectomía, colecistectomía sin complicaciones',
+      'Operado de vesícula, apéndice o hernia hace años; antecedente quirúrgico previo',
+      'Alérgico a penicilinas, AINES o medicamentos conocidos; traumáticos niega',
+      'Ginecoobstétricos: menarquia, gestas, partos, cesáreas, abortos',
+      'Fumador de 15 cigarrillos al día, hábito etílico o café diario, niega drogas ilícitas',
+    ],
+    'ANTECEDENTES_FAMILIARES': [
+      'Madre fallecida o viva, antecedentes familiares de diabetes e hipertensión arterial',
+      'Padre fallecido por infarto agudo de miocardio o complicación respiratoria',
+      'Hermanos e hijos vivos o fallecidos, antecedente familiar de cáncer de mama',
+      'Hábitos psicobiológicos: alimentación variada, sueño reparador nocturno sin siestas',
+    ],
+    'EXAMEN_FUNCIONAL': [
+      'Examen funcional general: niega fiebre, escalofríos, pérdida de peso, diaforesis, astenia',
+      'Piel: niega palidez, prurito, cianosis, ictericia; cabeza: niega cefalea, vértigos, alopecia',
+      'Ojos: niega amaurosis, fotofobia, diplopía; oídos: niega otalgia, otorragia, otorrea, tinnitus',
+      'Nariz: niega rinorrea, obstrucción nasal, epistaxis; orofaringe: niega odinofagia, halitosis',
+      'Respiratorio funcional: refiere tos con expectoración y disnea, niega hemoptisis',
+      'Cardiovascular funcional: niega palpitaciones, dolor retroesternal',
+      'Gastrointestinal: niega vómitos, náuseas, hematemesis, melena, evacuaciones líquidas',
+      'Genitourinario: niega disuria; osteoarticular: refiere mialgia, niega artralgia; neurológico: niega síncope',
     ],
     'EXAMEN_FISICO': [
-      'Paciente consciente, orientado, hidratado, frecuencia cardíaca 85 lpm, abdomen blando depresible',
-      'Ruidos cardíacos rítmicos sin soplos, murmullo vesicular conservado sin agregados',
-      'Tensión arterial 120/80 mmHg, frecuencia respiratoria 18 rpm, temperatura 37.5 grados, saturación 98 por ciento',
-      'Abdomen blando, depresible, doloroso a la palpación en fosa ilíaca derecha sin signos de irritación peritoneal',
-      'Orofaringe hiperémica sin exudados, cuello móvil sin adenopatías palpables',
-      'Examen neurológico sin déficit focal, Glasgow 15 puntos, pupilas isocóricas normorreactivas',
-      'Extremidades simétricas sin edemas, pulsos periféricos presentes y llenado capilar menor a 2 segundos',
-      'Auscultación pulmonar con crepitantes bibasales y sibilancias espiratorias difusas',
+      'General: facie simétrica, constitución endomórfica, decúbito supino o sedente',
+      'Tensión arterial 120/80 mmHg, frecuencia cardíaca 84 lpm, frecuencia respiratoria 18 rpm, saturación 99%',
+      'Piel turgencia y elasticidad conservada o disminuida, llenado capilar menor a 3 segundos',
+      'Normocéfalo, escleras blancas, conductos auditivos permeables, mucosa oral sin lesiones, cuello móvil sin adenopatías',
+      'Tórax simétrico normoexpansible o hipoexpansible, murmullo vesicular presente, sin agregados o con crepitantes',
+      'Ruidos cardíacos rítmicos y regulares, R1 y R2 normales, sin soplos ni galope, ápex en 5to espacio intercostal',
+      'Abdomen globoso o plano, ruidos hidroaéreos presentes, blando, depresible, no doloroso, sin visceromegalias',
+      'Neurológico vigil consciente orientado en tiempo espacio y persona, reflejos osteotendinosos ++/++++, fuerza muscular V/V',
     ],
     'IMPRESION_DIAGNOSTICA': [
       'Se plantea neumonía adquirida en la comunidad',
       'Cuadro compatible con dengue sin signos de alarma',
       'Impresión diagnóstica: crisis hipertensiva tipo urgencia hipertensiva',
-      'Sospecha clínica de apendicitis aguda versus gastroenteritis infecciosa',
+      'Sospecha clínica de accidente cerebrovascular o evento vascular cerebral',
       'Diagnóstico presuntivo de infección del tracto urinario no complicada',
       'Síndrome coronario agudo a descartar, probable angina inestable',
-      'Se concluye descompensación hiperglicémica en paciente diabético conocido',
-      'Diagnóstico de esguince de tobillo derecho grado II',
+      'Se concluye descompensación hiperglicémica o cetoacidosis en paciente diabético',
+      'Diagnóstico clínico, analítico, epidemiológico e imagenológico presuntivo',
+    ],
+    'PARACLINICOS': [
+      'Resultados de laboratorio: hemoglobina 12 g/dL, leucocitos elevados, glicemia, urea y creatinina',
+      'Electrolitos séricos normales, tiempos de coagulación PT, PTT y uroanálisis patológico',
+      'Hallazgos en radiografía de tórax con infiltrado basal, tomografía o electrocardiograma',
     ],
     'PLAN_TRATAMIENTO': [
       'Se indica amoxicilina 500 mg cada 8 horas por 7 días vía oral',
-      'Solicitar hematología completa, química sanguínea y radiografía de tórax',
-      'Administrar paracetamol 500 mg cada 6 horas en caso de fiebre o dolor',
+      'Solicitar radiografía de tórax, hemograma completo, perfil lipídico y electrocardiograma',
+      'Plan terapéutico: inhibidor de bomba de protones, diuréticos, insulinoterapia, antibióticos, analgesia, antihipertensivos',
+      'Plan educacional: orientar al paciente y familiares sobre las patologías y su manejo',
       'Hidratación oral abundante, reposo relativo y control en 48 horas',
       'Se inicia losartán 50 mg al día y dieta hiposódica estricta',
-      'Referir a valoración por cardiología y realizar electrocardiograma de 12 derivaciones',
-      'Explicar signos de alarma para acudir de inmediato a emergencia',
-      'Indicar hidratación parenteral con solución fisiológica 0.9 por ciento y observación',
+      'Referir a valoración especializada y explicar signos de alarma para acudir a emergencia',
     ],
   };
 
   /// Resuelve los textos ancla relevantes para un campo de plantilla cualquiera
-  /// (tanto plantillas base SOAP/Evolución como plantillas personalizadas).
+  /// (tanto plantillas base SOAP/Ingreso como plantillas personalizadas).
   static List<String> anchorsForField(
     FieldDefinition field, {
     String? sectionTitle,
@@ -89,33 +123,45 @@ class ClinicalAnchors {
     }
 
     // 2) Anclas clínicas calibradas según rol detectado del campo.
-    if (_matchesAny(norm, const [
-      'motivo',
-      'enfermedad actual',
-      'subjetivo',
-      'sintoma',
-      'padecimiento',
-      'evolucion',
-    ])) {
+    if (_matchesAny(norm, const ['datos_paciente', 'datos del paciente', 'apellidos', 'cedula', 'nacimiento'])) {
+      for (final a in sectionAnchors['DATOS_PACIENTE']!) {
+        add(a);
+      }
+    }
+    if (_matchesAny(norm, const ['motivo', 'motivo_ingreso', 'razon principal'])) {
       for (final a in sectionAnchors['MOTIVO_CONSULTA']!) {
         add(a);
       }
     }
-    if (_matchesAny(norm, const [
+    if (_matchesAny(norm, const ['enfermedad actual', 'enfermedad_actual', 'subjetivo', 'anamnesis'])) {
+      for (final a in sectionAnchors['ENFERMEDAD_ACTUAL']!) {
+        add(a);
+      }
+    }
+    if (_matchesAny(norm, const ['antecedentes_familiares', 'familiares', 'madre', 'padre'])) {
+      for (final a in sectionAnchors['ANTECEDENTES_FAMILIARES']!) {
+        add(a);
+      }
+    } else if (_matchesAny(norm, const [
       'antecedente',
       'alergia',
       'medicacion habitual',
       'patologico',
       'quirurgico',
-      'habito',
-      'familiar',
+      'gineco',
     ])) {
-      for (final a in sectionAnchors['ANTECEDENTES']!) {
+      for (final a in sectionAnchors['ANTECEDENTES_PERSONALES']!) {
+        add(a);
+      }
+    }
+    if (_matchesAny(norm, const ['examen_funcional', 'examen funcional', 'funcional', 'aparatos y sistemas'])) {
+      for (final a in sectionAnchors['EXAMEN_FUNCIONAL']!) {
         add(a);
       }
     }
     if (_matchesAny(norm, const [
       'examen fisico',
+      'examen_fisico',
       'exploracion',
       'hallazgo',
       'objetivo',
@@ -132,9 +178,14 @@ class ClinicalAnchors {
       'analisis',
       'cie',
       'conclusion',
-      'sindrome',
+      'presuntiv',
     ])) {
       for (final a in sectionAnchors['IMPRESION_DIAGNOSTICA']!) {
+        add(a);
+      }
+    }
+    if (_matchesAny(norm, const ['paraclinico', 'laboratorio', 'rx de torax', 'imagen'])) {
+      for (final a in sectionAnchors['PARACLINICOS']!) {
         add(a);
       }
     }
@@ -144,9 +195,9 @@ class ClinicalAnchors {
       'indicacion',
       'conducta',
       'manejo',
-      'pendiente',
-      'prescripcion',
-      'seguimiento',
+      'ordenes',
+      'terapeutico',
+      'educacional',
     ])) {
       for (final a in sectionAnchors['PLAN_TRATAMIENTO']!) {
         add(a);
@@ -154,7 +205,7 @@ class ClinicalAnchors {
     }
 
     // 3) Siempre incluir la etiqueta y aiHints propios para soportar plantillas
-    // creadas por el médico aunque no encajen en las 5 secciones estándar.
+    // creadas por el médico aunque no encajen en las secciones estándar.
     add(field.label);
     if (sectionTitle != null && sectionTitle.trim().isNotEmpty) {
       add('${field.label}: $sectionTitle');
@@ -177,7 +228,7 @@ class ClinicalAnchors {
 /// Almacén local de adaptación al vocabulario del médico.
 ///
 /// Cada vez que el médico reasigna manualmente un fragmento a un campo en la
-/// libreta, se guarda una versión **libre de PII** (redactada con [LocalDeid])
+/// libreta, se guarda una versión **libre de PII** (redactada con [PiiFilter])
 /// como ejemplo personal para mejorar el mapeo semántico futuro en esa plantilla.
 class UserVocabularyStore {
   static const String _kPrefKey = 'mednexo.rag.user_vocab.v1';
