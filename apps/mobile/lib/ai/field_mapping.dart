@@ -1,3 +1,4 @@
+import '../patients/models/patient.dart';
 import '../templates/models/field_type.dart';
 import '../templates/models/note_fragment.dart';
 import '../templates/models/template_models.dart';
@@ -17,11 +18,13 @@ class FieldMapRequest {
     required this.fragments,
     required this.template,
     this.patientId,
+    this.patient,
   });
 
   final List<NoteFragment> fragments;
   final TemplateVersion template;
   final String? patientId;
+  final Patient? patient;
 }
 
 /// Sugerencia de valor para un campo, con procedencia y confianza.
