@@ -227,8 +227,8 @@ class _NotesScreenState extends State<NotesScreen> {
       templateId = all.first.id;
     }
     await Navigator.of(context).pushNamed<bool>(
-      AppRoutes.notebook,
-      arguments: NotebookRouteArgs(
+      AppRoutes.smartNotepad,
+      arguments: SmartNotepadRouteArgs(
         noteId: noteId,
         templateId: templateId,
         patientId: _activePatientId,
@@ -412,9 +412,9 @@ class _NotesScreenState extends State<NotesScreen> {
 
     final chosenTemplateId = await _pickTemplate(available);
     if (chosenTemplateId == null || !mounted) return;
-    await Navigator.of(context).pushNamed<String>(
-      AppRoutes.noteEditor,
-      arguments: NoteEditorRouteArgs(
+    await Navigator.of(context).pushNamed<bool>(
+      AppRoutes.smartNotepad,
+      arguments: SmartNotepadRouteArgs(
         templateId: chosenTemplateId,
         patientId: _activePatientId,
       ),

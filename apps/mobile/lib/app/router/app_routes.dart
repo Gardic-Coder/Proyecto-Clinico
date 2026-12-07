@@ -19,6 +19,7 @@ class AppRoutes {
   static const String noteDetail = '/notes/detail';
   static const String noteEditor = '/notes/editor';
   static const String notebook = '/notes/notebook';
+  static const String smartNotepad = '/notes/smart-notepad';
   static const String patientTimeline = '/patients/timeline';
   static const String templateEditor = '/templates/editor';
   static const String templatePreview = '/templates/preview';
@@ -84,6 +85,23 @@ class NotebookRouteArgs {
   final FieldMapResult? initialFieldMap;
   final Map<String, String>? initialPiiMapping;
   final bool initialUsedServer;
+}
+
+/// Argumentos opcionales para [AppRoutes.smartNotepad].
+class SmartNotepadRouteArgs {
+  const SmartNotepadRouteArgs({
+    this.noteId,
+    this.templateId,
+    this.patientId,
+    this.initialTitle,
+    this.initialText,
+  });
+
+  final String? noteId;
+  final String? templateId;
+  final String? patientId;
+  final String? initialTitle;
+  final String? initialText;
 }
 
 /// Argumentos requeridos para la ruta [AppRoutes.patientTimeline].

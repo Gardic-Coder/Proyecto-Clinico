@@ -17,6 +17,7 @@ import '../../features/capture/page_train/page_train_screen.dart';
 import '../../features/notes/note_detail_screen.dart';
 import '../../features/notes/note_editor_screen.dart';
 import '../../features/notebook/notebook_screen.dart';
+import '../../features/notebook/smart_notepad_screen.dart';
 import '../../features/patients/patient_timeline_screen.dart';
 import '../../features/settings/ai_pro_dlc_screen.dart';
 import '../../features/settings/ai_settings_screen.dart';
@@ -118,6 +119,22 @@ class AppRouter {
             initialFieldMap: notebookArgs.initialFieldMap,
             initialPiiMapping: notebookArgs.initialPiiMapping,
             initialUsedServer: notebookArgs.initialUsedServer,
+          ),
+        );
+
+      case AppRoutes.smartNotepad:
+        final args = settings.arguments;
+        final padArgs = args is SmartNotepadRouteArgs
+            ? args
+            : const SmartNotepadRouteArgs();
+        return MaterialPageRoute<bool>(
+          settings: settings,
+          builder: (_) => SmartNotepadScreen(
+            noteId: padArgs.noteId,
+            templateId: padArgs.templateId,
+            patientId: padArgs.patientId,
+            initialTitle: padArgs.initialTitle,
+            initialText: padArgs.initialText,
           ),
         );
 
