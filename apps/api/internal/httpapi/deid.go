@@ -72,5 +72,13 @@ func (s *Server) deidScan(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, http.StatusBadGateway, "deid_failed", "no se pudo ejecutar la anonimización")
 		return
 	}
+	totalEntities := 0
+	for _, e := range res.Entities {
+		totalEntities += e.Count
+	}
+	s.audit(r.Context(), userID(r.Context()), "deid.scan", "deid", r, map[string]any{
+		"mode":         mode,
+		"entity_count": totalEntities,
+	})
 	httpx.JSON(w, http.StatusOK, res)
 }

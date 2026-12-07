@@ -225,7 +225,8 @@ func (h *Handler) run(ctx context.Context, job domain.Job) (map[string]any, stri
 	if len(deid.Mapping) > 0 {
 		plain, err := json.Marshal(deid.Mapping)
 		if err == nil {
-			if sealed, err := cryptox.Seal(h.mappingKey, plain); err == nil {
+			aad := cryptox.MappingAAD(job.ID, cryptox.MappingKeyVersion)
+			if sealed, err := cryptox.SealVersioned(h.mappingKey, cryptox.MappingKeyVersion, plain, aad); err == nil {
 				_ = h.store.SaveMapping(ctx, job.ID, sealed, time.Now().Add(time.Hour))
 			}
 		}

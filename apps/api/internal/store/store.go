@@ -592,9 +592,28 @@ func (s *Store) InsertDeidEvent(ctx context.Context, jobID, mode string, entitie
 	return err
 }
 
-// PurgeExpired elimina jobs vencidos y devuelve las claves de objeto a borrar.
+// PurgeExpiredMappings elimina explícitamente mappings vencidos sin depender
+// únicamente del borrado en cascada de jobs (#134).
+func (s *Store) PurgeExpiredMappings(ctx context.Context) (int64, error) {
+	tag, err := s.pool.Exec(ctx, `delete from job_mappings where expires_at <= now()`)
+	if err != nil {
+		return 0, err
+	}
+	return tag.RowsAffected(), nil
+}
+
+// PurgeExpired elimina explícitamente job_mappings vencidos, deid_events y jobs
+// expirados (incluyendo jobs.result), y devuelve las claves de objeto a borrar.
 func (s *Store) PurgeExpired(ctx context.Context) ([]string, error) {
-	rows, err := s.pool.Query(ctx, `delete from jobs where expires_at < now() returning object_key`)
+	if _, err := s.PurgeExpiredMappings(ctx); err != nil {
+		return nil, err
+	}
+	if _, err := s.pool.Exec(ctx,
+		`delete from deid_events where job_id in (select id from jobs where expires_at <= now())`,
+	); err != nil {
+		return nil, err
+	}
+	rows, err := s.pool.Query(ctx, `delete from jobs where expires_at <= now() returning object_key`)
 	if err != nil {
 		return nil, err
 	}
