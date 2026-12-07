@@ -46,6 +46,197 @@ class NoteFragmentService {
       FieldMapRequest(fragments: fragments, template: _version),
     );
   }
+
+  /// Divide texto libre pegado y lo añade como fragmentos manuales sin asignar.
+  ///
+  /// La división prioriza párrafos y líneas para que el mapeo heurístico pueda
+  /// asignar cada bloque a un campo distinto. Las líneas muy largas se parten
+  /// por frases. Todo el lote entra en un único paso de undo/redo.
+  List<NoteFragment> addTextFragments(String rawText) {
+    final chunks = splitPastedText(rawText);
+    if (chunks.isEmpty) return const [];
+    _pushSnapshot();
+    final now = _now();
+    final baseOrder = _fragments.isEmpty
+        ? 0
+        : _fragments.map((f) => f.orderIndex).reduce((a, b) => a > b ? a : b) + 1;
+    final added = <NoteFragment>[
+      for (var i = 0; i < chunks.length; i++)
+        NoteFragment(
+          id: UuidV7.generate(),
+          noteId: _note.id,
+          text: chunks[i],
+          source: NoteFragmentSource.manual,
+          orderIndex: baseOrder + i,
+          revision: 1,
+          createdAt: now,
+          updatedAt: now,
+        ),
+    ];
+    _fragments.addAll(added);
+    _rebuildFields();
+    return added;
+  }
+
+  /// Añade fragmentos provenientes de ingesta externa (OCR, PDF/DOCX, dictado)
+  /// de forma idempotente por `fragment.id` para que reintentar nunca duplique.
+  List<NoteFragment> addExternalFragments(List<NoteFragment> incoming) {
+    if (incoming.isEmpty) return const [];
+    final existingIds = {for (final f in _fragments) f.id};
+    final fresh = <NoteFragment>[];
+    for (final fragment in incoming) {
+      if (fragment.isDeleted || fragment.text.trim().isEmpty) continue;
+      if (existingIds.contains(fragment.id)) continue;
+      existingIds.add(fragment.id);
+      fresh.add(fragment);
+    }
+    if (fresh.isEmpty) return const [];
+    _pushSnapshot();
+    final now = _now();
+    final baseOrder = _fragments.isEmpty
+        ? 0
+        : _fragments.map((f) => f.orderIndex).reduce((a, b) => a > b ? a : b) + 1;
+    final normalized = <NoteFragment>[
+      for (var i = 0; i < fresh.length; i++)
+        fresh[i].copyWith(
+          noteId: _note.id,
+          page: fresh[i].page != null && fresh[i].page! < 1 ? 1 : fresh[i].page,
+          orderIndex: baseOrder + i,
+          updatedAt: now,
+        ),
+    ];
+    _fragments.addAll(normalized);
+    _rebuildFields();
+    return normalized;
+  }
+
+  /// Elimina un fragmento de la libreta en un paso de undo/redo y recalcula los
+  /// valores derivados de la nota.
+  void removeFragment(String fragmentId) {
+    final index = _indexOf(fragmentId);
+    _pushSnapshot();
+    _fragments.removeAt(index);
+    _reindex();
+    _rebuildFields();
+  }
+
+  /// Aplica valores directos de campos (p. ej. valores tipados sugeridos por el
+  /// mapeador o ediciones inline de la vista previa) en un solo paso de undo.
+  void setFieldValues(
+    Map<String, Object?> overrides, {
+    NoteValueSource source = NoteValueSource.manual,
+  }) {
+    if (overrides.isEmpty) return;
+    final fieldsByKey = {for (final f in _version.fields) f.key: f};
+    final validEntries = <String, Object?>{};
+    for (final entry in overrides.entries) {
+      if (fieldsByKey.containsKey(entry.key)) {
+        validEntries[entry.key] = entry.value;
+      }
+    }
+    if (validEntries.isEmpty) return;
+    _pushSnapshot();
+
+    final byKey = <String, NoteFieldValue>{
+      for (final value in _note.values) value.fieldKey: value,
+    };
+    for (final entry in validEntries.entries) {
+      final field = fieldsByKey[entry.key]!;
+      final raw = entry.value;
+      final isEmptyText = raw is String && raw.trim().isEmpty;
+      final isEmptyList = raw is List && raw.isEmpty;
+      if (raw == null || isEmptyText || isEmptyList) {
+        byKey.remove(entry.key);
+        _needsReview.remove(entry.key);
+      } else {
+        byKey[entry.key] = NoteFieldValue(
+          fieldKey: field.key,
+          fieldType: field.type,
+          value: raw,
+          source: source,
+        );
+        _needsReview.remove(entry.key);
+      }
+    }
+    _note = _note.copyWith(
+      values: byKey.values.toList(growable: false),
+      updatedAt: _now(),
+    );
+  }
+
+  /// Aplica asignaciones de fragmento → campo en un solo paso de undo/redo.
+  ///
+  /// Un valor `null` deja el fragmento sin asignar.
+  void applyFieldAssignments(Map<String, String?> assignments) {
+    if (assignments.isEmpty) return;
+    _pushSnapshot();
+    final now = _now();
+    var changed = false;
+    for (var i = 0; i < _fragments.length; i++) {
+      final fragment = _fragments[i];
+      if (!assignments.containsKey(fragment.id)) continue;
+      final fieldKey = assignments[fragment.id];
+      if (fragment.fieldKey == fieldKey) continue;
+      _fragments[i] = fragment.copyWith(
+        fieldKey: fieldKey,
+        clearFieldKey: fieldKey == null,
+        revision: fragment.revision + 1,
+        updatedAt: now,
+      );
+      changed = true;
+    }
+    if (!changed) return;
+    _rebuildFields();
+  }
+
+  /// Divide texto libre en bloques estables para fragmentar y mapear.
+  static List<String> splitPastedText(String rawText) {
+    final normalized = rawText
+        .replaceAll('\r\n', '\n')
+        .replaceAll('\r', '\n')
+        .trim();
+    if (normalized.isEmpty) return const [];
+
+    final blocks = normalized.split(RegExp(r'\n\s*\n'));
+    final chunks = <String>[];
+    for (final block in blocks) {
+      final lines = block
+          .split('\n')
+          .map((line) => line.trim())
+          .where((line) => line.isNotEmpty);
+      for (final line in lines) {
+        chunks.addAll(_splitLongLine(line));
+      }
+    }
+    return chunks;
+  }
+
+  static const int _maxChunkLength = 280;
+
+  static List<String> _splitLongLine(String line) {
+    if (line.length <= _maxChunkLength) return [line];
+    final sentences = line.split(RegExp(r'(?<=[.!?;])\s+'));
+    final chunks = <String>[];
+    final buffer = StringBuffer();
+    for (final sentence in sentences) {
+      final candidate = buffer.isEmpty ? sentence : '${buffer.toString()} $sentence';
+      if (candidate.length <= _maxChunkLength) {
+        buffer
+          ..clear()
+          ..write(candidate);
+      } else {
+        if (buffer.isNotEmpty) chunks.add(buffer.toString());
+        buffer
+          ..clear()
+          ..write(sentence);
+      }
+    }
+    if (buffer.isNotEmpty) chunks.add(buffer.toString());
+    return [
+      for (final chunk in chunks)
+        if (chunk.trim().isNotEmpty) chunk.trim(),
+    ];
+  }
   Set<String> get needsReview => Set.unmodifiable(_needsReview);
   bool get canUndo => _undoStack.isNotEmpty;
   bool get canRedo => _redoStack.isNotEmpty;
@@ -307,7 +498,8 @@ class NoteFragmentService {
 
       if (field.type == FieldType.text || field.type == FieldType.multiline) {
         if (assigned.isEmpty) {
-          updatedValues.add(value);
+          // Sin fragmentos asignados el campo queda vacío; así desasignar en
+          // la libreta actualiza el documento en vez de conservar el valor.
           continue;
         }
         final text = assigned
@@ -366,6 +558,23 @@ class NoteFragmentService {
             ),
           );
         }
+      } else if (entry.value.length == 1) {
+        final parsed = _parseTyped(field, entry.value.single.text);
+        if (parsed != null) {
+          updatedValues.add(
+            NoteFieldValue(
+              fieldKey: field.key,
+              fieldType: field.type,
+              value: parsed,
+              source: _valueSourceFor(entry.value),
+            ),
+          );
+          _needsReview.remove(field.key);
+        } else {
+          _needsReview.add(field.key);
+        }
+      } else if (entry.value.length > 1) {
+        _needsReview.add(field.key);
       }
     }
 

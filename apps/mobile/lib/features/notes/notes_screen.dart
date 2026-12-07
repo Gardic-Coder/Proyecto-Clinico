@@ -4,20 +4,22 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../ai/field_mapping.dart';
 import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../config.dart';
 import '../../design_system/design_system.dart';
 import '../../patients/state/active_patient_controller.dart';
 import '../../platform/storage/clinical_storage.dart';
+import '../../storage/uuid_v7.dart';
 import '../../templates/models/note_models.dart';
 import '../../templates/models/template_models.dart';
 import '../capture/capture_mode.dart';
+import '../capture/capture_to_template_flow.dart';
+import '../capture/page_train/page_train_models.dart';
 import '../import/document_import_sheet.dart';
 import '../import/document_importer_factory.dart';
 import '../patients/patient_selector.dart';
-import '../patients/patient_timeline_screen.dart';
-import 'note_detail_screen.dart';
 import 'note_draft_conflict_dialog.dart';
 import 'note_field_widgets.dart';
 
@@ -30,9 +32,12 @@ class NotesScreen extends StatefulWidget {
   const NotesScreen({
     super.key,
     this.enableAiCapture = AppConfig.enableAiCapture,
+    this.onCapturePhotos,
   });
 
   final bool enableAiCapture;
+  final Future<PageTrainResult?> Function(BuildContext context)?
+      onCapturePhotos;
 
   @override
   State<NotesScreen> createState() => _NotesScreenState();
@@ -209,6 +214,99 @@ class _NotesScreenState extends State<NotesScreen> {
     }
   }
 
+  Future<void> _openNotebook({String? noteId}) async {
+    final registry = _attachedStorage?.templateRegistry;
+    var templateId = _defaultTemplateId;
+    if (templateId == null || templateId.isEmpty) {
+      final all = registry?.all() ?? const <Template>[];
+      if (all.isEmpty) {
+        _showSnack('No hay plantillas disponibles para la libreta.');
+        return;
+      }
+      templateId = all.first.id;
+    }
+    await Navigator.of(context).pushNamed<bool>(
+      AppRoutes.smartNotepad,
+      arguments: SmartNotepadRouteArgs(
+        noteId: noteId,
+        templateId: templateId,
+        patientId: _activePatientId,
+      ),
+    );
+    if (mounted) await _reloadNotes();
+  }
+
+  void _showSnack(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _capturePhotosToNote() async {
+    final registry = _attachedStorage?.templateRegistry;
+    final available = registry?.all() ?? const <Template>[];
+    if (available.isEmpty) {
+      _showSnack('No hay plantillas disponibles para llenar.');
+      return;
+    }
+
+    String? chosenTemplateId;
+    if (available.length == 1) {
+      chosenTemplateId = available.single.id;
+    } else {
+      chosenTemplateId = await _pickTemplate(
+        available,
+        title: 'Elige la plantilla a llenar desde fotos',
+      );
+    }
+    if (chosenTemplateId == null || !mounted) return;
+
+    final template = registry?.byId(chosenTemplateId)?.activeVersion;
+    if (template == null) return;
+
+    final trainResult = widget.onCapturePhotos != null
+        ? await widget.onCapturePhotos!(context)
+        : await Navigator.of(context).pushNamed<PageTrainResult>(
+            AppRoutes.pageTrain,
+          );
+    if (trainResult == null || !mounted) return;
+
+    final ragEngine = RagEngineScope.maybeOf(context);
+    final coordinator = CaptureToTemplateCoordinator(
+      fieldMapBackend: ragEngine?.activeFieldMapBackend() ??
+          const HeuristicFieldMapBackend(),
+    );
+    final ingestion = await coordinator.runFromPageTrainResult(
+      result: trainResult,
+      template: template,
+      noteId: UuidV7.generate(),
+      patient: _activePatient?.patient,
+    );
+    if (!mounted) return;
+    if (!ingestion.isDone || ingestion.fragments.isEmpty) {
+      _showSnack(
+        ingestion.errorMessage ??
+            'No se pudo extraer texto de las fotos capturadas.',
+      );
+      return;
+    }
+
+    final dateLabel = DateTime.now().toIso8601String().split('T').first;
+    await Navigator.of(context).pushNamed<bool>(
+      AppRoutes.notebook,
+      arguments: NotebookRouteArgs(
+        templateId: chosenTemplateId,
+        patientId: _activePatientId,
+        initialTitle: '${template.title} (OCR) — $dateLabel',
+        initialFragments: ingestion.fragments,
+        initialFieldMap: ingestion.fieldMap,
+        initialPiiMapping: ingestion.egress?.mapping,
+        initialUsedServer: ingestion.telemetry.usedServer,
+      ),
+    );
+    if (mounted) await _reloadNotes();
+  }
+
   Future<void> _importDocument() async {
     final picked = await FilePicker.pickFiles(
       type: FileType.custom,
@@ -229,21 +327,33 @@ class _NotesScreenState extends State<NotesScreen> {
       );
       if (document == null || !mounted) return;
 
-      final source = document.usedOcr
-          ? NoteValueSource.ocr
-          : NoteValueSource.pdfImport;
       final title = document.fileName.length > 80
           ? 'Importado: ${document.fileName.substring(0, 77)}…'
           : 'Importado: ${document.fileName}';
 
-      await Navigator.of(context).pushNamed<String>(
-        AppRoutes.noteEditor,
-        arguments: NoteEditorRouteArgs(
-          templateId: _defaultTemplateId,
+      final registry = _attachedStorage?.templateRegistry;
+      final available = registry?.all() ?? const <Template>[];
+      var resolvedTemplateId = _detectImportTemplateId(
+        available,
+        document.text,
+      );
+      if (resolvedTemplateId == null && available.length > 1) {
+        resolvedTemplateId = await _pickTemplate(
+          available,
+          title: 'Elige la plantilla para este documento',
+        );
+        if (resolvedTemplateId == null || !mounted) return;
+      }
+      resolvedTemplateId ??= _defaultTemplateId ??
+          (available.isNotEmpty ? available.first.id : null);
+
+      await Navigator.of(context).pushNamed<bool>(
+        AppRoutes.smartNotepad,
+        arguments: SmartNotepadRouteArgs(
+          templateId: resolvedTemplateId,
           patientId: _activePatientId,
-          initialText: document.text,
           initialTitle: title,
-          initialTextSource: source,
+          initialText: document.text,
         ),
       );
       if (mounted) await _reloadNotes();
@@ -272,6 +382,61 @@ class _NotesScreenState extends State<NotesScreen> {
     final available = registry?.all() ?? const <Template>[];
     if (available.isEmpty) return;
 
+    final chosenTemplateId = await _pickTemplate(available);
+    if (chosenTemplateId == null || !mounted) return;
+    await Navigator.of(context).pushNamed<bool>(
+      AppRoutes.smartNotepad,
+      arguments: SmartNotepadRouteArgs(
+        templateId: chosenTemplateId,
+        patientId: _activePatientId,
+      ),
+    );
+    if (mounted) {
+      await _reloadNotes();
+    }
+  }
+
+  static String? _detectImportTemplateId(
+    List<Template> available,
+    String text,
+  ) {
+    if (available.isEmpty) return null;
+    final upper = text.toUpperCase();
+    final isIngreso = upper.contains('RESUMEN DE INGRESO') ||
+        upper.contains('EXAMEN FUNCIONAL') ||
+        (upper.contains('ANTECEDENTES PERSONALES') &&
+            upper.contains('PLAN DE TRABAJO')) ||
+        (upper.contains('SE TRATA DE PACIENTE') &&
+            upper.contains('EXAMEN F'));
+    if (isIngreso) {
+      for (final tpl in available) {
+        final slug = (tpl.slug ?? '').toLowerCase();
+        final title = (tpl.activeVersion?.title ?? '').toLowerCase();
+        if (slug == 'ingreso' || title.contains('ingreso')) {
+          return tpl.id;
+        }
+      }
+    }
+    if (upper.contains('NOTA DE EVOLUCI') ||
+        (upper.contains('SUBJETIVO') && upper.contains('OBJETIVO'))) {
+      for (final tpl in available) {
+        final slug = (tpl.slug ?? '').toLowerCase();
+        final title = (tpl.activeVersion?.title ?? '').toLowerCase();
+        if (slug == 'evolucion' ||
+            slug == 'soap' ||
+            title.contains('evoluci') ||
+            title.contains('soap')) {
+          return tpl.id;
+        }
+      }
+    }
+    return null;
+  }
+
+  Future<String?> _pickTemplate(
+    List<Template> available, {
+    String title = 'Elige una plantilla',
+  }) async {
     // Ordenamos dejando primero la plantilla predeterminada (si existe).
     final ordered = [...available]..sort((a, b) {
         if (a.id == _defaultTemplateId) return -1;
@@ -281,7 +446,7 @@ class _NotesScreenState extends State<NotesScreen> {
         return titleA.compareTo(titleB);
       });
 
-    final chosenTemplateId = await showModalBottomSheet<String>(
+    return showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) {
@@ -307,7 +472,7 @@ class _NotesScreenState extends State<NotesScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Elige una plantilla',
+                            title,
                             style: theme.textTheme.titleMedium,
                           ),
                           const SizedBox(height: 2),
@@ -390,30 +555,18 @@ class _NotesScreenState extends State<NotesScreen> {
         );
       },
     );
-
-    if (chosenTemplateId == null || !mounted) return;
-    await Navigator.of(context).pushNamed<String>(
-      AppRoutes.noteEditor,
-      arguments: NoteEditorRouteArgs(
-        templateId: chosenTemplateId,
-        patientId: _activePatientId,
-      ),
-    );
-    if (mounted) {
-      await _reloadNotes();
-    }
   }
 
   Future<void> _openDetail(Note note) async {
-    final result = await Navigator.of(context).pushNamed<NoteDetailResult>(
-      AppRoutes.noteDetail,
-      arguments: NoteDetailRouteArgs(noteId: note.id),
+    await Navigator.of(context).pushNamed<bool>(
+      AppRoutes.smartNotepad,
+      arguments: SmartNotepadRouteArgs(noteId: note.id),
     );
     if (!mounted) return;
-    if (result?.deletedNoteId != null) {
-      final deletedId = result!.deletedNoteId!;
-      await _reloadNotes();
-      if (!mounted) return;
+    final repo = _attachedStorage?.noteRepository;
+    final stillThere = repo == null ? note : await repo.getNoteById(note.id);
+    await _reloadNotes();
+    if (stillThere == null && mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -422,16 +575,14 @@ class _NotesScreenState extends State<NotesScreen> {
             action: SnackBarAction(
               label: 'Deshacer',
               onPressed: () async {
-                final repo = _attachedStorage?.noteRepository;
-                if (repo == null) return;
-                await repo.restoreNote(deletedId);
+                final r = _attachedStorage?.noteRepository;
+                if (r == null) return;
+                await r.restoreNote(note.id);
                 await _reloadNotes();
               },
             ),
           ),
         );
-    } else if (result?.mutated == true) {
-      await _reloadNotes();
     }
   }
 
@@ -451,10 +602,9 @@ class _NotesScreenState extends State<NotesScreen> {
   Future<void> _openPatientTimeline() async {
     final patientId = _activePatientId;
     if (patientId == null) return;
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => PatientTimelineScreen(patientId: patientId),
-      ),
+    await Navigator.of(context).pushNamed<void>(
+      AppRoutes.patientTimeline,
+      arguments: PatientTimelineRouteArgs(patientId: patientId),
     );
     if (mounted) await _reloadNotes();
   }
@@ -608,6 +758,18 @@ class _NotesScreenState extends State<NotesScreen> {
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         IconButton(
+                          key: const ValueKey('capture_photos_to_note_button'),
+                          tooltip: 'Llenar plantilla desde fotos (OCR)',
+                          onPressed: _capturePhotosToNote,
+                          icon: const Icon(Icons.document_scanner_outlined),
+                        ),
+                        IconButton(
+                          key: const ValueKey('notebook_button'),
+                          tooltip: 'Libreta inteligente',
+                          onPressed: () => _openNotebook(),
+                          icon: const Icon(Icons.auto_stories_outlined),
+                        ),
+                        IconButton(
                           key: const ValueKey('import_document_button'),
                           tooltip: 'Importar documento (.docx/.pdf)',
                           onPressed: _importDocument,
@@ -664,6 +826,28 @@ class _NotesScreenState extends State<NotesScreen> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
+                          if (DlcScope.maybeOf(context) case final dlc?
+                              when dlc.isSupported) ...[
+                            ActionChip(
+                              key: const ValueKey('notes_ai_mode_chip'),
+                              avatar: Icon(
+                                dlc.isProActive
+                                    ? Icons.auto_awesome
+                                    : Icons.download_for_offline_outlined,
+                                size: 16,
+                              ),
+                              label: Text(
+                                dlc.isBusy
+                                    ? 'Descargando Pro ${(dlc.progress * 100).toStringAsFixed(0)}%'
+                                    : dlc.isProActive
+                                        ? 'IA Pro local'
+                                        : 'Modo Lite · Activar Pro',
+                              ),
+                              onPressed: () => Navigator.of(context)
+                                  .pushNamed(AppRoutes.aiProDlc),
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                          ],
                           if (_activePatient?.patient != null) ...[
                             ActionChip(
                               key: const ValueKey('open_patient_timeline'),

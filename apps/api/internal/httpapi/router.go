@@ -182,6 +182,8 @@ func (s *Server) Router() http.Handler {
 			r.Delete("/me", s.deleteAccount)
 			r.Post("/auth/change-password", s.changePassword)
 			r.Get("/capabilities", s.capabilities)
+			r.Get("/dlc/catalog", s.dlcCatalog)
+			r.Get("/dlc/{version}/files/{artifactId}", s.dlcDownloadArtifact)
 			r.Group(func(r chi.Router) {
 				if s.telemetryRateLimit != nil {
 					r.Use(s.telemetryRateLimit)
@@ -264,12 +266,14 @@ type capabilityState struct {
 }
 
 func (s *Server) capabilities(w http.ResponseWriter, r *http.Request) {
+	dlcState := capabilityState{Enabled: s.dlcAvailable(), Healthy: s.dlcAvailable()}
 	if !s.serverAIActive() {
 		disabled := capabilityState{Enabled: false, Healthy: false}
 		httpx.JSON(w, http.StatusOK, map[string]capabilityState{
 			"ocr":  disabled,
 			"asr":  disabled,
 			"deid": disabled,
+			"dlc":  dlcState,
 		})
 		return
 	}
@@ -284,6 +288,7 @@ func (s *Server) capabilities(w http.ResponseWriter, r *http.Request) {
 		"ocr":  check(s.cfg.AI.OCRURL),
 		"asr":  check(s.cfg.AI.ASRURL),
 		"deid": check(s.cfg.AI.DeIDURL),
+		"dlc":  dlcState,
 	})
 }
 

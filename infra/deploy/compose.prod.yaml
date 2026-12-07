@@ -63,6 +63,9 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       PASSWORD_RESET_TTL: ${PASSWORD_RESET_TTL:-30m}
+      # Token HF solo lectura para servir el paquete DLC (Offline Plus) vía API (#56).
+      HF_TOKEN: ${HF_TOKEN:-}
+      DLC_LOCAL_DIR: ${DLC_LOCAL_DIR:-}
     ports:
       # Solo loopback local en la VPS para smoke checks de deploy.sh (no expuesto a internet).
       - "127.0.0.1:8080:8080"

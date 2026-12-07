@@ -5,12 +5,14 @@ import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart
 import 'package:image_picker/image_picker.dart';
 
 import '../../api/models.dart';
+import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
+import '../../storage/uuid_v7.dart';
 import 'capture_controller.dart';
 import 'capture_mode.dart';
+import 'capture_to_template_flow.dart';
 import 'image_review_screen.dart';
 import 'page_train/page_train_models.dart';
-import 'page_train/page_train_screen.dart';
 import 'widgets/page_train_summary_card.dart';
 import 'widgets/result_card.dart';
 import 'widgets/status_banner.dart';
@@ -131,13 +133,53 @@ class _ImageCaptureTabState extends State<ImageCaptureTab> {
   }
 
   Future<void> _openPageTrain() async {
-    final result = await Navigator.of(context).push<PageTrainResult>(
-      MaterialPageRoute(
-        builder: (_) => const PageTrainScreen(),
-      ),
+    final result = await Navigator.of(context).pushNamed<PageTrainResult>(
+      AppRoutes.pageTrain,
     );
     if (result == null || !mounted) return;
     setState(() => _trainResult = result);
+  }
+
+  Future<void> _sendTrainToTemplate(PageTrainResult result) async {
+    final storage = StorageScope.maybeOf(context);
+    final registry = storage?.templateRegistry;
+    final available = registry?.all() ?? const [];
+    if (available.isEmpty) {
+      _controller.setError('No hay plantillas locales disponibles.');
+      return;
+    }
+    final template = available.first;
+    final version = template.activeVersion;
+    if (version == null) return;
+
+    final activePatient = ActivePatientScope.maybeOf(context);
+    const coordinator = CaptureToTemplateCoordinator();
+    final ingestion = await coordinator.runFromPageTrainResult(
+      result: result,
+      template: version,
+      noteId: UuidV7.generate(),
+      patient: activePatient?.patient,
+    );
+    if (!mounted) return;
+    if (!ingestion.isDone || ingestion.fragments.isEmpty) {
+      _controller.setError(
+        ingestion.errorMessage ?? 'No se pudo mapear el texto extraído.',
+      );
+      return;
+    }
+    final dateLabel = DateTime.now().toIso8601String().split('T').first;
+    await Navigator.of(context).pushNamed<bool>(
+      AppRoutes.notebook,
+      arguments: NotebookRouteArgs(
+        templateId: template.id,
+        patientId: activePatient?.patientId,
+        initialTitle: '${version.title} (OCR) — $dateLabel',
+        initialFragments: ingestion.fragments,
+        initialFieldMap: ingestion.fieldMap,
+        initialPiiMapping: ingestion.egress?.mapping,
+        initialUsedServer: ingestion.telemetry.usedServer,
+      ),
+    );
   }
 
   @override
@@ -212,6 +254,7 @@ class _ImageCaptureTabState extends State<ImageCaptureTab> {
               PageTrainSummaryCard(
                 result: _trainResult!,
                 onClear: () => setState(() => _trainResult = null),
+                onUseForTemplate: () => _sendTrainToTemplate(_trainResult!),
               ),
             ],
             if (_controller.stage != null) ...[

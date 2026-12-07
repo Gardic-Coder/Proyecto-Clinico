@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../design_system/design_system.dart';
 import '../../patients/models/patient.dart';
@@ -11,6 +12,10 @@ import '../../templates/models/field_definition.dart';
 import '../../templates/models/field_type.dart';
 import '../../templates/models/note_models.dart';
 import '../../templates/models/template_models.dart';
+import '../capture/capture_to_template_flow.dart';
+import '../capture/page_train/page_train_models.dart';
+import '../notebook/notebook_controller.dart';
+import '../notebook/notebook_preview_screen.dart';
 import 'note_editor_validator.dart';
 import 'note_field_widgets.dart';
 
@@ -33,6 +38,7 @@ class NoteEditorScreen extends StatefulWidget {
     this.initialText,
     this.initialTitle,
     this.initialTextSource,
+    this.onCapturePhotos,
   });
 
   final String? noteId;
@@ -45,6 +51,8 @@ class NoteEditorScreen extends StatefulWidget {
   final String? initialText;
   final String? initialTitle;
   final NoteValueSource? initialTextSource;
+  final Future<PageTrainResult?> Function(BuildContext context)?
+      onCapturePhotos;
 
   bool get isEditing => noteId != null && noteId!.isNotEmpty;
 
@@ -467,6 +475,126 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     Navigator.of(context).pop<String>(null);
   }
 
+  Future<void> _capturePhotosIntoNote() async {
+    final version = _templateVersion;
+    if (version == null || _saving) return;
+
+    final trainResult = widget.onCapturePhotos != null
+        ? await widget.onCapturePhotos!(context)
+        : await Navigator.of(context).pushNamed<PageTrainResult>(
+            AppRoutes.pageTrain,
+          );
+    if (trainResult == null || !mounted) return;
+
+    const coordinator = CaptureToTemplateCoordinator();
+    final noteId = _existingNote?.id ?? UuidV7.generate();
+    final ingestion = await coordinator.runFromPageTrainResult(
+      result: trainResult,
+      template: version,
+      noteId: noteId,
+      patient: ActivePatientScope.maybeOf(context)?.patient,
+    );
+    if (!mounted) return;
+    if (!ingestion.isDone || ingestion.fragments.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              ingestion.errorMessage ??
+                  'No se pudo extraer texto de las fotos capturadas.',
+            ),
+          ),
+        );
+      return;
+    }
+
+    final now = DateTime.now().toUtc();
+    final currentNote = Note(
+      id: noteId,
+      patientId: _patientId,
+      encounterId: _encounterId,
+      templateId: version.templateId,
+      templateVersion: version.version,
+      contractVersion: kNoteContractVersion,
+      title: _titleController.text.trim(),
+      status: _status,
+      values: _buildFieldValues(version),
+      createdAt: _existingNote?.createdAt ?? now,
+      updatedAt: now,
+    );
+
+    final previewCtrl = NotebookController(
+      note: currentNote,
+      template: version,
+      fragments: const [],
+    );
+    try {
+      await previewCtrl.ingestFragments(
+        ingestion.fragments,
+        precomputedMap: ingestion.fieldMap,
+        piiMapping: ingestion.egress?.mapping,
+        usedServer: ingestion.telemetry.usedServer,
+      );
+      if (!mounted) return;
+
+      final reviewFields = <String>{
+        ...previewCtrl.needsReview,
+        for (final f in previewCtrl.fragments)
+          if (f.fieldKey != null && previewCtrl.fragmentNeedsReview(f))
+            f.fieldKey!,
+      };
+      final provenance = <String, String>{
+        for (final f in previewCtrl.fragments)
+          f.id: previewCtrl.provenanceLabelFor(f),
+      };
+
+      final previewResult =
+          await Navigator.of(context).push<NotebookPreviewResult>(
+        MaterialPageRoute(
+          builder: (_) => NotebookPreviewScreen(
+            template: version,
+            initialTitle: _titleController.text.trim().isEmpty
+                ? '${version.title} (OCR)'
+                : _titleController.text.trim(),
+            initialNote: previewCtrl.note,
+            fragments: previewCtrl.fragments,
+            reviewFieldKeys: reviewFields,
+            provenanceByFragmentId: provenance,
+          ),
+        ),
+      );
+      if (!mounted || previewResult == null) return;
+
+      if (previewResult.fieldOverrides.isNotEmpty) {
+        previewCtrl.applyFieldOverrides(previewResult.fieldOverrides);
+      }
+
+      setState(() {
+        if (previewResult.title.isNotEmpty &&
+            _titleController.text.trim().isEmpty) {
+          _titleController.text = previewResult.title;
+        }
+        for (final fieldValue in previewCtrl.note.values) {
+          _fieldValues[fieldValue.fieldKey] = fieldValue.value;
+          _initialSources[fieldValue.fieldKey] = fieldValue.source;
+          final textCtrl = _fieldControllers[fieldValue.fieldKey];
+          if (textCtrl != null && fieldValue.value != null) {
+            textCtrl.text = '${fieldValue.value}';
+          }
+        }
+        _markDirtyAndScheduleAutosave();
+      });
+
+      if (previewResult.saved && previewResult.status != null) {
+        setState(() => _status = previewResult.status!);
+        await _save();
+      }
+    } finally {
+      previewCtrl.dispose();
+    }
+  }
+
   Future<void> _handleExitAttempt() async {
     if (_saving) return;
     if (!_hasUncommittedChanges) {
@@ -550,6 +678,13 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
         appBar: AppBar(
           title: Text(_isEditingExisting ? 'Editar nota' : 'Nueva nota'),
           actions: [
+            if (!_loading && _templateVersion != null)
+              IconButton(
+                key: const ValueKey('editor_capture_photos_button'),
+                tooltip: 'Llenar desde fotos (OCR)',
+                icon: const Icon(Icons.document_scanner_outlined),
+                onPressed: _saving ? null : _capturePhotosIntoNote,
+              ),
             IconButton(
               key: const ValueKey('native_dictation_hint'),
               tooltip: 'Dictado por voz',

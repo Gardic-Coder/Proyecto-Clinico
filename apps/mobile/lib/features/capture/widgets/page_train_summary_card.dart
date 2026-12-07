@@ -9,10 +9,12 @@ class PageTrainSummaryCard extends StatelessWidget {
     super.key,
     required this.result,
     required this.onClear,
+    this.onUseForTemplate,
   });
 
   final PageTrainResult result;
   final VoidCallback onClear;
+  final VoidCallback? onUseForTemplate;
 
   @override
   Widget build(BuildContext context) {
@@ -70,11 +72,13 @@ class PageTrainSummaryCard extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                Text(
-                  'Consolidado en orden de página',
-                  style: theme.textTheme.bodySmall,
+                Expanded(
+                  child: Text(
+                    'Consolidado en orden de página',
+                    style: theme.textTheme.bodySmall,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                const Spacer(),
                 TextButton.icon(
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: result.text));
@@ -88,6 +92,15 @@ class PageTrainSummaryCard extends StatelessWidget {
                   icon: const Icon(Icons.copy_all_outlined, size: 18),
                   label: const Text('Copiar'),
                 ),
+                if (onUseForTemplate != null) ...[
+                  const SizedBox(width: 4),
+                  FilledButton.tonalIcon(
+                    key: const ValueKey('page_train_fill_template_button'),
+                    onPressed: onUseForTemplate,
+                    icon: const Icon(Icons.auto_stories_outlined, size: 18),
+                    label: const Text('Llenar plantilla'),
+                  ),
+                ],
               ],
             ),
           ],
