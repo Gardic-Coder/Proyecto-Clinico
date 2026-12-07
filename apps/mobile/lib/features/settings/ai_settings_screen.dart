@@ -311,18 +311,28 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final semantic = MedNexoSemanticColors.of(context);
     final (IconData icon, Color color, String text) = !state.enabled
-        ? (Icons.pause_circle_outline, Colors.grey, '$label: apagado')
+        ? (
+            Icons.pause_circle_outline,
+            scheme.onSurfaceVariant,
+            '$label: apagado',
+          )
         : state.healthy
-        ? (Icons.check_circle_outline, Colors.green.shade700, '$label: activo')
-        : (
-            Icons.error_outline,
-            Colors.orange.shade800,
-            '$label: sin respuesta',
-          );
+            ? (Icons.check_circle_outline, semantic.success, '$label: activo')
+            : (
+                Icons.error_outline,
+                semantic.warning,
+                '$label: sin respuesta',
+              );
     return Chip(
       avatar: Icon(icon, size: 18, color: color),
-      label: Text(text, style: TextStyle(color: color, fontSize: 12)),
+      label: Text(
+        text,
+        style: theme.textTheme.labelSmall?.copyWith(color: color),
+      ),
       visualDensity: VisualDensity.compact,
     );
   }

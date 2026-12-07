@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/app_colors.dart';
+import '../tokens/app_motion.dart';
 import '../tokens/app_spacing.dart';
 
 /// Selector personalizable de modo (Sistema / Claro / Oscuro) y color de acento.
@@ -108,7 +109,7 @@ class _PaletteSwatch extends StatelessWidget {
     final checkColor = palette.onSwatchColor(brightness);
     final semantic = MedNexoSemanticColors.of(context);
 
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final duration = AppMotion.durationOf(context, AppMotion.fast);
 
     return Semantics(
       button: true,
@@ -120,18 +121,14 @@ class _PaletteSwatch extends StatelessWidget {
         customBorder: const CircleBorder(),
         child: AnimatedScale(
           scale: selected ? 1.08 : 1.0,
-          duration: disableAnimations
-              ? Duration.zero
-              : const Duration(milliseconds: 160),
-          curve: Curves.easeOut,
+          duration: duration,
+          curve: AppMotion.standard,
           child: AnimatedContainer(
-            duration: disableAnimations
-                ? Duration.zero
-                : const Duration(milliseconds: 160),
-            curve: Curves.easeOut,
+            duration: duration,
+            curve: AppMotion.standard,
             width: 42,
             height: 42,
-            padding: const EdgeInsets.all(3),
+            padding: const EdgeInsets.all(AppSpacing.micro),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(

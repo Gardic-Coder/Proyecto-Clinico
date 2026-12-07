@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/app_colors.dart';
+import '../tokens/app_elevation.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
@@ -114,7 +115,7 @@ abstract final class AppTheme {
     );
 
     final inputBorder = OutlineInputBorder(
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      borderRadius: AppRadius.inputAll,
       borderSide: BorderSide(color: border),
     );
 
@@ -182,15 +183,15 @@ abstract final class AppTheme {
         border: inputBorder,
         enabledBorder: inputBorder,
         focusedBorder: OutlineInputBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          borderRadius: AppRadius.inputAll,
           borderSide: BorderSide(color: primary, width: 1.8),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          borderRadius: AppRadius.inputAll,
           borderSide: BorderSide(color: error),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          borderRadius: AppRadius.inputAll,
           borderSide: BorderSide(color: error, width: 1.8),
         ),
         labelStyle: textTheme.bodyMedium?.copyWith(color: textSecondary),
@@ -229,11 +230,9 @@ abstract final class AppTheme {
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: primary,
         foregroundColor: onPrimary,
-        elevation: 2,
-        highlightElevation: 4,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
-        ),
+        elevation: AppElevation.level2,
+        highlightElevation: AppElevation.level3,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.fabAll),
         extendedTextStyle: textTheme.labelLarge?.copyWith(color: onPrimary),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -243,9 +242,7 @@ abstract final class AppTheme {
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.sm,
           ),
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(12)),
-          ),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
           textStyle: textTheme.labelLarge,
         ),
       ),
@@ -257,9 +254,7 @@ abstract final class AppTheme {
             vertical: AppSpacing.sm,
           ),
           side: BorderSide(color: borderStrong),
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(12)),
-          ),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
           textStyle: textTheme.labelLarge,
         ),
       ),
@@ -269,9 +264,7 @@ abstract final class AppTheme {
             horizontal: AppSpacing.sm,
             vertical: AppSpacing.xs,
           ),
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(12)),
-          ),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
           textStyle: textTheme.labelLarge,
         ),
       ),

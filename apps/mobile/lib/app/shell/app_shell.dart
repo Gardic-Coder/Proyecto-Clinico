@@ -23,7 +23,6 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final navigation = NavigationScope.of(context);
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final semantic = MedNexoSemanticColors.of(context);
 
     final tabIcon = switch (navigation.currentTab) {
@@ -42,7 +41,7 @@ class AppShell extends StatelessWidget {
               icon: tabIcon,
               size: 32,
               iconSize: 18,
-              borderRadius: const BorderRadius.all(Radius.circular(9)),
+              borderRadius: AppRadius.smAll,
               useGradient: true,
             ),
             const SizedBox(width: AppSpacing.xs + 2),
@@ -62,15 +61,7 @@ class AppShell extends StatelessWidget {
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(top: BorderSide(color: semantic.borderSubtle)),
-          boxShadow: isDark
-              ? null
-              : const [
-                  BoxShadow(
-                    color: Color(0x0A0F172A),
-                    blurRadius: 14,
-                    offset: Offset(0, -2),
-                  ),
-                ],
+          boxShadow: AppElevation.navBar(theme.brightness),
         ),
         child: NavigationBar(
           selectedIndex: navigation.currentIndex,

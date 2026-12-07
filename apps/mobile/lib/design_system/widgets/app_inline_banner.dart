@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/app_colors.dart';
+import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 
 /// Tono semántico para mensajes y alertas en línea.
@@ -65,7 +66,7 @@ class AppInlineBanner extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: background,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          borderRadius: AppRadius.inputAll,
           border: Border.all(color: borderColor),
         ),
         child: Row(
@@ -78,7 +79,7 @@ class AppInlineBanner extends StatelessWidget {
               height: 32,
               decoration: BoxDecoration(
                 color: foreground.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: AppRadius.smAll,
               ),
               child: Icon(icon ?? defaultIcon, size: 18, color: foreground),
             ),
@@ -95,7 +96,7 @@ class AppInlineBanner extends StatelessWidget {
                         color: foreground,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.micro),
                   ],
                   Text(
                     message,

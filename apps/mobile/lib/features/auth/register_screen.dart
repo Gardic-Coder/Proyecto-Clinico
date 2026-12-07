@@ -280,10 +280,7 @@ class _PasswordRequirementRow extends StatelessWidget {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final color = met ? metColor : muted;
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final duration = disableAnimations
-        ? Duration.zero
-        : const Duration(milliseconds: 180);
+    final duration = AppMotion.durationOf(context, AppMotion.fast);
 
     return Row(
       children: [

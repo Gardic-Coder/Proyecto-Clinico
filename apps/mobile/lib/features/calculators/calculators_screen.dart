@@ -380,7 +380,7 @@ class _CalculatorCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final categoryLabel =
         CalculatorCategoryMetadata.labelFor(definition.category);
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final animDuration = AppMotion.durationOf(context, AppMotion.fast);
 
     return AppSectionCard(
       padding: EdgeInsets.zero,
@@ -449,10 +449,8 @@ class _CalculatorCard extends StatelessWidget {
                         : 'Añadir a favoritos',
                     icon: AnimatedScale(
                       scale: isFavorite ? 1.12 : 1.0,
-                      duration: disableAnimations
-                          ? Duration.zero
-                          : const Duration(milliseconds: 160),
-                      curve: Curves.easeOut,
+                      duration: animDuration,
+                      curve: AppMotion.standard,
                       child: Icon(
                         isFavorite ? Icons.star : Icons.star_border,
                         color: isFavorite

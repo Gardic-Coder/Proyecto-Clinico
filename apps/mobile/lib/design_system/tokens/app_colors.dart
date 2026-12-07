@@ -196,6 +196,44 @@ abstract final class AppNeutralColors {
   static const Color darkOnError = Color(0xFF3B0909);
   static const Color darkErrorContainer = Color(0xFF3A161A);
   static const Color darkOnErrorContainer = Color(0xFFFECACA);
+
+  // Sombras ambientales (solo modo claro) y superficies de visor multimedia
+  static const Color lightShadowCard = Color(0x0D0F172A);
+  static const Color lightShadowNav = Color(0x0A0F172A);
+  static const Color mediaBackdrop = Color(0xDD000000);
+  static const Color mediaOverlay = Color(0x8A000000);
+  static const Color mediaOnOverlay = Color(0xB3FFFFFF);
+}
+
+/// Paleta categórica accesible (contraste WCAG AA en claro y oscuro) para
+/// distinguir campos clínicos en la libreta inteligente y vistas de fragmentos.
+abstract final class AppFieldPalette {
+  static const List<Color> light = <Color>[
+    Color(0xFF00695C),
+    Color(0xFF4527A0),
+    Color(0xFFAD1457),
+    Color(0xFFB84B00),
+    Color(0xFF2E7D32),
+    Color(0xFF37474F),
+    Color(0xFF6A1B9A),
+    Color(0xFF006978),
+  ];
+
+  static const List<Color> dark = <Color>[
+    Color(0xFF4DB6AC),
+    Color(0xFFB39DDB),
+    Color(0xFFF48FB1),
+    Color(0xFFFFB74D),
+    Color(0xFF81C784),
+    Color(0xFFB0BEC5),
+    Color(0xFFCE93D8),
+    Color(0xFF4DD0E1),
+  ];
+
+  static Color colorAt(int index, {required Brightness brightness}) {
+    final palette = brightness == Brightness.dark ? dark : light;
+    return palette[index % palette.length];
+  }
 }
 
 /// Colores semánticos clínicos invariantes ante cambios de paleta.

@@ -54,10 +54,10 @@ class AppEmptyState extends StatelessWidget {
               Container(
                 width: 64,
                 height: 64,
-                padding: const EdgeInsets.all(5),
+                padding: const EdgeInsets.all(AppSpacing.xxs),
                 decoration: BoxDecoration(
                   color: scheme.primaryContainer.withValues(alpha: 0.36),
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: AppRadius.badgeHaloAll,
                 ),
                 child: Container(
                   decoration: BoxDecoration(
@@ -104,7 +104,7 @@ class AppEmptyState extends StatelessWidget {
                           shape: BoxShape.circle,
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpacing.xxs + AppSpacing.micro),
                       Flexible(
                         child: Text(
                           badgeText!,

@@ -304,10 +304,8 @@ class _CalculatorDetailScreenState extends State<CalculatorDetailScreen> {
                   const SizedBox(height: AppSpacing.md),
                   _buildFormCard(context, def),
                   AnimatedSize(
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
+                    duration: AppMotion.durationOf(context, AppMotion.normal),
+                    curve: AppMotion.emphasized,
                     alignment: Alignment.topCenter,
                     child: _result != null
                         ? Padding(

@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 /// Todas las pantallas y componentes base deben usar estos tokens en lugar de
 /// literales numéricos sueltos para mantener un ritmo visual consistente.
 abstract final class AppSpacing {
+  static const double micro = 2;
   static const double xxs = 4;
   static const double xs = 8;
   static const double sm = 12;
@@ -12,6 +13,9 @@ abstract final class AppSpacing {
   static const double lg = 20;
   static const double xl = 24;
   static const double xxl = 32;
+
+  /// Grosor de la barra de acento lateral en tarjetas.
+  static const double accentBarWidth = 3.5;
 
   /// Separación estándar entre secciones apiladas.
   static const double sectionGap = md;

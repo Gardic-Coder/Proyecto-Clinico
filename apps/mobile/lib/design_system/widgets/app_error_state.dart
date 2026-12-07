@@ -43,10 +43,10 @@ class AppErrorState extends StatelessWidget {
               Container(
                 width: 82,
                 height: 82,
-                padding: const EdgeInsets.all(9),
+                padding: const EdgeInsets.all(AppSpacing.xs),
                 decoration: BoxDecoration(
                   color: scheme.errorContainer.withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: AppRadius.lgAll,
                 ),
                 child: Container(
                   decoration: BoxDecoration(

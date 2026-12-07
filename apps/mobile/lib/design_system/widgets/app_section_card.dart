@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/app_colors.dart';
+import '../tokens/app_elevation.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 
@@ -37,7 +38,7 @@ class AppSectionHeader extends StatelessWidget {
               height: 24,
               decoration: BoxDecoration(
                 color: scheme.primaryContainer.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(7),
+                borderRadius: AppRadius.xsAll,
               ),
               child: Icon(
                 icon,
@@ -59,7 +60,7 @@ class AppSectionHeader extends StatelessWidget {
                   ),
                 ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.micro),
                   Text(
                     subtitle!,
                     style: theme.textTheme.bodySmall,
@@ -105,7 +106,6 @@ class AppSectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final semantic = MedNexoSemanticColors.of(context);
 
     final body = Padding(
@@ -126,14 +126,14 @@ class AppSectionCard extends StatelessWidget {
         : Stack(
             children: [
               Padding(
-                padding: const EdgeInsets.only(left: 3.5),
+                padding: const EdgeInsets.only(left: AppSpacing.accentBarWidth),
                 child: interactive,
               ),
               Positioned(
                 left: 0,
                 top: 0,
                 bottom: 0,
-                width: 3.5,
+                width: AppSpacing.accentBarWidth,
                 child: ColoredBox(color: accentColor!),
               ),
             ],
@@ -149,20 +149,17 @@ class AppSectionCard extends StatelessWidget {
       child: cardContent,
     );
 
-    if (!elevated || isDark) {
+    final shadows = elevated
+        ? AppElevation.card(theme.brightness)
+        : AppElevation.none;
+    if (shadows.isEmpty) {
       return card;
     }
 
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         borderRadius: AppRadius.mdAll,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x0D0F172A),
-            blurRadius: 12,
-            offset: Offset(0, 3),
-          ),
-        ],
+        boxShadow: shadows,
       ),
       child: card,
     );
