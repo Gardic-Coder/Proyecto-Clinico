@@ -202,4 +202,14 @@ class MainActivity : FlutterFragmentActivity() {
             out.write(pcmBytes.array())
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        PdfExporterChannel.cleanupExportsDir(this, maxAgeMs = 5 * 60 * 1000L)
+    }
+
+    override fun onDestroy() {
+        PdfExporterChannel.cleanupExportsDir(this, maxAgeMs = 0L)
+        super.onDestroy()
+    }
 }

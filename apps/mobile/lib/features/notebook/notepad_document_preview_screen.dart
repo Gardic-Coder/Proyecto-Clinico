@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../design_system/design_system.dart';
+import '../../platform/export/docx_exporter.dart';
+import '../../platform/export/export_transport.dart';
 import '../../platform/export/pdf_exporter.dart';
 import '../../templates/models/field_type.dart';
 import '../../templates/models/note_models.dart';
@@ -9,7 +11,8 @@ import '../../templates/models/note_models.dart';
 ///
 /// Muestra el texto ya ordenado según las secciones de la plantilla (sin cajas
 /// de formulario) y permite:
-/// - Exportar a PDF A4 multipágina nativo (`PdfExporter.exportAndShare`)
+/// - Exportar a PDF A4 multipágina (`PdfExporter.exportAndShare`)
+/// - Exportar a DOCX OOXML (`DocxExporter.exportAndShare`)
 /// - Guardar como terminado (`NoteStatus.finalized`) o borrador (`NoteStatus.draft`)
 /// - Volver al bloc de notas para seguir ajustando resaltados
 class NotepadDocumentPreviewScreen extends StatefulWidget {
@@ -21,6 +24,8 @@ class NotepadDocumentPreviewScreen extends StatefulWidget {
     required this.sections,
     required this.onSaveNote,
     this.onExportPdf,
+    this.onExportDocx,
+    this.dateOverride,
   });
 
   final String title;
@@ -29,6 +34,8 @@ class NotepadDocumentPreviewScreen extends StatefulWidget {
   final List<DocumentSectionEntry> sections;
   final Future<void> Function(NoteStatus status) onSaveNote;
   final Future<String?> Function()? onExportPdf;
+  final Future<String?> Function()? onExportDocx;
+  final DateTime? dateOverride;
 
   @override
   State<NotepadDocumentPreviewScreen> createState() =>
@@ -40,6 +47,19 @@ class _NotepadDocumentPreviewScreenState
   bool _busy = false;
   String? _statusMessage;
 
+  String _effectiveDateStr() => (widget.dateOverride ?? DateTime.now())
+      .toLocal()
+      .toIso8601String()
+      .split('T')
+      .first;
+
+  String _buildSubtitle(String dateStr) => [
+        widget.templateTitle,
+        if (widget.patientName != null && widget.patientName!.trim().isNotEmpty)
+          'Paciente: ${widget.patientName!.trim()}',
+        'Fecha: $dateStr',
+      ].join('  ·  ');
+
   Future<void> _exportPdf() async {
     if (_busy) return;
     setState(() {
@@ -47,13 +67,8 @@ class _NotepadDocumentPreviewScreenState
       _statusMessage = null;
     });
     try {
-      final dateStr = DateTime.now().toLocal().toIso8601String().split('T').first;
-      final subtitle = [
-        widget.templateTitle,
-        if (widget.patientName != null && widget.patientName!.trim().isNotEmpty)
-          'Paciente: ${widget.patientName!.trim()}',
-        'Fecha: $dateStr',
-      ].join('  ·  ');
+      final dateStr = _effectiveDateStr();
+      final subtitle = _buildSubtitle(dateStr);
 
       if (widget.onExportPdf != null) {
         await widget.onExportPdf!();
@@ -68,13 +83,51 @@ class _NotepadDocumentPreviewScreenState
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _statusMessage = 'PDF generado y listo para compartir o guardar.';
+        _statusMessage = isWebExport
+            ? 'PDF generado y descargado.'
+            : 'PDF generado y listo para compartir o guardar.';
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _busy = false;
         _statusMessage = 'No se pudo exportar el PDF: $e';
+      });
+    }
+  }
+
+  Future<void> _exportDocx() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _statusMessage = null;
+    });
+    try {
+      final dateStr = _effectiveDateStr();
+      final subtitle = _buildSubtitle(dateStr);
+
+      if (widget.onExportDocx != null) {
+        await widget.onExportDocx!();
+      } else {
+        await DocxExporter.exportAndShare(
+          title: widget.title,
+          subtitle: subtitle,
+          sections: widget.sections,
+          fileName: '${widget.title}_$dateStr.docx',
+        );
+      }
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _statusMessage = isWebExport
+            ? 'DOCX generado y descargado.'
+            : 'DOCX generado y listo para compartir o guardar.';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _statusMessage = 'No se pudo exportar el DOCX: $e';
       });
     }
   }
@@ -102,12 +155,18 @@ class _NotepadDocumentPreviewScreenState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final dateStr = DateTime.now().toLocal().toIso8601String().split('T').first;
+    final dateStr = _effectiveDateStr();
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Vista de documento'),
         actions: [
+          IconButton(
+            key: const ValueKey('doc_preview_export_docx_icon'),
+            tooltip: 'Exportar DOCX',
+            onPressed: _busy ? null : _exportDocx,
+            icon: const Icon(Icons.description_outlined),
+          ),
           IconButton(
             key: const ValueKey('doc_preview_export_pdf_icon'),
             tooltip: 'Exportar PDF',
@@ -223,6 +282,12 @@ class _NotepadDocumentPreviewScreenState
                           onPressed: _busy ? null : _exportPdf,
                           icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
                           label: const Text('PDF'),
+                        ),
+                        OutlinedButton.icon(
+                          key: const ValueKey('doc_preview_export_docx_button'),
+                          onPressed: _busy ? null : _exportDocx,
+                          icon: const Icon(Icons.description_outlined, size: 18),
+                          label: const Text('DOCX'),
                         ),
                         TextButton(
                           key: const ValueKey('doc_preview_save_draft_button'),
