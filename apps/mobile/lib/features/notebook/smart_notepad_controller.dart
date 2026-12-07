@@ -556,8 +556,6 @@ class SmartNotepadController extends TextEditingController {
         final detectedHeader = _detectSectionHeaderField(lr.text);
         if (detectedHeader != null) {
           activeSectionFieldKey = detectedHeader;
-          // Si la línea solo es título de sección (`EXAMEN FÍSICO:`), no es necesario
-          // forzarla si viene contenido debajo, pero la marcamos dentro del mismo campo.
           autoSpans.add(
             HighlightSpan(
               start: lr.start,
@@ -565,6 +563,32 @@ class SmartNotepadController extends TextEditingController {
               fieldKey: detectedHeader,
               isManual: false,
               confidence: 0.96,
+              source: defaultSource,
+            ),
+          );
+          continue;
+        }
+
+        // Coincidencia directa con líneas demográficas, narrativa o sub-ítems de ingreso.
+        // Se evalúa ANTES de heredar `activeSectionFieldKey` para que p. ej.
+        // "SE TRATA DE PACIENTE..." cambie de `datos_paciente` a `enfermedad_actual`
+        // incluso sin encabezado explícito.
+        final directField = _detectDirectAdmissionField(lr.text);
+        if (directField != null) {
+          if (directField == 'enfermedad_actual' ||
+              directField == 'antecedentes_personales' ||
+              directField == 'antecedentes_familiares' ||
+              directField == 'paraclinicos' ||
+              directField == 'plan_trabajo') {
+            activeSectionFieldKey = directField;
+          }
+          autoSpans.add(
+            HighlightSpan(
+              start: lr.start,
+              end: lr.end,
+              fieldKey: directField,
+              isManual: false,
+              confidence: 0.92,
               source: defaultSource,
             ),
           );
@@ -579,22 +603,6 @@ class SmartNotepadController extends TextEditingController {
               start: lr.start,
               end: lr.end,
               fieldKey: activeSectionFieldKey,
-              isManual: false,
-              confidence: 0.92,
-              source: defaultSource,
-            ),
-          );
-          continue;
-        }
-
-        // Coincidencia directa con líneas demográficas o narrativa de ingreso.
-        final directField = _detectDirectAdmissionField(lr.text);
-        if (directField != null) {
-          autoSpans.add(
-            HighlightSpan(
-              start: lr.start,
-              end: lr.end,
-              fieldKey: directField,
               isManual: false,
               confidence: 0.90,
               source: defaultSource,
@@ -634,19 +642,52 @@ class SmartNotepadController extends TextEditingController {
         );
         _lastBackendId = result.backendId;
 
+        // Garantizar máximo UNA sugerencia ganadora por línea/fragmento para
+        // evitar párrafos duplicados en distintos campos del documento final.
+        const vitalSubfields = {
+          'ta_sistolica',
+          'ta_diastolica',
+          'fc',
+          'fr',
+          'temp',
+          'spo2',
+          'peso',
+          'talla',
+        };
+        final fragTextById = <String, String>{
+          for (final f in fragments) f.id: f.text,
+        };
+        final bestByFrag = <String, FieldMapSuggestion>{};
         for (final suggestion in result.suggestions) {
           final fragId = suggestion.fragmentId;
-          if (fragId == null) continue;
-          final lr = rangeByFragId[fragId];
+          if (fragId == null || !rangeByFragId.containsKey(fragId)) continue;
+          final fragLen = fragTextById[fragId]?.trim().length ?? 0;
+          // Una línea narrativa larga (> 55 chars) no debe ser absorbida por un
+          // subcampo numérico de signo vital (p. ej. TA Sistólica/Diastólica).
+          if (fragLen > 55 && vitalSubfields.contains(suggestion.fieldKey)) {
+            continue;
+          }
+          final prev = bestByFrag[fragId];
+          if (prev == null || suggestion.confidence > prev.confidence) {
+            bestByFrag[fragId] = suggestion;
+          }
+        }
+
+        for (final entry in bestByFrag.entries) {
+          final lr = rangeByFragId[entry.key];
           if (lr == null) continue;
-          final resolvedKey = _resolveHighlighterKey(suggestion.fieldKey);
+          final alreadyCovered = autoSpans.any(
+            (s) => s.end > lr.start && s.start < lr.end,
+          );
+          if (alreadyCovered) continue;
+          final resolvedKey = _resolveHighlighterKey(entry.value.fieldKey);
           autoSpans.add(
             HighlightSpan(
               start: lr.start,
               end: lr.end,
               fieldKey: resolvedKey,
               isManual: false,
-              confidence: suggestion.confidence,
+              confidence: entry.value.confidence,
               source: defaultSource,
             ),
           );
@@ -686,36 +727,51 @@ class SmartNotepadController extends TextEditingController {
 
   String? _detectSectionHeaderField(String line) {
     final norm = HeuristicFieldMapper.normalize(line);
-    if (norm.startsWith('resumen de ingreso') || norm.startsWith('datos del paciente')) {
+    if (norm.startsWith('resumen de ingreso') ||
+        norm.startsWith('datos del paciente') ||
+        norm.startsWith('identificacion del paciente') ||
+        norm.startsWith('historia clinica')) {
       return _firstAvailableField(['datos_paciente']);
     }
     if (norm.startsWith('motivo de consulta') || norm.startsWith('motivo de ingreso')) {
       return _firstAvailableField(['motivo_consulta', 'motivo_ingreso']);
     }
-    if (norm.startsWith('enfermedad actual')) {
+    if (norm.startsWith('enfermedad actual') ||
+        norm.startsWith('historia de la enfermedad actual')) {
       return _firstAvailableField(['enfermedad_actual']);
     }
-    if (norm.startsWith('antecedentes personales')) {
+    if (norm.startsWith('antecedentes personales') ||
+        norm.startsWith('antecedentes patologicos') ||
+        norm.startsWith('antecedentes epidemiologicos') ||
+        norm.startsWith('habitos psicobiologicos')) {
       return _firstAvailableField(['antecedentes_personales', 'antecedentes']);
     }
     if (norm.startsWith('antecedentes familiares') ||
-        norm.startsWith('habitos psicobiologicos')) {
+        norm.startsWith('historia familiar')) {
       return _firstAvailableField(['antecedentes_familiares', 'antecedentes']);
     }
-    if (norm.startsWith('examen funcional')) {
+    if (norm.startsWith('examen funcional') ||
+        norm.startsWith('interrogatorio por aparatos') ||
+        norm.startsWith('revision por sistemas')) {
       return _firstAvailableField(['examen_funcional', 'enfermedad_actual']);
     }
-    if (norm.startsWith('examen fisico')) {
+    if (norm.startsWith('examen fisico') ||
+        norm.startsWith('exploracion fisica')) {
       return _firstAvailableField(['examen_fisico', 'hallazgos']);
     }
     if (norm.startsWith('paraclinicos') ||
-        norm.startsWith('laboratorios:') ||
-        norm.startsWith('rx de torax')) {
+        norm.startsWith('laboratorios') ||
+        norm.startsWith('estudios complementarios') ||
+        norm.startsWith('rx de torax') ||
+        norm.startsWith('electrocardiograma') ||
+        norm.startsWith('ecocardiograma') ||
+        norm.startsWith('tomografia')) {
       return _firstAvailableField(['paraclinicos', 'plan_trabajo', 'indicaciones']);
     }
     if (norm.startsWith('impresion diagnostica') ||
         norm.startsWith('diagnosticos presuntivos') ||
-        norm.startsWith('diagnosticos de ingreso')) {
+        norm.startsWith('diagnosticos de ingreso') ||
+        norm.startsWith('diagnostico presuntivo')) {
       return _firstAvailableField([
         'diagnosticos_presuntivos',
         'impresion_diagnostica',
@@ -724,7 +780,8 @@ class SmartNotepadController extends TextEditingController {
     }
     if (norm.startsWith('plan de trabajo') ||
         norm.startsWith('plan terapeutico') ||
-        norm.startsWith('ordenes medicas')) {
+        norm.startsWith('ordenes medicas') ||
+        norm.startsWith('conducta:')) {
       return _firstAvailableField(['plan_trabajo', 'ordenes_medicas', 'indicaciones']);
     }
     return null;
@@ -733,13 +790,32 @@ class SmartNotepadController extends TextEditingController {
   String? _detectDirectAdmissionField(String line) {
     final norm = HeuristicFieldMapper.normalize(line);
     if (RegExp(
-      r'^(?:apellidos|nombres|edad|c\.?i\b|fecha de nacimiento|lugar de nacimiento|'
-      r'direccion|ocupacion|grado de instruccion|religion|estado civil|fecha de ingreso)\b',
+      r'^(?:apellidos|nombres|edad|sexo|c\.?i\b|cedula|fecha de nacimiento|'
+      r'lugar de nacimiento|procedencia|direccion|telefono|ocupacion|'
+      r'grado de instruccion|religion|estado civil|fecha de ingreso|hora de ingreso)\b',
     ).hasMatch(norm)) {
       return _firstAvailableField(['datos_paciente']);
     }
-    if (norm.startsWith('se trata de paciente')) {
+    if (norm.startsWith('se trata de paciente') ||
+        norm.startsWith('paciente refiere') ||
+        norm.startsWith('familiar refiere') ||
+        norm.startsWith('inicio de enfermedad actual')) {
       return _firstAvailableField(['enfermedad_actual', 'motivo_consulta']);
+    }
+    if (RegExp(
+      r'^(?:cardiovasculares|endocrinometabolicos|endrocrinometabolicos|'
+      r'infectocontagioso|infectocontagiosos|quirurgicos|traumaticos|'
+      r'gineco\s*obstetricos|ginecoobstetricos|alergias?|alergia a medicamentos|'
+      r'hospitalizaciones recientes|inmunizaciones|alimentacion|tabaquicos|'
+      r'etilicos|cafe|sueno|sexualidad)\s*[:.]',
+    ).hasMatch(norm)) {
+      return _firstAvailableField(['antecedentes_personales', 'antecedentes']);
+    }
+    if (RegExp(r'^(?:madre|padre|hermanos?|hijos?|abuelos?|conyuge)\s*:').hasMatch(norm)) {
+      return _firstAvailableField(['antecedentes_familiares', 'antecedentes']);
+    }
+    if (RegExp(r'^(?:ecg|ekg|tac|rx)\s*:').hasMatch(norm)) {
+      return _firstAvailableField(['paraclinicos', 'plan_trabajo']);
     }
     return null;
   }

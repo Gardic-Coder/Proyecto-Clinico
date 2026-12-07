@@ -200,5 +200,82 @@ void main() {
       expect(find.byKey(const ValueKey('doc_preview_finalize_button')),
           findsOneWidget);
     });
+
+    test(
+        'mapeo de Nota de Ingreso no duplica párrafos ni pierde secciones clínicas',
+        () async {
+      final raw = File('assets/templates/ingreso.json').readAsStringSync();
+      final ingresoTpl = Template.fromJsonString(raw);
+      final controller = SmartNotepadController(
+        template: ingresoTpl.activeVersion!,
+        initialText: '''
+RESUMEN DE INGRESO
+APELLIDOS: Pérez Gómez
+NOMBRES: Paciente Sintético
+EDAD: 68 AÑOS
+LUGAR DE NACIMIENTO: Ciudad Demo
+DIRECCIÓN: Sector Centro
+FECHA DE INGRESO: 01/01/2026
+SE TRATA DE PACIENTE MASCULINO DE 68 AÑOS DE EDAD CON ANTECEDENTES PATOLÓGICOS CONOCIDOS DE HIPERTENSIÓN ARTERIAL SISTÉMICA, QUIEN ES TRAÍDO POR FAMILIAR POR PRESENTAR DISNEA Y FIEBRE DE 48 HORAS DE EVOLUCIÓN.
+ANTECEDENTES PERSONALES:
+CARDIOVASCULARES: Hipertensión arterial en tratamiento regular.
+INFECTOCONTAGIOSO: Niega.
+QUIRÚRGICOS: Apendicectomía hace 20 años.
+ALERGIA A MEDICAMENTOS: Niega.
+HÁBITOS PSICOBIOLÓGICOS:
+TABÁQUICOS: Niega.
+ETÍLICOS: Ocasional.
+ANTECEDENTES FAMILIARES:
+MADRE: Viva, hipertensa.
+PADRE: Fallecido por cardiopatía isquémica.
+EXAMEN FUNCIONAL:
+CARDIOVASCULAR: Disnea de moderados esfuerzos.
+RESPIRATORIO: Tos seca persistente.
+EXAMEN FÍSICO:
+TA: 145/90 mmHg, FC: 96 lpm, FR: 22 rpm, Temp: 38.2 °C.
+TORAX: Simétrico, crepitantes bibasales a la auscultación.
+IMPRESIÓN DIAGNÓSTICA:
+1. Neumonía adquirida en la comunidad.
+2. Hipertensión arterial estadio II.
+PARACLÍNICOS:
+Hb 13.1 g/dl, Leucocitos 14.500/mm3, PCR elevada.
+PLAN DE TRABAJO:
+1. Hospitalización en sala general.
+2. Antibioticoterapia empírica endovenosa.
+''',
+      );
+      addTearDown(controller.dispose);
+
+      await controller.runAutoMap(backend: const HeuristicFieldMapBackend());
+      final sections = controller.buildOrderedDocumentSections();
+
+      String? bodyOf(String labelPrefix) {
+        for (final s in sections) {
+          if (s.label.toLowerCase().startsWith(labelPrefix.toLowerCase())) {
+            return s.body;
+          }
+        }
+        return null;
+      }
+
+      // Verificar que el párrafo narrativo no se duplique en múltiples campos.
+      final seTrataMatches = sections
+          .where((s) => s.body.contains('SE TRATA DE PACIENTE'))
+          .toList();
+      expect(seTrataMatches, hasLength(1));
+      expect(seTrataMatches.single.label, contains('Enfermedad actual'));
+
+      expect(bodyOf('Datos del paciente'), contains('EDAD: 68 AÑOS'));
+      expect(bodyOf('Antecedentes personales'), contains('CARDIOVASCULARES:'));
+      expect(bodyOf('Antecedentes personales'), contains('TABÁQUICOS:'));
+      expect(bodyOf('Antecedentes familiares'), contains('MADRE:'));
+      expect(bodyOf('Antecedentes familiares'), contains('PADRE:'));
+      expect(bodyOf('Examen funcional'), contains('RESPIRATORIO:'));
+      expect(bodyOf('Examen físico'), contains('TA: 145/90 mmHg'));
+      expect(bodyOf('Diagnósticos presuntivos'), contains('Neumonía adquirida'));
+      expect(bodyOf('Paraclínicos'), contains('Leucocitos 14.500'));
+      expect(bodyOf('Plan de trabajo'), contains('Antibioticoterapia'));
+      expect(bodyOf('Observaciones adicionales'), isNull);
+    });
   });
 }

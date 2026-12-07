@@ -333,7 +333,18 @@ class _NotesScreenState extends State<NotesScreen> {
 
       final registry = _attachedStorage?.templateRegistry;
       final available = registry?.all() ?? const <Template>[];
-      final resolvedTemplateId = _defaultTemplateId ??
+      var resolvedTemplateId = _detectImportTemplateId(
+        available,
+        document.text,
+      );
+      if (resolvedTemplateId == null && available.length > 1) {
+        resolvedTemplateId = await _pickTemplate(
+          available,
+          title: 'Elige la plantilla para este documento',
+        );
+        if (resolvedTemplateId == null || !mounted) return;
+      }
+      resolvedTemplateId ??= _defaultTemplateId ??
           (available.isNotEmpty ? available.first.id : null);
 
       await Navigator.of(context).pushNamed<bool>(
@@ -383,6 +394,43 @@ class _NotesScreenState extends State<NotesScreen> {
     if (mounted) {
       await _reloadNotes();
     }
+  }
+
+  static String? _detectImportTemplateId(
+    List<Template> available,
+    String text,
+  ) {
+    if (available.isEmpty) return null;
+    final upper = text.toUpperCase();
+    final isIngreso = upper.contains('RESUMEN DE INGRESO') ||
+        upper.contains('EXAMEN FUNCIONAL') ||
+        (upper.contains('ANTECEDENTES PERSONALES') &&
+            upper.contains('PLAN DE TRABAJO')) ||
+        (upper.contains('SE TRATA DE PACIENTE') &&
+            upper.contains('EXAMEN F'));
+    if (isIngreso) {
+      for (final tpl in available) {
+        final slug = (tpl.slug ?? '').toLowerCase();
+        final title = (tpl.activeVersion?.title ?? '').toLowerCase();
+        if (slug == 'ingreso' || title.contains('ingreso')) {
+          return tpl.id;
+        }
+      }
+    }
+    if (upper.contains('NOTA DE EVOLUCI') ||
+        (upper.contains('SUBJETIVO') && upper.contains('OBJETIVO'))) {
+      for (final tpl in available) {
+        final slug = (tpl.slug ?? '').toLowerCase();
+        final title = (tpl.activeVersion?.title ?? '').toLowerCase();
+        if (slug == 'evolucion' ||
+            slug == 'soap' ||
+            title.contains('evoluci') ||
+            title.contains('soap')) {
+          return tpl.id;
+        }
+      }
+    }
+    return null;
   }
 
   Future<String?> _pickTemplate(
