@@ -9,15 +9,15 @@
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.6;
-      max-width: 760px;
+      max-width: 800px;
       margin: 0 auto;
       padding: 2rem 1.25rem;
     }
-    h1, h2 { line-height: 1.25; }
+    h1, h2, h3 { line-height: 1.25; }
     .badge {
       display: inline-block;
       font-size: 0.85rem;
-      padding: 0.2rem 0.6rem;
+      padding: 0.25rem 0.7rem;
       border-radius: 999px;
       background: #0e7c86;
       color: #fff;
@@ -25,43 +25,120 @@
     }
     .box {
       border-left: 4px solid #0e7c86;
-      padding: 0.75rem 1rem;
+      padding: 0.85rem 1rem;
       margin: 1rem 0;
       background: rgba(14, 124, 134, 0.08);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+      vertical-align: top;
     }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   </style>
 </head>
 <body>
-  <span class="badge">Arquitectura Local-First · Cero PII Clínica en Servidor</span>
+  <span class="badge">Local-First · Nube Zero-Knowledge · IA de Servidor Seudonimizada (Opt-In)</span>
   <h1>Política de Privacidad de MedNexo</h1>
-  <p><strong>Última actualización:</strong> versión MVP (beta cerrada)</p>
+  <p><strong>Última actualización:</strong> 2026-12-07 (coherente con ADR 0018, ADR 0019 y ADR 0021; sujeta a revisión legal previa a publicación en tiendas y beta PWA).</p>
 
   <div class="box">
-    <strong>Principio fundamental:</strong> MedNexo <strong>no recibe, procesa ni almacena en el servidor</strong>
-    historias clínicas, notas médicas, nombres, cédulas ni datos identificables de pacientes. Toda la información
-    clínica reside únicamente en el dispositivo del profesional, cifrada con SQLCipher v4 y clave en Android Keystore.
+    <strong>Transparencia sobre el tratamiento de datos:</strong> MedNexo está diseñado bajo un enfoque
+    <strong>local-first</strong>, pero admite flujos opcionales de nube cifrada y de IA en servidor.
+    Por ello distinguimos explícitamente tres flujos con garantías y controles independientes:
+    (1) almacenamiento local cifrado, (2) sincronización en nube Zero-Knowledge y (3) IA de servidor
+    con texto seudonimizado y media transitoria bajo consentimiento explícito y revocable.
   </div>
 
-  <h2>1. Qué datos trata el servidor</h2>
+  <h2>1. Flujos de datos y alcance por plataforma</h2>
+
+  <h3>1.1 Almacenamiento local (Android e iOS)</h3>
+  <p>
+    En las aplicaciones nativas, las notas clínicas, pacientes, plantillas y fragmentos se almacenan
+    en el dispositivo en una base cifrada con SQLCipher v4 y clave protegida por Android Keystore o
+    iOS Keychain. Si no activas sincronización ni IA de servidor, el contenido clínico permanece únicamente
+    en tu dispositivo.
+  </p>
+
+  <h3>1.2 Nube cifrada Zero-Knowledge (Sync y PWA)</h3>
   <ul>
-    <li><strong>Cuenta del profesional:</strong> correo electrónico y credenciales de acceso (contraseña hasheada con Argon2id o identificador de proveedor OAuth cuando esté habilitado), además de tokens de sesión revocables.</li>
-    <li><strong>Métricas técnicas de uso (solo con opt-in explícito):</strong> eventos de catálogo cerrado sin texto libre (por ejemplo apertura de la app o uso de una calculadora oficial), sin títulos de notas, búsquedas ni resultados clínicos. Retención máxima: 90 días.</li>
-    <li><strong>Reportes técnicos de fallos (interruptor independiente):</strong> código interno de error, tipo de excepción y <em>stack trace</em> sanitizado sin mensajes crudos ni rutas locales. Retención máxima: 60 días.</li>
+    <li>El servidor almacena únicamente <strong>blobs cifrados de extremo a extremo</strong> de <code>Patient</code>, <code>Encounter</code>, <code>Note</code>, <code>NoteFragment</code>, <code>Template</code> y <code>TemplateAnchor</code>.</li>
+    <li>Las claves de cifrado se derivan en el cliente; el servidor no puede descifrar, leer ni indexar el contenido clínico.</li>
+    <li><strong>Particularidad de la PWA (Safari/Chrome):</strong> navegadores como Safari pueden expulsar el almacenamiento local tras ~7 días de inactividad; por ello la PWA utiliza la nube cifrada Zero-Knowledge como respaldo principal y mantiene solo caché cifrada descartable (sin PHI en caché del service worker).</li>
   </ul>
 
-  <h2>2. Qué datos NO salen nunca del dispositivo</h2>
+  <h3>1.3 IA de servidor seudonimizada y media transitoria (Opt-In)</h3>
   <ul>
-    <li>Notas clínicas, evoluciones, títulos, valores de campos y plantillas personalizadas.</li>
-    <li>Nombres, cédulas, teléfonos, correos o cualquier identificador de pacientes.</li>
-    <li>Entradas o resultados de calculadoras médicas, búsquedas locales, audios, imágenes o PDFs.</li>
-    <li>Claves de cifrado local (DEK) ni backups portables cifrados (<code>.mnx</code>).</li>
+    <li><strong>Texto seudonimizado:</strong> antes de salir del dispositivo, el texto pasa por un filtro PII determinista local que reemplaza identificadores por tokens opacos (<code>[PACIENTE_1]</code>, <code>[DOC_1]</code>, <code>[TEL_1]</code>, <code>[EMAIL_1]</code>, <code>[DIRECCION_1]</code>, <code>[FECHA_1]</code>, <code>[ORG_1]</code>). El <strong>mapping reversible permanece únicamente en RAM del cliente</strong> y nunca se envía, persiste ni registra en el servidor.</li>
+    <li><strong>Verificación fail-closed en servidor:</strong> el gateway de MedNexo vuelve a verificar ausencia de PII evidente y rechaza la petición (<code>400 pii_detected</code>) si detecta identificadores sin seudonimizar o si falla la verificación.</li>
+    <li><strong>Inferencia y TEE/ZDR:</strong> la inferencia se ejecuta en infraestructura propia de MedNexo sin retención o en proveedores externos únicamente cuando ofrecen entornos TEE con política Zero Data Retention (ZDR). No se entrenan modelos con datos de usuarios.</li>
+    <li><strong>Media transitoria (OCR/ASR en servidor o PWA):</strong> cuando el usuario activa OCR o transcripción remota (o usa la PWA), la imagen o audio se procesa de forma efímera y se elimina automáticamente al completar el trabajo o al vencer el TTL corto (máximo 1 hora).</li>
+    <li><strong>Naturaleza de la seudonimización:</strong> el saneamiento heurístico reduce sustancialmente el riesgo, pero constituye <strong>seudonimización y no anonimización matemática irreversible</strong>; puede existir un riesgo residual de reidentificación mediante cuasi-identificadores clínicos raros.</li>
   </ul>
 
-  <h2>3. Control del usuario y eliminación de cuenta</h2>
+  <h3>1.4 Cuenta, telemetría técnica y reportes de fallos</h3>
   <ul>
-    <li>Puedes eliminar tu cuenta desde la aplicación (<code>DELETE /v1/me</code>). Esto elimina tu usuario y sesiones activas y desvincula cualquier métrica técnica previa (<code>user_id = NULL</code>).</li>
-    <li>Si desinstalas la app o pierdes el dispositivo sin un respaldo exportado, la información clínica local no es recuperable por MedNexo.</li>
+    <li><strong>Cuenta del profesional:</strong> correo electrónico, hash Argon2id o identificador OAuth y tokens de sesión revocables.</li>
+    <li><strong>Métricas técnicas de uso (opt-in independiente):</strong> eventos de catálogo cerrado sin texto libre ni contenido clínico.</li>
+    <li><strong>Reportes de errores (opt-in independiente):</strong> código interno y <em>stack trace</em> sanitizado sin texto clínico ni rutas locales.</li>
+  </ul>
+
+  <h2>2. Finalidad, base legal y retención por flujo</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Flujo</th>
+        <th>Finalidad</th>
+        <th>Base legal</th>
+        <th>Retención</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Cuenta y autenticación</td>
+        <td>Acceso seguro y gestión de sesiones</td>
+        <td>Ejecución del servicio</td>
+        <td>Mientras la cuenta esté activa</td>
+      </tr>
+      <tr>
+        <td>Nube cifrada Zero-Knowledge</td>
+        <td>Respaldo y sincronización entre dispositivos / PWA</td>
+        <td>Ejecución del servicio / consentimiento</td>
+        <td>Hasta borrado por el usuario o <code>DELETE /v1/me</code></td>
+      </tr>
+      <tr>
+        <td>IA de servidor (texto seudonimizado)</td>
+        <td>Asistencia clínica y estructuración bajo demanda</td>
+        <td>Consentimiento explícito, separado y revocable</td>
+        <td>Cero persistencia (solo RAM durante la petición)</td>
+      </tr>
+      <tr>
+        <td>Media transitoria (OCR/ASR remoto)</td>
+        <td>Extracción de texto de imágenes o dictado</td>
+        <td>Consentimiento explícito, separado y revocable</td>
+        <td>Borrado al finalizar; TTL máximo 1 hora</td>
+      </tr>
+      <tr>
+        <td>Telemetría y reportes de fallos</td>
+        <td>Estabilidad y mejora técnica sin PHI</td>
+        <td>Consentimiento opt-in independiente</td>
+        <td>90 días (métricas) / 60 días (errores)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Consentimiento, derechos del titular y borrado</h2>
+  <ul>
+    <li><strong>Consentimientos separados y revocables:</strong> IA de servidor, media transitoria, telemetría y reportes de fallos cuentan con controles independientes que pueden desactivarse en cualquier momento sin perder el modo local-first.</li>
+    <li><strong>Derechos:</strong> acceso, rectificación, portabilidad (exportación PDF/DOCX y respaldo cifrado), limitación, oposición y supresión.</li>
+    <li><strong>Eliminación de cuenta:</strong> mediante <code>DELETE /v1/me</code> se eliminan el usuario, sus sesiones activas, los artefactos/blobs asociados y se anonimizan los registros de auditoría y métricas previas (<code>user_id = NULL</code>).</li>
   </ul>
 
   <h2>4. Aviso clínico</h2>
