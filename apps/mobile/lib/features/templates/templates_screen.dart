@@ -1,22 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../design_system/design_system.dart';
 import '../../platform/storage/clinical_storage.dart';
 import '../../templates/models/template_models.dart';
-import '../../templates/transfer/template_transfer.dart';
 import 'template_editor_helpers.dart';
-import 'template_editor_screen.dart';
 
 enum _TemplateFilter { all, seeds, user, archived }
 
-/// Vista principal de gestión de plantillas clínicas (#19).
+/// Vista principal de gestión de plantillas clínicas.
 ///
-/// Permite buscar, filtrar (oficiales/personalizadas/archivadas), crear nuevas
-/// plantillas, duplicar oficiales para personalizarlas, editar plantillas
-/// propias (Copy-on-Write), archivar/eliminar y abrir directo una nueva nota.
+/// Permite buscar, filtrar (base/personalizadas/archivadas), duplicar una
+/// plantilla existente para adaptarla a un documento propio (DOCX/PDF) y
+/// editar plantillas personalizadas mediante clasificación de campos.
 class TemplatesScreen extends StatefulWidget {
   const TemplatesScreen({super.key});
 
@@ -80,161 +77,13 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
     return registry.userTemplates(includeArchived: true).any((t) => t.isArchived);
   }
 
-  Future<void> _importTemplateFromJson() async {
-    final registry = _attachedStorage?.templateRegistry;
-    if (registry == null) return;
-
-    final raw = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => const _ImportTemplateDialog(),
-    );
-    if (raw == null || raw.trim().isEmpty || !mounted) return;
-
-    const service = TemplateTransferService();
-    try {
-      final parsed = service.parseImport(raw);
-      final existingById = registry.byId(parsed.id);
-      final existingBySlug =
-          parsed.slug == null ? null : registry.bySlug(parsed.slug!);
-      final existing = existingById ?? existingBySlug;
-
-      if (existing == null) {
-        await registry.registerUserTemplate(
-          parsed,
-          allowOverwriteUser: false,
-        );
-        if (!mounted) return;
-        setState(() {});
-        _showTransferMessage('Plantilla importada.');
-        return;
-      }
-
-      final sameId = existingById != null;
-      final resolution = await showDialog<_ImportResolution>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('La plantilla ya existe'),
-          content: Text(
-            'Ya hay una plantilla con el mismo '
-            '${sameId ? 'ID' : 'slug'}: '
-            '"${existing.activeVersion?.title ?? existing.id}". '
-            'Puedes importarla como copia nueva'
-            '${sameId && existing.origin == TemplateOrigin.user ? ' o reemplazarla' : ''}.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton.tonal(
-              onPressed: () => Navigator.of(dialogContext)
-                  .pop(_ImportResolution.importAsCopy),
-              child: const Text('Importar como copia'),
-            ),
-            if (sameId && existing.origin == TemplateOrigin.user)
-              FilledButton(
-                onPressed: () => Navigator.of(dialogContext)
-                    .pop(_ImportResolution.replace),
-                child: const Text('Reemplazar'),
-              ),
-          ],
-        ),
-      );
-      if (resolution == null || !mounted) return;
-
-      if (resolution == _ImportResolution.replace) {
-        await registry.registerUserTemplate(
-          parsed,
-          allowOverwriteUser: true,
-        );
-        if (!mounted) return;
-        setState(() {});
-        _showTransferMessage('Plantilla reemplazada.');
-      } else {
-        final copy = service.cloneWithNewIds(parsed);
-        await registry.registerUserTemplate(copy, allowOverwriteUser: false);
-        if (!mounted) return;
-        setState(() {});
-        _showTransferMessage('Plantilla importada como copia.');
-      }
-    } catch (e) {
-      if (!mounted) return;
-      _showTransferMessage('No se pudo importar la plantilla: $e');
-    }
-  }
-
-  Future<void> _exportTemplate(Template template) async {
-    try {
-      final json = const TemplateTransferService().exportTemplate(template);
-      await Clipboard.setData(ClipboardData(text: json));
-      if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('Plantilla exportada (JSON v2)'),
-          content: SizedBox(
-            width: 520,
-            child: SingleChildScrollView(
-              child: SelectableText(
-                json,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cerrar'),
-            ),
-            FilledButton.icon(
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: json));
-                if (dialogContext.mounted) {
-                  Navigator.of(dialogContext).pop();
-                }
-              },
-              icon: const Icon(Icons.copy),
-              label: const Text('Copiar de nuevo'),
-            ),
-          ],
-        ),
-      );
-      if (!mounted) return;
-      _showTransferMessage('JSON copiado al portapapeles.');
-    } catch (e) {
-      if (!mounted) return;
-      _showTransferMessage('No se pudo exportar: $e');
-    }
-  }
-
-  void _showTransferMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
-  Future<void> _openCreateTemplate() async {
-    final result = await Navigator.of(context).pushNamed<TemplateEditorResult>(
-      AppRoutes.templateEditor,
-      arguments: const TemplateEditorRouteArgs(),
-    );
-    if (!mounted) return;
-    setState(() {});
-    if (result != null) {
-      _showSavedSnackBar(result);
-    }
-  }
-
   Future<void> _openEditTemplate(Template template) async {
-    final result = await Navigator.of(context).pushNamed<TemplateEditorResult>(
-      AppRoutes.templateEditor,
-      arguments: TemplateEditorRouteArgs(templateId: template.id),
+    await Navigator.of(context).pushNamed<bool>(
+      AppRoutes.templateFormatClassifier,
+      arguments: TemplateFormatClassifierRouteArgs(templateId: template.id),
     );
     if (!mounted) return;
     setState(() {});
-    if (result != null) {
-      _showSavedSnackBar(result);
-    }
   }
 
   Future<void> _duplicateTemplate(Template source) async {
@@ -257,31 +106,23 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
     final noteRepo = _attachedStorage?.noteRepository;
     if (registry == null) return;
 
-    var hasNotes = false;
-    if (noteRepo != null) {
-      try {
-        final notes = await noteRepo.listNotes(templateId: template.id);
-        hasNotes = notes.isNotEmpty;
-      } catch (_) {
-        hasNotes = true;
-      }
-    }
-
+    final existingNotes = noteRepo == null
+        ? const <Object>[]
+        : await noteRepo.listNotes(templateId: template.id);
     if (!mounted) return;
-    final title = template.activeVersion?.title ?? template.id;
 
+    final hasNotes = existingNotes.isNotEmpty;
     final action = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(
-          hasNotes ? 'Archivar plantilla' : '¿Archivar o eliminar plantilla?',
-        ),
+        title: Text(hasNotes ? 'Archivar plantilla' : 'Archivar o eliminar'),
         content: Text(
           hasNotes
-              ? '«$title» tiene notas asociadas. Se archivará para ocultarla '
-                  'al crear nuevas notas sin afectar tus notas históricas.'
-              : '«$title» aún no tiene notas asociadas. Puedes archivarla o '
-                  'eliminarla definitivamente de este dispositivo.',
+              ? 'Esta plantilla tiene ${existingNotes.length} '
+                  '${existingNotes.length == 1 ? 'nota asociada' : 'notas asociadas'}. '
+                  'Solo se puede archivar para conservar la lectura histórica.'
+              : 'Puedes archivar la plantilla para ocultarla o eliminarla '
+                  'definitivamente ya que no tiene notas asociadas.',
         ),
         actions: [
           TextButton(
@@ -325,28 +166,6 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
       );
   }
 
-  void _showSavedSnackBar(TemplateEditorResult result) {
-    final msg = result.createdNewVersion
-        ? 'Nueva versión de plantilla guardada.'
-        : 'Plantilla guardada.';
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(msg),
-          action: SnackBarAction(
-            label: 'Crear nota',
-            onPressed: () {
-              Navigator.of(context).pushNamed<String>(
-                AppRoutes.noteEditor,
-                arguments: NoteEditorRouteArgs(templateId: result.templateId),
-              );
-            },
-          ),
-        ),
-      );
-  }
-
   @override
   Widget build(BuildContext context) {
     final storageReady = _attachedStorage?.isReady == true;
@@ -360,23 +179,15 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
       );
     }
 
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final templates = _filteredTemplates();
     final hasArchived = _hasArchivedTemplates();
     final hasActiveFilters =
         _searchController.text.trim().isNotEmpty ||
         _filter != _TemplateFilter.all;
-    final showEmptyCta = templates.isEmpty && !hasActiveFilters;
 
     return Scaffold(
-      floatingActionButton: showEmptyCta
-          ? null
-          : FloatingActionButton.extended(
-              key: const ValueKey('new_template_fab'),
-              heroTag: 'templates_fab',
-              onPressed: _openCreateTemplate,
-              icon: const Icon(Icons.add),
-              label: const Text('Nueva plantilla'),
-            ),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -395,44 +206,25 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            key: const ValueKey('templates_search_field'),
-                            controller: _searchController,
-                            onChanged: (_) => setState(() {}),
-                            textInputAction: TextInputAction.search,
-                            decoration: InputDecoration(
-                              hintText: 'Buscar plantillas o campos...',
-                              prefixIcon: const Icon(Icons.search),
-                              suffixIcon: _searchController.text.isNotEmpty
-                                  ? IconButton(
-                                      tooltip: 'Limpiar búsqueda',
-                                      icon: const Icon(Icons.close, size: 18),
-                                      onPressed: () {
-                                        _searchController.clear();
-                                        setState(() {});
-                                      },
-                                    )
-                                  : null,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        FilledButton.tonalIcon(
-                          key: const ValueKey('import_template_json'),
-                          onPressed: _importTemplateFromJson,
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(0, 46),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.sm,
-                            ),
-                          ),
-                          icon: const Icon(Icons.file_upload_outlined, size: 18),
-                          label: const Text('Importar JSON v2'),
-                        ),
-                      ],
+                    TextField(
+                      key: const ValueKey('templates_search_field'),
+                      controller: _searchController,
+                      onChanged: (_) => setState(() {}),
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(
+                        hintText: 'Buscar plantillas clínicas...',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: _searchController.text.isNotEmpty
+                            ? IconButton(
+                                tooltip: 'Limpiar búsqueda',
+                                icon: const Icon(Icons.close, size: 18),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() {});
+                                },
+                              )
+                            : null,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xs + 2),
                     SingleChildScrollView(
@@ -447,14 +239,14 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                           ),
                           const SizedBox(width: AppSpacing.xs),
                           ChoiceChip(
-                            label: const Text('Oficiales'),
+                            label: const Text('Base'),
                             selected: _filter == _TemplateFilter.seeds,
                             onSelected: (_) =>
                                 setState(() => _filter = _TemplateFilter.seeds),
                           ),
                           const SizedBox(width: AppSpacing.xs),
                           ChoiceChip(
-                            label: const Text('Mis plantillas'),
+                            label: const Text('Personalizadas'),
                             selected: _filter == _TemplateFilter.user,
                             onSelected: (_) =>
                                 setState(() => _filter = _TemplateFilter.user),
@@ -473,6 +265,37 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.xs + 2),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm + 2,
+                        vertical: AppSpacing.xs + 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.primaryContainer.withValues(alpha: 0.55),
+                        borderRadius: AppRadius.mdAll,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.auto_awesome_outlined,
+                            size: 16,
+                            color: scheme.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              'Duplica una plantilla base y carga tu propio '
+                              'archivo Word o PDF para adaptar su formato.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onPrimaryContainer,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -486,25 +309,22 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                             ? 'Sin plantillas en este filtro'
                             : 'Plantillas clínicas',
                         description: hasActiveFilters
-                            ? 'Prueba otro término o crea una nueva plantilla personalizada.'
-                            : 'Crea tus propios formatos clínicos o duplica una plantilla oficial.',
-                        actionLabel: hasActiveFilters
-                            ? 'Ver todas'
-                            : 'Nueva plantilla',
-                        actionIcon: hasActiveFilters ? null : Icons.add,
+                            ? 'Prueba otro término o vuelve a ver todas las plantillas.'
+                            : 'Duplica una plantilla base para personalizarla con tu formato.',
+                        actionLabel: hasActiveFilters ? 'Ver todas' : null,
                         onAction: hasActiveFilters
                             ? () {
                                 _searchController.clear();
                                 setState(() => _filter = _TemplateFilter.all);
                               }
-                            : _openCreateTemplate,
+                            : null,
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.md,
                           AppSpacing.xs,
                           AppSpacing.md,
-                          88,
+                          AppSpacing.lg,
                         ),
                         itemCount: templates.length,
                         separatorBuilder: (_, _) =>
@@ -521,16 +341,15 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                             if (mounted) setState(() {});
                           },
                           onUseForNote: () =>
-                              Navigator.of(context).pushNamed<String>(
-                            AppRoutes.noteEditor,
-                            arguments: NoteEditorRouteArgs(
+                              Navigator.of(context).pushNamed<bool>(
+                            AppRoutes.smartNotepad,
+                            arguments: SmartNotepadRouteArgs(
                               templateId: templates[index].id,
                             ),
                           ),
                           onEdit: () => _openEditTemplate(templates[index]),
                           onDuplicate: () =>
                               _duplicateTemplate(templates[index]),
-                          onExport: () => _exportTemplate(templates[index]),
                           onArchiveOrDelete: () =>
                               _archiveOrDeleteTemplate(templates[index]),
                         ),
@@ -551,7 +370,6 @@ class _TemplateCard extends StatelessWidget {
     required this.onUseForNote,
     required this.onEdit,
     required this.onDuplicate,
-    required this.onExport,
     required this.onArchiveOrDelete,
   });
 
@@ -560,7 +378,6 @@ class _TemplateCard extends StatelessWidget {
   final VoidCallback onUseForNote;
   final VoidCallback onEdit;
   final VoidCallback onDuplicate;
-  final VoidCallback onExport;
   final VoidCallback onArchiveOrDelete;
 
   @override
@@ -632,7 +449,7 @@ class _TemplateCard extends StatelessWidget {
                         child: Text(
                           template.isArchived
                               ? 'Archivada'
-                              : (isSeed ? 'Oficial' : 'Propia'),
+                              : (isSeed ? 'Base' : 'Personalizada'),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: badgeFg,
                             fontWeight: FontWeight.w600,
@@ -659,7 +476,6 @@ class _TemplateCard extends StatelessWidget {
                     spacing: AppSpacing.xs,
                     runSpacing: AppSpacing.xxs,
                     children: [
-                      _TemplateMetaPill(text: 'v${template.currentVersion}'),
                       _TemplateMetaPill(
                         text:
                             '$fieldCount ${fieldCount == 1 ? 'campo' : 'campos'}',
@@ -671,6 +487,35 @@ class _TemplateCard extends StatelessWidget {
                         ),
                     ],
                   ),
+                  if (!template.isArchived) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    if (isSeed)
+                      FilledButton.tonalIcon(
+                        key: ValueKey('duplicate_template_${template.id}'),
+                        onPressed: onDuplicate,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 36),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm + 2,
+                          ),
+                        ),
+                        icon: const Icon(Icons.copy_all_outlined, size: 16),
+                        label: const Text('Duplicar y personalizar'),
+                      )
+                    else
+                      FilledButton.icon(
+                        key: ValueKey('edit_template_${template.id}'),
+                        onPressed: onEdit,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 36),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm + 2,
+                          ),
+                        ),
+                        icon: const Icon(Icons.edit_outlined, size: 16),
+                        label: const Text('Editar'),
+                      ),
+                  ],
                 ],
               ),
             ),
@@ -686,8 +531,6 @@ class _TemplateCard extends StatelessWidget {
                     onEdit();
                   case 'duplicate':
                     onDuplicate();
-                  case 'export':
-                    onExport();
                   case 'archive':
                     onArchiveOrDelete();
                 }
@@ -719,7 +562,7 @@ class _TemplateCard extends StatelessWidget {
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.edit_outlined, size: 19),
-                      title: Text('Editar plantilla'),
+                      title: Text('Editar'),
                     ),
                   ),
                 const PopupMenuItem<String>(
@@ -729,15 +572,6 @@ class _TemplateCard extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(Icons.copy_all_outlined, size: 19),
                     title: Text('Duplicar y personalizar'),
-                  ),
-                ),
-                const PopupMenuItem<String>(
-                  value: 'export',
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.ios_share_outlined, size: 19),
-                    title: Text('Exportar JSON v2'),
                   ),
                 ),
                 if (!isSeed && !template.isArchived)
@@ -784,57 +618,6 @@ class _TemplateMetaPill extends StatelessWidget {
           fontWeight: FontWeight.w500,
         ),
       ),
-    );
-  }
-}
-
-enum _ImportResolution { importAsCopy, replace }
-
-class _ImportTemplateDialog extends StatefulWidget {
-  const _ImportTemplateDialog();
-
-  @override
-  State<_ImportTemplateDialog> createState() => _ImportTemplateDialogState();
-}
-
-class _ImportTemplateDialogState extends State<_ImportTemplateDialog> {
-  final _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Importar plantilla JSON v2'),
-      content: SizedBox(
-        width: 520,
-        child: TextField(
-          controller: _controller,
-          minLines: 8,
-          maxLines: 14,
-          autofocus: true,
-          style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-          decoration: const InputDecoration(
-            labelText: 'JSON de plantilla o versión',
-            alignLabelWithHint: true,
-            hintText: 'Pega aquí el JSON exportado…',
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: const Text('Importar'),
-        ),
-      ],
     );
   }
 }

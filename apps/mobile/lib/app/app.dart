@@ -7,6 +7,7 @@ import '../ai/dlc/dlc_manager.dart';
 import '../ai/rag/offline_rag_engine.dart';
 import '../config.dart';
 import '../design_system/theme/theme_controller.dart';
+import '../features/updates/app_update_controller.dart';
 import '../patients/state/active_patient_controller.dart';
 import '../platform/platforms.dart';
 import '../privacy/privacy_settings.dart';
@@ -30,6 +31,7 @@ class MedNexoApp extends StatefulWidget {
     this.activePatient,
     this.dlcManager,
     this.ragEngine,
+    this.appUpdateController,
     this.autoInitializeStorage = true,
     this.enableAiCapture = AppConfig.enableAiCapture,
   });
@@ -46,6 +48,7 @@ class MedNexoApp extends StatefulWidget {
   final ActivePatientController? activePatient;
   final DlcManager? dlcManager;
   final OfflineRagEngine? ragEngine;
+  final AppUpdateController? appUpdateController;
   final bool autoInitializeStorage;
   final bool enableAiCapture;
 
@@ -64,6 +67,7 @@ class _MedNexoAppState extends State<MedNexoApp> {
   late final ActivePatientController _activePatient;
   late final DlcManager _dlcManager;
   late final OfflineRagEngine _ragEngine;
+  late final AppUpdateController _appUpdateController;
   late final AppRouter _router;
 
   late final bool _ownsSession;
@@ -75,6 +79,7 @@ class _MedNexoAppState extends State<MedNexoApp> {
   late final bool _ownsActivePatient;
   late final bool _ownsDlcManager;
   late final bool _ownsRagEngine;
+  late final bool _ownsAppUpdateController;
 
   @override
   void initState() {
@@ -88,6 +93,7 @@ class _MedNexoAppState extends State<MedNexoApp> {
     _ownsActivePatient = widget.activePatient == null;
     _ownsDlcManager = widget.dlcManager == null;
     _ownsRagEngine = widget.ragEngine == null;
+    _ownsAppUpdateController = widget.appUpdateController == null;
     _activePatient = widget.activePatient ?? ActivePatientController();
 
     _session = widget.session ??
@@ -100,6 +106,11 @@ class _MedNexoAppState extends State<MedNexoApp> {
     _dlcManager =
         widget.dlcManager ?? (DlcManager(api: _session.api)..initialize());
     _ragEngine = widget.ragEngine ?? OfflineRagEngine(dlcManager: _dlcManager);
+    _appUpdateController = widget.appUpdateController ?? AppUpdateController();
+    if (_appUpdateController.isSupported) {
+      unawaited(_appUpdateController.loadInstalledVersion());
+      unawaited(_appUpdateController.checkForUpdate(silent: true));
+    }
 
     final provided = widget.storage;
     if (provided != null) {
@@ -130,6 +141,7 @@ class _MedNexoAppState extends State<MedNexoApp> {
     if (_ownsActivePatient) _activePatient.dispose();
     if (_ownsRagEngine) unawaited(_ragEngine.unload());
     if (_ownsDlcManager) _dlcManager.dispose();
+    if (_ownsAppUpdateController) _appUpdateController.dispose();
     super.dispose();
   }
 
@@ -146,6 +158,7 @@ class _MedNexoAppState extends State<MedNexoApp> {
       activePatient: _activePatient,
       dlcManager: _dlcManager,
       ragEngine: _ragEngine,
+      appUpdate: _appUpdateController,
       child: ListenableBuilder(
         listenable: _themeController,
         builder: (context, _) {

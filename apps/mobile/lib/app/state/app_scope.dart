@@ -4,6 +4,7 @@ import '../../ai/ai_settings.dart';
 import '../../ai/dlc/dlc_manager.dart';
 import '../../ai/rag/offline_rag_engine.dart';
 import '../../design_system/theme/theme_controller.dart';
+import '../../features/updates/app_update_controller.dart';
 import '../../patients/state/active_patient_controller.dart';
 import '../../platform/storage/clinical_storage.dart';
 import '../../privacy/privacy_settings.dart';
@@ -31,6 +32,7 @@ class AppScope extends StatelessWidget {
     this.activePatient,
     this.dlcManager,
     this.ragEngine,
+    this.appUpdate,
     required this.child,
   });
 
@@ -44,6 +46,7 @@ class AppScope extends StatelessWidget {
   final ActivePatientController? activePatient;
   final DlcManager? dlcManager;
   final OfflineRagEngine? ragEngine;
+  final AppUpdateController? appUpdate;
   final Widget child;
 
   @override
@@ -98,6 +101,13 @@ class AppScope extends StatelessWidget {
     if (dlcManager != null) {
       content = DlcScope(
         manager: dlcManager!,
+        child: content,
+      );
+    }
+
+    if (appUpdate != null) {
+      content = AppUpdateScope(
+        controller: appUpdate!,
         child: content,
       );
     }
@@ -245,4 +255,18 @@ class RagEngineScope extends InheritedWidget {
   @override
   bool updateShouldNotify(RagEngineScope oldWidget) =>
       engine != oldWidget.engine;
+}
+
+class AppUpdateScope extends InheritedNotifier<AppUpdateController> {
+  const AppUpdateScope({
+    super.key,
+    required AppUpdateController controller,
+    required super.child,
+  }) : super(notifier: controller);
+
+  static AppUpdateController? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<AppUpdateScope>()
+        ?.notifier;
+  }
 }

@@ -488,6 +488,25 @@ class ApiClient {
     }
   }
 
+  /// Envía un lote de eventos de telemetría PII-free (`POST /v1/telemetry/events`).
+  /// Falla de forma silenciosa (`false`) ante errores de red o falta de sesión.
+  Future<bool> sendTelemetryEvents(List<Map<String, Object?>> events) async {
+    if (_accessToken == null || events.isEmpty) return false;
+    try {
+      final resp = await _run(
+        () => _http.post(
+          _uri('/v1/telemetry/events'),
+          headers: _headers(),
+          body: jsonEncode({'events': events}),
+        ),
+        timeout: const Duration(seconds: 6),
+      );
+      return resp.statusCode >= 200 && resp.statusCode < 300;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Espera a que el trabajo termine, consultando cada [AppConfig.pollInterval].
   Future<Job> waitForJob(String id, {void Function(Job)? onUpdate}) async {
     final deadline = DateTime.now().add(AppConfig.pollTimeout);

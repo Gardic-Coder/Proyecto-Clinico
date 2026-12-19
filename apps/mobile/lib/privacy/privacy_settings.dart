@@ -43,12 +43,13 @@ class InMemoryPrivacyPreferencesStore implements PrivacyPreferencesStore {
 /// Estado reactivo de consentimiento granular para telemetría PII-free
 /// (ADR 0007 §2.3.2).
 ///
-/// Ambos interruptores son **opt-in explícito** (`false` por defecto) y
-/// controlan únicamente métricas técnicas y reportes sin datos clínicos.
+/// Durante la etapa de pruebas beta cerradas, `analyticsOptIn` inicia en `true`
+/// (deshabilitable en cualquier momento desde Ajustes) para recoger preferencias
+/// anónimas como la elección de icono sin ningún dato clínico ni PII.
 class PrivacySettings extends ChangeNotifier {
   PrivacySettings({
     PrivacyPreferencesStore? store,
-    bool initialAnalyticsOptIn = false,
+    bool initialAnalyticsOptIn = true,
     bool initialCrashReportsOptIn = false,
   })  : _store = store ?? const SharedPreferencesPrivacyStore(),
         _analyticsOptIn = initialAnalyticsOptIn,
@@ -70,11 +71,11 @@ class PrivacySettings extends ChangeNotifier {
 
   Future<void> load() async {
     try {
-      _analyticsOptIn = await _store.readBool(analyticsOptInKey) ?? false;
+      _analyticsOptIn = await _store.readBool(analyticsOptInKey) ?? true;
       _crashReportsOptIn =
           await _store.readBool(crashReportsOptInKey) ?? false;
     } catch (_) {
-      // Ante fallo de lectura mantiene los valores seguros por defecto (false).
+      // Ante fallo de lectura mantiene los valores por defecto.
     } finally {
       _isLoaded = true;
       notifyListeners();

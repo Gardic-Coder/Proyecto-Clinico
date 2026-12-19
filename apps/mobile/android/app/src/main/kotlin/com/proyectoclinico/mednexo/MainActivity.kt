@@ -25,6 +25,10 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PdfExporterChannel.channelName)
             .setMethodCallHandler(PdfExporterChannel(this))
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AppUpdaterChannel.channelName)
+            .setMethodCallHandler(AppUpdaterChannel(this))
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AppIconChannel.channelName)
+            .setMethodCallHandler(AppIconChannel(this))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 if (call.method == "decodeToWav16kMono") {
@@ -206,6 +210,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onResume() {
         super.onResume()
         PdfExporterChannel.cleanupExportsDir(this, maxAgeMs = 5 * 60 * 1000L)
+        AppUpdaterChannel.cleanupUpdatesDir(this)
     }
 
     override fun onDestroy() {

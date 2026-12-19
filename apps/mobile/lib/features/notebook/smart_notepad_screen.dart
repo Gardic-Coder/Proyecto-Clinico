@@ -660,6 +660,134 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
     }
   }
 
+  Future<void> _showImportOptionsSheet() async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetCtx) {
+        final theme = Theme.of(sheetCtx);
+        final scheme = theme.colorScheme;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Importar a esta nota',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        key: const ValueKey('smart_notepad_import_photos_option'),
+                        borderRadius: AppRadius.mdAll,
+                        onTap: () => Navigator.of(sheetCtx).pop('photos'),
+                        child: Container(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          decoration: BoxDecoration(
+                            color: scheme.surfaceContainerLow,
+                            borderRadius: AppRadius.mdAll,
+                            border: Border.all(color: scheme.outlineVariant),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.add_a_photo_outlined,
+                                color: scheme.primary,
+                              ),
+                              const SizedBox(width: AppSpacing.xs + 2),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Desde fotos',
+                                      style: theme.textTheme.labelLarge,
+                                    ),
+                                    Text(
+                                      'Escanear OCR',
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: InkWell(
+                        key: const ValueKey('smart_notepad_import_doc_option'),
+                        borderRadius: AppRadius.mdAll,
+                        onTap: () => Navigator.of(sheetCtx).pop('document'),
+                        child: Container(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          decoration: BoxDecoration(
+                            color: scheme.surfaceContainerLow,
+                            borderRadius: AppRadius.mdAll,
+                            border: Border.all(color: scheme.outlineVariant),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.upload_file_outlined,
+                                color: scheme.primary,
+                              ),
+                              const SizedBox(width: AppSpacing.xs + 2),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Documento',
+                                      style: theme.textTheme.labelLarge,
+                                    ),
+                                    Text(
+                                      'PDF / DOCX',
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (!mounted || choice == null) return;
+    if (choice == 'photos') {
+      await _capturePhotosIntoNotepad();
+    } else if (choice == 'document') {
+      await _importDocumentIntoNotepad();
+    }
+  }
+
   void _showSnack(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -755,6 +883,75 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
         children: [
           Column(
             children: [
+              // --- Cabecera fija: Selector de tipo de nota + modo Redactar/Pincel ---
+              TextFieldTapRegion(
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.surface,
+                    border: Border(
+                      bottom: BorderSide(color: scheme.outlineVariant),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: ActionChip(
+                          key: const ValueKey('smart_notepad_template_chip'),
+                          backgroundColor: scheme.primaryContainer,
+                          side: BorderSide.none,
+                          label: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  'Tipo: ${controller.template.title}',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: scheme.onPrimaryContainer,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              if (_availableTemplates.length > 1) ...[
+                                const SizedBox(width: 2),
+                                Icon(
+                                  Icons.arrow_drop_down,
+                                  size: 18,
+                                  color: scheme.onPrimaryContainer,
+                                ),
+                              ],
+                            ],
+                          ),
+                          onPressed: _availableTemplates.length > 1
+                              ? _pickAndSwitchTemplate
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      FilterChip(
+                        key: const ValueKey('highlighter_brush_mode'),
+                        selected: _brushMode,
+                        showCheckmark: false,
+                        avatar: Icon(
+                          _brushMode ? Icons.brush : Icons.edit_outlined,
+                          size: 16,
+                        ),
+                        label: Text(
+                          _brushMode ? 'Pincel' : 'Redactar',
+                          style: theme.textTheme.labelMedium,
+                        ),
+                        onSelected: (v) => setState(() => _brushMode = v),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
               // --- Barra superior de resaltadores por campo (TextFieldTapRegion preserva selección) ---
               TextFieldTapRegion(
                 child: Container(
@@ -773,47 +970,6 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        if (_availableTemplates.length > 1) ...[
-                          ActionChip(
-                            key: const ValueKey('smart_notepad_template_chip'),
-                            avatar: const Icon(
-                              Icons.description_outlined,
-                              size: 16,
-                            ),
-                            label: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  controller.template.title,
-                                  style: theme.textTheme.labelMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(width: 2),
-                                const Icon(Icons.arrow_drop_down, size: 16),
-                              ],
-                            ),
-                            onPressed: _pickAndSwitchTemplate,
-                          ),
-                          const SizedBox(width: 6),
-                        ],
-                        FilterChip(
-                          key: const ValueKey('highlighter_brush_mode'),
-                          selected: _brushMode,
-                          showCheckmark: false,
-                          avatar: Icon(
-                            _brushMode
-                                ? Icons.brush
-                                : Icons.edit_outlined,
-                            size: 16,
-                          ),
-                          label: Text(
-                            _brushMode ? 'Pincel 1-toque' : 'Redactar',
-                            style: theme.textTheme.labelMedium,
-                          ),
-                          onSelected: (v) => setState(() => _brushMode = v),
-                        ),
-                        const SizedBox(width: 6),
                         for (final h in controller.highlighters) ...[
                           FilterChip(
                             key: ValueKey('highlighter_${h.fieldKey}'),
@@ -968,8 +1124,9 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
                       style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
                       decoration: const InputDecoration(
                         hintText:
-                            'Escribe aquí la nota clínica libremente, o carga '
-                            'fotos desde la burbuja de la esquina...\n\n'
+                            'Escribe aquí la nota clínica libremente con tu '
+                            'teclado, o toca "Importar" para cargar fotos o '
+                            'documentos (PDF/DOCX)...\n\n'
                             'Selecciona cualquier frase y toca un resaltador '
                             'arriba para asignarla o corregirla.',
                         border: InputBorder.none,
@@ -982,31 +1139,18 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
             ],
           ),
 
-          // --- Burbujas flotantes en la esquina para importar PDF/DOCX o fotos (OCR) ---
+          // --- Botón unificado para importar fotos (OCR) o documentos (PDF/DOCX) ---
           Positioned(
             right: 24,
             bottom: 24,
             child: SafeArea(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  FloatingActionButton.small(
-                    key: const ValueKey('smart_notepad_import_doc_bubble'),
-                    heroTag: 'notepad_import_doc_bubble',
-                    tooltip: 'Importar PDF / DOC / DOCX',
-                    onPressed: _importDocumentIntoNotepad,
-                    child: const Icon(Icons.upload_file_outlined),
-                  ),
-                  const SizedBox(height: 10),
-                  FloatingActionButton(
-                    key: const ValueKey('smart_notepad_photo_bubble'),
-                    heroTag: 'notepad_photo_bubble',
-                    tooltip: 'Cargar fotos (OCR)',
-                    onPressed: _capturePhotosIntoNotepad,
-                    child: const Icon(Icons.add_a_photo_outlined),
-                  ),
-                ],
+              child: FloatingActionButton.extended(
+                key: const ValueKey('smart_notepad_import_fab'),
+                heroTag: 'notepad_import_fab',
+                tooltip: 'Importar desde fotos o documentos',
+                onPressed: _showImportOptionsSheet,
+                icon: const Icon(Icons.upload_outlined),
+                label: const Text('Importar'),
               ),
             ),
           ),

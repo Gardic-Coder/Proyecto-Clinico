@@ -175,8 +175,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Tocar la burbuja de fotos para pegar OCR y auto-subrayar.
-      await tester.tap(find.byKey(const ValueKey('smart_notepad_photo_bubble')));
+      // Tocar el botón unificado de Importar -> Desde fotos (OCR) para pegar y auto-subrayar.
+      await tester.tap(find.byKey(const ValueKey('smart_notepad_import_fab')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('smart_notepad_import_photos_option')),
+      );
       await tester.pumpAndSettle();
 
       final textField = tester.widget<TextField>(
