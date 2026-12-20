@@ -846,7 +846,8 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Libreta'),
+        titleSpacing: 0,
+        title: const SizedBox.shrink(),
         actions: [
           IconButton(
             key: const ValueKey('smart_notepad_normalize_case'),
@@ -1121,6 +1122,7 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
                   ),
                   child: Container(
                     width: double.infinity,
+                    clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       color: theme.brightness == Brightness.dark
                           ? scheme.surface
@@ -1131,22 +1133,37 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        TextField(
-                          key: const ValueKey('smart_notepad_title_field'),
-                          controller: _titleController,
-                          maxLines: 1,
-                          textCapitalization: TextCapitalization.sentences,
-                          textInputAction: TextInputAction.next,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                          decoration: const InputDecoration(
-                            hintText: 'Título de la nota...',
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            filled: false,
-                            contentPadding: EdgeInsets.fromLTRB(16, 14, 16, 10),
+                        Container(
+                          color: scheme.surfaceContainerLow
+                              .withValues(alpha: 0.45),
+                          child: TextField(
+                            key: const ValueKey('smart_notepad_title_field'),
+                            controller: _titleController,
+                            maxLines: 1,
+                            textCapitalization: TextCapitalization.sentences,
+                            textInputAction: TextInputAction.next,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Nombre de la nota...',
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              filled: false,
+                              isDense: true,
+                              suffixIcon: Icon(
+                                Icons.edit_outlined,
+                                size: 17,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                              contentPadding: const EdgeInsets.fromLTRB(
+                                16,
+                                12,
+                                12,
+                                12,
+                              ),
+                            ),
                           ),
                         ),
                         Divider(
@@ -1155,34 +1172,36 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
                           color: scheme.outlineVariant,
                         ),
                         Expanded(
-                          child: TextField(
-                            key: const ValueKey('smart_notepad_editor'),
-                            controller: controller,
-                            focusNode: _editorFocus,
-                            maxLines: null,
-                            expands: true,
-                            textAlignVertical: TextAlignVertical.top,
-                            onChanged: _onTextTyped,
-                            onTap: _handleEditorTap,
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              height: 1.55,
-                            ),
-                            decoration: const InputDecoration(
-                              hintText:
-                                  'Escribe aquí la nota clínica libremente con '
-                                  'tu teclado, o toca "Importar" para cargar '
-                                  'fotos o documentos (PDF/DOCX)...\n\n'
-                                  'Selecciona cualquier frase y toca un '
-                                  'resaltador arriba para asignarla o corregirla.',
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              filled: false,
-                              contentPadding: EdgeInsets.fromLTRB(
-                                16,
-                                14,
-                                16,
-                                84,
+                          child: ClipRect(
+                            child: TextField(
+                              key: const ValueKey('smart_notepad_editor'),
+                              controller: controller,
+                              focusNode: _editorFocus,
+                              maxLines: null,
+                              expands: true,
+                              textAlignVertical: TextAlignVertical.top,
+                              onChanged: _onTextTyped,
+                              onTap: _handleEditorTap,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                height: 1.55,
+                              ),
+                              decoration: const InputDecoration(
+                                hintText:
+                                    'Escribe aquí la nota clínica libremente con '
+                                    'tu teclado, o toca "Importar" para cargar '
+                                    'fotos o documentos (PDF/DOCX)...\n\n'
+                                    'Selecciona cualquier frase y toca un '
+                                    'resaltador arriba para asignarla o corregirla.',
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                filled: false,
+                                contentPadding: EdgeInsets.fromLTRB(
+                                  16,
+                                  14,
+                                  16,
+                                  84,
+                                ),
                               ),
                             ),
                           ),
