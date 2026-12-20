@@ -186,7 +186,7 @@ void main() {
       final textField = tester.widget<TextField>(
         find.byKey(const ValueKey('smart_notepad_editor')),
       );
-      expect(textField.controller!.text, contains('Dolor torácico opresivo'));
+      expect(textField.controller!.text, contains('dolor torácico opresivo'));
 
       // Alternar visibilidad de subrayados.
       await tester

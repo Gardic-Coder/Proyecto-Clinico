@@ -91,29 +91,6 @@ class AppShell extends StatelessWidget {
             Text(activeTab.label),
           ],
         ),
-        actions: [
-          if (activeTab == AppTab.notes)
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.md),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs + 2,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: semantic.successContainer,
-                  borderRadius: AppRadius.pillAll,
-                ),
-                child: Text(
-                  'Cifrado local',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: semantic.onSuccessContainer,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-        ],
       ),
       body: IndexedStack(
         index: activeIndex,
