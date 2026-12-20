@@ -13,7 +13,7 @@ import 'package:mednexo/features/notes/note_editor_screen.dart';
 import 'package:mednexo/features/notes/notes_screen.dart';
 import 'package:mednexo/storage/local_storage_controller.dart';
 import 'package:mednexo/storage/repositories/drift_note_draft_store.dart';
-import 'package:mednexo/storage/secure_key_value_store.dart';
+import 'package:mednexo/platform/secure/keystore_secure_store.dart';
 import 'package:mednexo/templates/models/field_type.dart';
 import 'package:mednexo/templates/models/note_models.dart';
 import 'package:mednexo/templates/models/template_models.dart';

@@ -4,7 +4,7 @@
   "origin": "seed",
   "current_version": 1,
   "created_at": "2026-01-01T00:00:00Z",
-  "updated_at": "2026-01-01T00:00:00Z",
+  "updated_at": "2026-12-06T00:00:00Z",
   "versions": [
     {
       "id": "01950f3a-0000-7000-8000-000000000301",
@@ -14,163 +14,115 @@
       "contract_version": 1,
       "language": "es",
       "title": "Nota de Ingreso",
-      "description": "Historia clínica inicial al admitir un paciente en hospitalización o urgencias.",
+      "description": "Resumen de ingreso hospitalario: datos del paciente, motivo, enfermedad actual, antecedentes, examen funcional y físico, diagnósticos presuntivos, paraclínicos y plan de trabajo.",
       "created_at": "2026-01-01T00:00:00Z",
       "sections": [
-        { "key": "motivo", "title": "Motivo y antecedentes", "order": 1, "style": "narrative" },
-        { "key": "examen", "title": "Examen físico de ingreso", "order": 2, "style": "table" },
-        { "key": "ordenes", "title": "Diagnóstico e indicaciones", "order": 3, "style": "bullets" }
+        { "key": "identificacion", "title": "Datos e historia", "order": 1, "style": "narrative" },
+        { "key": "antecedentes", "title": "Antecedentes", "order": 2, "style": "narrative" },
+        { "key": "examenes", "title": "Examen funcional y físico", "order": 3, "style": "narrative" },
+        { "key": "cierre", "title": "Diagnóstico, paraclínicos y plan", "order": 4, "style": "bullets" }
       ],
       "fields": [
         {
-          "key": "servicio",
-          "label": "Servicio de ingreso",
-          "section_key": "motivo",
+          "key": "datos_paciente",
+          "label": "Datos del paciente",
+          "description": "Identificación, edad, documento, procedencia, ocupación y fecha de ingreso",
+          "section_key": "identificacion",
           "order": 1,
-          "type": "select",
-          "required": true,
-          "options": [
-            { "value": "medicina_interna", "label": "Medicina Interna" },
-            { "value": "emergencias", "label": "Emergencias / Observación" },
-            { "value": "cirugia", "label": "Cirugía General" },
-            { "value": "pediatria", "label": "Pediatría" },
-            { "value": "gineco_obstetricia", "label": "Ginecología y Obstetricia" },
-            { "value": "uci", "label": "Cuidados Intensivos (UCI)" }
-          ],
-          "ai_hints": ["servicio", "sala", "unidad"]
+          "type": "multiline",
+          "required": false,
+          "ai_hints": ["apellidos", "nombres", "edad", "c.i", "fecha de nacimiento", "lugar de nacimiento", "dirección", "ocupación", "estado civil", "fecha de ingreso"]
         },
         {
-          "key": "motivo_ingreso",
-          "label": "Motivo de ingreso",
-          "placeholder": "Ej. Disnea progresiva y edema de miembros inferiores",
-          "section_key": "motivo",
+          "key": "motivo_consulta",
+          "label": "Motivo de consulta",
+          "description": "Hasta 3 síntomas principales por los que acude o es traído el paciente",
+          "section_key": "identificacion",
           "order": 2,
           "type": "text",
           "required": true,
-          "validation": { "max_length": 200 },
-          "ai_hints": ["motivo de ingreso", "motivo de consulta", "ingresa por"]
+          "validation": { "max_length": 250 },
+          "ai_hints": ["motivo de consulta", "motivo de ingreso", "por presentar", "acude por"]
         },
         {
           "key": "enfermedad_actual",
           "label": "Enfermedad actual",
-          "description": "Anamnesis detallada desde el inicio del cuadro hasta el ingreso",
-          "section_key": "motivo",
+          "description": "Descripción cronológica y semiológica desde el inicio del cuadro hasta el ingreso",
+          "section_key": "identificacion",
           "order": 3,
           "type": "multiline",
           "required": true,
-          "ai_hints": ["enfermedad actual", "historia actual", "refiere"]
+          "ai_hints": ["enfermedad actual", "se trata de paciente", "inicio de enfermedad actual", "comienza a presentar", "se decide su ingreso"]
         },
         {
-          "key": "antecedentes",
-          "label": "Antecedentes personales y quirúrgicos",
-          "section_key": "motivo",
+          "key": "antecedentes_personales",
+          "label": "Antecedentes personales",
+          "description": "Patológicos, cardiovasculares, endocrinos, infecciosos, quirúrgicos, traumáticos, ginecoobstétricos, alergias e inmunizaciones",
+          "section_key": "antecedentes",
           "order": 4,
           "type": "multiline",
           "required": false,
-          "ai_hints": ["antecedentes", "app", "patológicos", "quirúrgicos"]
+          "ai_hints": ["antecedentes personales", "cardiovasculares", "endocrinometabólicos", "infectocontagioso", "quirúrgicos", "traumáticos", "gineco obstétricos", "alergia a medicamentos", "hospitalizaciones recientes"]
         },
         {
-          "key": "alergias",
-          "label": "Alergias medicamentosas",
-          "placeholder": "Ej. Niega alergias conocidas / Penicilina",
-          "section_key": "motivo",
+          "key": "antecedentes_familiares",
+          "label": "Antecedentes familiares",
+          "description": "Antecedentes de madre, padre, hermanos, hijos y hábitos psicobiológicos",
+          "section_key": "antecedentes",
           "order": 5,
-          "type": "text",
+          "type": "multiline",
           "required": false,
-          "validation": { "max_length": 200 },
-          "ai_hints": ["alergias", "ram", "alérgico"]
+          "ai_hints": ["antecedentes familiares", "madre", "padre", "hermanos", "hijos", "hábitos psicobiológicos", "tabáquicos", "etílicos", "café", "sueño"]
         },
         {
-          "key": "medicacion_habitual",
-          "label": "Medicación habitual",
-          "section_key": "motivo",
+          "key": "examen_funcional",
+          "label": "Examen funcional",
+          "description": "Síntomas referidos o negados por aparatos y sistemas",
+          "section_key": "examenes",
           "order": 6,
           "type": "multiline",
           "required": false,
-          "ai_hints": ["tratamiento habitual", "medicamentos", "toma"]
-        },
-        {
-          "key": "ta_sistolica",
-          "label": "TA Sistólica",
-          "section_key": "examen",
-          "order": 7,
-          "type": "number",
-          "unit": "mmHg",
-          "required": false,
-          "validation": { "min": 40, "max": 300, "integer": true },
-          "ai_hints": ["TA", "PA", "sistólica"]
-        },
-        {
-          "key": "ta_diastolica",
-          "label": "TA Diastólica",
-          "section_key": "examen",
-          "order": 8,
-          "type": "number",
-          "unit": "mmHg",
-          "required": false,
-          "validation": { "min": 20, "max": 200, "integer": true },
-          "ai_hints": ["TA", "PA", "diastólica"]
-        },
-        {
-          "key": "frecuencia_cardiaca",
-          "label": "Frecuencia cardíaca",
-          "section_key": "examen",
-          "order": 9,
-          "type": "number",
-          "unit": "lpm",
-          "required": false,
-          "validation": { "min": 20, "max": 260, "integer": true },
-          "ai_hints": ["FC", "pulso"]
-        },
-        {
-          "key": "saturacion_o2",
-          "label": "Saturación O₂",
-          "section_key": "examen",
-          "order": 10,
-          "type": "number",
-          "unit": "%",
-          "required": false,
-          "validation": { "min": 50, "max": 100, "integer": true },
-          "ai_hints": ["SatO2", "SpO2"]
-        },
-        {
-          "key": "temperatura",
-          "label": "Temperatura",
-          "section_key": "examen",
-          "order": 11,
-          "type": "number",
-          "unit": "°C",
-          "required": false,
-          "validation": { "min": 30.0, "max": 45.0 },
-          "ai_hints": ["T°", "temperatura"]
+          "ai_hints": ["examen funcional", "refiere", "niega", "amaurosis", "otalgia", "rinorrea", "odinofagia", "disuria", "mialgia", "artralgia", "asterixis"]
         },
         {
           "key": "examen_fisico",
-          "label": "Examen físico por sistemas",
-          "section_key": "examen",
-          "order": 12,
+          "label": "Examen físico",
+          "description": "Signos vitales y hallazgos objetivos por aparatos y sistemas",
+          "section_key": "examenes",
+          "order": 7,
           "type": "multiline",
           "required": true,
-          "ai_hints": ["examen físico", "exploración"]
+          "ai_hints": ["examen físico", "signos vitales", "normocéfalo", "murmullo vesicular", "ruidos cardíacos", "abdomen", "ruidos hidroaéreos", "reflejos osteotendinosos", "fuerza muscular"]
         },
         {
-          "key": "diagnosticos_ingreso",
-          "label": "Diagnósticos de ingreso",
-          "section_key": "ordenes",
-          "order": 13,
+          "key": "diagnosticos_presuntivos",
+          "label": "Diagnósticos presuntivos",
+          "description": "Impresión diagnóstica clínica, analítica, epidemiológica e imagenológica",
+          "section_key": "cierre",
+          "order": 8,
           "type": "multiline",
           "required": true,
-          "ai_hints": ["diagnóstico de ingreso", "dx", "idx"]
+          "ai_hints": ["impresión diagnóstica", "diagnósticos presuntivos", "diagnóstico de ingreso", "dx", "idx"]
         },
         {
-          "key": "ordenes_medicas",
-          "label": "Órdenes médicas iniciales",
-          "description": "Dieta, hidratación, fármacos, monitoreo y paraclínicos solicitados",
-          "section_key": "ordenes",
-          "order": 14,
+          "key": "paraclinicos",
+          "label": "Paraclínicos y laboratorios",
+          "description": "Laboratorios de ingreso, radiografía de tórax y estudios imagenológicos",
+          "section_key": "cierre",
+          "order": 9,
+          "type": "multiline",
+          "required": false,
+          "ai_hints": ["paraclínicos", "laboratorios", "rx de tórax", "hematología", "glicemia", "creatinina"]
+        },
+        {
+          "key": "plan_trabajo",
+          "label": "Plan de trabajo",
+          "description": "Plan diagnóstico, terapéutico, educacional y seguimiento",
+          "section_key": "cierre",
+          "order": 10,
           "type": "multiline",
           "required": true,
-          "ai_hints": ["órdenes médicas", "indicaciones", "plan"]
+          "ai_hints": ["plan de trabajo", "terapéutico", "educacional", "comentario", "indicaciones", "órdenes médicas"]
         }
       ]
     }

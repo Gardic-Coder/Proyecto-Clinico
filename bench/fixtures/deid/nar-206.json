@@ -1,0 +1,49 @@
+{
+ "id": "nar-206",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Valentina Blanco Silva, 46 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica omeprazol 20 mg en ayunas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0419-784.55.73 / valentina.blanco.silva@example.org\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 23/05/2024. Evaluado por Dr. Luis Salazar.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Valentina Blanco Silva"
+  },
+  {
+   "type": "ORG",
+   "start": 242,
+   "end": 275,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 296,
+   "end": 310,
+   "value": "0419-784.55.73"
+  },
+  {
+   "type": "EMAIL",
+   "start": 313,
+   "end": 347,
+   "value": "valentina.blanco.silva@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 359,
+   "end": 414,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 429,
+   "end": 439,
+   "value": "23/05/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 454,
+   "end": 470,
+   "value": "Dr. Luis Salazar"
+  }
+ ]
+}

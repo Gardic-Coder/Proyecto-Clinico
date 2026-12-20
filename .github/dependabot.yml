@@ -1,0 +1,126 @@
+# PRs semanales pausados temporalmente (`open-pull-requests-limit: 0`) para ahorrar
+# minutos de GitHub Actions. Cambiar de vuelta a `5` al reactivarlos.
+version: 2
+
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "type/infra"
+    groups:
+      actions-minor:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "gomod"
+    directory: "/apps/api"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "type/infra"
+    groups:
+      go-minor:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "pip"
+    directory: "/services/ai"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "type/infra"
+    groups:
+      python-minor:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+    ignore:
+      # PyAV 19 rompe faster-whisper 1.2 (metadata_errors); ver requirements.txt.
+      - dependency-name: "av"
+        versions: [">=19.0.0"]
+      # OpenCV 5 es un salto major que exige migración y benchmarks de OCR.
+      - dependency-name: "opencv-python-headless"
+        versions: [">=5.0.0"]
+
+  - package-ecosystem: "pub"
+    directory: "/apps/mobile"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "type/infra"
+    groups:
+      pub-minor:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+    ignore:
+      # sqlite3 >=3.6 exige hooks/record_use con meta >=1.19; Flutter 3.44.6
+      # pinnea meta 1.18.
+      - dependency-name: "sqlite3"
+        versions: [">=3.6.0"]
+
+  - package-ecosystem: "docker"
+    directory: "/infra/docker"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "type/infra"
+    ignore:
+      # Python 3.14+ no cumple requires-python (<3.14) ni las ruedas actuales.
+      - dependency-name: "python"
+        versions: [">=3.14"]
+
+  - package-ecosystem: "docker-compose"
+    directory: "/infra/compose"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "type/infra"
+    ignore:
+      # Espejo privado temporal de MinIO (#167); Dependabot no puede
+      # autenticarse contra GHCR para comprobar el digest.
+      - dependency-name: "*mednexo-minio*"
+
+  - package-ecosystem: "docker-compose"
+    directory: "/infra/deploy"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "type/infra"

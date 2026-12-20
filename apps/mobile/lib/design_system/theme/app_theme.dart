@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/app_colors.dart';
+import '../tokens/app_elevation.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
@@ -114,7 +115,7 @@ abstract final class AppTheme {
     );
 
     final inputBorder = OutlineInputBorder(
-      borderRadius: AppRadius.smAll,
+      borderRadius: AppRadius.inputAll,
       borderSide: BorderSide(color: border),
     );
 
@@ -126,6 +127,7 @@ abstract final class AppTheme {
       textTheme: textTheme,
       extensions: [semantic],
       appBarTheme: AppBarTheme(
+        toolbarHeight: 56,
         backgroundColor: surface,
         foregroundColor: textPrimary,
         surfaceTintColor: Colors.transparent,
@@ -133,7 +135,9 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: textTheme.titleLarge,
-        shape: Border(bottom: BorderSide(color: border)),
+        shape: Border(
+          bottom: BorderSide(color: border.withValues(alpha: 0.85)),
+        ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surface,
@@ -153,8 +157,8 @@ abstract final class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return textTheme.labelSmall?.copyWith(
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? textPrimary : textSecondary,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? primary : textSecondary,
           );
         }),
       ),
@@ -170,7 +174,7 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surfaceSubtle,
+        fillColor: isDark ? surfaceSubtle : surface,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
@@ -179,42 +183,78 @@ abstract final class AppTheme {
         border: inputBorder,
         enabledBorder: inputBorder,
         focusedBorder: OutlineInputBorder(
-          borderRadius: AppRadius.smAll,
-          borderSide: BorderSide(color: primary, width: 1.6),
+          borderRadius: AppRadius.inputAll,
+          borderSide: BorderSide(color: primary, width: 1.8),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: AppRadius.smAll,
+          borderRadius: AppRadius.inputAll,
           borderSide: BorderSide(color: error),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: AppRadius.smAll,
-          borderSide: BorderSide(color: error, width: 1.6),
+          borderRadius: AppRadius.inputAll,
+          borderSide: BorderSide(color: error, width: 1.8),
         ),
         labelStyle: textTheme.bodyMedium?.copyWith(color: textSecondary),
-        hintStyle: textTheme.bodyMedium?.copyWith(color: textSecondary),
+        hintStyle: textTheme.bodyMedium?.copyWith(
+          color: textSecondary.withValues(alpha: 0.8),
+        ),
         prefixIconColor: textSecondary,
         suffixIconColor: textSecondary,
       ),
+      chipTheme: ChipThemeData(
+        backgroundColor: surface,
+        selectedColor: primaryContainer,
+        disabledColor: surfaceSubtle,
+        showCheckmark: false,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs,
+          vertical: 2,
+        ),
+        labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.pillAll),
+        side: WidgetStateBorderSide.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return BorderSide(color: primary.withValues(alpha: 0.32));
+          }
+          return BorderSide(color: border);
+        }),
+        labelStyle: textTheme.labelMedium?.copyWith(
+          color: textPrimary,
+          fontWeight: FontWeight.w500,
+        ),
+        secondaryLabelStyle: textTheme.labelMedium?.copyWith(
+          color: onPrimaryContainer,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: primary,
+        foregroundColor: onPrimary,
+        elevation: AppElevation.level2,
+        highlightElevation: AppElevation.level3,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.fabAll),
+        extendedTextStyle: textTheme.labelLarge?.copyWith(color: onPrimary),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 46),
+          minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.sm,
           ),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.smAll),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
           textStyle: textTheme.labelLarge,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 46),
+          minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.sm,
           ),
           side: BorderSide(color: borderStrong),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.smAll),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
           textStyle: textTheme.labelLarge,
         ),
       ),
@@ -224,7 +264,7 @@ abstract final class AppTheme {
             horizontal: AppSpacing.sm,
             vertical: AppSpacing.xs,
           ),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.smAll),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
           textStyle: textTheme.labelLarge,
         ),
       ),
@@ -289,8 +329,18 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 4,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.mdAll,
+          side: BorderSide(color: border),
+        ),
+      ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        elevation: 2,
         backgroundColor: isDark
             ? AppNeutralColors.lightSurface
             : AppNeutralColors.darkSurface,
@@ -299,7 +349,7 @@ abstract final class AppTheme {
               ? AppNeutralColors.lightTextPrimary
               : AppNeutralColors.darkTextPrimary,
         ),
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.smAll),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: primary,

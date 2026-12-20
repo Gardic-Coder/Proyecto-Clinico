@@ -1,4 +1,6 @@
-create extension if not exists pgcrypto;
+-- PostgreSQL 13+ incluye gen_random_uuid() en el core. No se instala pgcrypto
+-- para evitar carreras de CREATE EXTENSION cuando los tests de integración
+-- aplican migraciones en paralelo sobre la misma base.
 
 create table if not exists users (
     id            uuid primary key default gen_random_uuid(),

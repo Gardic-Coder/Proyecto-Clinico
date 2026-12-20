@@ -1,0 +1,49 @@
+{
+ "id": "nar-242",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Elena Ramírez Blanco, 36 años, quien presenta cefalea de tres días de evolución.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0420-967.98.10 / elena.ramirez.blanco@outlook.es\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 14/09/2026. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 60,
+   "value": "Elena Ramírez Blanco"
+  },
+  {
+   "type": "ORG",
+   "start": 257,
+   "end": 290,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 311,
+   "end": 325,
+   "value": "0420-967.98.10"
+  },
+  {
+   "type": "EMAIL",
+   "start": 328,
+   "end": 359,
+   "value": "elena.ramirez.blanco@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 371,
+   "end": 426,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 441,
+   "end": 451,
+   "value": "14/09/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 466,
+   "end": 484,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

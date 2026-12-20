@@ -1,0 +1,49 @@
+{
+ "id": "tab-060",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Rosa Ramírez Fernández   C.I.: E-23.756.314\nTeléfono: 0412-269.62.93   Correo: rosa.ramirez.fernandez@outlook.es\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 20/06/2023\nAnalito | Resultado | Unidad | Referencia\nLDL | 110 | mg/dL | < 130\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nSodio | 138 | mEq/L | 135 - 145\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nTriglicéridos | 140 | mg/dL | < 150\nUrea | 32 | mg/dL | 15 - 45\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 63,
+   "value": "Rosa Ramírez Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 72,
+   "end": 84,
+   "value": "E-23.756.314"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 95,
+   "end": 109,
+   "value": "0412-269.62.93"
+  },
+  {
+   "type": "EMAIL",
+   "start": 120,
+   "end": 153,
+   "value": "rosa.ramirez.fernandez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 165,
+   "end": 220,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 239,
+   "end": 249,
+   "value": "20/06/2023"
+  },
+  {
+   "type": "ORG",
+   "start": 587,
+   "end": 617,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-030",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CLÍNICO SANTA ROSA\nRIF: J-26009334-1\n\nPaciente: Gabriela Martínez Salazar\nC.I.: V-21.333.100\nFecha: 10/06/2025\nTeléfono: 0425-869.90.90\nEmail: gabriela.martinez.salazar@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nMédico solicitante: Dra. Carla Méndez\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nPotasio    4.2    mEq/L    3.5 - 5.1\nHemoglobina    12.5    g/dL    12.0 - 16.0\nLDL    110    mg/dL    < 130\nPCR    3.2    mg/L    < 5\nCloro    101    mEq/L    98 - 107\nHbA1c    5.6    %    4.0 - 5.7\nTSH    2.4    mUI/L    0.4 - 4.0\nHDL    48    mg/dL    > 40\nCreatinina    1.1    mg/dL    0.6 - 1.2\nTriglicéridos    140    mg/dL    < 150\nTGP (ALT)    28    U/L    5 - 41\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nSodio    138    mEq/L    135 - 145\nUrea    32    mg/dL    15 - 45\nLeucocitos    7.800    /mm3    4.000 - 11.000\nGlicemia en ayunas    92    mg/dL    70 - 100\nTGO (AST)    24    U/L    5 - 40\nHematocrito    38.2    %    36 - 46\n\nObservaciones: muestra procesada el 10/06/2025\n\n____________________________\nDra. Carla Méndez\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-26009334-1"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 85,
+   "value": "Gabriela Martínez Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 92,
+   "end": 104,
+   "value": "V-21.333.100"
+  },
+  {
+   "type": "FECHA",
+   "start": 112,
+   "end": 122,
+   "value": "10/06/2025"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 133,
+   "end": 147,
+   "value": "0425-869.90.90"
+  },
+  {
+   "type": "EMAIL",
+   "start": 155,
+   "end": 191,
+   "value": "gabriela.martinez.salazar@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 203,
+   "end": 260,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 281,
+   "end": 298,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "FECHA",
+   "start": 1065,
+   "end": 1075,
+   "value": "10/06/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 1106,
+   "end": 1123,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

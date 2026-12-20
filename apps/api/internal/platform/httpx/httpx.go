@@ -9,14 +9,18 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"math"
 	"net"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/go-chi/chi/v5/middleware"
 	"golang.org/x/time/rate"
+
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/ratelimit"
 )
 
 type errorEnvelope struct {
@@ -106,8 +110,15 @@ func Log(logger *slog.Logger) func(http.Handler) http.Handler {
 }
 
 // LogWithIPSecret registra metadatos técnicos de cada solicitud HTTP sin bodies,
-// headers ni IPs en claro (usa ip_hash con rotación diaria UTC).
+// headers ni IPs en claro (usa ip_hash con rotación diaria UTC). No confía en
+// cabeceras de reenvío: úsalo solo si la API recibe tráfico directo.
 func LogWithIPSecret(logger *slog.Logger, secret []byte) func(http.Handler) http.Handler {
+	return LogWithIPSecretWithProxies(logger, secret, nil)
+}
+
+// LogWithIPSecretWithProxies es como LogWithIPSecret, pero resuelve la IP real
+// solo cuando la conexión inmediata viene de una red de TRUSTED_PROXIES.
+func LogWithIPSecretWithProxies(logger *slog.Logger, secret []byte, trusted []*net.IPNet) func(http.Handler) http.Handler {
 	keyCopy := append([]byte(nil), secret...)
 	if len(keyCopy) == 0 {
 		keyCopy = make([]byte, 32)
@@ -125,7 +136,7 @@ func LogWithIPSecret(logger *slog.Logger, secret []byte) func(http.Handler) http
 				"status", ww.Status(),
 				"bytes", ww.BytesWritten(),
 				"duration_ms", time.Since(start).Milliseconds(),
-				"ip_hash", HashDailyIP(keyCopy, start, ClientIP(r)),
+				"ip_hash", HashDailyIP(keyCopy, start, ClientIPWithProxies(r, trusted)),
 			)
 		})
 	}
@@ -170,12 +181,19 @@ func CORS(origins []string) func(http.Handler) http.Handler {
 	}
 }
 
+// RateLimit limita por IP sin confiar en cabeceras de reenvío.
 func RateLimit(rps float64, burst int) func(http.Handler) http.Handler {
+	return RateLimitWithProxies(rps, burst, nil)
+}
+
+// RateLimitWithProxies limita por la IP resuelta por ClientIPWithProxies y
+// devuelve Retry-After cuando se supera el límite.
+func RateLimitWithProxies(rps float64, burst int, trusted []*net.IPNet) func(http.Handler) http.Handler {
 	var mu sync.Mutex
 	limiters := map[string]*rate.Limiter{}
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			ip := ClientIP(r)
+			ip := ClientIPWithProxies(r, trusted)
 			mu.Lock()
 			l, ok := limiters[ip]
 			if !ok {
@@ -186,13 +204,50 @@ func RateLimit(rps float64, burst int) func(http.Handler) http.Handler {
 				limiters[ip] = l
 			}
 			mu.Unlock()
-			if !l.Allow() {
+
+			reservation := l.Reserve()
+			if !reservation.OK() {
+				SetRetryAfter(w, time.Second)
+				Error(w, r, http.StatusTooManyRequests, "rate_limited", "demasiadas solicitudes")
+				return
+			}
+			if delay := reservation.Delay(); delay > 0 {
+				reservation.Cancel()
+				SetRetryAfter(w, delay)
 				Error(w, r, http.StatusTooManyRequests, "rate_limited", "demasiadas solicitudes")
 				return
 			}
 			next.ServeHTTP(w, r)
 		})
 	}
+}
+
+// SharedRateLimit limita por la IP resuelta contra un contador compartido
+// (Postgres en producción), de modo que el límite se respeta entre réplicas.
+// Devuelve Retry-After cuando se supera la ventana.
+func SharedRateLimit(counter ratelimit.Counter, scope string, limit int, window time.Duration, trusted []*net.IPNet) func(http.Handler) http.Handler {
+	limiter := ratelimit.NewLimiter(counter, scope, limit, window)
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ip := ClientIPWithProxies(r, trusted)
+			if retryAfter, ok := limiter.Allow(r.Context(), ip); !ok {
+				SetRetryAfter(w, retryAfter)
+				Error(w, r, http.StatusTooManyRequests, "rate_limited", "demasiadas solicitudes")
+				return
+			}
+			limiter.Fail(r.Context(), ip)
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+// SetRetryAfter escribe Retry-After en segundos, con un mínimo de 1.
+func SetRetryAfter(w http.ResponseWriter, d time.Duration) {
+	seconds := int(math.Ceil(d.Seconds()))
+	if seconds < 1 {
+		seconds = 1
+	}
+	w.Header().Set("Retry-After", strconv.Itoa(seconds))
 }
 
 // SecurityHeaders añade cabeceras defensivas estándar a todas las respuestas HTTP.
@@ -205,22 +260,94 @@ func SecurityHeaders(next http.Handler) http.Handler {
 	})
 }
 
+// ClientIP devuelve la IP de la conexión inmediata y nunca confía en cabeceras
+// de reenvío. Para despliegues detrás de un proxy usa ClientIPWithProxies.
 func ClientIP(r *http.Request) string {
-	// Detrás de Cloudflare Tunnel, CF-Connecting-IP transporta la IP real del cliente.
-	if ip := strings.TrimSpace(r.Header.Get("CF-Connecting-IP")); ip != "" {
+	return ClientIPWithProxies(r, nil)
+}
+
+// ClientIPWithProxies acepta CF-Connecting-IP, X-Real-IP o X-Forwarded-For
+// solo si la conexión inmediata (RemoteAddr) pertenece a trusted. En caso
+// contrario devuelve RemoteAddr, de modo que un cliente no puede falsificar su
+// IP ni envenenar el rate limiting o audit_log.ip_hash.
+func ClientIPWithProxies(r *http.Request, trusted []*net.IPNet) string {
+	peer := remoteIP(r.RemoteAddr)
+	if !ipInNetworks(peer, trusted) {
+		return peer
+	}
+
+	if ip := normalizeIP(r.Header.Get("CF-Connecting-IP")); ip != "" {
 		return ip
 	}
-	if ip := strings.TrimSpace(r.Header.Get("X-Real-IP")); ip != "" {
+	if ip := normalizeIP(r.Header.Get("X-Real-IP")); ip != "" {
 		return ip
 	}
-	if ip := r.Header.Get("X-Forwarded-For"); ip != "" {
-		return strings.TrimSpace(strings.Split(ip, ",")[0])
+	if ip := clientFromForwardedFor(r.Header.Get("X-Forwarded-For"), trusted); ip != "" {
+		return ip
 	}
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	return peer
+}
+
+func remoteIP(remoteAddr string) string {
+	host, _, err := net.SplitHostPort(strings.TrimSpace(remoteAddr))
 	if err != nil {
-		return r.RemoteAddr
+		return strings.Trim(strings.TrimSpace(remoteAddr), "[]")
 	}
 	return host
+}
+
+func normalizeIP(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	if host, _, err := net.SplitHostPort(raw); err == nil {
+		raw = host
+	}
+	raw = strings.Trim(raw, "[]")
+	if zone := strings.LastIndex(raw, "%"); zone > 0 {
+		raw = raw[:zone]
+	}
+	ip := net.ParseIP(raw)
+	if ip == nil {
+		return ""
+	}
+	return ip.String()
+}
+
+func clientFromForwardedFor(header string, trusted []*net.IPNet) string {
+	parts := strings.Split(header, ",")
+	leftmost := ""
+	for i := len(parts) - 1; i >= 0; i-- {
+		ip := normalizeIP(parts[i])
+		if ip == "" {
+			continue
+		}
+		if leftmost == "" {
+			leftmost = ip
+		}
+		if !ipInNetworks(ip, trusted) {
+			return ip
+		}
+	}
+	// Si todos los saltos son proxies de confianza, el cliente es el primero.
+	return leftmost
+}
+
+func ipInNetworks(raw string, networks []*net.IPNet) bool {
+	if len(networks) == 0 {
+		return false
+	}
+	ip := net.ParseIP(raw)
+	if ip == nil {
+		return false
+	}
+	for _, network := range networks {
+		if network != nil && network.Contains(ip) {
+			return true
+		}
+	}
+	return false
 }
 
 func DecodeOptional[T any](r *http.Request, dst *T) error {

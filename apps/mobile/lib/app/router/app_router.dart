@@ -12,15 +12,22 @@ import '../../features/calculators/calculator_detail_screen.dart';
 import '../../features/capture/capture_mode.dart';
 import '../../features/capture/capture_screen.dart';
 import '../../features/capture/image_review_screen.dart';
+import '../../features/capture/page_train/page_train_models.dart';
+import '../../features/capture/page_train/page_train_screen.dart';
 import '../../features/notes/note_detail_screen.dart';
 import '../../features/notes/note_editor_screen.dart';
+import '../../features/notebook/notebook_screen.dart';
+import '../../features/notebook/smart_notepad_screen.dart';
+import '../../features/patients/patient_timeline_screen.dart';
+import '../../features/settings/ai_pro_dlc_screen.dart';
 import '../../features/settings/ai_settings_screen.dart';
 import '../../features/settings/privacy_settings_screen.dart';
 import '../../features/settings/storage_settings_screen.dart';
 import '../../features/storage/storage_recovery_screen.dart';
 import '../../features/templates/template_editor_screen.dart';
+import '../../features/templates/template_format_classifier_screen.dart';
 import '../../features/templates/template_preview_screen.dart';
-import '../../storage/local_storage_controller.dart';
+import '../../platform/storage/clinical_storage.dart';
 import '../shell/app_shell.dart';
 import '../state/app_scope.dart';
 import 'app_routes.dart';
@@ -90,8 +97,61 @@ class AppRouter {
           builder: (_) => NoteEditorScreen(
             noteId: editorArgs.noteId,
             templateId: editorArgs.templateId,
+            patientId: editorArgs.patientId,
             resumeAutosaveDraft: editorArgs.resumeAutosaveDraft,
+            initialText: editorArgs.initialText,
+            initialTitle: editorArgs.initialTitle,
+            initialTextSource: editorArgs.initialTextSource,
           ),
+        );
+
+      case AppRoutes.notebook:
+        final args = settings.arguments;
+        final notebookArgs =
+            args is NotebookRouteArgs ? args : const NotebookRouteArgs();
+        return MaterialPageRoute<bool>(
+          settings: settings,
+          builder: (_) => NotebookScreen(
+            noteId: notebookArgs.noteId,
+            templateId: notebookArgs.templateId,
+            patientId: notebookArgs.patientId,
+            initialTitle: notebookArgs.initialTitle,
+            initialFragments: notebookArgs.initialFragments,
+            initialFieldMap: notebookArgs.initialFieldMap,
+            initialPiiMapping: notebookArgs.initialPiiMapping,
+            initialUsedServer: notebookArgs.initialUsedServer,
+          ),
+        );
+
+      case AppRoutes.smartNotepad:
+        final args = settings.arguments;
+        final padArgs = args is SmartNotepadRouteArgs
+            ? args
+            : const SmartNotepadRouteArgs();
+        return MaterialPageRoute<bool>(
+          settings: settings,
+          builder: (_) => SmartNotepadScreen(
+            noteId: padArgs.noteId,
+            templateId: padArgs.templateId,
+            patientId: padArgs.patientId,
+            initialTitle: padArgs.initialTitle,
+            initialText: padArgs.initialText,
+          ),
+        );
+
+      case AppRoutes.patientTimeline:
+        final args = settings.arguments;
+        if (args is! PatientTimelineRouteArgs) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => const _RouteErrorScreen(
+              message: 'Falta el identificador del paciente.',
+            ),
+          );
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => PatientTimelineScreen(patientId: args.patientId),
         );
 
       case AppRoutes.templateEditor:
@@ -102,6 +162,22 @@ class AppRouter {
         return MaterialPageRoute<TemplateEditorResult>(
           settings: settings,
           builder: (_) => TemplateEditorScreen(templateId: tplArgs.templateId),
+        );
+
+      case AppRoutes.templateFormatClassifier:
+        final args = settings.arguments;
+        if (args is! TemplateFormatClassifierRouteArgs) {
+          return MaterialPageRoute<bool>(
+            settings: settings,
+            builder: (_) => const _RouteErrorScreen(
+              message: 'Falta el identificador de la plantilla a editar.',
+            ),
+          );
+        }
+        return MaterialPageRoute<bool>(
+          settings: settings,
+          builder: (_) =>
+              TemplateFormatClassifierScreen(templateId: args.templateId),
         );
 
       case AppRoutes.templatePreview:
@@ -159,6 +235,12 @@ class AppRouter {
           ),
         );
 
+      case AppRoutes.pageTrain:
+        return MaterialPageRoute<PageTrainResult>(
+          settings: settings,
+          builder: (_) => const PageTrainScreen(),
+        );
+
       case AppRoutes.imageReview:
         final args = settings.arguments;
         if (args is! ImageReviewRouteArgs) {
@@ -181,6 +263,12 @@ class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const AiSettingsScreen(),
+        );
+
+      case AppRoutes.aiProDlc:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const AiProDlcScreen(),
         );
 
       case AppRoutes.privacySettings:

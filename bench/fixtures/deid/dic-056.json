@@ -1,0 +1,49 @@
+{
+ "id": "dic-056",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Luis Ramírez Ramírez.\nPaciente: Ana Silva Salazar.\nSu cédula es dos dos nueve siete cuatro seis uno tres.\nTeléfono cero cuatro dos dos seis cinco tres tres tres ocho ocho.\nCorreo luis.ramirez.ramirez@example.org.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 13/11/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 58,
+   "value": "Luis Ramírez Ramírez"
+  },
+  {
+   "type": "PERSON",
+   "start": 70,
+   "end": 87,
+   "value": "Ana Silva Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 102,
+   "end": 142,
+   "value": "dos dos nueve siete cuatro seis uno tres"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 153,
+   "end": 208,
+   "value": "cero cuatro dos dos seis cinco tres tres tres ocho ocho"
+  },
+  {
+   "type": "EMAIL",
+   "start": 217,
+   "end": 249,
+   "value": "luis.ramirez.ramirez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 261,
+   "end": 318,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 326,
+   "end": 336,
+   "value": "13/11/2026"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "dic-076",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Lucía Hernández Pérez.\nPaciente: Beatriz Mendoza Ramos.\nSu cédula es cinco cinco dos seis ocho tres uno uno.\nTeléfono cero cuatro uno tres dos cinco cinco dos uno dos nueve.\nCorreo lucia.hernandez.perez@gmail.com.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 18/12/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 59,
+   "value": "Lucía Hernández Pérez"
+  },
+  {
+   "type": "PERSON",
+   "start": 71,
+   "end": 92,
+   "value": "Beatriz Mendoza Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 107,
+   "end": 145,
+   "value": "cinco cinco dos seis ocho tres uno uno"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 156,
+   "end": 210,
+   "value": "cero cuatro uno tres dos cinco cinco dos uno dos nueve"
+  },
+  {
+   "type": "EMAIL",
+   "start": 219,
+   "end": 250,
+   "value": "lucia.hernandez.perez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 262,
+   "end": 321,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 329,
+   "end": 339,
+   "value": "18/12/2025"
+  }
+ ]
+}

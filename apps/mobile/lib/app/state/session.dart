@@ -6,7 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../api/api_client.dart';
 import '../../api/models.dart';
 import '../../features/auth/google_auth_client.dart';
-import '../../storage/secure_key_value_store.dart';
+import '../../platform/secure/secure_store.dart';
+import '../../platform/secure/secure_store_factory.dart';
 
 /// Estado de sesión de la aplicación.
 ///
@@ -22,7 +23,7 @@ class Session extends ChangeNotifier {
     User? initialUser,
     bool restoring = true,
   })  : api = client ?? ApiClient(),
-        _secureStore = secureStore ?? FlutterSecureKeyValueStore(),
+        _secureStore = secureStore ?? createSecretKeyValueStore(),
         _googleAuth = googleAuth ?? GoogleSignInClient(),
         _user = initialUser,
         _email = initialUser?.email,
@@ -57,7 +58,16 @@ class Session extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final savedUrl = prefs.getString(_kServerUrl);
       if (savedUrl != null && savedUrl.trim().isNotEmpty) {
-        api.setBaseUrl(savedUrl);
+        try {
+          api.setBaseUrl(savedUrl);
+          if (api.baseUrl != savedUrl) {
+            await prefs.setString(_kServerUrl, api.baseUrl);
+          }
+        } on FormatException {
+          // URL persistida inválida (http, host ajeno o credenciales):
+          // se descarta y se mantiene el default de producción (#124).
+          await prefs.remove(_kServerUrl);
+        }
       }
 
       var access = await _secureStore.read(_kAccess);
@@ -104,9 +114,10 @@ class Session extends ChangeNotifier {
     }
   }
 
+  /// Cambia el servidor solo si la URL pasa la validación de #124. Lanza
+  /// [FormatException] y no persiste nada si es inválida.
   Future<void> updateServerUrl(String url) async {
     final normalized = ApiClient.normalizeBaseUrl(url);
-    if (normalized.isEmpty) return;
     api.setBaseUrl(normalized);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kServerUrl, normalized);

@@ -1,0 +1,49 @@
+{
+ "id": "nar-164",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Ricardo Vargas Méndez, 74 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica metformina 850 mg cada 12 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0417-660.75.85 / ricardo.vargas.mendez@correo.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 08/07/2025. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 61,
+   "value": "Ricardo Vargas Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 247,
+   "end": 291,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 312,
+   "end": 326,
+   "value": "0417-660.75.85"
+  },
+  {
+   "type": "EMAIL",
+   "start": 329,
+   "end": 361,
+   "value": "ricardo.vargas.mendez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 373,
+   "end": 430,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 445,
+   "end": 455,
+   "value": "08/07/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 470,
+   "end": 484,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

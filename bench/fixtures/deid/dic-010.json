@@ -1,0 +1,49 @@
+{
+ "id": "dic-010",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Valentina Mendoza Fernández.\nPaciente: Daniela Fernández Vargas.\nSu cédula es cuatro cinco dos siete dos uno cero seis.\nTeléfono cero cuatro dos cuatro uno siete cuatro siete nueve cero siete.\nCorreo valentina.mendoza.fernandez@outlook.es.\nDirección Calle Real de Sabana Grande, Quinta Ana María, piso 2.\nFecha 22/08/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 65,
+   "value": "Valentina Mendoza Fernández"
+  },
+  {
+   "type": "PERSON",
+   "start": 77,
+   "end": 101,
+   "value": "Daniela Fernández Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 116,
+   "end": 156,
+   "value": "cuatro cinco dos siete dos uno cero seis"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 167,
+   "end": 229,
+   "value": "cero cuatro dos cuatro uno siete cuatro siete nueve cero siete"
+  },
+  {
+   "type": "EMAIL",
+   "start": 238,
+   "end": 276,
+   "value": "valentina.mendoza.fernandez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 288,
+   "end": 341,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 349,
+   "end": 359,
+   "value": "22/08/2023"
+  }
+ ]
+}

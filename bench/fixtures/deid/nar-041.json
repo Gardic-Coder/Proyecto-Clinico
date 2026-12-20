@@ -1,0 +1,49 @@
+{
+ "id": "nar-041",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Alberto Méndez Ochoa, 78 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0421-429.49.85 / alberto.mendez.ochoa@correo.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 18/05/2026. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 60,
+   "value": "Alberto Méndez Ochoa"
+  },
+  {
+   "type": "ORG",
+   "start": 252,
+   "end": 285,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 306,
+   "end": 320,
+   "value": "0421-429.49.85"
+  },
+  {
+   "type": "EMAIL",
+   "start": 323,
+   "end": 354,
+   "value": "alberto.mendez.ochoa@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 366,
+   "end": 423,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 438,
+   "end": 448,
+   "value": "18/05/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 463,
+   "end": 481,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

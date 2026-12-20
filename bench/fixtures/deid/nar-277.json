@@ -1,0 +1,55 @@
+{
+ "id": "nar-277",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Alberto Hernández Méndez, C.I. V-77.207.229, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Alberto Hernández Méndez, teléfono 0420-852.13.98.\nCorreo para resultados: alberto.hernandez.mendez@correo.com\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dr. Juan Rodríguez, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 43,
+   "value": "Alberto Hernández Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 50,
+   "end": 62,
+   "value": "V-77.207.229"
+  },
+  {
+   "type": "PERSON",
+   "start": 300,
+   "end": 324,
+   "value": "Alberto Hernández Méndez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 335,
+   "end": 349,
+   "value": "0420-852.13.98"
+  },
+  {
+   "type": "EMAIL",
+   "start": 375,
+   "end": 410,
+   "value": "alberto.hernandez.mendez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 433,
+   "end": 486,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 494,
+   "end": 512,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 514,
+   "end": 544,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

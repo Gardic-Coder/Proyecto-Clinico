@@ -1,0 +1,55 @@
+{
+ "id": "nar-283",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Valentina Castillo Silva, C.I. E-89.453.05, evoluciona favorablemente. Refiere mejoría de dolor abdominal en fosa ilíaca derecha.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Valentina Castillo Silva, teléfono 0416-725.82.50.\nCorreo para resultados: valentina.castillo.silva@gmail.com\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dra. Ana Rojas, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 43,
+   "value": "Valentina Castillo Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 50,
+   "end": 61,
+   "value": "E-89.453.05"
+  },
+  {
+   "type": "PERSON",
+   "start": 303,
+   "end": 327,
+   "value": "Valentina Castillo Silva"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 338,
+   "end": 352,
+   "value": "0416-725.82.50"
+  },
+  {
+   "type": "EMAIL",
+   "start": 378,
+   "end": 412,
+   "value": "valentina.castillo.silva@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 435,
+   "end": 492,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 500,
+   "end": 514,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 516,
+   "end": 549,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

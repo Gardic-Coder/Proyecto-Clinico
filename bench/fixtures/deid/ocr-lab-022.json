@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-022",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CLÍNICO SANTA ROSA\nRIF: J-16212438-9\n\nPaciente: José Ramos Martínez\nC.I.: V-15.203.409\nFecha: 02/08/2026\nTeléfono: 0425-111.51.62\nEmail: jose.ramos.martinez@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nMédico solicitante: Dra. Carla Méndez\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nTriglicéridos    140    mg/dL    < 150\nPlaquetas    245.000    /mm3    150.000 - 450.000\nHDL    48    mg/dL    > 40\nGlicemia en ayunas    92    mg/dL    70 - 100\nLeucocitos    7.800    /mm3    4.000 - 11.000\nColesterol total    185    mg/dL    < 200\nTGP (ALT)    28    U/L    5 - 41\nUrea    32    mg/dL    15 - 45\nLDL    110    mg/dL    < 130\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nTSH    2.4    mUI/L    0.4 - 4.0\nTGO (AST)    24    U/L    5 - 40\nPotasio    4.2    mEq/L    3.5 - 5.1\n\nObservaciones: muestra procesada el 02/08/2026\n\n____________________________\nDra. Carla Méndez\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-16212438-9"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 79,
+   "value": "José Ramos Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 86,
+   "end": 98,
+   "value": "V-15.203.409"
+  },
+  {
+   "type": "FECHA",
+   "start": 106,
+   "end": 116,
+   "value": "02/08/2026"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 127,
+   "end": 141,
+   "value": "0425-111.51.62"
+  },
+  {
+   "type": "EMAIL",
+   "start": 149,
+   "end": 179,
+   "value": "jose.ramos.martinez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 191,
+   "end": 244,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 265,
+   "end": 282,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "FECHA",
+   "start": 896,
+   "end": 906,
+   "value": "02/08/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 937,
+   "end": 954,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

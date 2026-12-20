@@ -1,0 +1,43 @@
+{
+ "id": "nar-195",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Valentina Méndez Vargas, de 25 años, C.I. E-17.709.815, teléfono 0423-110.98.70.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 17/10/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 40,
+   "value": "Valentina Méndez Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 59,
+   "end": 71,
+   "value": "E-17.709.815"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 82,
+   "end": 96,
+   "value": "0423-110.98.70"
+  },
+  {
+   "type": "PERSON",
+   "start": 432,
+   "end": 458,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 482,
+   "end": 511,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 531,
+   "end": 541,
+   "value": "17/10/2025"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "nar-220",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Andrés Salazar Fernández, C.I. V-80.588.435, evoluciona favorablemente. Refiere mejoría de dolor abdominal en fosa ilíaca derecha.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Andrés Salazar Fernández, teléfono 0418-650.13.88.\nCorreo para resultados: andres.salazar.fernandez@example.org\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dr. Luis Salazar, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 43,
+   "value": "Andrés Salazar Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 50,
+   "end": 62,
+   "value": "V-80.588.435"
+  },
+  {
+   "type": "PERSON",
+   "start": 308,
+   "end": 332,
+   "value": "Andrés Salazar Fernández"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 343,
+   "end": 357,
+   "value": "0418-650.13.88"
+  },
+  {
+   "type": "EMAIL",
+   "start": 383,
+   "end": 419,
+   "value": "andres.salazar.fernandez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 442,
+   "end": 497,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 505,
+   "end": 521,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 523,
+   "end": 567,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

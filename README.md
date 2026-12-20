@@ -33,7 +33,7 @@ El proyecto se encuentra en **Fase 2 (pruebas funcionales en dispositivo Android
 - **Calibración de DeID en escenarios reales:** aunque la suite sintética y adversarial (`deid_hard`) mantiene **0 fugas**, el texto real proveniente de fotos OCR ruidosas o habla muy coloquial aún puede producir falsos positivos/negativos puntuales que se siguen refinando iterativamente.
 - **Velocidad de Whisper Small on-device:** es usable y preciso en teléfonos de 8 GB de RAM, pero más lento que en servidor; se evalúan optimizaciones futuras para equipos de 4 GB de RAM.
 - **Persistencia local-first cifrada (base en `#15`):** la base de datos clínica local (`Drift` + `SQLite3MultipleCiphers` en SQLCipher v4, DEK de 256 bits y tokens de sesión en Android Keystore, exclusión de backups del SO y migraciones versionadas) ya está implementada en `apps/mobile/lib/storage/`; el CRUD visual de notas, listado y detalle se construyen en `#16`.
-- **Endurecimiento de producción:** habilitar TLS/HTTPS, firma release fija vía Secrets y auditoría de retención.
+- **Endurecimiento de producción:** TLS/HTTPS, firma release obligatoria con verificación de certificado y auditoría de retención.
 
 ---
 
@@ -91,7 +91,7 @@ make dev
 make check
 
 # Modos manuales:
-make up                # solo API + Postgres (SERVER_AI_ENABLED=false, ~640 MB RAM)
+make up                # solo API + Postgres (requiere .env con secretos; usa make dev la primera vez)
 make seed              # siembra idempotente de usuarios dev + smoke check MVP
 
 # Modos con IA en servidor (dormidos en MVP; requieren SERVER_AI_ENABLED=true, ver ADR 0008):
@@ -103,6 +103,10 @@ make up-asr            # solo ASR + DeID en servidor (sin ai-ocr)
 make ps
 curl -s http://127.0.0.1:8080/readyz
 ```
+
+`make dev` genera secretos aleatorios en `.env` la primera vez. `make up` no
+los genera: si el `.env` conserva placeholders o valores de ejemplo, la API
+falla al arrancar a propósito.
 
 > Usuarios de desarrollo sembrados por `make dev` / `make seed`: `medico@mednexo.local` y `estudiante@mednexo.local` (contraseña `mednexo-dev-1234`). El fixture sintético de plantillas y notas locales para tests/debug vive en [`packages/contracts/fixtures/dev-seed.json`](packages/contracts/fixtures/dev-seed.json) y nunca se envía al servidor ni se incluye en la APK release.
 
@@ -140,15 +144,19 @@ El workflow [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml)
    - Resto (`fix:`, `chore:`, `docs:`, etc.) → sube `PATCH`.
    - Incrementa siempre `+BUILD_NUMBER` (`versionCode` de Android).
 2. Ejecuta `flutter analyze` y `flutter test`.
-3. Compila el APK release optimizado solo para `android-arm64` (`--split-per-abi`).
-4. Hace commit del nuevo `pubspec.yaml` en `master` (`[skip ci]`), crea el tag `vX.Y.Z`, sube el artifact y publica un **GitHub Release** con el `.apk` adjunto listo para descargar en el teléfono.
+3. Compila el APK release optimizado solo para `android-arm64` (`--split-per-abi`) con la URL fija de producción.
+4. Verifica la firma con `apksigner` antes de subir el artifact y de nuevo antes de publicar.
+5. Hace commit del nuevo `pubspec.yaml` en `master` (`[skip ci]`), crea el tag `vX.Y.Z`, sube el artifact y publica un **GitHub Release** con el `.apk` adjunto listo para descargar en el teléfono.
 
-Para compilar localmente con consumo reducido de RAM (deteniendo Docker antes):
+> **Requisito de release (#125):** los secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`, junto con la variable `ANDROID_CERT_SHA256`, son obligatorios. Sin ellos el release falla; ya no existe fallback a la clave debug ni un input para inyectar otra URL de API.
+
+Para compilar localmente con consumo reducido de RAM (deteniendo Docker antes), usa el build **debug** contra el servidor local:
 ```bash
 make down
-make apk-arm64 API_URL=http://<IP-LAN-PC>:8080
+adb reverse tcp:8080 tcp:8080
+cd apps/mobile && flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8080
 ```
-Más detalles de la app móvil en [`apps/mobile/README.md`](apps/mobile/README.md).
+El build `--release` local exige exportar `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` y `KEY_PASSWORD`; los detalles están en [`apps/mobile/README.md`](apps/mobile/README.md).
 
 ---
 
@@ -163,8 +171,8 @@ Más detalles de la app móvil en [`apps/mobile/README.md`](apps/mobile/README.m
 | `POST` | `/v1/auth/register` | No | Registro email + password (mín. 10 caracteres; respeta allowlist si `DEMO_MODE=true`) |
 | `POST` | `/v1/auth/login` | No | Emite access token (15 min) + refresh token (30 d) |
 | `POST` | `/v1/auth/oauth/google` | No | Verifica `id_token` de Google (JWKS, `iss`/`aud`/`exp`/`iat`, `email_verified`) sin auto-link y emite tokens propios |
-| `POST` | `/v1/auth/password-reset/request` | No | Solicita código temporal de 8 dígitos por correo (sin enumeración de cuentas; requiere Resend o SMTP activo) |
-| `POST` | `/v1/auth/password-reset/confirm` | No | Valida código de un solo uso, actualiza contraseña y revoca todos los refresh tokens activos |
+| `POST` | `/v1/auth/password-reset/request` | No | Solicita un token temporal de 256 bits por correo (sin enumeración de cuentas; requiere Resend o SMTP activo) |
+| `POST` | `/v1/auth/password-reset/confirm` | No | Valida el token de un solo uso (máx. 5 intentos), actualiza contraseña y revoca todos los refresh tokens activos |
 | `POST` | `/v1/auth/refresh` | No | Rotación transaccional de refresh token |
 | `POST` | `/v1/auth/logout` | No | Revoca refresh token |
 | `POST` | `/v1/auth/change-password` | Bearer | Cambia contraseña (`10..128` chars), revoca sesiones previas y emite nuevos tokens (`409` en cuentas OAuth-only) |
@@ -188,6 +196,7 @@ make bench-ocr       # CER, términos clínicos, latencia
 make bench-audio     # WER, RTF
 make bench-deid      # fugas y recall en el corpus sintético
 make bench-deid-hard # fugas en la suite adversarial held-out
+make bench-mlkit-entity # techo de recall de ML Kit Entity Extraction (#209)
 ```
 
 Los resultados se almacenan en `bench/results/` y el informe de referencia en `docs/bench-fase1.md`. Criterio de aceptación de anonimización: **0 fugas** y recall ≥ 0.98 en identificadores directos.
@@ -209,7 +218,11 @@ Los resultados se almacenan en `bench/results/` y el informe de referencia en `d
 - [`docs/adr/0011-motor-calculadoras-declarativo.md`](docs/adr/0011-motor-calculadoras-declarativo.md) — Motor declarativo de calculadoras basado en JSON `v1` (expresiones, unidades, redondeo y registro)
 - [`docs/adr/0012-oauth-google-allowlist-demo-cerrada.md`](docs/adr/0012-oauth-google-allowlist-demo-cerrada.md) — OAuth con Google (ID token nativo), allowlist de beta cerrada, no auto-link y extensibilidad
 - [`docs/telemetry-policy.md`](docs/telemetry-policy.md) — Política de telemetría PII-free (`v1`): qué se recolecta, qué está prohibido y garantías técnicas
+- [`docs/rag/README.md`](docs/rag/README.md) — RAG clínico: artefactos `v0.1.0`, descarga verificada desde HF y contrato de integración offline
 - [`docs/deploy-vps.md`](docs/deploy-vps.md) — Despliegue en VPS sin clonar el repo (GHCR multi-arch, Cloudflare Tunnel, backups y restore)
 - [`docs/oauth-google-setup.md`](docs/oauth-google-setup.md) — Configuración paso a paso de Google Cloud OAuth (Web + Android SHA-1) y beta cerrada
 - [`docs/password-reset-mail-setup.md`](docs/password-reset-mail-setup.md) — Configuración de envío de correo para recuperación de contraseña (Resend HTTP API, SMTP Gmail/Brevo y cambio rápido con `MAIL_PROVIDER`)
 - [`docs/bench-fase1.md`](docs/bench-fase1.md) — Resultados de benchmarks Fase 1
+- [`docs/mlkit-entity-extraction-spike.md`](docs/mlkit-entity-extraction-spike.md) — Spike #209: decisión no-go sobre ML Kit Entity Extraction para el filtro PII
+- [`docs/document-import.md`](docs/document-import.md) — Importación de `.docx`/`.pdf` con fallback OCR (#212)
+- [`docs/notebook.md`](docs/notebook.md) — Libreta inteligente: fragmentos, color/etiqueta, confianza y reasignación (#215)

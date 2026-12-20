@@ -1,0 +1,55 @@
+{
+ "id": "nar-145",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Alberto Fernández González, C.I. V-39.251.515, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Alberto Fernández González, teléfono 0425-797.80.16.\nCorreo para resultados: alberto.fernandez.gonzalez@example.org\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dra. Ana Rojas, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 45,
+   "value": "Alberto Fernández González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 52,
+   "end": 64,
+   "value": "V-39.251.515"
+  },
+  {
+   "type": "PERSON",
+   "start": 298,
+   "end": 324,
+   "value": "Alberto Fernández González"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 335,
+   "end": 349,
+   "value": "0425-797.80.16"
+  },
+  {
+   "type": "EMAIL",
+   "start": 375,
+   "end": 413,
+   "value": "alberto.fernandez.gonzalez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 436,
+   "end": 491,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 499,
+   "end": 513,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 515,
+   "end": 545,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

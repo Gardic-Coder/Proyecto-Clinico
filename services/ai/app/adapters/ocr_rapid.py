@@ -13,6 +13,10 @@ import time
 import cv2
 import numpy as np
 
+from ..core.image_validation import load_image
+
+cv2.setNumThreads(1)
+
 _engine = None
 _engine_version = "rapidocr/unknown"
 _engine_lock = threading.Lock()
@@ -85,12 +89,7 @@ def _get_engine():
     return _engine, _engine_version
 
 
-def _decode_and_resize(data: bytes, preprocess_mode: str = "auto") -> np.ndarray:
-    arr = np.frombuffer(data, dtype=np.uint8)
-    img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
-    if img is None:
-        raise ValueError("no se pudo decodificar la imagen")
-
+def _prepare_image(img: np.ndarray, preprocess_mode: str = "auto") -> np.ndarray:
     h, w = img.shape[:2]
     longest = max(h, w)
     if longest > 2400:
@@ -108,6 +107,14 @@ def _decode_and_resize(data: bytes, preprocess_mode: str = "auto") -> np.ndarray
         img = cv2.cvtColor(cv2.merge((l_ch, a_ch, b_ch)), cv2.COLOR_LAB2BGR)
 
     return img
+
+
+def _decode_and_resize(data: bytes, preprocess_mode: str = "auto") -> np.ndarray:
+    arr = np.frombuffer(data, dtype=np.uint8)
+    img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    if img is None:
+        raise ValueError("no se pudo decodificar la imagen")
+    return _prepare_image(img, preprocess_mode)
 
 
 def _order_reading_blocks(raw_items: list[dict]) -> tuple[str, list[dict]]:
@@ -151,9 +158,9 @@ def _order_reading_blocks(raw_items: list[dict]) -> tuple[str, list[dict]]:
     return "\n".join(lines_text), blocks
 
 
-def extract(data: bytes, preprocess_mode: str = "auto") -> dict:
-    start = time.perf_counter()
-    img = _decode_and_resize(data, preprocess_mode=preprocess_mode)
+def _extract_image(
+    img: np.ndarray, preprocess_mode: str, start: float
+) -> dict:
     height, width = img.shape[:2]
 
     engine, version = _get_engine()
@@ -199,4 +206,22 @@ def extract(data: bytes, preprocess_mode: str = "auto") -> dict:
             "blocks": len(blocks),
         },
     }
+
+
+def extract(data: bytes, preprocess_mode: str = "auto") -> dict:
+    start = time.perf_counter()
+    img = _decode_and_resize(data, preprocess_mode=preprocess_mode)
+    return _extract_image(img, preprocess_mode, start)
+
+
+def extract_image(img: np.ndarray, preprocess_mode: str = "auto") -> dict:
+    """Procesa una imagen ya validada y acotada por `load_image`."""
+    start = time.perf_counter()
+    prepared = _prepare_image(img, preprocess_mode)
+    return _extract_image(prepared, preprocess_mode, start)
+
+
+def extract_path(path: str, preprocess_mode: str = "auto") -> dict:
+    """Valida la imagen con Pillow y luego la procesa desde píxeles."""
+    return extract_image(load_image(path), preprocess_mode)
 

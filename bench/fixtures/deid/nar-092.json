@@ -1,0 +1,49 @@
+{
+ "id": "nar-092",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Daniela Salazar Rodríguez, 58 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica metformina 850 mg cada 12 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0414-169.36.30 / daniela.salazar.rodriguez@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 05/12/2024. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 65,
+   "value": "Daniela Salazar Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 270,
+   "end": 314,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 335,
+   "end": 349,
+   "value": "0414-169.36.30"
+  },
+  {
+   "type": "EMAIL",
+   "start": 352,
+   "end": 389,
+   "value": "daniela.salazar.rodriguez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 401,
+   "end": 458,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 473,
+   "end": 483,
+   "value": "05/12/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 498,
+   "end": 524,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

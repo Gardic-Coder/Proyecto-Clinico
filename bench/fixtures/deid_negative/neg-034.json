@@ -1,0 +1,7 @@
+{
+ "id": "neg-034",
+ "kind": "negative",
+ "text": "RESULTADOS DE ANÁLISIS\nTGO (AST): 24 U/L (referencia 5 - 40).\nLeucocitos 6045/mm3, plaquetas 392024/mm3.\nSin hallazgos de alarma.",
+ "spans": [],
+ "expect_no_redaction": true
+}

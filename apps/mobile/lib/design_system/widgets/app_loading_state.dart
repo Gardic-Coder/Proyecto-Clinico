@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/app_colors.dart';
+import '../tokens/app_motion.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 
@@ -98,7 +99,7 @@ class _AppSkeletonBoxState extends State<AppSkeletonBox>
     } else {
       _controller ??= AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 1100),
+        duration: AppMotion.skeletonPulse,
       )..repeat(reverse: true);
     }
   }

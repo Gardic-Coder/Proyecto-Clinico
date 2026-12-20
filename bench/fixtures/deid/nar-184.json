@@ -1,0 +1,55 @@
+{
+ "id": "nar-184",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Rosa Silva Ramírez, C.I. V-81.874.14, evoluciona favorablemente. Refiere mejoría de cefalea de tres días de evolución.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Rosa Silva Ramírez, teléfono 0423-802.86.17.\nCorreo para resultados: rosa.silva.ramirez@correo.com\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dr. José Antonio Fernández, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 37,
+   "value": "Rosa Silva Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 44,
+   "end": 55,
+   "value": "V-81.874.14"
+  },
+  {
+   "type": "PERSON",
+   "start": 292,
+   "end": 310,
+   "value": "Rosa Silva Ramírez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 321,
+   "end": 335,
+   "value": "0423-802.86.17"
+  },
+  {
+   "type": "EMAIL",
+   "start": 361,
+   "end": 390,
+   "value": "rosa.silva.ramirez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 413,
+   "end": 470,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 478,
+   "end": 504,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 506,
+   "end": 536,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

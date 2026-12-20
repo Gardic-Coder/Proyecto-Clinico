@@ -1,0 +1,49 @@
+{
+ "id": "nar-134",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Valentina Blanco Pérez, 64 años, quien presenta fiebre intermitente y tos seca.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en LABORATORIO CENTRAL DE CARACAS.\nDatos de contacto: 0412-318.93.58 / valentina.blanco.perez@gmail.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nPróxima cita: 03/01/2026. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Valentina Blanco Pérez"
+  },
+  {
+   "type": "ORG",
+   "start": 256,
+   "end": 286,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 307,
+   "end": 321,
+   "value": "0412-318.93.58"
+  },
+  {
+   "type": "EMAIL",
+   "start": 324,
+   "end": 356,
+   "value": "valentina.blanco.perez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 368,
+   "end": 421,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 436,
+   "end": 446,
+   "value": "03/01/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 461,
+   "end": 475,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "dic-054",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Ana Blanco Blanco.\nPaciente: Fernando Salazar Silva.\nSu cédula es uno cuatro tres cinco tres cero tres cinco.\nTeléfono cero cuatro dos cinco tres tres ocho nueve nueve cuatro siete.\nCorreo ana.blanco.blanco@gmail.com.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 23/04/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 55,
+   "value": "Ana Blanco Blanco"
+  },
+  {
+   "type": "PERSON",
+   "start": 67,
+   "end": 89,
+   "value": "Fernando Salazar Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 104,
+   "end": 146,
+   "value": "uno cuatro tres cinco tres cero tres cinco"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 157,
+   "end": 218,
+   "value": "cero cuatro dos cinco tres tres ocho nueve nueve cuatro siete"
+  },
+  {
+   "type": "EMAIL",
+   "start": 227,
+   "end": 254,
+   "value": "ana.blanco.blanco@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 266,
+   "end": 321,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 329,
+   "end": 339,
+   "value": "23/04/2024"
+  }
+ ]
+}

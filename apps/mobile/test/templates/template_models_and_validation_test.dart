@@ -190,7 +190,7 @@ void main() {
         id: '',
         templateId: 'tpl-1',
         version: 0,
-        contractVersion: 2,
+        contractVersion: 99,
         title: '',
         createdAt: DateTime.utc(2026, 1, 1),
         sections: const [

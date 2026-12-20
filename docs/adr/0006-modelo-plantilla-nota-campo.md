@@ -1,5 +1,7 @@
 # ADR 0006 — Modelo Lógico Local (`Plantilla / Nota / Campo`) y Versionado
 
+> **Actualización 2026-12-05:** el [ADR 0017](0017-modelo-v2-paciente-fragmento-ancla.md) supersede §2.1 e introduce `Patient`, `Encounter`, `NoteFragment`, `TemplateAnchor` y `Embedding`. El resto del modelo y el versionado Copy-on-Write siguen vigentes.
+
 - **Estado:** Aceptado (MVP — Olas 0 a 3)
 - **Issue:** [#3](https://github.com/Gardic-Coder/Proyecto-Clinico/issues/3) (`0.2`)
 - **Desbloquea:** `#8` y `#15` (`lane/storage`), `#16` (`lane/storage`), `#17` (`lane/lead`), `#19`, `#20`, `#22`, `#23`, `#24`, `#29`

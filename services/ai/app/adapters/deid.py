@@ -25,14 +25,14 @@ from . import spoken_numbers
 
 LABELS = {
     "PERSON": "PACIENTE",
-    "ORG": "ORGANIZACION",
-    "LOC": "LUGAR",
-    "CEDULA": "CEDULA",
-    "TELEFONO": "TELEFONO",
+    "ORG": "ORG",
+    "LOC": "DIRECCION",
+    "CEDULA": "DOC",
+    "TELEFONO": "TEL",
     "EMAIL": "EMAIL",
     "DIRECCION": "DIRECCION",
-    "ID": "ID",
-    "RIF": "ID",
+    "ID": "DOC",
+    "RIF": "DOC",
     "FECHA": "FECHA",
 }
 
@@ -108,20 +108,39 @@ NAME_RUN = rf"{NAME_WORD}(?:[ \t]+(?:{CONNECTOR}[ \t]+)?{NAME_WORD}){{1,3}}"
 # Un médico puede aparecer solo con el apellido ("Dr. Pérez").
 DOCTOR_NAME = rf"{NAME_WORD}(?:[ \t]+(?:{CONNECTOR}[ \t]+)?{NAME_WORD}){{0,3}}"
 
+# Variantes en mayúsculas ("MARÍA RODRÍGUEZ"), típicas de OCR y de notas
+# dictadas. Solo se aceptan detrás de una etiqueta o de "Dr./Dra." para no
+# confundirlas con encabezados clínicos.
+CAPS_WORD = r"[A-ZÁÉÍÓÚÑÜ]{2,}"
+CAPS_NAME_RUN = rf"{CAPS_WORD}(?:[ \t]+(?:{CONNECTOR}[ \t]+)?{CAPS_WORD}){{1,3}}"
+CAPS_DOCTOR_NAME = rf"{CAPS_WORD}(?:[ \t]+(?:{CONNECTOR}[ \t]+)?{CAPS_WORD}){{0,3}}"
+NAME_ANY = rf"(?:{NAME_RUN}|{CAPS_NAME_RUN})"
+DOCTOR_ANY = rf"(?:{DOCTOR_NAME}|{CAPS_DOCTOR_NAME})"
+# Continuación de un nombre partido por salto de línea. Solo palabras con
+# letras (nunca "C.I.", "V-..." ni resultados con dígitos).
+CONT_WORD = r"[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜa-záéíóúñü]+"
+CONT_NAME = rf"{CONT_WORD}(?:[ \t]+(?:{CONNECTOR}[ \t]+)?{CONT_WORD}){{0,4}}"
+
+# Nombre detrás de "Paciente:"/"Nombre:". Se ejecuta sobre el texto original
+# para conservar el límite de línea y permitir un único salto de línea dentro
+# del nombre (nombre partido por OCR o por el ancho de la nota). La segunda
+# línea se limita a palabras para no capturar "C.I. V-..." ni resultados.
 LABELED_NAME = re.compile(
     r"(?im)^[ \t]*(?:paciente|nombre(?:\s+(?:del\s+)?paciente)?|apellidos?\s+y\s+nombres?)"
-    r"[ \t]*[:\-][ \t]*([^\n,;]{3,80}?)(?=[.;]|$)"
+    r"[ \t]*[:\-][ \t]*"
+    rf"([^\n,;]{{3,80}}?(?:[ \t]*\n[ \t]*(?:{CONT_NAME}))?)"
+    r"(?=[.;\n]|$)"
 )
 
 # "Paciente María Rodríguez Silva, de 43 años" o "yo soy Juan Marcos" (sin dos puntos ni salto de línea).
 INLINE_NAME = re.compile(
     rf"(?i:\b(?:paciente|familiar(?:\s+de\s+contacto)?|acompa[ñn]ante|representante|"
     rf"madre|padre|tutor(?:a)?|c[oó]nyuge|hijo|hija|"
-    rf"me\s+llamo|mi\s+nombre\s+es|yo\s+soy)\s*[:\-]?\s+)({NAME_RUN})"
+    rf"me\s+llamo|mi\s+nombre\s+es|yo\s+soy)\s*[:\-]?\s+)({NAME_ANY})"
 )
 
 DOCTOR = re.compile(
-    rf"\b(?i:dr|dra|doctor|doctora)\.?[ \t]+({DOCTOR_NAME})"
+    rf"\b(?i:dr|dra|doctor|doctora)\.?[ \t]+({DOCTOR_ANY})"
 )
 
 # Membrete al inicio de línea y también menciones en línea ("solicitado en
@@ -136,6 +155,13 @@ ORG_NAME = re.compile(
 
 TOKEN_RE = re.compile(r"^\[?[A-ZÁÉÍÓÚÑ_]+_\d+\]?$")
 TOKEN_IN_RE = re.compile(r"\[[A-ZÁÉÍÓÚÑ_]+_\d+\]")
+
+# Secuencias de 2+ palabras en mayúsculas (posible nombre que el NER no marca
+# por el casing). Se validan con una segunda pasada de NER sobre una copia en
+# Title Case y se filtran con STOPWORDS para no comerse encabezados clínicos.
+CAPS_SEQ = re.compile(
+    rf"\b{CAPS_WORD}(?:[ \t]+(?:{CONNECTOR}[ \t]+)?{CAPS_WORD}){{1,3}}\b"
+)
 
 STOPWORDS = {
     "paciente", "dr", "dra", "doctor", "doctora", "lic", "licenciado",
@@ -156,6 +182,7 @@ STOPWORDS = {
     "colesterol", "ldl", "hdl", "triglicéridos", "trigliceridos", "tgo", "ast",
     "tgp", "alt", "bilirrubina", "tsh", "hba1c", "pcr", "vfg", "tfge",
     "resultado", "resultados", "referencia", "valores", "muestra",
+    "glucosa", "basal", "hemograma", "completo", "sérica", "serica", "venosa",
     "cefalea", "disnea", "fiebre", "tos", "mareo", "mareos", "palpitaciones",
     "dolor", "alergia", "alergias", "penicilina", "náuseas", "vómito",
     "losartán", "losartan", "metformina", "omeprazol", "acetaminofén",
@@ -297,13 +324,6 @@ def _regex_spans(text: str, mode: str) -> list[Span]:
             for m in re.finditer(pattern, text):
                 spans.append(Span(m.start(), m.end(), "FECHA", m.group(0), "regex"))
 
-    for m in LABELED_NAME.finditer(text):
-        raw = m.group(1)
-        value = raw.strip(" .;,-")
-        if len(value) >= 3 and not _is_token(value):
-            start = m.start(1) + raw.index(value)
-            spans.append(Span(start, start + len(value), "PERSON", value, "label"))
-
     for m in INLINE_NAME.finditer(text):
         value = m.group(1).strip(" .,;:-")
         if len(value) >= 5 and not _is_token(value) and not _is_noise(value):
@@ -320,6 +340,50 @@ def _regex_spans(text: str, mode: str) -> list[Span]:
         if len(value) >= 5 and not _is_token(value):
             spans.append(Span(m.start(), m.start() + len(value), "ORG", value, "letterhead"))
 
+    return spans
+
+
+def _trim_labeled_name(raw: str) -> str:
+    """Recorta la captura hasta el primer verbo/término no propio de un nombre.
+
+    El patrón de etiqueta captura hasta el punto o el fin de línea; sin este
+    recorte, una línea como "Paciente: mArÍa RoDrÍgUeZ refiere cefalea" perdería
+    también el texto clínico. Se conservan conectores ("de", "los").
+    """
+    last = 0
+    words = 0
+    for match in re.finditer(r"[^\W\d_]+", raw):
+        word = match.group(0).lower()
+        if word in GENERIC_WORDS:
+            last = match.end()
+            continue
+        if word in STOPWORDS:
+            break
+        words += 1
+        last = match.end()
+        if words >= 6:
+            break
+    return raw[:last].strip(" .;,-")
+
+
+def _labeled_spans(text: str) -> list[Span]:
+    """Nombres detrás de una etiqueta, sobre el texto original.
+
+    Se ejecuta sin normalizar para conservar el límite de línea: el patrón
+    admite un único salto dentro del nombre, pero no une la línea con la
+    siguiente sección de la nota.
+    """
+    spans: list[Span] = []
+    for m in LABELED_NAME.finditer(text):
+        raw = m.group(1)
+        stripped = raw.strip()
+        # No re-redactar tokens ya emitidos ([PACIENTE_1], [REDACTED_PERSON]).
+        if stripped.startswith("[") and "]" in stripped:
+            continue
+        value = _trim_labeled_name(raw) or raw.strip(" .;,-")
+        if len(value) >= 3 and not _is_token(value):
+            start = m.start(1) + raw.index(value)
+            spans.append(Span(start, start + len(value), "PERSON", value, "label"))
     return spans
 
 
@@ -354,6 +418,40 @@ def _ner_spans(text: str) -> list[Span]:
     return spans
 
 
+def _caps_person_spans(text: str) -> list[Span]:
+    """Detecta nombres en mayúsculas que el NER no marca por el casing.
+
+    Solo se aceptan entidades PER de una segunda pasada sobre una copia en
+    Title Case, con 2+ palabras y sin términos clínicos (STOPWORDS).
+    """
+    if not CAPS_SEQ.search(text):
+        return []
+    titled = text.title()
+    if len(titled) != len(text):
+        return []
+
+    spans: list[Span] = []
+    doc = _get_nlp()(titled[:100_000])
+    for ent in doc.ents:
+        if ent.label_ != "PER":
+            continue
+        original = text[ent.start_char : ent.end_char]
+        words = original.split()
+        if len(words) < 2 or not all(word.isupper() for word in words):
+            continue
+        value = original.strip()
+        if (
+            len(value) < 5
+            or _is_noise(value)
+            or _is_token(value)
+            or TOKEN_IN_RE.search(value)
+            or any(ch.isdigit() for ch in value)
+        ):
+            continue
+        spans.append(Span(ent.start_char, ent.end_char, "PERSON", value, "ner"))
+    return spans
+
+
 def _spoken_spans(text: str) -> list[Span]:
     return [
         Span(m.start, m.end, m.type, m.value, "regex")
@@ -361,8 +459,50 @@ def _spoken_spans(text: str) -> list[Span]:
     ]
 
 
+def _normalize_for_scan(text: str) -> tuple[str, list[int]]:
+    """Colapsa espacios (incluidos saltos de línea) y devuelve el mapa a offsets.
+
+    El último elemento del mapa apunta a ``len(text)`` como centinela para
+    poder traducir el final de un span sin salirse del texto original.
+    """
+    out: list[str] = []
+    index: list[int] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        if text[i].isspace():
+            j = i + 1
+            while j < n and text[j].isspace():
+                j += 1
+            out.append(" ")
+            index.append(i)
+            i = j
+            continue
+        out.append(text[i])
+        index.append(i)
+        i += 1
+    index.append(n)
+    return "".join(out), index
+
+
+def _span_to_original(span: Span, original: str, index: list[int]) -> Span:
+    if span.end <= span.start:
+        return span
+    start = index[span.start]
+    end = index[span.end - 1] + 1
+    return Span(start, end, span.type, original[start:end], span.source)
+
+
 def scan(text: str, mode: str = "display") -> list[Span]:
-    spans = _regex_spans(text, mode) + _spoken_spans(text) + _ner_spans(text)
+    normalized, index = _normalize_for_scan(text)
+    spans = (
+        _regex_spans(normalized, mode)
+        + _spoken_spans(normalized)
+        + _ner_spans(normalized)
+        + _caps_person_spans(normalized)
+    )
+    spans = [_span_to_original(s, text, index) for s in spans]
+    spans += _labeled_spans(text)
     return _merge(spans)
 
 
@@ -381,57 +521,88 @@ def _merge(spans: list[Span]) -> list[Span]:
     return merged
 
 
-def _redact_once(text: str, mode: str) -> tuple[str, list[Span], dict[str, str]]:
-    spans = _merge(scan(text, mode))
-    counters: Counter[str] = Counter()
-    reverse: dict[str, str] = {}
-    mapping: dict[str, str] = {}
+@dataclass
+class _RedactionState:
+    counters: Counter[str]
+    reverse: dict[str, str]
+    mapping: dict[str, str]
+
+
+def _canonical_key(value: str) -> str:
+    """Clave estable para compartir token entre variantes de casing/espaciado."""
+    return " ".join(value.lower().split())
+
+
+def _redact_once(
+    text: str, mode: str, state: _RedactionState
+) -> tuple[str, list[Span]]:
+    spans = scan(text, mode)
 
     parts: list[str] = []
     pos = 0
     for span in spans:
         parts.append(text[pos : span.start])
-        token = reverse.get(span.value)
+        key = _canonical_key(span.value)
+        token = state.reverse.get(key)
         if token is None:
             label = LABELS.get(span.type, span.type)
-            counters[label] += 1
-            token = f"[{label}_{counters[label]}]"
-            reverse[span.value] = token
+            state.counters[label] += 1
+            token = f"[{label}_{state.counters[label]}]"
+            state.reverse[key] = token
             if mode == "display":
-                mapping[token] = span.value
+                state.mapping[token] = span.value
         parts.append(token)
         pos = span.end
     parts.append(text[pos:])
-    return "".join(parts), spans, mapping
-
-
-def redact(text: str, mode: str = "display") -> tuple[str, list[Span], dict[str, str]]:
-    if mode not in ("display", "egress"):
-        raise ValueError("mode debe ser display o egress")
-
-    redacted, spans, mapping = _redact_once(text, mode)
+    redacted = "".join(parts)
 
     # Escaneo final: nunca confiar en la primera pasada. Los restos se redactan
     # con un token genérico sin mapeo para no colisionar con los tokens previos.
     for _ in range(2):
         residual = scan(redacted, mode)
         if not residual:
-            return redacted, spans, mapping
+            return redacted, spans
 
-        parts: list[str] = []
+        parts = []
         pos = 0
-        for span in _merge(residual):
+        for span in residual:
             parts.append(redacted[pos : span.start])
             parts.append(f"[REDACTED_{LABELS.get(span.type, 'DATO')}]")
             pos = span.end
         parts.append(redacted[pos:])
         redacted = "".join(parts)
-        spans.extend(_merge(residual))
+        spans.extend(residual)
 
     if scan(redacted, mode):
         raise ResidualPII("quedó PII tras dos pasadas de redacción")
 
-    return redacted, spans, mapping
+    return redacted, spans
+
+
+def redact_many(
+    texts: list[str], mode: str = "display"
+) -> tuple[list[str], list[Span], dict[str, str]]:
+    """Redacta varios textos con un registro de tokens compartido.
+
+    Se usa para el texto agregado y sus bloques/segmentos: así un mismo valor
+    recibe el mismo token en todos ellos y ninguno queda sin escanear.
+    """
+    if mode not in ("display", "egress"):
+        raise ValueError("mode debe ser display o egress")
+
+    state = _RedactionState(counters=Counter(), reverse={}, mapping={})
+    redacted_texts: list[str] = []
+    all_spans: list[Span] = []
+    for text in texts:
+        redacted, spans = _redact_once(text, mode, state)
+        redacted_texts.append(redacted)
+        all_spans.extend(spans)
+    return redacted_texts, all_spans, state.mapping
+
+
+def redact(text: str, mode: str = "display") -> tuple[str, list[Span], dict[str, str]]:
+    redacted, spans, mapping = redact_many([text], mode)
+    return redacted[0], spans, mapping
 
 
 def entity_counts(spans: list[Span]) -> list[dict]:

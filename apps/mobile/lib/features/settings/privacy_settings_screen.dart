@@ -113,7 +113,7 @@ class PrivacySettingsScreen extends StatelessWidget {
                 const AppSectionHeader(
                   title: 'Telemetría opcional (sin datos clínicos)',
                   subtitle:
-                      'Desactivada por defecto. Nunca incluye textos ni datos de pacientes.',
+                      'Activada durante la beta para medir preferencias de UI; puedes desactivarla cuando quieras. Nunca incluye textos ni datos de pacientes.',
                 ),
                 AppSectionCard(
                   padding: EdgeInsets.zero,

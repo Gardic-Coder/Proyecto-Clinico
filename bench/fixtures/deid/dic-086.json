@@ -1,0 +1,49 @@
+{
+ "id": "dic-086",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Fernando Blanco Rojas.\nPaciente: Andrés Torres Silva.\nSu cédula es siete ocho nueve uno cero ocho cero dos.\nTeléfono cero cuatro dos cinco siete cero tres nueve cero ocho uno.\nCorreo fernando.blanco.rojas@outlook.es.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 04/06/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 59,
+   "value": "Fernando Blanco Rojas"
+  },
+  {
+   "type": "PERSON",
+   "start": 71,
+   "end": 90,
+   "value": "Andrés Torres Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 105,
+   "end": 144,
+   "value": "siete ocho nueve uno cero ocho cero dos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 155,
+   "end": 212,
+   "value": "cero cuatro dos cinco siete cero tres nueve cero ocho uno"
+  },
+  {
+   "type": "EMAIL",
+   "start": 221,
+   "end": 253,
+   "value": "fernando.blanco.rojas@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 265,
+   "end": 318,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 326,
+   "end": 336,
+   "value": "04/06/2025"
+  }
+ ]
+}

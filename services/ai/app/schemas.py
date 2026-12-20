@@ -46,6 +46,11 @@ class DeIDRequest(StrictModel):
     debug: bool = False
 
 
+class DeIDBatchRequest(StrictModel):
+    texts: list[str] = Field(min_length=1, max_length=1000)
+    mode: Literal["display", "egress"] = "display"
+
+
 class EntityCount(BaseModel):
     type: str
     count: int
@@ -64,4 +69,11 @@ class DeIDResponse(BaseModel):
     entities: list[EntityCount]
     mapping: dict[str, str] = Field(default_factory=dict)
     spans: list[DeIDSpan] | None = None
+    meta: dict
+
+
+class DeIDBatchResponse(BaseModel):
+    texts: list[str]
+    entities: list[EntityCount]
+    mapping: dict[str, str] = Field(default_factory=dict)
     meta: dict

@@ -3,18 +3,17 @@ import 'package:flutter/material.dart';
 import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../design_system/design_system.dart';
-import '../../storage/local_storage_controller.dart';
+import '../../platform/storage/clinical_storage.dart';
 import '../../templates/models/template_models.dart';
 import 'template_editor_helpers.dart';
-import 'template_editor_screen.dart';
 
 enum _TemplateFilter { all, seeds, user, archived }
 
-/// Vista principal de gestión de plantillas clínicas (#19).
+/// Vista principal de gestión de plantillas clínicas.
 ///
-/// Permite buscar, filtrar (oficiales/personalizadas/archivadas), crear nuevas
-/// plantillas, duplicar oficiales para personalizarlas, editar plantillas
-/// propias (Copy-on-Write), archivar/eliminar y abrir directo una nueva nota.
+/// Permite buscar, filtrar (base/personalizadas/archivadas), duplicar una
+/// plantilla existente para adaptarla a un documento propio (DOCX/PDF) y
+/// editar plantillas personalizadas mediante clasificación de campos.
 class TemplatesScreen extends StatefulWidget {
   const TemplatesScreen({super.key});
 
@@ -24,7 +23,7 @@ class TemplatesScreen extends StatefulWidget {
 
 class _TemplatesScreenState extends State<TemplatesScreen> {
   final _searchController = TextEditingController();
-  LocalStorageController? _attachedStorage;
+  ClinicalStorage? _attachedStorage;
   _TemplateFilter _filter = _TemplateFilter.all;
 
   @override
@@ -78,28 +77,13 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
     return registry.userTemplates(includeArchived: true).any((t) => t.isArchived);
   }
 
-  Future<void> _openCreateTemplate() async {
-    final result = await Navigator.of(context).pushNamed<TemplateEditorResult>(
-      AppRoutes.templateEditor,
-      arguments: const TemplateEditorRouteArgs(),
-    );
-    if (!mounted) return;
-    setState(() {});
-    if (result != null) {
-      _showSavedSnackBar(result);
-    }
-  }
-
   Future<void> _openEditTemplate(Template template) async {
-    final result = await Navigator.of(context).pushNamed<TemplateEditorResult>(
-      AppRoutes.templateEditor,
-      arguments: TemplateEditorRouteArgs(templateId: template.id),
+    await Navigator.of(context).pushNamed<bool>(
+      AppRoutes.templateFormatClassifier,
+      arguments: TemplateFormatClassifierRouteArgs(templateId: template.id),
     );
     if (!mounted) return;
     setState(() {});
-    if (result != null) {
-      _showSavedSnackBar(result);
-    }
   }
 
   Future<void> _duplicateTemplate(Template source) async {
@@ -122,31 +106,23 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
     final noteRepo = _attachedStorage?.noteRepository;
     if (registry == null) return;
 
-    var hasNotes = false;
-    if (noteRepo != null) {
-      try {
-        final notes = await noteRepo.listNotes(templateId: template.id);
-        hasNotes = notes.isNotEmpty;
-      } catch (_) {
-        hasNotes = true;
-      }
-    }
-
+    final existingNotes = noteRepo == null
+        ? const <Object>[]
+        : await noteRepo.listNotes(templateId: template.id);
     if (!mounted) return;
-    final title = template.activeVersion?.title ?? template.id;
 
+    final hasNotes = existingNotes.isNotEmpty;
     final action = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(
-          hasNotes ? 'Archivar plantilla' : '¿Archivar o eliminar plantilla?',
-        ),
+        title: Text(hasNotes ? 'Archivar plantilla' : 'Archivar o eliminar'),
         content: Text(
           hasNotes
-              ? '«$title» tiene notas asociadas. Se archivará para ocultarla '
-                  'al crear nuevas notas sin afectar tus notas históricas.'
-              : '«$title» aún no tiene notas asociadas. Puedes archivarla o '
-                  'eliminarla definitivamente de este dispositivo.',
+              ? 'Esta plantilla tiene ${existingNotes.length} '
+                  '${existingNotes.length == 1 ? 'nota asociada' : 'notas asociadas'}. '
+                  'Solo se puede archivar para conservar la lectura histórica.'
+              : 'Puedes archivar la plantilla para ocultarla o eliminarla '
+                  'definitivamente ya que no tiene notas asociadas.',
         ),
         actions: [
           TextButton(
@@ -190,28 +166,6 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
       );
   }
 
-  void _showSavedSnackBar(TemplateEditorResult result) {
-    final msg = result.createdNewVersion
-        ? 'Nueva versión de plantilla guardada.'
-        : 'Plantilla guardada.';
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(msg),
-          action: SnackBarAction(
-            label: 'Crear nota',
-            onPressed: () {
-              Navigator.of(context).pushNamed<String>(
-                AppRoutes.noteEditor,
-                arguments: NoteEditorRouteArgs(templateId: result.templateId),
-              );
-            },
-          ),
-        ),
-      );
-  }
-
   @override
   Widget build(BuildContext context) {
     final storageReady = _attachedStorage?.isReady == true;
@@ -225,23 +179,15 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
       );
     }
 
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final templates = _filteredTemplates();
     final hasArchived = _hasArchivedTemplates();
     final hasActiveFilters =
         _searchController.text.trim().isNotEmpty ||
         _filter != _TemplateFilter.all;
-    final showEmptyCta = templates.isEmpty && !hasActiveFilters;
 
     return Scaffold(
-      floatingActionButton: showEmptyCta
-          ? null
-          : FloatingActionButton.extended(
-              key: const ValueKey('new_template_fab'),
-              heroTag: 'templates_fab',
-              onPressed: _openCreateTemplate,
-              icon: const Icon(Icons.add),
-              label: const Text('Nueva plantilla'),
-            ),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -266,7 +212,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                       onChanged: (_) => setState(() {}),
                       textInputAction: TextInputAction.search,
                       decoration: InputDecoration(
-                        hintText: 'Buscar plantillas o campos...',
+                        hintText: 'Buscar plantillas clínicas...',
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: _searchController.text.isNotEmpty
                             ? IconButton(
@@ -280,7 +226,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                             : null,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
+                    const SizedBox(height: AppSpacing.xs + 2),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
@@ -293,14 +239,14 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                           ),
                           const SizedBox(width: AppSpacing.xs),
                           ChoiceChip(
-                            label: const Text('Oficiales'),
+                            label: const Text('Base'),
                             selected: _filter == _TemplateFilter.seeds,
                             onSelected: (_) =>
                                 setState(() => _filter = _TemplateFilter.seeds),
                           ),
                           const SizedBox(width: AppSpacing.xs),
                           ChoiceChip(
-                            label: const Text('Mis plantillas'),
+                            label: const Text('Personalizadas'),
                             selected: _filter == _TemplateFilter.user,
                             onSelected: (_) =>
                                 setState(() => _filter = _TemplateFilter.user),
@@ -319,6 +265,37 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.xs + 2),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm + 2,
+                        vertical: AppSpacing.xs + 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.primaryContainer.withValues(alpha: 0.55),
+                        borderRadius: AppRadius.mdAll,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.auto_awesome_outlined,
+                            size: 16,
+                            color: scheme.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              'Duplica una plantilla base y carga tu propio '
+                              'archivo Word o PDF para adaptar su formato.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onPrimaryContainer,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -332,25 +309,22 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                             ? 'Sin plantillas en este filtro'
                             : 'Plantillas clínicas',
                         description: hasActiveFilters
-                            ? 'Prueba otro término o crea una nueva plantilla personalizada.'
-                            : 'Crea tus propios formatos clínicos o duplica una plantilla oficial.',
-                        actionLabel: hasActiveFilters
-                            ? 'Ver todas'
-                            : 'Nueva plantilla',
-                        actionIcon: hasActiveFilters ? null : Icons.add,
+                            ? 'Prueba otro término o vuelve a ver todas las plantillas.'
+                            : 'Duplica una plantilla base para personalizarla con tu formato.',
+                        actionLabel: hasActiveFilters ? 'Ver todas' : null,
                         onAction: hasActiveFilters
                             ? () {
                                 _searchController.clear();
                                 setState(() => _filter = _TemplateFilter.all);
                               }
-                            : _openCreateTemplate,
+                            : null,
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.md,
                           AppSpacing.xs,
                           AppSpacing.md,
-                          88,
+                          AppSpacing.lg,
                         ),
                         itemCount: templates.length,
                         separatorBuilder: (_, _) =>
@@ -367,9 +341,9 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                             if (mounted) setState(() {});
                           },
                           onUseForNote: () =>
-                              Navigator.of(context).pushNamed<String>(
-                            AppRoutes.noteEditor,
-                            arguments: NoteEditorRouteArgs(
+                              Navigator.of(context).pushNamed<bool>(
+                            AppRoutes.smartNotepad,
+                            arguments: SmartNotepadRouteArgs(
                               templateId: templates[index].id,
                             ),
                           ),
@@ -410,135 +384,238 @@ class _TemplateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final semantic = MedNexoSemanticColors.of(context);
     final active = template.activeVersion;
     final isSeed = template.origin == TemplateOrigin.seed;
     final fieldCount = active?.fields.length ?? 0;
     final sectionCount = active?.sections.length ?? 0;
 
+    final badgeIcon = template.isArchived
+        ? Icons.archive_outlined
+        : (isSeed ? Icons.verified_outlined : Icons.edit_note_outlined);
+    final badgeBg = template.isArchived
+        ? semantic.surfaceSubtle
+        : (isSeed ? scheme.secondaryContainer : scheme.primaryContainer);
+    final badgeFg = template.isArchived
+        ? scheme.onSurfaceVariant
+        : (isSeed ? scheme.onSecondaryContainer : scheme.onPrimaryContainer);
+
     return AppSectionCard(
       padding: EdgeInsets.zero,
-      child: InkWell(
-        onTap: onOpenPreview,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.sm,
-            AppSpacing.xs,
-            AppSpacing.sm,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            active?.title ?? template.id,
-                            style: theme.textTheme.titleMedium,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+      onTap: onOpenPreview,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.xs,
+          AppSpacing.md,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppIconBadge(
+              icon: badgeIcon,
+              size: 42,
+              iconSize: 20,
+              backgroundColor: badgeBg,
+              foregroundColor: badgeFg,
+              borderColor: badgeFg.withValues(alpha: 0.14),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          active?.title ?? template.id,
+                          style: theme.textTheme.titleMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs + 2,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: badgeBg,
+                          borderRadius: AppRadius.pillAll,
+                        ),
+                        child: Text(
+                          template.isArchived
+                              ? 'Archivada'
+                              : (isSeed ? 'Base' : 'Personalizada'),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: badgeFg,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.xs,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSeed
-                                ? scheme.secondaryContainer
-                                : scheme.primaryContainer,
-                            borderRadius: AppRadius.smAll,
-                          ),
-                          child: Text(
-                            template.isArchived
-                                ? 'Archivada'
-                                : (isSeed ? 'Oficial' : 'Propia'),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: isSeed
-                                  ? scheme.onSecondaryContainer
-                                  : scheme.onPrimaryContainer,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (active?.description != null &&
-                        active!.description!.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        active.description!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
-                    const SizedBox(height: AppSpacing.xs),
+                  ),
+                  if (active?.description != null &&
+                      active!.description!.isNotEmpty) ...[
+                    const SizedBox(height: 4),
                     Text(
-                      [
-                        'v${template.currentVersion}',
-                        '$fieldCount ${fieldCount == 1 ? 'campo' : 'campos'}',
-                        if (sectionCount > 0)
-                          '$sectionCount ${sectionCount == 1 ? 'sección' : 'secciones'}',
-                      ].join(' · '),
-                      style: theme.textTheme.labelSmall?.copyWith(
+                      active.description!,
+                      style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
+                        height: 1.4,
                       ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
-                ),
-              ),
-              PopupMenuButton<String>(
-                tooltip: 'Acciones de plantilla',
-                onSelected: (value) {
-                  switch (value) {
-                    case 'use':
-                      onUseForNote();
-                    case 'preview':
-                      onOpenPreview();
-                    case 'edit':
-                      onEdit();
-                    case 'duplicate':
-                      onDuplicate();
-                    case 'archive':
-                      onArchiveOrDelete();
-                  }
-                },
-                itemBuilder: (_) => [
-                  if (!template.isArchived)
-                    const PopupMenuItem<String>(
-                      value: 'use',
-                      child: Text('Crear nota con esta plantilla'),
-                    ),
-                  const PopupMenuItem<String>(
-                    value: 'preview',
-                    child: Text('Ver estructura'),
+                  const SizedBox(height: AppSpacing.xs + 2),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xxs,
+                    children: [
+                      _TemplateMetaPill(
+                        text:
+                            '$fieldCount ${fieldCount == 1 ? 'campo' : 'campos'}',
+                      ),
+                      if (sectionCount > 0)
+                        _TemplateMetaPill(
+                          text:
+                              '$sectionCount ${sectionCount == 1 ? 'sección' : 'secciones'}',
+                        ),
+                    ],
                   ),
-                  if (!isSeed && !template.isArchived)
-                    const PopupMenuItem<String>(
-                      value: 'edit',
-                      child: Text('Editar plantilla'),
-                    ),
-                  const PopupMenuItem<String>(
-                    value: 'duplicate',
-                    child: Text('Duplicar y personalizar'),
-                  ),
-                  if (!isSeed && !template.isArchived)
-                    const PopupMenuItem<String>(
-                      value: 'archive',
-                      child: Text('Archivar o eliminar'),
-                    ),
+                  if (!template.isArchived) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    if (isSeed)
+                      FilledButton.tonalIcon(
+                        key: ValueKey('duplicate_template_${template.id}'),
+                        onPressed: onDuplicate,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 36),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm + 2,
+                          ),
+                        ),
+                        icon: const Icon(Icons.copy_all_outlined, size: 16),
+                        label: const Text('Duplicar y personalizar'),
+                      )
+                    else
+                      FilledButton.icon(
+                        key: ValueKey('edit_template_${template.id}'),
+                        onPressed: onEdit,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 36),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm + 2,
+                          ),
+                        ),
+                        icon: const Icon(Icons.edit_outlined, size: 16),
+                        label: const Text('Editar'),
+                      ),
+                  ],
                 ],
               ),
-            ],
-          ),
+            ),
+            PopupMenuButton<String>(
+              tooltip: 'Acciones de plantilla',
+              onSelected: (value) {
+                switch (value) {
+                  case 'use':
+                    onUseForNote();
+                  case 'preview':
+                    onOpenPreview();
+                  case 'edit':
+                    onEdit();
+                  case 'duplicate':
+                    onDuplicate();
+                  case 'archive':
+                    onArchiveOrDelete();
+                }
+              },
+              itemBuilder: (_) => [
+                if (!template.isArchived)
+                  const PopupMenuItem<String>(
+                    value: 'use',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.note_add_outlined, size: 19),
+                      title: Text('Crear nota con esta plantilla'),
+                    ),
+                  ),
+                const PopupMenuItem<String>(
+                  value: 'preview',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.visibility_outlined, size: 19),
+                    title: Text('Ver estructura'),
+                  ),
+                ),
+                if (!isSeed && !template.isArchived)
+                  const PopupMenuItem<String>(
+                    value: 'edit',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.edit_outlined, size: 19),
+                      title: Text('Editar'),
+                    ),
+                  ),
+                const PopupMenuItem<String>(
+                  value: 'duplicate',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.copy_all_outlined, size: 19),
+                    title: Text('Duplicar y personalizar'),
+                  ),
+                ),
+                if (!isSeed && !template.isArchived)
+                  const PopupMenuItem<String>(
+                    value: 'archive',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.archive_outlined, size: 19),
+                      title: Text('Archivar o eliminar'),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TemplateMetaPill extends StatelessWidget {
+  const _TemplateMetaPill({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final semantic = MedNexoSemanticColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: 2,
+      ),
+      decoration: BoxDecoration(
+        color: semantic.surfaceSubtle,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        text,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w500,
         ),
       ),
     );

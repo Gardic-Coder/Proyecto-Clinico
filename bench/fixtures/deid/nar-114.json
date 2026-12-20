@@ -1,0 +1,43 @@
+{
+ "id": "nar-114",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Ricardo Salazar Ramírez, de 27 años, C.I. V-99.217.37, teléfono 0426-557.93.79.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en LABORATORIO CLÍNICO SANTA ROSA.\nFecha de ingreso: 08/05/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 40,
+   "value": "Ricardo Salazar Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 59,
+   "end": 70,
+   "value": "V-99.217.37"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 81,
+   "end": 95,
+   "value": "0426-557.93.79"
+  },
+  {
+   "type": "PERSON",
+   "start": 435,
+   "end": 451,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 475,
+   "end": 505,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "FECHA",
+   "start": 525,
+   "end": 535,
+   "value": "08/05/2025"
+  }
+ ]
+}

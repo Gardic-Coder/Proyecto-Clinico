@@ -2,12 +2,17 @@ package httpx
 
 import (
 	"bytes"
+	"encoding/json"
+	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/ratelimit"
 )
 
 type payload struct {
@@ -116,16 +121,129 @@ func TestLogHashesIPAndRotatesDaily(t *testing.T) {
 	}
 }
 
-func TestClientIPPrefersCFConnectingIP(t *testing.T) {
+func TestClientIPPrefersCFConnectingIPFromTrustedProxy(t *testing.T) {
+	trusted := mustCIDRs(t, "172.18.0.0/16")
 	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
 	req.RemoteAddr = "172.18.0.5:43210"
 	req.Header.Set("X-Forwarded-For", "198.51.100.10, 172.18.0.5")
 	req.Header.Set("X-Real-IP", "198.51.100.20")
 	req.Header.Set("CF-Connecting-IP", "203.0.113.99")
 
-	if got := ClientIP(req); got != "203.0.113.99" {
+	if got := ClientIPWithProxies(req, trusted); got != "203.0.113.99" {
 		t.Fatalf("esperado CF-Connecting-IP 203.0.113.99, got %q", got)
 	}
+}
+
+func TestClientIPIgnoresSpoofedHeadersFromUntrustedPeer(t *testing.T) {
+	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
+	req.RemoteAddr = "203.0.113.7:43210"
+	req.Header.Set("X-Forwarded-For", "198.51.100.10")
+	req.Header.Set("X-Real-IP", "198.51.100.20")
+	req.Header.Set("CF-Connecting-IP", "203.0.113.99")
+
+	for _, got := range []string{
+		ClientIP(req),
+		ClientIPWithProxies(req, mustCIDRs(t, "172.18.0.0/16")),
+	} {
+		if got != "203.0.113.7" {
+			t.Fatalf("esperado RemoteAddr 203.0.113.7, got %q", got)
+		}
+	}
+}
+
+func TestClientIPUsesRightmostUntrustedForwardedFor(t *testing.T) {
+	trusted := mustCIDRs(t, "172.18.0.0/16")
+	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
+	req.RemoteAddr = "172.18.0.5:43210"
+	// El cliente intenta inyectar 198.51.100.10; el proxy añade la IP real al final.
+	req.Header.Set("X-Forwarded-For", "198.51.100.10, 203.0.113.50")
+
+	if got := ClientIPWithProxies(req, trusted); got != "203.0.113.50" {
+		t.Fatalf("esperado 203.0.113.50, got %q", got)
+	}
+}
+
+func TestSharedRateLimitIgnoresRotatedForwardedFor(t *testing.T) {
+	counter := ratelimit.NewMemoryCounter([]byte("test-secret"))
+	h := SharedRateLimit(counter, "test-ip", 3, time.Minute, mustCIDRs(t, "172.18.0.0/16"))(
+		http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusNoContent)
+		}),
+	)
+
+	limited := 0
+	for i := 0; i < 10; i++ {
+		req := httptest.NewRequest(http.MethodPost, "/v1/auth/login", nil)
+		req.RemoteAddr = "203.0.113.42:54321"
+		req.Header.Set("X-Forwarded-For", fmt.Sprintf("198.51.100.%d", i))
+		req.Header.Set("X-Real-IP", fmt.Sprintf("192.0.2.%d", i))
+		req.Header.Set("CF-Connecting-IP", fmt.Sprintf("203.0.113.%d", i))
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code == http.StatusTooManyRequests {
+			limited++
+			if rec.Header().Get("Retry-After") == "" {
+				t.Fatalf("petición %d: 429 sin Retry-After", i+1)
+			}
+		}
+	}
+	if limited != 7 {
+		t.Fatalf("con límite 3 y 10 peticiones se esperaban 7 bloqueos, got %d", limited)
+	}
+}
+
+func TestLogIPHashStableWithSpoofedHeaders(t *testing.T) {
+	var buf bytes.Buffer
+	logger := slog.New(slog.NewJSONHandler(&buf, nil))
+	h := LogWithIPSecretWithProxies(logger, []byte("secret"), nil)(
+		http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusNoContent)
+		}),
+	)
+
+	for i := 0; i < 3; i++ {
+		req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
+		req.RemoteAddr = "203.0.113.42:54321"
+		req.Header.Set("X-Forwarded-For", fmt.Sprintf("198.51.100.%d", i))
+		req.Header.Set("X-Real-IP", fmt.Sprintf("192.0.2.%d", i))
+		req.Header.Set("CF-Connecting-IP", fmt.Sprintf("203.0.113.%d", i))
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+	}
+
+	lines := strings.Split(strings.TrimSpace(buf.String()), "\n")
+	if len(lines) != 3 {
+		t.Fatalf("se esperaban 3 líneas de log, got %d", len(lines))
+	}
+	var first string
+	for _, line := range lines {
+		var entry map[string]any
+		if err := json.Unmarshal([]byte(line), &entry); err != nil {
+			t.Fatalf("log inválido: %v", err)
+		}
+		hash, _ := entry["ip_hash"].(string)
+		if hash == "" {
+			t.Fatalf("log sin ip_hash: %s", line)
+		}
+		if first == "" {
+			first = hash
+		} else if hash != first {
+			t.Fatalf("ip_hash cambió con cabeceras falsas: %q != %q", hash, first)
+		}
+	}
+}
+
+func mustCIDRs(t *testing.T, values ...string) []*net.IPNet {
+	t.Helper()
+	var networks []*net.IPNet
+	for _, value := range values {
+		_, network, err := net.ParseCIDR(value)
+		if err != nil {
+			t.Fatalf("CIDR inválido %q: %v", value, err)
+		}
+		networks = append(networks, network)
+	}
+	return networks
 }
 
 func TestSecurityHeadersMiddleware(t *testing.T) {

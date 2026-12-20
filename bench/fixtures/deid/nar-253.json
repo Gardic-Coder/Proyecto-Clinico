@@ -1,0 +1,55 @@
+{
+ "id": "nar-253",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Rosa González Méndez, C.I. V-55.958.80, evoluciona favorablemente. Refiere mejoría de cefalea de tres días de evolución.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta losartán a 50 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Rosa González Méndez, teléfono 0417-943.67.93.\nCorreo para resultados: rosa.gonzalez.mendez@gmail.com\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dra. Carla Méndez, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 39,
+   "value": "Rosa González Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 46,
+   "end": 57,
+   "value": "V-55.958.80"
+  },
+  {
+   "type": "PERSON",
+   "start": 294,
+   "end": 314,
+   "value": "Rosa González Méndez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 325,
+   "end": 339,
+   "value": "0417-943.67.93"
+  },
+  {
+   "type": "EMAIL",
+   "start": 365,
+   "end": 395,
+   "value": "rosa.gonzalez.mendez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 418,
+   "end": 477,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 485,
+   "end": 502,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 504,
+   "end": 548,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

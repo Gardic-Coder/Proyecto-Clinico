@@ -1,0 +1,55 @@
+{
+ "id": "nar-094",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Daniela Mendoza Blanco, C.I. E-67.032.707, evoluciona favorablemente. Refiere mejoría de cefalea de tres días de evolución.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Daniela Mendoza Blanco, teléfono 0420-153.46.30.\nCorreo para resultados: daniela.mendoza.blanco@correo.com\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dra. Ana Rojas, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 41,
+   "value": "Daniela Mendoza Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 48,
+   "end": 60,
+   "value": "E-67.032.707"
+  },
+  {
+   "type": "PERSON",
+   "start": 300,
+   "end": 322,
+   "value": "Daniela Mendoza Blanco"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 333,
+   "end": 347,
+   "value": "0420-153.46.30"
+  },
+  {
+   "type": "EMAIL",
+   "start": 373,
+   "end": 406,
+   "value": "daniela.mendoza.blanco@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 429,
+   "end": 486,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 494,
+   "end": 508,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 510,
+   "end": 540,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

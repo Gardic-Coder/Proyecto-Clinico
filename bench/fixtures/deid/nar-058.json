@@ -1,0 +1,55 @@
+{
+ "id": "nar-058",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Jorge Rojas Martínez, C.I. E-35.979.45, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Jorge Rojas Martínez, teléfono 0416-475.95.78.\nCorreo para resultados: jorge.rojas.martinez@example.org\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dra. Carla Méndez, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 39,
+   "value": "Jorge Rojas Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 46,
+   "end": 57,
+   "value": "E-35.979.45"
+  },
+  {
+   "type": "PERSON",
+   "start": 292,
+   "end": 312,
+   "value": "Jorge Rojas Martínez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 323,
+   "end": 337,
+   "value": "0416-475.95.78"
+  },
+  {
+   "type": "EMAIL",
+   "start": 363,
+   "end": 395,
+   "value": "jorge.rojas.martinez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 418,
+   "end": 475,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 483,
+   "end": 500,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 502,
+   "end": 546,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "nar-011",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente José Blanco Méndez, 46 años, quien presenta mareos y palpitaciones.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en CENTRO MÉDICO LOS CHAGUARAMOS.\nDatos de contacto: 0420-831.14.32 / jose.blanco.mendez@gmail.com\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 05/08/2026. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 58,
+   "value": "José Blanco Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 248,
+   "end": 277,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 298,
+   "end": 312,
+   "value": "0420-831.14.32"
+  },
+  {
+   "type": "EMAIL",
+   "start": 315,
+   "end": 343,
+   "value": "jose.blanco.mendez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 355,
+   "end": 408,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 423,
+   "end": 433,
+   "value": "05/08/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 448,
+   "end": 474,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

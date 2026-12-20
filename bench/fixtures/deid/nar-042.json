@@ -1,0 +1,43 @@
+{
+ "id": "nar-042",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Elena Rodríguez Ramos, de 40 años, C.I. V-99.236.911, teléfono 0420-911.26.25.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar omeprazol 20 mg en ayunas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 03/08/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 38,
+   "value": "Elena Rodríguez Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 57,
+   "end": 69,
+   "value": "V-99.236.911"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 80,
+   "end": 94,
+   "value": "0420-911.26.25"
+  },
+  {
+   "type": "PERSON",
+   "start": 418,
+   "end": 444,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 468,
+   "end": 498,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 518,
+   "end": 528,
+   "value": "03/08/2026"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "nar-125",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Camila Ochoa Rojas, 28 años, quien presenta fiebre intermitente y tos seca.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica omeprazol 20 mg en ayunas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0413-566.87.74 / camila.ochoa.rojas@example.org\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 18/02/2024. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 58,
+   "value": "Camila Ochoa Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 239,
+   "end": 272,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 293,
+   "end": 307,
+   "value": "0413-566.87.74"
+  },
+  {
+   "type": "EMAIL",
+   "start": 310,
+   "end": 340,
+   "value": "camila.ochoa.rojas@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 352,
+   "end": 405,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 420,
+   "end": 430,
+   "value": "18/02/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 445,
+   "end": 459,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

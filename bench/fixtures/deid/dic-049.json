@@ -1,0 +1,49 @@
+{
+ "id": "dic-049",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Valentina Silva Torres.\nPaciente: Ana Castillo Rodríguez.\nSu cédula es dos cero nueve ocho nueve cero uno uno.\nTeléfono cero cuatro dos seis seis tres dos ocho ocho cero tres.\nCorreo valentina.silva.torres@example.org.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 21/09/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 60,
+   "value": "Valentina Silva Torres"
+  },
+  {
+   "type": "PERSON",
+   "start": 72,
+   "end": 94,
+   "value": "Ana Castillo Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 109,
+   "end": 147,
+   "value": "dos cero nueve ocho nueve cero uno uno"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 158,
+   "end": 212,
+   "value": "cero cuatro dos seis seis tres dos ocho ocho cero tres"
+  },
+  {
+   "type": "EMAIL",
+   "start": 221,
+   "end": 255,
+   "value": "valentina.silva.torres@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 267,
+   "end": 324,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 332,
+   "end": 342,
+   "value": "21/09/2026"
+  }
+ ]
+}

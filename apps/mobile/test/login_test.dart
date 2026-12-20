@@ -5,7 +5,7 @@ import 'package:mednexo/api/api_client.dart';
 import 'package:mednexo/app/state/app_scope.dart';
 import 'package:mednexo/app/state/session.dart';
 import 'package:mednexo/features/auth/login_screen.dart';
-import 'package:mednexo/storage/secure_key_value_store.dart';
+import 'package:mednexo/platform/secure/keystore_secure_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -114,6 +114,78 @@ void main() {
     expect(session.isRestoring, isFalse);
     expect(session.isAuthenticated, isFalse);
     expect(session.error, contains('No se pudo conectar al servidor'));
+  });
+
+  test('Session.restore descarta una URL persistida inválida', () async {
+    SharedPreferences.setMockInitialValues({
+      'mednexo.server_url': 'https://evil.example.com',
+    });
+    final session = Session(
+      secureStore: InMemorySecureKeyValueStore(),
+      client: ApiClient(httpClient: MockClient((_) async {
+        return http.Response('{}', 500);
+      })),
+    );
+
+    await session.restore();
+
+    expect(session.serverUrl, 'https://mednexo-api.gardic-coder.dev');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('mednexo.server_url'), isNull);
+  });
+
+  test('Session.restore conserva una URL válida guardada', () async {
+    SharedPreferences.setMockInitialValues({
+      'mednexo.server_url': 'https://mednexo-api.gardic-coder.dev/',
+    });
+    final session = Session(
+      secureStore: InMemorySecureKeyValueStore(),
+      client: ApiClient(httpClient: MockClient((_) async {
+        return http.Response('{}', 500);
+      })),
+    );
+
+    await session.restore();
+
+    expect(session.serverUrl, 'https://mednexo-api.gardic-coder.dev');
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      prefs.getString('mednexo.server_url'),
+      'https://mednexo-api.gardic-coder.dev',
+    );
+  });
+
+  test('updateServerUrl rechaza http y no persiste nada', () async {
+    SharedPreferences.setMockInitialValues({});
+    final session = Session(
+      client: ApiClient(httpClient: MockClient((_) async {
+        return http.Response('{}', 500);
+      })),
+    );
+
+    await expectLater(
+      session.updateServerUrl('http://192.168.1.10:8080'),
+      throwsFormatException,
+    );
+
+    expect(session.serverUrl, 'https://mednexo-api.gardic-coder.dev');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('mednexo.server_url'), isNull);
+  });
+
+  test('los errores de red no filtran credenciales ni rutas', () async {
+    final session = Session(client: ApiClient(httpClient: MockClient((_) async {
+      throw const SocketException('offline');
+    })));
+
+    try {
+      await session.api.healthCheck();
+      fail('debía lanzar ApiException');
+    } on ApiException catch (e) {
+      expect(e.message, contains('https://mednexo-api.gardic-coder.dev'));
+      expect(e.message, isNot(contains('@')));
+      expect(e.message, isNot(contains('/v1')));
+    }
   });
 
   test('Session persiste el refresh token en Keystore cuando se rota',

@@ -1,0 +1,49 @@
+{
+ "id": "dic-022",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Camila Martínez Hernández.\nPaciente: Gabriela Rojas Silva.\nSu cédula es seis ocho tres cuatro nueve cuatro cuatro dos.\nTeléfono cero cuatro uno cuatro nueve cuatro uno seis cero nueve cinco.\nCorreo camila.martinez.hernandez@correo.com.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 08/04/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 63,
+   "value": "Camila Martínez Hernández"
+  },
+  {
+   "type": "PERSON",
+   "start": 75,
+   "end": 95,
+   "value": "Gabriela Rojas Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 110,
+   "end": 155,
+   "value": "seis ocho tres cuatro nueve cuatro cuatro dos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 166,
+   "end": 227,
+   "value": "cero cuatro uno cuatro nueve cuatro uno seis cero nueve cinco"
+  },
+  {
+   "type": "EMAIL",
+   "start": 236,
+   "end": 272,
+   "value": "camila.martinez.hernandez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 284,
+   "end": 337,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 345,
+   "end": 355,
+   "value": "08/04/2025"
+  }
+ ]
+}

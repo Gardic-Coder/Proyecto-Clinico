@@ -42,55 +42,89 @@ class AppEmptyState extends StatelessWidget {
 
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xl,
+          vertical: AppSpacing.sm,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 68,
-                height: 68,
+                width: 64,
+                height: 64,
+                padding: const EdgeInsets.all(AppSpacing.xxs),
                 decoration: BoxDecoration(
-                  color: scheme.primaryContainer,
-                  borderRadius: AppRadius.lgAll,
-                  border: Border.all(
-                    color: scheme.primary.withValues(alpha: 0.16),
-                  ),
+                  color: scheme.primaryContainer.withValues(alpha: 0.36),
+                  borderRadius: AppRadius.badgeHaloAll,
                 ),
-                child: Icon(
-                  icon,
-                  size: 32,
-                  color: scheme.onPrimaryContainer,
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        scheme.primaryContainer,
+                        scheme.primaryContainer.withValues(alpha: 0.72),
+                      ],
+                    ),
+                    borderRadius: AppRadius.mdAll,
+                    border: Border.all(
+                      color: scheme.primary.withValues(alpha: 0.18),
+                    ),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 26,
+                    color: scheme.onPrimaryContainer,
+                  ),
                 ),
               ),
               if (badgeText != null) ...[
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.xs),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xxs + 1,
+                    vertical: AppSpacing.xxs,
                   ),
                   decoration: BoxDecoration(
-                    color: semantic.surfaceSubtle,
+                    color: scheme.surface,
                     borderRadius: AppRadius.pillAll,
                     border: Border.all(color: semantic.borderSubtle),
                   ),
-                  child: Text(
-                    badgeText!,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: scheme.primary,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xxs + AppSpacing.micro),
+                      Flexible(
+                        child: Text(
+                          badgeText!,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 title,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleLarge,
               ),
-              const SizedBox(height: AppSpacing.xs),
+              const SizedBox(height: AppSpacing.xxs),
               Text(
                 description,
                 textAlign: TextAlign.center,
@@ -99,7 +133,7 @@ class AppEmptyState extends StatelessWidget {
                 ),
               ),
               if (actionLabel != null && onAction != null) ...[
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.sm),
                 actionIcon != null
                     ? FilledButton.tonalIcon(
                         onPressed: onAction,

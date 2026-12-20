@@ -1,0 +1,43 @@
+{
+ "id": "nar-048",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Daniela Ramírez Pérez, de 23 años, C.I. V-69.718.264, teléfono 0414-608.98.94.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: asma bronquial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: asma bronquial descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 05/08/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 38,
+   "value": "Daniela Ramírez Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 57,
+   "end": 69,
+   "value": "V-69.718.264"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 80,
+   "end": 94,
+   "value": "0414-608.98.94"
+  },
+  {
+   "type": "PERSON",
+   "start": 411,
+   "end": 437,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 461,
+   "end": 494,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 514,
+   "end": 524,
+   "value": "05/08/2024"
+  }
+ ]
+}

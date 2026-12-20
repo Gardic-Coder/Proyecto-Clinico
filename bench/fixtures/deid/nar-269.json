@@ -1,0 +1,49 @@
+{
+ "id": "nar-269",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente María Pérez Méndez, 56 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica metformina 850 mg cada 12 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0414-994.59.56 / maria.perez.mendez@example.org\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nPróxima cita: 10/04/2025. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 58,
+   "value": "María Pérez Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 260,
+   "end": 293,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 314,
+   "end": 328,
+   "value": "0414-994.59.56"
+  },
+  {
+   "type": "EMAIL",
+   "start": 331,
+   "end": 361,
+   "value": "maria.perez.mendez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 373,
+   "end": 426,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 441,
+   "end": 451,
+   "value": "10/04/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 466,
+   "end": 492,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

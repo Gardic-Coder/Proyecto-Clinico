@@ -1,0 +1,43 @@
+{
+ "id": "nar-012",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Rosa González Torres, de 61 años, C.I. E-97.531.133, teléfono 0413-417.78.51.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 18/07/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 37,
+   "value": "Rosa González Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 56,
+   "end": 68,
+   "value": "E-97.531.133"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 79,
+   "end": 93,
+   "value": "0413-417.78.51"
+  },
+  {
+   "type": "PERSON",
+   "start": 428,
+   "end": 454,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 478,
+   "end": 507,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 527,
+   "end": 537,
+   "value": "18/07/2025"
+  }
+ ]
+}

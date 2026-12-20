@@ -1,0 +1,49 @@
+{
+ "id": "nar-161",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Rosa González Martínez, 56 años, quien presenta disnea de esfuerzo progresiva.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica ibuprofeno 400 mg cada 8 horas. Solicito laboratorio en LABORATORIO CENTRAL DE CARACAS.\nDatos de contacto: 0421-244.47.74 / rosa.gonzalez.martinez@example.org\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 10/05/2025. Evaluado por Dr. Luis Salazar.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Rosa González Martínez"
+  },
+  {
+   "type": "ORG",
+   "start": 254,
+   "end": 284,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 305,
+   "end": 319,
+   "value": "0421-244.47.74"
+  },
+  {
+   "type": "EMAIL",
+   "start": 322,
+   "end": 356,
+   "value": "rosa.gonzalez.martinez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 368,
+   "end": 423,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 438,
+   "end": 448,
+   "value": "10/05/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 463,
+   "end": 479,
+   "value": "Dr. Luis Salazar"
+  }
+ ]
+}

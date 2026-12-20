@@ -10,8 +10,10 @@ import os
 import tempfile
 import threading
 import time
+from pathlib import Path
 
 from ..core.config import settings
+from ..core.models import load_manifest, verify_whisper
 
 MEDICAL_PROMPT = (
     "Entrevista médica en español. El paciente refiere dolor, fiebre, tos, disnea. "
@@ -29,11 +31,33 @@ def is_loaded() -> bool:
     return _model is not None
 
 
+def _verify_or_raise(path: Path) -> None:
+    errors = verify_whisper(path, load_manifest())
+    if errors:
+        raise RuntimeError("modelo Whisper inválido: " + "; ".join(errors))
+
+
 def _resolved_path() -> tuple[str, bool]:
     directory = settings.whisper_model_dir
     if directory and os.path.isdir(directory) and os.listdir(directory):
+        _verify_or_raise(Path(directory))
         return directory, True
-    return settings.whisper_model, False
+
+    if not settings.allow_model_download:
+        raise RuntimeError(
+            "modelo Whisper no predescargado y AI_ALLOW_MODEL_DOWNLOAD=false; "
+            "ejecuta `make models` antes de arrancar el servicio"
+        )
+
+    # Descarga fijada a una revisión concreta del Hub; nunca "latest".
+    from huggingface_hub import snapshot_download
+
+    path = snapshot_download(
+        repo_id=settings.whisper_model_repo,
+        revision=settings.whisper_model_revision,
+    )
+    _verify_or_raise(Path(path))
+    return path, True
 
 
 def _get_model():
@@ -54,29 +78,28 @@ def _get_model():
     return _model
 
 
-def transcribe(data: bytes, suffix: str, language: str = "es") -> dict:
+def _transcribe_file(path: str, language: str = "es") -> dict:
     start = time.perf_counter()
-    suffix = "." + suffix.lstrip(".") if suffix else ".wav"
 
-    with tempfile.NamedTemporaryFile(suffix=suffix) as tmp:
-        tmp.write(data)
-        tmp.flush()
-
-        model = _get_model()
-        kwargs = dict(
-            language=language or None,
-            beam_size=1,
-            condition_on_previous_text=False,
-            initial_prompt=MEDICAL_PROMPT,
-            word_timestamps=False,
-        )
-        try:
-            segments_iter, info = model.transcribe(tmp.name, vad_filter=settings.whisper_vad, **kwargs)
-            segments = list(segments_iter)
-        except Exception:
-            # Si el VAD no está disponible (sin red para descargarlo), reintenta sin VAD.
-            segments_iter, info = model.transcribe(tmp.name, vad_filter=False, **kwargs)
-            segments = list(segments_iter)
+    model = _get_model()
+    kwargs = dict(
+        language=language or None,
+        beam_size=1,
+        condition_on_previous_text=False,
+        initial_prompt=MEDICAL_PROMPT,
+        word_timestamps=False,
+    )
+    vad_used = settings.whisper_vad
+    try:
+        segments_iter, info = model.transcribe(path, vad_filter=vad_used, **kwargs)
+        segments = list(segments_iter)
+    except Exception:
+        if not vad_used:
+            raise
+        # Si el VAD no está disponible (sin red para descargarlo), reintenta sin VAD.
+        vad_used = False
+        segments_iter, info = model.transcribe(path, vad_filter=False, **kwargs)
+        segments = list(segments_iter)
 
     segments_out = [
         {"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip()}
@@ -99,10 +122,24 @@ def transcribe(data: bytes, suffix: str, language: str = "es") -> dict:
             "real_time_factor": round(latency / duration, 3) if duration > 0 else None,
             "compute_type": settings.whisper_compute_type,
             "cpu_threads": settings.whisper_cpu_threads,
-            "vad": settings.whisper_vad,
+            "vad": vad_used,
             "segments": len(segments_out),
         },
     }
+
+
+def transcribe(data: bytes, suffix: str, language: str = "es") -> dict:
+    suffix = "." + suffix.lstrip(".") if suffix else ".wav"
+
+    with tempfile.NamedTemporaryFile(suffix=suffix) as tmp:
+        tmp.write(data)
+        tmp.flush()
+        return _transcribe_file(tmp.name, language)
+
+
+def transcribe_path(path: str, language: str = "es") -> dict:
+    """Transcribe directamente un archivo ya validado y volcado a disco."""
+    return _transcribe_file(path, language)
 
 
 def _fw_version() -> str:

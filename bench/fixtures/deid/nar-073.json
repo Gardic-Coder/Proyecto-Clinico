@@ -1,0 +1,55 @@
+{
+ "id": "nar-073",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Miguel Vargas González, C.I. E-46.529.46, evoluciona favorablemente. Refiere mejoría de dolor abdominal en fosa ilíaca derecha.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta omeprazol a 20 mg en ayunas. Se solicita control de laboratorio.\nFamiliar de contacto: Miguel Vargas González, teléfono 0416-449.23.85.\nCorreo para resultados: miguel.vargas.gonzalez@correo.com\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dr. Juan Rodríguez, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 41,
+   "value": "Miguel Vargas González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 48,
+   "end": 59,
+   "value": "E-46.529.46"
+  },
+  {
+   "type": "PERSON",
+   "start": 298,
+   "end": 320,
+   "value": "Miguel Vargas González"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 331,
+   "end": 345,
+   "value": "0416-449.23.85"
+  },
+  {
+   "type": "EMAIL",
+   "start": 371,
+   "end": 404,
+   "value": "miguel.vargas.gonzalez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 427,
+   "end": 482,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 490,
+   "end": 508,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 510,
+   "end": 543,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

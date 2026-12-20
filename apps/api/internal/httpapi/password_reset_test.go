@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/proyectoclinico/mednexo/apps/api/internal/config"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/ratelimit"
 )
 
 type sentResetMail struct {
@@ -110,7 +111,7 @@ func TestPasswordResetEndToEndNoEnumerationAndRevokesSessions(t *testing.T) {
 		t.Fatalf("no debía enviar correo a usuario inexistente, envió %d", len(fm.sent))
 	}
 
-	// 4. Solicitar reset para cuenta existente envía código de 8 dígitos.
+	// 4. Solicitar reset para cuenta existente envía un token de 256 bits.
 	reqRec := doJSON(router, http.MethodPost, "/v1/auth/password-reset/request", "", map[string]string{
 		"email": "doctora@mednexo.local",
 	})
@@ -121,8 +122,8 @@ func TestPasswordResetEndToEndNoEnumerationAndRevokesSessions(t *testing.T) {
 		t.Fatalf("se esperaba 1 correo enviado, obtuvo %d", len(fm.sent))
 	}
 	code := fm.sent[0].code
-	if len(code) != 8 {
-		t.Fatalf("código debe tener 8 dígitos, obtuvo %q", code)
+	if len(code) != 43 {
+		t.Fatalf("token debe tener 43 caracteres base64url (256 bits), obtuvo %q", code)
 	}
 
 	// 5. Confirmar con código incorrecto falla con 400 invalid_or_expired_token.
@@ -181,6 +182,118 @@ func TestPasswordResetEndToEndNoEnumerationAndRevokesSessions(t *testing.T) {
 		if strings.Contains(string(raw), "doctora@mednexo.local") || strings.Contains(string(raw), code) {
 			t.Fatalf("fuga de PII/código detectada en audit_log: %s", string(raw))
 		}
+	}
+}
+
+func TestPasswordResetLocksAfterFiveFailedAttempts(t *testing.T) {
+	fm := &fakeMailer{provider: "resend"}
+	srv, st, _ := newPasswordResetTestServer(fm)
+	router := srv.Router()
+
+	_ = doJSON(router, http.MethodPost, "/v1/auth/register", "", map[string]string{
+		"email":    "bloqueo@mednexo.local",
+		"password": "clave-inicial-123",
+	})
+	_ = doJSON(router, http.MethodPost, "/v1/auth/password-reset/request", "", map[string]string{
+		"email": "bloqueo@mednexo.local",
+	})
+	if len(fm.sent) != 1 {
+		t.Fatalf("se esperaba 1 correo, got %d", len(fm.sent))
+	}
+
+	for i := 0; i < 5; i++ {
+		rec := doJSON(router, http.MethodPost, "/v1/auth/password-reset/confirm", "", map[string]string{
+			"email":        "bloqueo@mednexo.local",
+			"token":        strings.Repeat("A", 43),
+			"new_password": "clave-nueva-segura-99",
+		})
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("intento %d: esperado 400 genérico, got %d (%s)", i+1, rec.Code, rec.Body.String())
+		}
+		if !strings.Contains(rec.Body.String(), "invalid_or_expired_token") {
+			t.Fatalf("intento %d: se esperaba invalid_or_expired_token, got %s", i+1, rec.Body.String())
+		}
+		if rec.Header().Get("Retry-After") != "" {
+			t.Fatalf("intento %d: el bloqueo no debe revelar Retry-After", i+1)
+		}
+	}
+
+	locked := false
+	for _, ev := range st.audits {
+		if ev.action == "user.password_reset_locked" {
+			locked = true
+			break
+		}
+	}
+	if !locked {
+		t.Fatal("se esperaba evento de auditoría user.password_reset_locked")
+	}
+
+	// El token válido ya fue invalidado por los 5 fallos.
+	after := doJSON(router, http.MethodPost, "/v1/auth/password-reset/confirm", "", map[string]string{
+		"email":        "bloqueo@mednexo.local",
+		"token":        fm.sent[0].code,
+		"new_password": "otra-clave-segura-11",
+	})
+	if after.Code != http.StatusBadRequest {
+		t.Fatalf("el token debía quedar invalidado, got %d (%s)", after.Code, after.Body.String())
+	}
+}
+
+func TestPasswordResetRequestPerEmailLimit(t *testing.T) {
+	srv, _, _ := newPasswordResetTestServer(&fakeMailer{provider: "resend"})
+	srv.resetRequestAttempts = ratelimit.NewLimiter(
+		ratelimit.NewMemoryCounter(srv.cfg.JWTSecret), "test-reset-request", 3, time.Hour,
+	)
+	router := srv.Router()
+
+	for i := 0; i < 3; i++ {
+		rec := doJSON(router, http.MethodPost, "/v1/auth/password-reset/request", "", map[string]string{
+			"email": "limite@mednexo.local",
+		})
+		if rec.Code != http.StatusAccepted {
+			t.Fatalf("solicitud %d: esperado 202, got %d (%s)", i+1, rec.Code, rec.Body.String())
+		}
+	}
+	blocked := doJSON(router, http.MethodPost, "/v1/auth/password-reset/request", "", map[string]string{
+		"email": "limite@mednexo.local",
+	})
+	if blocked.Code != http.StatusTooManyRequests {
+		t.Fatalf("4.ª solicitud: esperado 429, got %d (%s)", blocked.Code, blocked.Body.String())
+	}
+	if blocked.Header().Get("Retry-After") == "" {
+		t.Fatal("429 debía incluir Retry-After")
+	}
+}
+
+func TestPasswordResetConfirmPerAccountLimit(t *testing.T) {
+	srv, _, _ := newPasswordResetTestServer(&fakeMailer{provider: "resend"})
+	srv.resetConfirmAttempts = ratelimit.NewLimiter(
+		ratelimit.NewMemoryCounter(srv.cfg.JWTSecret), "test-reset-confirm", 2, 15*time.Minute,
+	)
+	router := srv.Router()
+
+	for i := 0; i < 2; i++ {
+		rec := doJSON(router, http.MethodPost, "/v1/auth/password-reset/confirm", "", map[string]string{
+			"email":        "confirm@mednexo.local",
+			"token":        strings.Repeat("A", 43),
+			"new_password": "clave-nueva-segura-99",
+		})
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("intento %d: esperado 400, got %d (%s)", i+1, rec.Code, rec.Body.String())
+		}
+	}
+
+	blocked := doJSON(router, http.MethodPost, "/v1/auth/password-reset/confirm", "", map[string]string{
+		"email":        "confirm@mednexo.local",
+		"token":        strings.Repeat("A", 43),
+		"new_password": "clave-nueva-segura-99",
+	})
+	if blocked.Code != http.StatusTooManyRequests {
+		t.Fatalf("3.er intento: esperado 429, got %d (%s)", blocked.Code, blocked.Body.String())
+	}
+	if blocked.Header().Get("Retry-After") == "" {
+		t.Fatal("429 debía incluir Retry-After")
 	}
 }
 

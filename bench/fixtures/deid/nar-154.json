@@ -1,0 +1,55 @@
+{
+ "id": "nar-154",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Lucía Martínez González, C.I. V-47.159.76, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Lucía Martínez González, teléfono 0422-114.27.46.\nCorreo para resultados: lucia.martinez.gonzalez@gmail.com\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dr. Luis Salazar, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 42,
+   "value": "Lucía Martínez González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 49,
+   "end": 60,
+   "value": "V-47.159.76"
+  },
+  {
+   "type": "PERSON",
+   "start": 288,
+   "end": 311,
+   "value": "Lucía Martínez González"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 322,
+   "end": 336,
+   "value": "0422-114.27.46"
+  },
+  {
+   "type": "EMAIL",
+   "start": 362,
+   "end": 395,
+   "value": "lucia.martinez.gonzalez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 418,
+   "end": 477,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 485,
+   "end": 501,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 503,
+   "end": 547,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

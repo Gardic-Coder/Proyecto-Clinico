@@ -1,0 +1,43 @@
+{
+ "id": "nar-147",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Camila Martínez Ochoa, de 35 años, C.I. E-55.084.64, teléfono 0419-975.77.88.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: asma bronquial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: asma bronquial descompensada.\nPlan: iniciar omeprazol 20 mg en ayunas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en LABORATORIO CLÍNICO SANTA ROSA.\nFecha de ingreso: 28/05/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 38,
+   "value": "Camila Martínez Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 57,
+   "end": 68,
+   "value": "E-55.084.64"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 79,
+   "end": 93,
+   "value": "0419-975.77.88"
+  },
+  {
+   "type": "PERSON",
+   "start": 404,
+   "end": 430,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 454,
+   "end": 484,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "FECHA",
+   "start": 504,
+   "end": 514,
+   "value": "28/05/2026"
+  }
+ ]
+}

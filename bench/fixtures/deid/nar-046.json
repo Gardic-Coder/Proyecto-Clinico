@@ -1,0 +1,55 @@
+{
+ "id": "nar-046",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente María Mendoza Pérez, C.I. E-38.557.08, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: María Mendoza Pérez, teléfono 0420-946.91.97.\nCorreo para resultados: maria.mendoza.perez@gmail.com\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dra. Carla Méndez, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "María Mendoza Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 56,
+   "value": "E-38.557.08"
+  },
+  {
+   "type": "PERSON",
+   "start": 285,
+   "end": 304,
+   "value": "María Mendoza Pérez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 315,
+   "end": 329,
+   "value": "0420-946.91.97"
+  },
+  {
+   "type": "EMAIL",
+   "start": 355,
+   "end": 384,
+   "value": "maria.mendoza.perez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 407,
+   "end": 462,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 470,
+   "end": 487,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 489,
+   "end": 519,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

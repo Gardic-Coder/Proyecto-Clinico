@@ -7,6 +7,9 @@ apps/api/bin/
 apps/api/tmp/
 coverage.out
 
+# Herramientas locales de seguridad
+.tools/
+
 # Python
 __pycache__/
 *.py[cod]
@@ -16,14 +19,18 @@ __pycache__/
 .mypy_cache/
 *.egg-info/
 
-# Modelos (se descargan con `make models`)
+# Modelos y artefactos RAG (se descargan con `make models` / `make rag-fetch`)
 infra/models/*
 !infra/models/.gitkeep
+
+# Entorno aislado del fetcher de artefactos RAG
+scripts/rag/.venv/
 
 # Datos generados por el benchmark
 bench/fixtures/ocr/*
 bench/fixtures/asr/*
-bench/fixtures/deid/*
+# El corpus PII (#214) se versiona: es sintético, determinista y forma parte
+# del gate de CI. OCR/ASR siguen generándose localmente.
 !bench/fixtures/**/.gitkeep
 bench/results/*.json
 

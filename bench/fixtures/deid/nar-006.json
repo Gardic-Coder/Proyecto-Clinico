@@ -1,0 +1,43 @@
+{
+ "id": "nar-006",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente María Rodríguez Silva, de 78 años, C.I. V-73.002.458, teléfono 0413-470.27.67.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 12/12/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 38,
+   "value": "María Rodríguez Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 57,
+   "end": 69,
+   "value": "V-73.002.458"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 80,
+   "end": 94,
+   "value": "0413-470.27.67"
+  },
+  {
+   "type": "PERSON",
+   "start": 414,
+   "end": 430,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 454,
+   "end": 484,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 504,
+   "end": 514,
+   "value": "12/12/2025"
+  }
+ ]
+}

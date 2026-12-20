@@ -1,0 +1,43 @@
+{
+ "id": "nar-264",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Lucía Hernández Castillo, de 21 años, C.I. V-56.012.80, teléfono 0412-339.77.37.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar metformina 850 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 23/02/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 41,
+   "value": "Lucía Hernández Castillo"
+  },
+  {
+   "type": "CEDULA",
+   "start": 60,
+   "end": 71,
+   "value": "V-56.012.80"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 82,
+   "end": 96,
+   "value": "0412-339.77.37"
+  },
+  {
+   "type": "PERSON",
+   "start": 426,
+   "end": 442,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 466,
+   "end": 496,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 516,
+   "end": 526,
+   "value": "23/02/2025"
+  }
+ ]
+}

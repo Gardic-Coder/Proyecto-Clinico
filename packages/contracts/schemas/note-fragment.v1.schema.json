@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mednexo.local/contracts/schemas/note-fragment.v1.schema.json",
+  "title": "MedNexo NoteFragment Contract v1",
+  "description": "Fragmento de libreta con procedencia, confianza, asignación a campo, bbox y metadata de sincronización (ADR 0017).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "note_id",
+    "text",
+    "source",
+    "order_index",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "note_id": { "type": "string", "minLength": 1 },
+    "text": { "type": "string", "minLength": 1 },
+    "start_offset": {
+      "oneOf": [
+        { "type": "integer", "minimum": 0 },
+        { "type": "null" }
+      ]
+    },
+    "end_offset": {
+      "oneOf": [
+        { "type": "integer", "minimum": 0 },
+        { "type": "null" }
+      ]
+    },
+    "source": {
+      "type": "string",
+      "enum": ["manual", "asr", "ocr", "pdf_import", "docx_import"]
+    },
+    "confidence": {
+      "oneOf": [
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "null" }
+      ]
+    },
+    "field_key": {
+      "oneOf": [
+        { "$ref": "#/$defs/keyIdentifier" },
+        { "type": "null" }
+      ]
+    },
+    "bbox": {
+      "oneOf": [
+        { "$ref": "#/$defs/bbox" },
+        { "type": "null" }
+      ]
+    },
+    "page": {
+      "oneOf": [
+        { "type": "integer", "minimum": 1 },
+        { "type": "null" }
+      ]
+    },
+    "order_index": { "type": "integer", "minimum": 0 },
+    "revision": { "type": "integer", "minimum": 0 },
+    "deleted_at": {
+      "oneOf": [
+        { "type": "string", "minLength": 10 },
+        { "type": "null" }
+      ]
+    },
+    "created_at": { "type": "string", "minLength": 10 },
+    "updated_at": { "type": "string", "minLength": 10 }
+  },
+  "$defs": {
+    "keyIdentifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "bbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "w", "h"],
+      "properties": {
+        "x": { "type": "number", "minimum": 0, "maximum": 1 },
+        "y": { "type": "number", "minimum": 0, "maximum": 1 },
+        "w": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "h": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}

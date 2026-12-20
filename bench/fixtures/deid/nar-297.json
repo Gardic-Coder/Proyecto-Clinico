@@ -1,0 +1,43 @@
+{
+ "id": "nar-297",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Ana Rodríguez Ochoa, de 82 años, C.I. V-39.004.304, teléfono 0417-248.12.26.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar omeprazol 20 mg en ayunas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 24/05/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 36,
+   "value": "Ana Rodríguez Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 55,
+   "end": 67,
+   "value": "V-39.004.304"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 78,
+   "end": 92,
+   "value": "0417-248.12.26"
+  },
+  {
+   "type": "PERSON",
+   "start": 420,
+   "end": 437,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 461,
+   "end": 491,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 511,
+   "end": 521,
+   "value": "24/05/2024"
+  }
+ ]
+}

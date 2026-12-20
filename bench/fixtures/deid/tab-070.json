@@ -1,0 +1,49 @@
+{
+ "id": "tab-070",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Pedro Ramírez Pérez   C.I.: V-64.131.230\nTeléfono: 0414-432.65.64   Correo: pedro.ramirez.perez@correo.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 06/05/2024\nAnalito | Resultado | Unidad | Referencia\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nHematocrito | 38.2 | % | 36 - 46\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nTGO (AST) | 24 | U/L | 5 - 40\nPCR | 3.2 | mg/L | < 5\nUrea | 32 | mg/dL | 15 - 45\nCloro | 101 | mEq/L | 98 - 107\nHDL | 48 | mg/dL | > 40\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 60,
+   "value": "Pedro Ramírez Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 69,
+   "end": 81,
+   "value": "V-64.131.230"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 92,
+   "end": 106,
+   "value": "0414-432.65.64"
+  },
+  {
+   "type": "EMAIL",
+   "start": 117,
+   "end": 147,
+   "value": "pedro.ramirez.perez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 159,
+   "end": 216,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 235,
+   "end": 245,
+   "value": "06/05/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 557,
+   "end": 587,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "nar-176",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Elena Blanco Pérez, 69 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0423-819.61.27 / elena.blanco.perez@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nPróxima cita: 05/05/2026. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 58,
+   "value": "Elena Blanco Pérez"
+  },
+  {
+   "type": "ORG",
+   "start": 264,
+   "end": 308,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 329,
+   "end": 343,
+   "value": "0423-819.61.27"
+  },
+  {
+   "type": "EMAIL",
+   "start": 346,
+   "end": 375,
+   "value": "elena.blanco.perez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 387,
+   "end": 440,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 455,
+   "end": 465,
+   "value": "05/05/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 480,
+   "end": 506,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

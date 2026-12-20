@@ -1,0 +1,55 @@
+{
+ "id": "nar-088",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Carla Ochoa Ramos, C.I. E-81.627.31, evoluciona favorablemente. Refiere mejoría de dolor abdominal en fosa ilíaca derecha.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Carla Ochoa Ramos, teléfono 0412-670.81.21.\nCorreo para resultados: carla.ochoa.ramos@gmail.com\nDirección registrada: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFirma: Dr. José Antonio Fernández, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 36,
+   "value": "Carla Ochoa Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 43,
+   "end": 54,
+   "value": "E-81.627.31"
+  },
+  {
+   "type": "PERSON",
+   "start": 299,
+   "end": 316,
+   "value": "Carla Ochoa Ramos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 327,
+   "end": 341,
+   "value": "0412-670.81.21"
+  },
+  {
+   "type": "EMAIL",
+   "start": 367,
+   "end": 394,
+   "value": "carla.ochoa.ramos@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 417,
+   "end": 470,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 478,
+   "end": 504,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 506,
+   "end": 550,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

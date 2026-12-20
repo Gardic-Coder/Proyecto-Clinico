@@ -1,0 +1,43 @@
+{
+ "id": "nar-249",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Miguel Mendoza Blanco, de 73 años, C.I. E-13.204.280, teléfono 0425-271.55.63.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 06/01/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 38,
+   "value": "Miguel Mendoza Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 57,
+   "end": 69,
+   "value": "E-13.204.280"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 80,
+   "end": 94,
+   "value": "0425-271.55.63"
+  },
+  {
+   "type": "PERSON",
+   "start": 428,
+   "end": 454,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 478,
+   "end": 511,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 531,
+   "end": 541,
+   "value": "06/01/2026"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "id": "nar-282",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Alberto Torres Rodríguez, de 30 años, C.I. E-73.812.74, teléfono 0414-656.91.42.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: hipotiroidismo. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipotiroidismo descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en LABORATORIO CLÍNICO SANTA ROSA.\nFecha de ingreso: 17/04/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 41,
+   "value": "Alberto Torres Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 60,
+   "end": 71,
+   "value": "E-73.812.74"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 82,
+   "end": 96,
+   "value": "0414-656.91.42"
+  },
+  {
+   "type": "PERSON",
+   "start": 417,
+   "end": 434,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 458,
+   "end": 488,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "FECHA",
+   "start": 508,
+   "end": 518,
+   "value": "17/04/2025"
+  }
+ ]
+}

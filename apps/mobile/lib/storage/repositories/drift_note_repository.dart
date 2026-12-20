@@ -2,40 +2,56 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../../platform/storage/clinical_storage.dart';
 import '../../templates/models/field_type.dart';
+import '../../templates/models/note_fragment.dart';
 import '../../templates/models/note_models.dart';
 import '../mednexo_database.dart';
-
-/// Criterios de ordenación disponibles para el listado de notas locales.
-enum NoteSortOrder {
-  updatedDesc('updated_at DESC, id DESC'),
-  updatedAsc('updated_at ASC, id ASC'),
-  createdDesc('created_at DESC, id DESC'),
-  titleAsc('lower(title) ASC, updated_at DESC');
-
-  const NoteSortOrder(this.sqlOrderBy);
-
-  final String sqlOrderBy;
-}
+import 'drift_note_fragment_repository.dart';
+export '../../platform/storage/clinical_storage.dart'
+    show NoteSortOrder, NoteWithFragments;
 
 /// Repositorio transaccional de [Note] y [NoteFieldValue] sobre [MedNexoDatabase]
 /// con indexación sincronizada en `notes_fts` (todo dentro del archivo cifrado).
 ///
 /// Provee la capa de persistencia base que consumirá `#16` para CRUD, listado,
 /// búsqueda y pantalla de detalle.
-class DriftNoteRepository {
+class DriftNoteRepository implements NoteRepository {
   DriftNoteRepository(this.db);
 
   final MedNexoDatabase db;
 
   /// Guarda o actualiza una [Note], sus [NoteFieldValue] y su entrada en `notes_fts`
   /// dentro de una única transacción atómica.
+  @override
   Future<void> saveNote(Note note) async {
     await db.transaction(() async {
-      await db.customStatement(
-        '''
-        INSERT INTO notes (
+      await _saveNoteInternal(note);
+    });
+  }
+
+  /// Guarda la nota y reemplaza sus fragmentos en una única transacción.
+  @override
+  Future<void> saveNoteWithFragments(
+    Note note,
+    List<NoteFragment> fragments,
+  ) async {
+    await db.transaction(() async {
+      await _saveNoteInternal(note);
+      await DriftNoteFragmentRepository(db).replaceFragmentsInTransaction(
+        note.id,
+        fragments,
+      );
+    });
+  }
+
+  Future<void> _saveNoteInternal(Note note) async {
+    await db.customStatement(
+      '''
+      INSERT INTO notes (
           id,
+          patient_id,
+          encounter_id,
           template_id,
           template_version,
           contract_version,
@@ -44,8 +60,10 @@ class DriftNoteRepository {
           created_at,
           updated_at,
           deleted_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
+          patient_id = excluded.patient_id,
+          encounter_id = excluded.encounter_id,
           template_id = excluded.template_id,
           template_version = excluded.template_version,
           contract_version = excluded.contract_version,
@@ -56,6 +74,8 @@ class DriftNoteRepository {
         ''',
         [
           note.id,
+          note.patientId,
+          note.encounterId,
           note.templateId,
           note.templateVersion,
           note.contractVersion,
@@ -106,10 +126,10 @@ class DriftNoteRepository {
           [note.id, note.title, searchableParts.join(' ')],
         );
       }
-    });
   }
 
   /// Obtiene una nota completa por [id], o `null` si no existe (o está borrada).
+  @override
   Future<Note?> getNoteById(
     String id, {
     bool includeDeleted = false,
@@ -127,11 +147,26 @@ class DriftNoteRepository {
     return _hydrateNote(rows.first, valuesMap[id] ?? const []);
   }
 
+  /// Obtiene la nota junto con sus fragmentos de libreta.
+  @override
+  Future<NoteWithFragments?> getNoteWithFragments(
+    String id, {
+    bool includeDeleted = false,
+  }) async {
+    final note = await getNoteById(id, includeDeleted: includeDeleted);
+    if (note == null) return null;
+    final fragments =
+        await DriftNoteFragmentRepository(db).listFragments(id);
+    return NoteWithFragments(note: note, fragments: fragments);
+  }
+
   /// Lista notas ordenadas según [sortOrder] con filtros opcionales.
+  @override
   Future<List<Note>> listNotes({
     bool includeDeleted = false,
     NoteStatus? status,
     String? templateId,
+    String? patientId,
     NoteSortOrder sortOrder = NoteSortOrder.updatedDesc,
     int? limit,
     int? offset,
@@ -148,6 +183,10 @@ class DriftNoteRepository {
     if (templateId != null && templateId.isNotEmpty) {
       clauses.add('template_id = ?');
       vars.add(Variable<String>(templateId));
+    }
+    if (patientId != null && patientId.isNotEmpty) {
+      clauses.add('patient_id = ?');
+      vars.add(Variable<String>(patientId));
     }
 
     final where = clauses.isEmpty ? '' : 'WHERE ${clauses.join(' AND ')}';
@@ -176,8 +215,25 @@ class DriftNoteRepository {
         .toList(growable: false);
   }
 
+  /// Lista las notas de un paciente, útil para el timeline de #208.
+  Future<List<Note>> listNotesByPatient(
+    String patientId, {
+    bool includeDeleted = false,
+    NoteSortOrder sortOrder = NoteSortOrder.updatedDesc,
+    int? limit,
+    int? offset,
+  }) =>
+      listNotes(
+        patientId: patientId,
+        includeDeleted: includeDeleted,
+        sortOrder: sortOrder,
+        limit: limit,
+        offset: offset,
+      );
+
   /// Busca notas activas usando `FTS5` (sin tildes, prefijos por palabra) dentro
   /// de la BD cifrada.
+  @override
   Future<List<Note>> searchNotes(String query, {int limit = 50}) async {
     final ftsQuery = buildSafeFtsQuery(query);
     if (ftsQuery == null) {
@@ -207,6 +263,7 @@ class DriftNoteRepository {
   }
 
   /// Marca una nota como borrada (soft-delete) y la retira de `notes_fts`.
+  @override
   Future<bool> softDeleteNote(String id, {DateTime? now}) async {
     final ts = (now ?? DateTime.now()).toUtc().toIso8601String();
     return db.transaction(() async {
@@ -234,6 +291,7 @@ class DriftNoteRepository {
 
   /// Restaura una nota borrada suavemente (`deleted_at = NULL`) y la reindexa
   /// en `notes_fts` dentro de la misma transacción.
+  @override
   Future<bool> restoreNote(String id, {DateTime? now}) async {
     final ts = (now ?? DateTime.now()).toUtc().toIso8601String();
     return db.transaction(() async {
@@ -374,6 +432,8 @@ class DriftNoteRepository {
 
     return Note(
       id: row.read<String>('id'),
+      patientId: row.read<String>('patient_id'),
+      encounterId: row.readNullable<String>('encounter_id'),
       templateId: row.read<String>('template_id'),
       templateVersion: row.read<int>('template_version'),
       contractVersion: row.read<int>('contract_version'),

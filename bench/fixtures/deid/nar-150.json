@@ -1,0 +1,43 @@
+{
+ "id": "nar-150",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Alberto Fernández Ramírez, de 67 años, C.I. V-94.451.653, teléfono 0426-101.22.21.\nMotivo de consulta: cefalea de tres días de evolución.\nAntecedentes personales: asma bronquial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: asma bronquial descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dra. Ana Rojas. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 10/05/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 42,
+   "value": "Alberto Fernández Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 61,
+   "end": 73,
+   "value": "V-94.451.653"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 84,
+   "end": 98,
+   "value": "0426-101.22.21"
+  },
+  {
+   "type": "PERSON",
+   "start": 417,
+   "end": 431,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 455,
+   "end": 485,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 505,
+   "end": 515,
+   "value": "10/05/2024"
+  }
+ ]
+}

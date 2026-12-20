@@ -1,0 +1,49 @@
+{
+ "id": "nar-047",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Alberto Mendoza Silva, 40 años, quien presenta cefalea de tres días de evolución.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0421-118.87.73 / alberto.mendoza.silva@example.org\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 20/03/2023. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 61,
+   "value": "Alberto Mendoza Silva"
+  },
+  {
+   "type": "ORG",
+   "start": 255,
+   "end": 299,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 320,
+   "end": 334,
+   "value": "0421-118.87.73"
+  },
+  {
+   "type": "EMAIL",
+   "start": 337,
+   "end": 370,
+   "value": "alberto.mendoza.silva@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 382,
+   "end": 437,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 452,
+   "end": 462,
+   "value": "20/03/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 477,
+   "end": 491,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

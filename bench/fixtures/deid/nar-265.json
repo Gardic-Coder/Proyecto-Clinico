@@ -1,0 +1,55 @@
+{
+ "id": "nar-265",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Luis González Hernández, C.I. V-61.828.619, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta ibuprofeno a 400 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Luis González Hernández, teléfono 0425-570.51.35.\nCorreo para resultados: luis.gonzalez.hernandez@outlook.es\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dra. Ana Rojas, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 42,
+   "value": "Luis González Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 49,
+   "end": 61,
+   "value": "V-61.828.619"
+  },
+  {
+   "type": "PERSON",
+   "start": 296,
+   "end": 319,
+   "value": "Luis González Hernández"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 330,
+   "end": 344,
+   "value": "0425-570.51.35"
+  },
+  {
+   "type": "EMAIL",
+   "start": 370,
+   "end": 404,
+   "value": "luis.gonzalez.hernandez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 427,
+   "end": 480,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 488,
+   "end": 502,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 504,
+   "end": 534,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

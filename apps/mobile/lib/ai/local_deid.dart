@@ -170,7 +170,9 @@ class LocalDeid {
     r'\b(?:(?:[Mm]e|[Mm][Ee])\s+[Ll]lamo|'
     r'(?:[Mm]i|[Mm][Ii])\s+[Nn]ombre\s+[Ee]s|'
     r'(?:[Yy]o|[Yy][Oo])\s+[Ss]oy|'
-    r'(?:[Pp]aciente|[Dd]r\.?|[Dd]ra\.?|[Dd]octor|[Dd]octora))\s*[:\-]?\s+'
+    r'(?:[Pp]aciente|[Dd]r\.?|[Dd]ra\.?|[Dd]octor|[Dd]octora|'
+    r'[Hh]ijos?|[Aa]compa[ñn]ante|[Ff]amiliar|[Cc][oó]nyuge|'
+    r'[Rr]epresentante|[Tt]utor|[Pp]areja))\s*[:\-]?\s+'
     r'([A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]{2,}(?:\s+(?:(?:de|del|la|las|los|y)\s+)?[A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]{2,}){0,3})',
   );
 
@@ -202,6 +204,23 @@ class LocalDeid {
         caseSensitive: false,
       ),
       0,
+    ),
+    (
+      'DIRECCION',
+      RegExp(
+        r'\b(?:reside|vive|domicilio|direcci[oó]n)\s*(?:en\s+|:\s*)?'
+        r'([^\n,;.]{1,80})',
+        caseSensitive: false,
+      ),
+      1,
+    ),
+    (
+      'LOC',
+      RegExp(
+        r'\bprocedente\s+de\s+([^\n,;.]{1,60})',
+        caseSensitive: false,
+      ),
+      1,
     ),
   ];
 
@@ -520,7 +539,21 @@ class LocalDeid {
     return spans;
   }
 
-  static DeidScanResult scan(String text) {
+  /// Detecta spans PII deterministas (capa 2) sin tokenizar.
+  ///
+  /// La capa 1 (paciente activo) y el gateway añaden/consumen estos spans.
+  static List<LocalDeidSpan> detect(String text) => _mergedSpans(text)
+      .map(
+        (span) => LocalDeidSpan(
+          start: span.start,
+          end: span.end,
+          type: span.type,
+          value: span.value,
+        ),
+      )
+      .toList(growable: false);
+
+  static List<_Span> _mergedSpans(String text) {
     final spans = <_Span>[..._spokenSpans(text)];
 
     for (final (type, re, group) in _regexPatterns) {
@@ -559,6 +592,11 @@ class LocalDeid {
         merged[merged.length - 1] = s;
       }
     }
+    return merged;
+  }
+
+  static DeidScanResult scan(String text) {
+    final merged = _mergedSpans(text);
 
     final counters = <String, int>{};
     final typeCounts = <String, int>{};
@@ -595,6 +633,21 @@ class LocalDeid {
       mapping: mapping,
     );
   }
+}
+
+/// Span PII detectado por la capa determinista.
+class LocalDeidSpan {
+  const LocalDeidSpan({
+    required this.start,
+    required this.end,
+    required this.type,
+    required this.value,
+  });
+
+  final int start;
+  final int end;
+  final String type;
+  final String value;
 }
 
 class _Tok {

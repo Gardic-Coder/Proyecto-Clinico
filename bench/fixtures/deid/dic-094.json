@@ -1,0 +1,49 @@
+{
+ "id": "dic-094",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Luis Ramírez Torres.\nPaciente: María Ramos Blanco.\nSu cédula es ocho cinco cero ocho nueve nueve siete uno.\nTeléfono cero cuatro dos dos tres nueve tres tres cero cero cuatro.\nCorreo luis.ramirez.torres@outlook.es.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 24/10/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 57,
+   "value": "Luis Ramírez Torres"
+  },
+  {
+   "type": "PERSON",
+   "start": 69,
+   "end": 87,
+   "value": "María Ramos Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 102,
+   "end": 144,
+   "value": "ocho cinco cero ocho nueve nueve siete uno"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 155,
+   "end": 212,
+   "value": "cero cuatro dos dos tres nueve tres tres cero cero cuatro"
+  },
+  {
+   "type": "EMAIL",
+   "start": 221,
+   "end": 251,
+   "value": "luis.ramirez.torres@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 263,
+   "end": 318,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 326,
+   "end": 336,
+   "value": "24/10/2023"
+  }
+ ]
+}

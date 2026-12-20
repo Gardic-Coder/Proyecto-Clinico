@@ -1,0 +1,49 @@
+{
+ "id": "dic-032",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Ricardo Castillo Ochoa.\nPaciente: Camila González Ochoa.\nSu cédula es ocho uno cuatro cero cero tres ocho uno.\nTeléfono cero cuatro dos tres uno dos cinco cuatro uno tres uno.\nCorreo ricardo.castillo.ochoa@example.org.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 07/12/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 60,
+   "value": "Ricardo Castillo Ochoa"
+  },
+  {
+   "type": "PERSON",
+   "start": 72,
+   "end": 93,
+   "value": "Camila González Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 108,
+   "end": 147,
+   "value": "ocho uno cuatro cero cero tres ocho uno"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 158,
+   "end": 212,
+   "value": "cero cuatro dos tres uno dos cinco cuatro uno tres uno"
+  },
+  {
+   "type": "EMAIL",
+   "start": 221,
+   "end": 255,
+   "value": "ricardo.castillo.ochoa@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 267,
+   "end": 322,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 330,
+   "end": 340,
+   "value": "07/12/2026"
+  }
+ ]
+}

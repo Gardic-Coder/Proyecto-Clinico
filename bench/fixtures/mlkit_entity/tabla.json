@@ -1,0 +1,25 @@
+{
+ "id": "tabla",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO\nPaciente: José Antonio Pérez\nC.I.: V-9.876.543\nFecha: 04/12/2026\nHemoglobina        13.2 g/dL\nLeucocitos         7.800 /mm3\nGlicemia           92 mg/dL",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 33,
+   "end": 51,
+   "value": "José Antonio Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 58,
+   "end": 69,
+   "value": "V-9.876.543"
+  },
+  {
+   "type": "FECHA",
+   "start": 77,
+   "end": 87,
+   "value": "04/12/2026"
+  }
+ ]
+}

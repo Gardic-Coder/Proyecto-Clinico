@@ -1,0 +1,49 @@
+{
+ "id": "nar-080",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Jorge Rodríguez Vargas, 35 años, quien presenta fiebre intermitente y tos seca.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica ibuprofeno 400 mg cada 8 horas. Solicito laboratorio en LABORATORIO CLÍNICO SANTA ROSA.\nDatos de contacto: 0425-259.46.92 / jorge.rodriguez.vargas@outlook.es\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nPróxima cita: 20/11/2024. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Jorge Rodríguez Vargas"
+  },
+  {
+   "type": "ORG",
+   "start": 255,
+   "end": 285,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 306,
+   "end": 320,
+   "value": "0425-259.46.92"
+  },
+  {
+   "type": "EMAIL",
+   "start": 323,
+   "end": 356,
+   "value": "jorge.rodriguez.vargas@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 368,
+   "end": 427,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 442,
+   "end": 452,
+   "value": "20/11/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 467,
+   "end": 481,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

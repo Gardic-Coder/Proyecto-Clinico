@@ -1,0 +1,49 @@
+{
+ "id": "dic-013",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Gabriela Ramos Martínez.\nPaciente: Camila Salazar Hernández.\nSu cédula es cuatro siete cero tres nueve nueve seis cero.\nTeléfono cero cuatro uno tres siete tres cinco seis cinco dos cero.\nCorreo gabriela.ramos.martinez@outlook.es.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 28/06/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 61,
+   "value": "Gabriela Ramos Martínez"
+  },
+  {
+   "type": "PERSON",
+   "start": 73,
+   "end": 97,
+   "value": "Camila Salazar Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 112,
+   "end": 156,
+   "value": "cuatro siete cero tres nueve nueve seis cero"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 167,
+   "end": 224,
+   "value": "cero cuatro uno tres siete tres cinco seis cinco dos cero"
+  },
+  {
+   "type": "EMAIL",
+   "start": 233,
+   "end": 267,
+   "value": "gabriela.ramos.martinez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 279,
+   "end": 338,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 346,
+   "end": 356,
+   "value": "28/06/2023"
+  }
+ ]
+}

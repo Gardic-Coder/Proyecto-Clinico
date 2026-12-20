@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 
+import '../../design_system/design_system.dart';
+
 enum ImageFilterPreset {
   original('Original'),
   highContrast('Alto contraste'),
@@ -162,7 +164,7 @@ class _ImageReviewScreenState extends State<ImageReviewScreen> {
           Expanded(
             child: Container(
               width: double.infinity,
-              color: Colors.black87,
+              color: AppNeutralColors.mediaBackdrop,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -174,33 +176,37 @@ class _ImageReviewScreenState extends State<ImageReviewScreen> {
                         _previewBytes!,
                         fit: BoxFit.contain,
                         gaplessPlayback: true,
+                        cacheWidth: 1600,
                       ),
                     )
                   else
                     const CircularProgressIndicator(),
                   if (_processing)
                     Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.black54,
-                        borderRadius: BorderRadius.circular(12),
+                      padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                      decoration: const BoxDecoration(
+                        color: AppNeutralColors.mediaOverlay,
+                        borderRadius: AppRadius.inputAll,
                       ),
                       child: const CircularProgressIndicator(),
                     ),
                   Positioned(
-                    bottom: 8,
+                    bottom: AppSpacing.xs,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
+                        horizontal: AppSpacing.sm - 2,
+                        vertical: AppSpacing.xxs,
                       ),
-                      decoration: BoxDecoration(
-                        color: Colors.black54,
-                        borderRadius: BorderRadius.circular(12),
+                      decoration: const BoxDecoration(
+                        color: AppNeutralColors.mediaOverlay,
+                        borderRadius: AppRadius.inputAll,
                       ),
                       child: const Text(
                         'Pellizca para hacer zoom y verificar las letras',
-                        style: TextStyle(color: Colors.white70, fontSize: 12),
+                        style: TextStyle(
+                          color: AppNeutralColors.mediaOnOverlay,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ),

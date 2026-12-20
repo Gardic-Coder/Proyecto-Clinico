@@ -1,6 +1,13 @@
 import 'dart:convert';
 
+import '../../patients/models/patient.dart';
 import 'field_type.dart';
+
+/// Versión actual del contrato JSON de notas.
+///
+/// Se mantiene separada de `kTemplateContractVersion` para no acoplar el
+/// ciclo de vida de plantillas y notas.
+const int kNoteContractVersion = 2;
 
 /// Estado de ciclo de vida de una nota clínica local (ADR 0006 §2.2).
 enum NoteStatus {
@@ -105,6 +112,8 @@ class NoteFieldValue {
 class Note {
   const Note({
     required this.id,
+    this.patientId = kPlaceholderPatientId,
+    this.encounterId,
     required this.templateId,
     required this.templateVersion,
     required this.title,
@@ -113,11 +122,17 @@ class Note {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
-    this.contractVersion = kTemplateContractVersion,
+    this.contractVersion = kNoteContractVersion,
   });
 
   final int contractVersion;
   final String id;
+
+  /// Paciente propietario de la nota. Nunca es nulo en el modelo v2.
+  final String patientId;
+
+  /// Episodio opcional; si existe debe pertenecer al mismo paciente.
+  final String? encounterId;
   final String templateId;
   final int templateVersion;
   final String title;
@@ -144,7 +159,20 @@ class Note {
 
   factory Note.fromJson(Map<String, dynamic> json) {
     final contractVersion =
-        json['contract_version'] as int? ?? kTemplateContractVersion;
+        json['contract_version'] as int? ?? kTemplateContractVersionV1;
+    final patientIdRaw = (json['patient_id'] as String?)?.trim();
+    if (contractVersion >= kNoteContractVersion &&
+        (patientIdRaw == null || patientIdRaw.isEmpty)) {
+      throw const FormatException(
+        'patient_id es obligatorio en notas con contract_version >= 2.',
+      );
+    }
+    final patientId = (patientIdRaw == null || patientIdRaw.isEmpty)
+        ? kPlaceholderPatientId
+        : patientIdRaw;
+    final encounterIdRaw = (json['encounter_id'] as String?)?.trim();
+    final encounterId =
+        (encounterIdRaw == null || encounterIdRaw.isEmpty) ? null : encounterIdRaw;
     final templateVersionRaw = json['template_version'];
     if (templateVersionRaw is! int) {
       throw const FormatException(
@@ -181,6 +209,8 @@ class Note {
     return Note(
       contractVersion: contractVersion,
       id: (json['id'] as String? ?? '').trim(),
+      patientId: patientId,
+      encounterId: encounterId,
       templateId: (json['template_id'] as String? ?? '').trim(),
       templateVersion: templateVersionRaw,
       title: (json['title'] as String? ?? '').trim(),
@@ -195,6 +225,9 @@ class Note {
   Map<String, dynamic> toJson() => {
         'contract_version': contractVersion,
         'id': id,
+        'patient_id': patientId,
+        if (encounterId != null && encounterId!.isNotEmpty)
+          'encounter_id': encounterId,
         'template_id': templateId,
         'template_version': templateVersion,
         'title': title,
@@ -209,6 +242,38 @@ class Note {
   String toJsonString({bool pretty = true}) => pretty
       ? const JsonEncoder.withIndent('  ').convert(toJson())
       : jsonEncode(toJson());
+
+  Note copyWith({
+    String? id,
+    String? patientId,
+    String? encounterId,
+    String? templateId,
+    int? templateVersion,
+    String? title,
+    NoteStatus? status,
+    List<NoteFieldValue>? values,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    DateTime? deletedAt,
+    bool clearDeletedAt = false,
+    bool clearEncounterId = false,
+    int? contractVersion,
+  }) =>
+      Note(
+        id: id ?? this.id,
+        patientId: patientId ?? this.patientId,
+        encounterId:
+            clearEncounterId ? null : (encounterId ?? this.encounterId),
+        templateId: templateId ?? this.templateId,
+        templateVersion: templateVersion ?? this.templateVersion,
+        title: title ?? this.title,
+        status: status ?? this.status,
+        values: values ?? this.values,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
+        contractVersion: contractVersion ?? this.contractVersion,
+      );
 }
 
 /// Estado de un campo extraído automáticamente (alineado con `mednexo-ml` #60/#67).

@@ -1,0 +1,7 @@
+{
+ "id": "neg-019",
+ "kind": "negative",
+ "text": "NOTA DE ENFERMERÍA\nSe toma muestra para PCR; resultado 3.2 mg/L.\nDosis ajustada de ibuprofeno a 400 mg cada 8 horas. Sin alergias conocidas.\nEvolución de mareos y palpitaciones favorable.",
+ "spans": [],
+ "expect_no_redaction": true
+}

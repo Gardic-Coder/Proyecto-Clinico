@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-002",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CLÍNICO SANTA ROSA\nRIF: J-23351230-6\n\nPaciente: Alberto Blanco Vargas\nC.I.: V-70.752.917\nFecha: 15/07/2025\nTeléfono: 0415-886.46.26\nEmail: alberto.blanco.vargas@gmail.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nMédico solicitante: Dra. Carla Méndez\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nTriglicéridos    140    mg/dL    < 150\nTSH    2.4    mUI/L    0.4 - 4.0\nPotasio    4.2    mEq/L    3.5 - 5.1\nPCR    3.2    mg/L    < 5\nLDL    110    mg/dL    < 130\nColesterol total    185    mg/dL    < 200\nUrea    32    mg/dL    15 - 45\nPlaquetas    245.000    /mm3    150.000 - 450.000\nLeucocitos    7.800    /mm3    4.000 - 11.000\nHematocrito    38.2    %    36 - 46\nTGP (ALT)    28    U/L    5 - 41\nCloro    101    mEq/L    98 - 107\nHDL    48    mg/dL    > 40\nCreatinina    1.1    mg/dL    0.6 - 1.2\n\nObservaciones: muestra procesada el 15/07/2025\n\n____________________________\nDra. Carla Méndez\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-23351230-6"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 81,
+   "value": "Alberto Blanco Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 88,
+   "end": 100,
+   "value": "V-70.752.917"
+  },
+  {
+   "type": "FECHA",
+   "start": 108,
+   "end": 118,
+   "value": "15/07/2025"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 129,
+   "end": 143,
+   "value": "0415-886.46.26"
+  },
+  {
+   "type": "EMAIL",
+   "start": 151,
+   "end": 182,
+   "value": "alberto.blanco.vargas@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 194,
+   "end": 247,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 268,
+   "end": 285,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "FECHA",
+   "start": 909,
+   "end": 919,
+   "value": "15/07/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 950,
+   "end": 967,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

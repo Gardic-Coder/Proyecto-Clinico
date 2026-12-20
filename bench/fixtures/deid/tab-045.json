@@ -1,0 +1,49 @@
+{
+ "id": "tab-045",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Daniela Fernández González   C.I.: V-62.650.245\nTeléfono: 0420-165.41.53   Correo: daniela.fernandez.gonzalez@example.org\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFecha de emisión: 17/05/2024\nAnalito | Resultado | Unidad | Referencia\nLDL | 110 | mg/dL | < 130\nColesterol total | 185 | mg/dL | < 200\nTGO (AST) | 24 | U/L | 5 - 40\nTGP (ALT) | 28 | U/L | 5 - 41\nHbA1c | 5.6 | % | 4.0 - 5.7\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nHematocrito | 38.2 | % | 36 - 46\nTriglicéridos | 140 | mg/dL | < 150\nValidado por CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 67,
+   "value": "Daniela Fernández González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 76,
+   "end": 88,
+   "value": "V-62.650.245"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 99,
+   "end": 113,
+   "value": "0420-165.41.53"
+  },
+  {
+   "type": "EMAIL",
+   "start": 124,
+   "end": 162,
+   "value": "daniela.fernandez.gonzalez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 174,
+   "end": 233,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 252,
+   "end": 262,
+   "value": "17/05/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 583,
+   "end": 627,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

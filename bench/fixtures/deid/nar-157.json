@@ -1,0 +1,55 @@
+{
+ "id": "nar-157",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Miguel Salazar Pérez, C.I. E-15.612.91, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Miguel Salazar Pérez, teléfono 0414-147.37.81.\nCorreo para resultados: miguel.salazar.perez@outlook.es\nDirección registrada: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nFirma: Dr. Luis Salazar, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 39,
+   "value": "Miguel Salazar Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 46,
+   "end": 57,
+   "value": "E-15.612.91"
+  },
+  {
+   "type": "PERSON",
+   "start": 294,
+   "end": 314,
+   "value": "Miguel Salazar Pérez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 325,
+   "end": 339,
+   "value": "0414-147.37.81"
+  },
+  {
+   "type": "EMAIL",
+   "start": 365,
+   "end": 396,
+   "value": "miguel.salazar.perez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 419,
+   "end": 472,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "PERSON",
+   "start": 480,
+   "end": 496,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 498,
+   "end": 528,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

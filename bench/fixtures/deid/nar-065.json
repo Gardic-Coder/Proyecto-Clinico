@@ -1,0 +1,49 @@
+{
+ "id": "nar-065",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Gabriela Blanco Ramos, 65 años, quien presenta cefalea de tres días de evolución.\nAntecedente de diabetes mellitus tipo 2. Niega alergias medicamentosas.\nSe indica metformina 850 mg cada 12 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0415-148.26.79 / gabriela.blanco.ramos@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 01/01/2026. Evaluado por Dra. Carla Méndez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 61,
+   "value": "Gabriela Blanco Ramos"
+  },
+  {
+   "type": "ORG",
+   "start": 261,
+   "end": 305,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 326,
+   "end": 340,
+   "value": "0415-148.26.79"
+  },
+  {
+   "type": "EMAIL",
+   "start": 343,
+   "end": 375,
+   "value": "gabriela.blanco.ramos@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 387,
+   "end": 444,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 459,
+   "end": 469,
+   "value": "01/01/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 484,
+   "end": 501,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "tab-098",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Valentina Martínez Salazar   C.I.: E-40.706.43\nTeléfono: 0418-838.73.12   Correo: valentina.martinez.salazar@correo.com\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFecha de emisión: 03/02/2026\nAnalito | Resultado | Unidad | Referencia\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nColesterol total | 185 | mg/dL | < 200\nPCR | 3.2 | mg/L | < 5\nCloro | 101 | mEq/L | 98 - 107\nSodio | 138 | mEq/L | 135 - 145\nUrea | 32 | mg/dL | 15 - 45\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 67,
+   "value": "Valentina Martínez Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 76,
+   "end": 87,
+   "value": "E-40.706.43"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 98,
+   "end": 112,
+   "value": "0418-838.73.12"
+  },
+  {
+   "type": "EMAIL",
+   "start": 123,
+   "end": 160,
+   "value": "valentina.martinez.salazar@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 172,
+   "end": 231,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 250,
+   "end": 260,
+   "value": "03/02/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 603,
+   "end": 636,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

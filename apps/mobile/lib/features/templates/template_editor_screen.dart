@@ -5,6 +5,7 @@ import '../../design_system/design_system.dart';
 import '../../templates/models/field_definition.dart';
 import '../../templates/models/field_type.dart';
 import '../../templates/models/section_definition.dart';
+import '../../templates/models/template_layout.dart';
 import '../../templates/models/template_models.dart';
 import '../../templates/validation/template_validator.dart';
 import '../../templates/versioning/template_versioning.dart';
@@ -165,6 +166,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       for (var i = 0; i < _fields.length; i++)
         _fields[i].copyWith(order: i + 1),
     ];
+    final active = _existingTemplate?.activeVersion;
     return TemplateVersion(
       id: versionId,
       templateId: templateId,
@@ -176,6 +178,10 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           : _descriptionController.text.trim(),
       sections: normalizedSections,
       fields: normalizedFields,
+      anchors: active?.anchors ?? const [],
+      layout: active?.layout ?? TemplateLayout.defaults,
+      sourceImageRef: active?.sourceImageRef,
+      sourceText: active?.sourceText,
       createdAt: DateTime.now().toUtc(),
     );
   }

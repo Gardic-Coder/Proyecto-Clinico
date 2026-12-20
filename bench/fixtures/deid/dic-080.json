@@ -1,0 +1,49 @@
+{
+ "id": "dic-080",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Fernando Mendoza Castillo.\nPaciente: Rosa Méndez Martínez.\nSu cédula es dos cuatro cinco tres seis tres uno cinco.\nTeléfono cero cuatro dos cinco cuatro cuatro siete dos nueve ocho cero.\nCorreo fernando.mendoza.castillo@example.org.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 17/05/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 63,
+   "value": "Fernando Mendoza Castillo"
+  },
+  {
+   "type": "PERSON",
+   "start": 75,
+   "end": 95,
+   "value": "Rosa Méndez Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 110,
+   "end": 151,
+   "value": "dos cuatro cinco tres seis tres uno cinco"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 162,
+   "end": 223,
+   "value": "cero cuatro dos cinco cuatro cuatro siete dos nueve ocho cero"
+  },
+  {
+   "type": "EMAIL",
+   "start": 232,
+   "end": 269,
+   "value": "fernando.mendoza.castillo@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 281,
+   "end": 340,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 348,
+   "end": 358,
+   "value": "17/05/2025"
+  }
+ ]
+}

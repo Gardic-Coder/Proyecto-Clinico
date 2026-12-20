@@ -59,7 +59,6 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
 
     final storage = StorageScope.maybeOf(context);
     final noteRepo = storage?.noteRepository;
-    final templateStore = storage?.templateStore;
     final templateRegistry = storage?.templateRegistry;
 
     if (noteRepo == null) {
@@ -81,7 +80,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
         return;
       }
 
-      final version = await templateStore?.getTemplateVersion(
+      final version = await storage?.getTemplateVersion(
             note.templateId,
             note.templateVersion,
           ) ??
@@ -100,6 +99,16 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
         _loading = false;
       });
     }
+  }
+
+  Future<void> _openNotebook() async {
+    await Navigator.of(context).pushNamed<bool>(
+      AppRoutes.notebook,
+      arguments: NotebookRouteArgs(noteId: widget.noteId),
+    );
+    if (!mounted) return;
+    _mutated = true;
+    await _load();
   }
 
   Future<void> _openEditor() async {
@@ -137,15 +146,8 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
     final nextStatus = note.status == NoteStatus.finalized
         ? NoteStatus.draft
         : NoteStatus.finalized;
-    final updated = Note(
-      id: note.id,
-      templateId: note.templateId,
-      templateVersion: note.templateVersion,
-      contractVersion: note.contractVersion,
-      title: note.title,
+    final updated = note.copyWith(
       status: nextStatus,
-      values: note.values,
-      createdAt: note.createdAt,
       updatedAt: DateTime.now().toUtc(),
     );
     await noteRepo.saveNote(updated);
@@ -210,6 +212,11 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
           actions: [
             if (note != null) ...[
               IconButton(
+                tooltip: 'Abrir libreta',
+                onPressed: _openNotebook,
+                icon: const Icon(Icons.auto_stories_outlined),
+              ),
+              IconButton(
                 tooltip: 'Editar',
                 onPressed: _openEditor,
                 icon: const Icon(Icons.edit_outlined),
@@ -250,6 +257,8 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
     final version = _templateVersion;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final semantic = MedNexoSemanticColors.of(context);
+    final isFinalized = note.status == NoteStatus.finalized;
 
     return Align(
       alignment: Alignment.topCenter,
@@ -262,6 +271,9 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
           children: [
             AppSectionCard(
               padding: const EdgeInsets.all(AppSpacing.md),
+              accentColor: isFinalized
+                  ? semantic.success
+                  : scheme.primary.withValues(alpha: 0.45),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -278,22 +290,73 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                       NoteStatusBadge(status: note.status),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    '${version?.title ?? note.templateId} · v${note.templateVersion}',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    'Actualizada: ${formatClinicalTimestamp(note.updatedAt)}',
-                    style: AppTypography.tabular(theme.textTheme.bodySmall!),
-                  ),
                   const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xxs,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: semantic.surfaceSubtle,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.view_list_outlined,
+                              size: 13,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${version?.title ?? note.templateId} · v${note.templateVersion}',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: semantic.surfaceSubtle,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.schedule,
+                              size: 13,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Actualizada: ${formatClinicalTimestamp(note.updatedAt)}',
+                              style: AppTypography.tabular(
+                                theme.textTheme.labelSmall!,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   Wrap(
                     spacing: AppSpacing.xs,
                     runSpacing: AppSpacing.xs,
                     children: [
-                      OutlinedButton.icon(
+                      FilledButton.tonalIcon(
                         onPressed: _openEditor,
                         icon: const Icon(Icons.edit_outlined, size: 16),
                         label: const Text('Editar'),

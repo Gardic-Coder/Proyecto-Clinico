@@ -14,7 +14,7 @@ import 'package:mednexo/design_system/design_system.dart';
 import 'package:mednexo/privacy/privacy_settings.dart';
 import 'package:mednexo/storage/local_storage_controller.dart';
 import 'package:mednexo/storage/repositories/drift_note_repository.dart';
-import 'package:mednexo/storage/secure_key_value_store.dart';
+import 'package:mednexo/platform/secure/keystore_secure_store.dart';
 import 'package:mednexo/templates/models/field_type.dart';
 import 'package:mednexo/templates/models/note_models.dart';
 import 'package:mednexo/templates/models/template_models.dart';
@@ -184,34 +184,36 @@ void main() {
       expect(find.byKey(const ValueKey('new_note_fab')), findsNothing);
       expect(find.byKey(const ValueKey('notes_sort_button')), findsOneWidget);
 
-      // 1. Crear nota desde el CTA central -> abre selector de plantilla (#104).
+      // 1. Crear nota desde el CTA central -> abre directamente la libreta inteligente.
       await tester.tap(find.text('Nueva nota'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Elige una plantilla'), findsOneWidget);
-      // Marcar plantilla como predeterminada y seleccionarla.
-      await tester.tap(find.byTooltip('Marcar como predeterminada'));
-      await tester.pumpAndSettle();
-      expect(find.text('Predeterminada'), findsOneWidget);
-
-      await tester.tap(find.text('Nota SOAP'));
       await tester.pump();
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Nueva nota'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('smart_notepad_template_chip')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('smart_notepad_editor')), findsOneWidget);
       await tester.enterText(
-        find.byKey(const ValueKey('note_title_field')),
+        find.byKey(const ValueKey('smart_notepad_title_field')),
         'Control cefalea tensional',
       );
 
-      // Llenar el primer campo multilínea disponible si existe en SOAP.
-      final firstMultiline = find.byType(TextFormField).at(1);
-      await tester.enterText(firstMultiline, 'Cefalea occipital leve sin fiebre');
+      await tester.enterText(
+        find.byKey(const ValueKey('smart_notepad_editor')),
+        'Motivo: Cefalea occipital leve sin fiebre',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('smart_notepad_continue_button')));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 80)),
+      );
+      await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Guardar'));
+      await tester.tap(find.byKey(const ValueKey('doc_preview_finalize_button')));
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 80)),
       );
@@ -244,7 +246,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Control cefalea tensional'), findsOneWidget);
 
-      // 3. Abrir detalle y verificar contenido.
+      // 3. Abrir nota existente -> abre primero el bloc de notas en blanco.
       await tester.tap(find.text('Control cefalea tensional'));
       await tester.pump();
       await tester.runAsync(
@@ -252,12 +254,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Detalle de nota'), findsOneWidget);
+      expect(find.byKey(const ValueKey('smart_notepad_editor')), findsOneWidget);
       expect(find.text('Control cefalea tensional'), findsOneWidget);
-      expect(find.text('Cefalea occipital leve sin fiebre'), findsOneWidget);
+      expect(find.textContaining('Cefalea occipital leve sin fiebre'), findsWidgets);
 
       // 4. Eliminar nota con confirmación y luego pulsar Deshacer.
-      await tester.tap(find.byTooltip('Eliminar'));
+      await tester.tap(find.byKey(const ValueKey('smart_notepad_delete_button')));
       await tester.pumpAndSettle();
       expect(find.text('¿Eliminar nota clínica?'), findsOneWidget);
 

@@ -1,5 +1,7 @@
 # ADR 0001 — Monorepo
 
+- **Estado:** Aceptado
+
 ## Decisión
 
 Un solo repositorio con `apps/api` (Go), `apps/mobile` (Flutter), `services/ai` (Python) e

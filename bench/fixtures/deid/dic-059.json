@@ -1,0 +1,49 @@
+{
+ "id": "dic-059",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Carla Hernández Vargas.\nPaciente: Gabriela Torres Blanco.\nSu cédula es nueve ocho ocho tres uno siete cero cuatro.\nTeléfono cero cuatro uno cuatro uno cuatro ocho nueve cero ocho cinco.\nCorreo carla.hernandez.vargas@gmail.com.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 02/11/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 60,
+   "value": "Carla Hernández Vargas"
+  },
+  {
+   "type": "PERSON",
+   "start": 72,
+   "end": 94,
+   "value": "Gabriela Torres Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 109,
+   "end": 151,
+   "value": "nueve ocho ocho tres uno siete cero cuatro"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 162,
+   "end": 222,
+   "value": "cero cuatro uno cuatro uno cuatro ocho nueve cero ocho cinco"
+  },
+  {
+   "type": "EMAIL",
+   "start": 231,
+   "end": 263,
+   "value": "carla.hernandez.vargas@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 275,
+   "end": 330,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 338,
+   "end": 348,
+   "value": "02/11/2025"
+  }
+ ]
+}

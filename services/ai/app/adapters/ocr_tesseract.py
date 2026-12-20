@@ -1,13 +1,10 @@
-"""OCR con Tesseract + preprocesado OpenCV.
-
-PaddleOCR es opcional y experimental: se usa solo en el benchmark, nunca en el
-camino crítico (agrega ~1 GB de imagen y RAM).
-"""
+"""OCR con Tesseract + preprocesado OpenCV."""
 
 from __future__ import annotations
 
 import csv
 import io
+import os
 import subprocess
 import tempfile
 import threading
@@ -17,11 +14,12 @@ import cv2
 import numpy as np
 
 from ..core.config import settings
+from ..core.image_validation import load_image
+
+cv2.setNumThreads(1)
 
 _version_lock = threading.Lock()
 _version: str | None = None
-_paddle = None
-_paddle_lock = threading.Lock()
 
 
 def tesseract_version() -> str:
@@ -67,8 +65,7 @@ def _deskew(img: np.ndarray) -> np.ndarray:
     return cv2.warpAffine(img, m, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 
 
-def preprocess(data: bytes, mode: str = "auto") -> np.ndarray:
-    img = _decode(data)
+def _preprocess_image(img: np.ndarray, mode: str = "auto") -> np.ndarray:
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     h, w = gray.shape
     longest = max(h, w)
@@ -91,6 +88,14 @@ def preprocess(data: bytes, mode: str = "auto") -> np.ndarray:
     # Modo por defecto suave (CLAHE): preserva caracteres en fotos con sombras sin destruirlos.
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
     return clahe.apply(gray)
+
+
+def preprocess(data: bytes, mode: str = "auto") -> np.ndarray:
+    return _preprocess_image(_decode(data), mode)
+
+
+def preprocess_path(path: str, mode: str = "auto") -> np.ndarray:
+    return _preprocess_image(load_image(path), mode)
 
 
 def _parse_tsv(tsv: str) -> tuple[str, list[dict]]:
@@ -150,14 +155,21 @@ def _parse_tsv(tsv: str) -> tuple[str, list[dict]]:
 
 
 def _run_tesseract(img: np.ndarray, lang: str, psm: int) -> tuple[str, list[dict]]:
-    with tempfile.NamedTemporaryFile(suffix=".png") as tmp:
-        if not cv2.imwrite(tmp.name, img):
+    with tempfile.TemporaryDirectory(prefix="mednexo-tesseract-") as tmpdir:
+        tmp_path = os.path.join(tmpdir, "input.png")
+        if not cv2.imwrite(tmp_path, img):
             raise ValueError("no se pudo escribir la imagen temporal")
+
+        env = {
+            **os.environ,
+            "OMP_THREAD_LIMIT": "1",
+            "TMPDIR": tmpdir,
+        }
 
         def run(config: str) -> subprocess.CompletedProcess:
             cmd = [
                 settings.tesseract_cmd,
-                tmp.name,
+                tmp_path,
                 "stdout",
                 "-l",
                 lang,
@@ -166,7 +178,13 @@ def _run_tesseract(img: np.ndarray, lang: str, psm: int) -> tuple[str, list[dict
             ]
             if config:
                 cmd.append(config)
-            return subprocess.run(cmd, capture_output=True, timeout=120)
+            return subprocess.run(
+                cmd,
+                capture_output=True,
+                timeout=settings.ocr_subprocess_timeout_s,
+                env=env,
+                cwd=tmpdir,
+            )
 
         proc = run("tsv")
         if proc.returncode != 0:
@@ -179,66 +197,18 @@ def _run_tesseract(img: np.ndarray, lang: str, psm: int) -> tuple[str, list[dict
     return text, blocks
 
 
-def _get_paddle():
-    global _paddle
-    if not settings.enable_paddle:
-        raise ValueError("PaddleOCR deshabilitado (AI_ENABLE_PADDLE=false)")
-    if _paddle is None:
-        with _paddle_lock:
-            if _paddle is None:
-                from paddleocr import PaddleOCR  # import perezoso y opcional
-
-                _paddle = PaddleOCR(lang="es")
-    return _paddle
-
-
-def _run_paddle(img: np.ndarray) -> tuple[str, list[dict]]:
-    engine = _get_paddle()
-    if hasattr(engine, "predict"):
-        raw = engine.predict(img)
-    else:  # API 2.x
-        raw = engine.ocr(img, cls=True)
-
-    blocks: list[dict] = []
-    for page in raw or []:
-        items = page.get("rec_texts") if isinstance(page, dict) else page
-        if not isinstance(items, list):
-            continue
-        for item in items:
-            if isinstance(item, (list, tuple)) and len(item) == 2 and isinstance(item[1], (list, tuple)):
-                box, (txt, conf) = item
-            else:
-                continue
-            xs = [p[0] for p in box]
-            ys = [p[1] for p in box]
-            blocks.append(
-                {
-                    "text": txt,
-                    "bbox": [float(min(xs)), float(min(ys)), float(max(xs)), float(max(ys))],
-                    "confidence": float(conf),
-                    "line": len(blocks),
-                }
-            )
-    return "\n".join(b["text"] for b in blocks), blocks
-
-
-def extract(
-    data: bytes,
-    lang: str = "spa+eng",
-    psm: int = 6,
-    engine: str = "tesseract",
-    preprocess_mode: str = "auto",
+def _extract_image(
+    img: np.ndarray,
+    lang: str,
+    psm: int,
+    engine: str,
+    preprocess_mode: str,
+    start: float,
 ) -> dict:
-    start = time.perf_counter()
-    img = preprocess(data, mode=preprocess_mode)
     height, width = img.shape[:2]
 
-    if engine == "paddle":
-        text, blocks = _run_paddle(img)
-        model, version = "paddleocr", "3.x"
-    else:
-        text, blocks = _run_tesseract(img, lang, psm)
-        model, version = "tesseract", tesseract_version()
+    text, blocks = _run_tesseract(img, lang, psm)
+    model, version = "tesseract", tesseract_version()
 
     return {
         "text": text,
@@ -256,3 +226,43 @@ def extract(
             "blocks": len(blocks),
         },
     }
+
+
+def extract(
+    data: bytes,
+    lang: str = "spa+eng",
+    psm: int = 6,
+    engine: str = "tesseract",
+    preprocess_mode: str = "auto",
+) -> dict:
+    start = time.perf_counter()
+    img = preprocess(data, mode=preprocess_mode)
+    return _extract_image(img, lang, psm, engine, preprocess_mode, start)
+
+
+def extract_image(
+    img: np.ndarray,
+    lang: str = "spa+eng",
+    psm: int = 6,
+    engine: str = "tesseract",
+    preprocess_mode: str = "auto",
+) -> dict:
+    start = time.perf_counter()
+    prepared = _preprocess_image(img, mode=preprocess_mode)
+    return _extract_image(prepared, lang, psm, engine, preprocess_mode, start)
+
+
+def extract_path(
+    path: str,
+    lang: str = "spa+eng",
+    psm: int = 6,
+    engine: str = "tesseract",
+    preprocess_mode: str = "auto",
+) -> dict:
+    return extract_image(
+        load_image(path),
+        lang=lang,
+        psm=psm,
+        engine=engine,
+        preprocess_mode=preprocess_mode,
+    )

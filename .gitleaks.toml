@@ -1,0 +1,28 @@
+title = "MedNexo gitleaks"
+
+[extend]
+useDefault = true
+
+# Fixtures sintéticos, documentación y ejemplos no contienen secretos reales.
+# Mantener esta lista lo más corta posible y revisarla en cada PR.
+[[allowlists]]
+description = "Fixtures y ejemplos sintéticos de MedNexo"
+paths = [
+  '''services/ai/tests/.*''',
+  '''apps/api/.*_test\.go''',
+  '''apps/mobile/test/.*''',
+  '''services/ai/models\.lock\.json''',
+  '''docs/.*''',
+  '''.*\.example''',
+  '''infra/deploy/\.env\.prod\.example''',
+  '''bench/.*''',
+  '''scripts/security/fixtures/.*''',
+  '''scripts/security/selftest\.sh''',
+]
+
+[[allowlists]]
+description = "Tokens de ejemplo usados para probar el fail-closed"
+regexes = [
+  '''dev-internal-[A-Za-z0-9_-]+''',
+  '''test-internal-[A-Za-z0-9_-]+''',
+]

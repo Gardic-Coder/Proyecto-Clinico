@@ -1,0 +1,43 @@
+{
+ "id": "nar-228",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Fernando González Pérez, de 47 años, C.I. V-89.267.245, teléfono 0421-209.17.40.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en CENTRO MÉDICO LOS CHAGUARAMOS.\nFecha de ingreso: 28/10/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 40,
+   "value": "Fernando González Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 59,
+   "end": 71,
+   "value": "V-89.267.245"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 82,
+   "end": 96,
+   "value": "0421-209.17.40"
+  },
+  {
+   "type": "PERSON",
+   "start": 429,
+   "end": 455,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 479,
+   "end": 508,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "FECHA",
+   "start": 528,
+   "end": 538,
+   "value": "28/10/2025"
+  }
+ ]
+}

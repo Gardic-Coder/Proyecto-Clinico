@@ -1,7 +1,7 @@
 name: mednexo
 description: "MedNexo — asistente clínico (MVP: OCR, audio y anonimización)"
 publish_to: 'none'
-version: 0.3.0+4
+version: 0.2.3+6
 
 environment:
   sdk: ^3.12.2
@@ -16,10 +16,16 @@ dependencies:
   image: ^4.5.4
   file_picker: ^13.0.0
   record: ^7.0.0
-  sherpa_onnx: ^1.12.0
+  pdfrx: ^2.4.8
+  archive: ^4.7.1
+  ffi: ^2.2.0
+  xml: ^7.0.1
+  sherpa_onnx: ^2.0.3
   path_provider: ^2.1.4
   path: ^1.9.0
+  web: ^1.1.1
   shared_preferences: ^2.3.2
+  cryptography: ^2.9.0
   drift: ^2.32.0
   sqlite3: ^3.0.0
   flutter_secure_storage: ^11.2.0
@@ -30,6 +36,8 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
+  # Solo para el arnés del spike #209: no entra en builds de producción.
+  google_mlkit_entity_extraction: ^1.0.3
   flutter_lints: ^6.0.0
 
 hooks:
@@ -40,5 +48,6 @@ hooks:
 flutter:
   uses-material-design: true
   assets:
+    - assets/branding/
     - assets/calculators/
     - assets/templates/

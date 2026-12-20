@@ -1,0 +1,49 @@
+{
+ "id": "nar-173",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Elena Fernández Salazar, 75 años, quien presenta mareos y palpitaciones.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica acetaminofén 500 mg cada 8 horas. Solicito laboratorio en CENTRO MÉDICO LOS CHAGUARAMOS.\nDatos de contacto: 0417-618.67.18 / elena.fernandez.salazar@example.org\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 11/04/2025. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 63,
+   "value": "Elena Fernández Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 243,
+   "end": 272,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 293,
+   "end": 307,
+   "value": "0417-618.67.18"
+  },
+  {
+   "type": "EMAIL",
+   "start": 310,
+   "end": 345,
+   "value": "elena.fernandez.salazar@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 357,
+   "end": 412,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 427,
+   "end": 437,
+   "value": "11/04/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 452,
+   "end": 470,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

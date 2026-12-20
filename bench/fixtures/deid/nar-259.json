@@ -1,0 +1,55 @@
+{
+ "id": "nar-259",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Pedro Silva Mendoza, C.I. E-41.720.806, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta omeprazol a 20 mg en ayunas. Se solicita control de laboratorio.\nFamiliar de contacto: Pedro Silva Mendoza, teléfono 0415-847.88.73.\nCorreo para resultados: pedro.silva.mendoza@example.org\nDirección registrada: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFirma: Dr. José Antonio Fernández, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "Pedro Silva Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 57,
+   "value": "E-41.720.806"
+  },
+  {
+   "type": "PERSON",
+   "start": 288,
+   "end": 307,
+   "value": "Pedro Silva Mendoza"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 318,
+   "end": 332,
+   "value": "0415-847.88.73"
+  },
+  {
+   "type": "EMAIL",
+   "start": 358,
+   "end": 389,
+   "value": "pedro.silva.mendoza@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 412,
+   "end": 465,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 473,
+   "end": 499,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 501,
+   "end": 534,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

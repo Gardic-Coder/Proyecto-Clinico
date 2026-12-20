@@ -1,0 +1,49 @@
+{
+ "id": "dic-004",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Luis Ramírez Hernández.\nPaciente: Lucía Torres Fernández.\nSu cédula es cuatro seis siete nueve uno seis tres cuatro.\nTeléfono cero cuatro uno seis uno uno seis uno dos uno uno.\nCorreo luis.ramirez.hernandez@outlook.es.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 10/04/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 60,
+   "value": "Luis Ramírez Hernández"
+  },
+  {
+   "type": "PERSON",
+   "start": 72,
+   "end": 94,
+   "value": "Lucía Torres Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 109,
+   "end": 153,
+   "value": "cuatro seis siete nueve uno seis tres cuatro"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 164,
+   "end": 213,
+   "value": "cero cuatro uno seis uno uno seis uno dos uno uno"
+  },
+  {
+   "type": "EMAIL",
+   "start": 222,
+   "end": 255,
+   "value": "luis.ramirez.hernandez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 267,
+   "end": 324,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 332,
+   "end": 342,
+   "value": "10/04/2025"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "id": "nar-273",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Pedro Hernández Mendoza, de 22 años, C.I. E-30.149.64, teléfono 0420-723.85.44.\nMotivo de consulta: mareos y palpitaciones.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dr. Luis Salazar. Estudio solicitado en LABORATORIO CLÍNICO SANTA ROSA.\nFecha de ingreso: 17/09/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 40,
+   "value": "Pedro Hernández Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 59,
+   "end": 70,
+   "value": "E-30.149.64"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 81,
+   "end": 95,
+   "value": "0420-723.85.44"
+  },
+  {
+   "type": "PERSON",
+   "start": 415,
+   "end": 431,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 455,
+   "end": 485,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "FECHA",
+   "start": 505,
+   "end": 515,
+   "value": "17/09/2026"
+  }
+ ]
+}

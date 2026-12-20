@@ -1,0 +1,49 @@
+{
+ "id": "tab-082",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Miguel Torres Mendoza   C.I.: E-42.159.430\nTeléfono: 0422-189.25.39   Correo: miguel.torres.mendoza@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 05/06/2025\nAnalito | Resultado | Unidad | Referencia\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nTGP (ALT) | 28 | U/L | 5 - 41\nHDL | 48 | mg/dL | > 40\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nCloro | 101 | mEq/L | 98 - 107\nLDL | 110 | mg/dL | < 130\nValidado por CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 62,
+   "value": "Miguel Torres Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 71,
+   "end": 83,
+   "value": "E-42.159.430"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 94,
+   "end": 108,
+   "value": "0422-189.25.39"
+  },
+  {
+   "type": "EMAIL",
+   "start": 119,
+   "end": 152,
+   "value": "miguel.torres.mendoza@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 164,
+   "end": 221,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 240,
+   "end": 250,
+   "value": "05/06/2025"
+  },
+  {
+   "type": "ORG",
+   "start": 581,
+   "end": 625,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-008",
+ "kind": "ocr_text",
+ "text": "HOSPITAL UNIVERSITARIO DE CARACAS\nRIF: J-37507160-6\n\nPaciente: Ricardo González Torres\nC.I.: E-68.113.114\nFecha: 18/09/2026\nTeléfono: 0412-897.33.44\nEmail: ricardo.gonzalez.torres@gmail.com\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nMédico solicitante: Dra. Carla Méndez\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nLeucocitos    7.800    /mm3    4.000 - 11.000\nPotasio    4.2    mEq/L    3.5 - 5.1\nHematocrito    38.2    %    36 - 46\nCreatinina    1.1    mg/dL    0.6 - 1.2\nTriglicéridos    140    mg/dL    < 150\nTGO (AST)    24    U/L    5 - 40\nTSH    2.4    mUI/L    0.4 - 4.0\nGlicemia en ayunas    92    mg/dL    70 - 100\nHemoglobina    12.5    g/dL    12.0 - 16.0\nColesterol total    185    mg/dL    < 200\nTGP (ALT)    28    U/L    5 - 41\nHDL    48    mg/dL    > 40\nCloro    101    mEq/L    98 - 107\nHbA1c    5.6    %    4.0 - 5.7\nSodio    138    mEq/L    135 - 145\nLDL    110    mg/dL    < 130\nPCR    3.2    mg/L    < 5\n\nObservaciones: muestra procesada el 18/09/2026\n\n____________________________\nDra. Carla Méndez\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 33,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 39,
+   "end": 51,
+   "value": "J-37507160-6"
+  },
+  {
+   "type": "PERSON",
+   "start": 63,
+   "end": 86,
+   "value": "Ricardo González Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 93,
+   "end": 105,
+   "value": "E-68.113.114"
+  },
+  {
+   "type": "FECHA",
+   "start": 113,
+   "end": 123,
+   "value": "18/09/2026"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 134,
+   "end": 148,
+   "value": "0412-897.33.44"
+  },
+  {
+   "type": "EMAIL",
+   "start": 156,
+   "end": 189,
+   "value": "ricardo.gonzalez.torres@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 201,
+   "end": 254,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 275,
+   "end": 292,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "FECHA",
+   "start": 1023,
+   "end": 1033,
+   "value": "18/09/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 1064,
+   "end": 1081,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "nar-256",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Ana Martínez Ramos, C.I. E-63.250.648, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Ana Martínez Ramos, teléfono 0422-560.59.80.\nCorreo para resultados: ana.martinez.ramos@example.org\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dr. Juan Rodríguez, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 37,
+   "value": "Ana Martínez Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 44,
+   "end": 56,
+   "value": "E-63.250.648"
+  },
+  {
+   "type": "PERSON",
+   "start": 292,
+   "end": 310,
+   "value": "Ana Martínez Ramos"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 321,
+   "end": 335,
+   "value": "0422-560.59.80"
+  },
+  {
+   "type": "EMAIL",
+   "start": 361,
+   "end": 391,
+   "value": "ana.martinez.ramos@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 414,
+   "end": 471,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 479,
+   "end": 497,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 499,
+   "end": 529,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

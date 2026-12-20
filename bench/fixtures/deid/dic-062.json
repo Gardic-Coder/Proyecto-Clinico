@@ -1,0 +1,49 @@
+{
+ "id": "dic-062",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Carla Mendoza Ramírez.\nPaciente: Elena Pérez Méndez.\nSu cédula es dos ocho cero nueve uno dos seis nueve.\nTeléfono cero cuatro dos uno cinco cero nueve siete seis nueve seis.\nCorreo carla.mendoza.ramirez@outlook.es.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 24/02/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 59,
+   "value": "Carla Mendoza Ramírez"
+  },
+  {
+   "type": "PERSON",
+   "start": 71,
+   "end": 89,
+   "value": "Elena Pérez Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 104,
+   "end": 142,
+   "value": "dos ocho cero nueve uno dos seis nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 153,
+   "end": 211,
+   "value": "cero cuatro dos uno cinco cero nueve siete seis nueve seis"
+  },
+  {
+   "type": "EMAIL",
+   "start": 220,
+   "end": 252,
+   "value": "carla.mendoza.ramirez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 264,
+   "end": 319,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 327,
+   "end": 337,
+   "value": "24/02/2026"
+  }
+ ]
+}

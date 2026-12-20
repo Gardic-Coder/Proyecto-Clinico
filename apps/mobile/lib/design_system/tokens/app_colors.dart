@@ -170,12 +170,12 @@ enum MedNexoPalette {
 /// Familia única de neutros clínicos (pizarra fría) para modo claro y oscuro.
 abstract final class AppNeutralColors {
   // Modo claro (consulta diurna)
-  static const Color lightCanvas = Color(0xFFF6F8FA);
+  static const Color lightCanvas = Color(0xFFF3F6FA);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceSubtle = Color(0xFFEEF2F6);
-  static const Color lightSurfaceHigh = Color(0xFFE5ECF2);
-  static const Color lightBorder = Color(0xFFDCE3EA);
-  static const Color lightBorderStrong = Color(0xFFC2CDD8);
+  static const Color lightSurfaceSubtle = Color(0xFFEDF2F7);
+  static const Color lightSurfaceHigh = Color(0xFFE3EAF2);
+  static const Color lightBorder = Color(0xFFDCE4EC);
+  static const Color lightBorderStrong = Color(0xFFC0CCD8);
   static const Color lightTextPrimary = Color(0xFF0F172A);
   static const Color lightTextSecondary = Color(0xFF475569);
   static const Color lightError = Color(0xFFC62828);
@@ -184,18 +184,56 @@ abstract final class AppNeutralColors {
   static const Color lightOnErrorContainer = Color(0xFF7F1D1D);
 
   // Modo oscuro (guardias nocturnas)
-  static const Color darkCanvas = Color(0xFF0D1117);
-  static const Color darkSurface = Color(0xFF161C24);
-  static const Color darkSurfaceSubtle = Color(0xFF1E2631);
-  static const Color darkSurfaceHigh = Color(0xFF273140);
-  static const Color darkBorder = Color(0xFF2A3441);
-  static const Color darkBorderStrong = Color(0xFF3C4A5C);
+  static const Color darkCanvas = Color(0xFF0B1017);
+  static const Color darkSurface = Color(0xFF141B24);
+  static const Color darkSurfaceSubtle = Color(0xFF1B2430);
+  static const Color darkSurfaceHigh = Color(0xFF243040);
+  static const Color darkBorder = Color(0xFF263242);
+  static const Color darkBorderStrong = Color(0xFF38485C);
   static const Color darkTextPrimary = Color(0xFFE6EDF3);
   static const Color darkTextSecondary = Color(0xFF9AA8BA);
   static const Color darkError = Color(0xFFF87171);
   static const Color darkOnError = Color(0xFF3B0909);
   static const Color darkErrorContainer = Color(0xFF3A161A);
   static const Color darkOnErrorContainer = Color(0xFFFECACA);
+
+  // Sombras ambientales (solo modo claro) y superficies de visor multimedia
+  static const Color lightShadowCard = Color(0x0D0F172A);
+  static const Color lightShadowNav = Color(0x0A0F172A);
+  static const Color mediaBackdrop = Color(0xDD000000);
+  static const Color mediaOverlay = Color(0x8A000000);
+  static const Color mediaOnOverlay = Color(0xB3FFFFFF);
+}
+
+/// Paleta categórica accesible (contraste WCAG AA en claro y oscuro) para
+/// distinguir campos clínicos en la libreta inteligente y vistas de fragmentos.
+abstract final class AppFieldPalette {
+  static const List<Color> light = <Color>[
+    Color(0xFF00695C),
+    Color(0xFF4527A0),
+    Color(0xFFAD1457),
+    Color(0xFFB84B00),
+    Color(0xFF2E7D32),
+    Color(0xFF37474F),
+    Color(0xFF6A1B9A),
+    Color(0xFF006978),
+  ];
+
+  static const List<Color> dark = <Color>[
+    Color(0xFF4DB6AC),
+    Color(0xFFB39DDB),
+    Color(0xFFF48FB1),
+    Color(0xFFFFB74D),
+    Color(0xFF81C784),
+    Color(0xFFB0BEC5),
+    Color(0xFFCE93D8),
+    Color(0xFF4DD0E1),
+  ];
+
+  static Color colorAt(int index, {required Brightness brightness}) {
+    final palette = brightness == Brightness.dark ? dark : light;
+    return palette[index % palette.length];
+  }
 }
 
 /// Colores semánticos clínicos invariantes ante cambios de paleta.

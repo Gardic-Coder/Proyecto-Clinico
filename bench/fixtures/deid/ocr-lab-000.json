@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-000",
+ "kind": "ocr_text",
+ "text": "HOSPITAL UNIVERSITARIO DE CARACAS\nRIF: J-18075310-1\n\nPaciente: Andrés Fernández Torres\nC.I.: V-18.159.08\nFecha: 27/10/2023\nTeléfono: 0412-188.65.63\nEmail: andres.fernandez.torres@correo.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nMédico solicitante: Dr. Juan Rodríguez\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nHbA1c    5.6    %    4.0 - 5.7\nHematocrito    38.2    %    36 - 46\nHDL    48    mg/dL    > 40\nPCR    3.2    mg/L    < 5\nSodio    138    mEq/L    135 - 145\nHemoglobina    12.5    g/dL    12.0 - 16.0\nPotasio    4.2    mEq/L    3.5 - 5.1\nLeucocitos    7.800    /mm3    4.000 - 11.000\nGlicemia en ayunas    92    mg/dL    70 - 100\nUrea    32    mg/dL    15 - 45\nTSH    2.4    mUI/L    0.4 - 4.0\nTriglicéridos    140    mg/dL    < 150\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nLDL    110    mg/dL    < 130\nCloro    101    mEq/L    98 - 107\n\nObservaciones: muestra procesada el 27/10/2023\n\n____________________________\nDr. Juan Rodríguez\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 33,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 39,
+   "end": 51,
+   "value": "J-18075310-1"
+  },
+  {
+   "type": "PERSON",
+   "start": 63,
+   "end": 86,
+   "value": "Andrés Fernández Torres"
+  },
+  {
+   "type": "CEDULA",
+   "start": 93,
+   "end": 104,
+   "value": "V-18.159.08"
+  },
+  {
+   "type": "FECHA",
+   "start": 112,
+   "end": 122,
+   "value": "27/10/2023"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 133,
+   "end": 147,
+   "value": "0412-188.65.63"
+  },
+  {
+   "type": "EMAIL",
+   "start": 155,
+   "end": 189,
+   "value": "andres.fernandez.torres@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 201,
+   "end": 256,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 277,
+   "end": 295,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "FECHA",
+   "start": 956,
+   "end": 966,
+   "value": "27/10/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 997,
+   "end": 1015,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

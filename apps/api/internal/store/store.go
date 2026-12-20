@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"time"
@@ -21,7 +22,10 @@ var (
 	ErrUserDisabled  = errors.New("usuario deshabilitado")
 	ErrTokenInvalid  = errors.New("refresh token inválido o expirado")
 	ErrTokenReuse    = errors.New("refresh token reutilizado")
+	ErrResetLocked   = errors.New("demasiados intentos de recuperación de contraseña")
 )
+
+const maxPasswordResetAttempts = 5
 
 type Store struct {
 	pool *pgxpool.Pool
@@ -300,8 +304,13 @@ func (s *Store) CreatePasswordResetToken(ctx context.Context, userID, tokenHash 
 }
 
 // ConsumePasswordResetAndUpdatePassword valida el hash del código temporal para
-// el email dado, marca el token como usado, actualiza password_hash y revoca
-// todos los refresh_tokens del usuario en una única transacción atómica.
+// el email dado, incrementa atómicamente los intentos fallidos y, si el código
+// es correcto, marca el token como usado, actualiza password_hash y revoca todos
+// los refresh_tokens del usuario en una única transacción.
+//
+// A los maxPasswordResetAttempts fallos se invalida el token y se devuelve
+// ErrResetLocked. El bloqueo por fila (FOR UPDATE) serializa los intentos
+// concurrentes, de modo que dos peticiones no pueden saltarse el contador.
 func (s *Store) ConsumePasswordResetAndUpdatePassword(ctx context.Context, email, tokenHash, newPasswordHash string) (string, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
@@ -310,22 +319,25 @@ func (s *Store) ConsumePasswordResetAndUpdatePassword(ctx context.Context, email
 	defer func() { _ = tx.Rollback(ctx) }()
 
 	var (
-		tokenID    string
-		userID     string
-		expiresAt  time.Time
-		usedAt     *time.Time
-		disabledAt *time.Time
-		hasPass    bool
+		tokenID     string
+		userID      string
+		storedHash  string
+		expiresAt   time.Time
+		attempts    int
+		disabledAt  *time.Time
+		hasPassword bool
 	)
 	err = tx.QueryRow(ctx,
-		`select prt.id::text, u.id::text, prt.expires_at, prt.used_at, u.disabled_at,
-		        (u.password_hash is not null and u.password_hash <> '')
+		`select prt.id::text, u.id::text, prt.token_hash, prt.expires_at, prt.attempts,
+		        u.disabled_at, (u.password_hash is not null and u.password_hash <> '')
 		 from password_reset_tokens prt
 		 join users u on u.id = prt.user_id
-		 where prt.token_hash = $1 and lower(u.email) = lower($2)
+		 where lower(u.email) = lower($1) and prt.used_at is null
+		 order by prt.created_at desc
+		 limit 1
 		 for update of prt, u`,
-		tokenHash, email,
-	).Scan(&tokenID, &userID, &expiresAt, &usedAt, &disabledAt, &hasPass)
+		email,
+	).Scan(&tokenID, &userID, &storedHash, &expiresAt, &attempts, &disabledAt, &hasPassword)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", ErrTokenInvalid
 	}
@@ -335,7 +347,44 @@ func (s *Store) ConsumePasswordResetAndUpdatePassword(ctx context.Context, email
 	if disabledAt != nil {
 		return userID, ErrUserDisabled
 	}
-	if !hasPass || usedAt != nil || time.Now().After(expiresAt) {
+	if !hasPassword {
+		return userID, ErrTokenInvalid
+	}
+	if attempts >= maxPasswordResetAttempts {
+		if _, err := tx.Exec(ctx,
+			`update password_reset_tokens set used_at = now() where id = $1::uuid`,
+			tokenID); err != nil {
+			return "", err
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return "", err
+		}
+		return userID, ErrResetLocked
+	}
+
+	validHash := subtle.ConstantTimeCompare([]byte(storedHash), []byte(tokenHash)) == 1
+	if !validHash || time.Now().After(expiresAt) {
+		var newAttempts int
+		if err := tx.QueryRow(ctx,
+			`update password_reset_tokens set attempts = attempts + 1
+			 where id = $1::uuid returning attempts`,
+			tokenID).Scan(&newAttempts); err != nil {
+			return "", err
+		}
+		if newAttempts >= maxPasswordResetAttempts {
+			if _, err := tx.Exec(ctx,
+				`update password_reset_tokens set used_at = now() where id = $1::uuid`,
+				tokenID); err != nil {
+				return "", err
+			}
+			if err := tx.Commit(ctx); err != nil {
+				return "", err
+			}
+			return userID, ErrResetLocked
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return "", err
+		}
 		return userID, ErrTokenInvalid
 	}
 
@@ -543,9 +592,28 @@ func (s *Store) InsertDeidEvent(ctx context.Context, jobID, mode string, entitie
 	return err
 }
 
-// PurgeExpired elimina jobs vencidos y devuelve las claves de objeto a borrar.
+// PurgeExpiredMappings elimina explícitamente mappings vencidos sin depender
+// únicamente del borrado en cascada de jobs (#134).
+func (s *Store) PurgeExpiredMappings(ctx context.Context) (int64, error) {
+	tag, err := s.pool.Exec(ctx, `delete from job_mappings where expires_at <= now()`)
+	if err != nil {
+		return 0, err
+	}
+	return tag.RowsAffected(), nil
+}
+
+// PurgeExpired elimina explícitamente job_mappings vencidos, deid_events y jobs
+// expirados (incluyendo jobs.result), y devuelve las claves de objeto a borrar.
 func (s *Store) PurgeExpired(ctx context.Context) ([]string, error) {
-	rows, err := s.pool.Query(ctx, `delete from jobs where expires_at < now() returning object_key`)
+	if _, err := s.PurgeExpiredMappings(ctx); err != nil {
+		return nil, err
+	}
+	if _, err := s.pool.Exec(ctx,
+		`delete from deid_events where job_id in (select id from jobs where expires_at <= now())`,
+	); err != nil {
+		return nil, err
+	}
+	rows, err := s.pool.Query(ctx, `delete from jobs where expires_at <= now() returning object_key`)
 	if err != nil {
 		return nil, err
 	}

@@ -1,0 +1,43 @@
+{
+ "id": "nar-267",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Valentina Rodríguez Rodríguez, de 61 años, C.I. V-88.809.667, teléfono 0424-562.98.86.\nMotivo de consulta: dolor abdominal en fosa ilíaca derecha.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar acetaminofén 500 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nFecha de ingreso: 22/11/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 46,
+   "value": "Valentina Rodríguez Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 65,
+   "end": 77,
+   "value": "V-88.809.667"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 88,
+   "end": 102,
+   "value": "0424-562.98.86"
+  },
+  {
+   "type": "PERSON",
+   "start": 442,
+   "end": 468,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 492,
+   "end": 536,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "FECHA",
+   "start": 556,
+   "end": 566,
+   "value": "22/11/2026"
+  }
+ ]
+}

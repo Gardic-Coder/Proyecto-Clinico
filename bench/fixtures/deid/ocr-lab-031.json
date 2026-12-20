@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-031",
+ "kind": "ocr_text",
+ "text": "CENTRO MÉDICO LOS CHAGUARAMOS\nRIF: J-37911779-8\n\nPaciente: Daniela Rojas Ramírez\nC.I.: E-14.005.71\nFecha: 10/04/2024\nTeléfono: 0423-915.33.73\nEmail: daniela.rojas.ramirez@outlook.es\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nMédico solicitante: Dra. Carla Méndez\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nCreatinina    1.1    mg/dL    0.6 - 1.2\nPlaquetas    245.000    /mm3    150.000 - 450.000\nLeucocitos    7.800    /mm3    4.000 - 11.000\nTGP (ALT)    28    U/L    5 - 41\nHbA1c    5.6    %    4.0 - 5.7\nColesterol total    185    mg/dL    < 200\nPCR    3.2    mg/L    < 5\nTriglicéridos    140    mg/dL    < 150\nHematocrito    38.2    %    36 - 46\nUrea    32    mg/dL    15 - 45\nTGO (AST)    24    U/L    5 - 40\nLDL    110    mg/dL    < 130\nCloro    101    mEq/L    98 - 107\nHDL    48    mg/dL    > 40\nHemoglobina    12.5    g/dL    12.0 - 16.0\nTSH    2.4    mUI/L    0.4 - 4.0\nPotasio    4.2    mEq/L    3.5 - 5.1\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nGlicemia en ayunas    92    mg/dL    70 - 100\n\nObservaciones: muestra procesada el 10/04/2024\n\n____________________________\nDra. Carla Méndez\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 29,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "ID",
+   "start": 35,
+   "end": 47,
+   "value": "J-37911779-8"
+  },
+  {
+   "type": "PERSON",
+   "start": 59,
+   "end": 80,
+   "value": "Daniela Rojas Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 87,
+   "end": 98,
+   "value": "E-14.005.71"
+  },
+  {
+   "type": "FECHA",
+   "start": 106,
+   "end": 116,
+   "value": "10/04/2024"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 127,
+   "end": 141,
+   "value": "0423-915.33.73"
+  },
+  {
+   "type": "EMAIL",
+   "start": 149,
+   "end": 181,
+   "value": "daniela.rojas.ramirez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 193,
+   "end": 246,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 267,
+   "end": 284,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "FECHA",
+   "start": 1108,
+   "end": 1118,
+   "value": "10/04/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 1149,
+   "end": 1166,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

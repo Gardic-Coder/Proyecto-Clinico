@@ -4,6 +4,8 @@ import '../../ai/local_asr_service.dart';
 import '../../api/api_client.dart';
 import '../../api/models.dart';
 import '../../app/state/app_scope.dart';
+import '../../design_system/design_system.dart';
+import '../../platform/platform_info.dart';
 
 class AiSettingsScreen extends StatefulWidget {
   const AiSettingsScreen({super.key});
@@ -26,7 +28,9 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
   @override
   void initState() {
     super.initState();
-    _refreshModels();
+    if (!isWebPlatform) {
+      _refreshModels();
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _refreshCapabilities());
   }
 
@@ -58,7 +62,9 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
     } on ApiException catch (e) {
       if (mounted) setState(() => _capsError = e.message);
     } catch (e) {
-      if (mounted) setState(() => _capsError = 'Error al consultar servidor: $e');
+      if (mounted) {
+        setState(() => _capsError = 'Error al consultar servidor: $e');
+      }
     } finally {
       if (mounted) setState(() => _loadingCaps = false);
     }
@@ -145,7 +151,9 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
                             ? const SizedBox(
                                 height: 18,
                                 width: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : const Icon(Icons.refresh),
                         onPressed: _loadingCaps ? null : _refreshCapabilities,
@@ -154,14 +162,18 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
                   ),
                   Text(
                     session.serverUrl,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   if (_capsError != null)
                     Text(
                       _capsError!,
-                      style: TextStyle(color: theme.colorScheme.error, fontSize: 13),
+                      style: TextStyle(
+                        color: theme.colorScheme.error,
+                        fontSize: 13,
+                      ),
                     )
                   else if (_caps != null)
                     Wrap(
@@ -181,11 +193,23 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
           ),
           const SizedBox(height: 12),
           Card(
+            child: ListTile(
+              leading: const Icon(Icons.keyboard_voice_outlined),
+              title: const Text('Dictado por voz del teclado'),
+              subtitle: const Text(
+                'Siempre disponible en Android, iOS y navegador. Usa el '
+                'micrófono del teclado en cualquier campo; no descarga '
+                'modelos ni activa el ASR local.',
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
             child: Column(
               children: [
                 SwitchListTile(
                   value: ai.useLocalAsr,
-                  onChanged: busyDownloading
+                  onChanged: busyDownloading || isWebPlatform
                       ? null
                       : (v) async {
                           if (v && !(_downloaded[ai.localModel] ?? false)) {
@@ -202,9 +226,14 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
                         },
                   title: const Text('Audio a texto local (en el teléfono)'),
                   subtitle: Text(
-                    ai.useLocalAsr
-                        ? 'Activo: transcribe con ${ai.localModel.label} sin usar el servidor.'
-                        : 'Desactivado: envía los audios al servidor.',
+                    isWebPlatform
+                        ? 'No disponible en web: usa el dictado del teclado o '
+                              'el ASR del servidor (#255).'
+                        : ai.useLocalAsr
+                        ? 'Activo: transcribe con ${ai.localModel.label} '
+                              'sin usar el servidor.'
+                        : 'Desactivado: usa el dictado del teclado o el '
+                              'ASR del servidor.',
                   ),
                 ),
                 const Divider(height: 1),
@@ -219,39 +248,55 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          Text('Modelos Whisper locales (ONNX int8)', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(
-            'Se descargan una sola vez en el teléfono. Puedes usar cualquier audio grabado o archivo (mp3/m4a/ogg/wav).',
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 10),
-          if (_downloadError != null) ...[
-            Text(_downloadError!, style: TextStyle(color: theme.colorScheme.error)),
-            const SizedBox(height: 8),
-          ],
-          for (final model in LocalWhisperModel.values) ...[
-            _ModelCard(
-              model: model,
-              selected: ai.localModel == model,
-              downloaded: _downloaded[model] ?? false,
-              downloading: _downloadingModel == model,
-              progress: _downloadProgress,
-              statusText: _downloadStatus,
-              disableActions: busyDownloading,
-              onSelect: () async {
-                await ai.setLocalModel(model);
-                if (!(_downloaded[model] ?? false) && ai.useLocalAsr) {
-                  await ai.setUseLocalAsr(false);
-                }
-              },
-              onDownload: () => _download(model),
-              onDelete: () => _delete(model),
+          if (!isWebPlatform) ...[
+            const SizedBox(height: 16),
+            Text(
+              'Modelos Whisper locales (ONNX int8)',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Se descargan una sola vez en el teléfono. Puedes usar cualquier audio grabado o archivo (mp3/m4a/ogg/wav).',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 10),
-          ],
+            if (_downloadError != null) ...[
+              Text(
+                _downloadError!,
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+              const SizedBox(height: 8),
+            ],
+            for (final model in LocalWhisperModel.values) ...[
+              _ModelCard(
+                model: model,
+                selected: ai.localModel == model,
+                downloaded: _downloaded[model] ?? false,
+                downloading: _downloadingModel == model,
+                progress: _downloadProgress,
+                statusText: _downloadStatus,
+                disableActions: busyDownloading,
+                onSelect: () async {
+                  await ai.setLocalModel(model);
+                  if (!(_downloaded[model] ?? false) && ai.useLocalAsr) {
+                    await ai.setUseLocalAsr(false);
+                  }
+                },
+                onDownload: () => _download(model),
+                onDelete: () => _delete(model),
+              ),
+              const SizedBox(height: 10),
+            ],
+          ] else
+            const AppInlineBanner(
+              tone: AppBannerTone.info,
+              message:
+                  'En la PWA no se descargan modelos ASR. El dictado del '
+                  'teclado funciona en el navegador; la transcripción de '
+                  'audios llegará con el ASR server-side (#255).',
+            ),
         ],
       ),
     );
@@ -266,14 +311,28 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final semantic = MedNexoSemanticColors.of(context);
     final (IconData icon, Color color, String text) = !state.enabled
-        ? (Icons.pause_circle_outline, Colors.grey, '$label: apagado')
+        ? (
+            Icons.pause_circle_outline,
+            scheme.onSurfaceVariant,
+            '$label: apagado',
+          )
         : state.healthy
-            ? (Icons.check_circle_outline, Colors.green.shade700, '$label: activo')
-            : (Icons.error_outline, Colors.orange.shade800, '$label: sin respuesta');
+            ? (Icons.check_circle_outline, semantic.success, '$label: activo')
+            : (
+                Icons.error_outline,
+                semantic.warning,
+                '$label: sin respuesta',
+              );
     return Chip(
       avatar: Icon(icon, size: 18, color: color),
-      label: Text(text, style: TextStyle(color: color, fontSize: 12)),
+      label: Text(
+        text,
+        style: theme.textTheme.labelSmall?.copyWith(color: color),
+      ),
       visualDensity: VisualDensity.compact,
     );
   }

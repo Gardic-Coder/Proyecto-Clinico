@@ -13,10 +13,12 @@ import (
 	"github.com/proyectoclinico/mednexo/apps/api/internal/aiclient"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/config"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/piigateway"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/authn"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/blob"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/mailer"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/ratelimit"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
@@ -40,51 +42,108 @@ type AuthStore interface {
 
 var _ AuthStore = (*store.Store)(nil)
 
+// JobStore desacopla los handlers de jobs respecto a Postgres para pruebas unitarias (#134).
+type JobStore interface {
+	CreateJob(ctx context.Context, j domain.Job) error
+	SetJobStatus(ctx context.Context, id string, status domain.JobStatus, errMsg string) error
+	JobByIDForUser(ctx context.Context, id, userID string) (domain.Job, error)
+	DeleteJob(ctx context.Context, id, userID string) (string, error)
+	Mapping(ctx context.Context, jobID string) ([]byte, error)
+}
+
+var _ JobStore = (*store.Store)(nil)
+
 type Server struct {
 	cfg                    config.Config
 	log                    *slog.Logger
 	store                  *store.Store
 	authStore              AuthStore
+	jobStore               JobStore
 	telemetryStore         TelemetryStore
 	googleVerifier         authn.OAuthVerifier
 	mailer                 mailer.Mailer
 	blob                   *blob.Store
 	queue                  *asynq.Client
 	ai                     *aiclient.Client
+	piiGateway             *piigateway.Gateway
 	authRateLimit          func(http.Handler) http.Handler
 	oauthRateLimit         func(http.Handler) http.Handler
 	passwordResetRateLimit func(http.Handler) http.Handler
 	telemetryRateLimit     func(http.Handler) http.Handler
+	loginAccountIP         *ratelimit.Limiter
+	loginAccount           *ratelimit.Limiter
+	resetRequestAttempts   *ratelimit.Limiter
+	resetConfirmAttempts   *ratelimit.Limiter
 }
+
+// Límites de autenticación (#123). Los contadores viven en Postgres para que
+// todas las réplicas compartan el mismo estado; Redis se evalúa en el ADR 0013.
+const (
+	authIPLimit          = 30
+	authIPWindow         = time.Minute
+	oauthIPLimit         = 20
+	oauthIPWindow        = time.Minute
+	resetIPLimit         = 20
+	resetIPWindow        = 15 * time.Minute
+	telemetryIPLimit     = 60
+	telemetryIPWindow    = time.Minute
+	loginAccountIPLimit  = 5
+	loginAccountIPWindow = 15 * time.Minute
+	// Tope amplio por cuenta: frena un ataque distribuido sin permitir que un
+	// solo atacante bloquee la cuenta de un usuario legítimo.
+	loginAccountLimit         = 50
+	loginAccountWindow        = 15 * time.Minute
+	resetRequestAccountLimit  = 5
+	resetRequestAccountWindow = 15 * time.Minute
+	// Tope por cuenta para confirmaciones fallidas: complementa el contador
+	// atómico por token (>5 fallos invalidan el token) cuando se piden tokens
+	// nuevos para seguir probando.
+	resetConfirmAccountLimit  = 10
+	resetConfirmAccountWindow = 15 * time.Minute
+)
 
 func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q *asynq.Client, ai *aiclient.Client) *Server {
 	var (
 		authSt      AuthStore
+		jobSt       JobStore
 		telemetrySt TelemetryStore
 		googleVer   authn.OAuthVerifier
 	)
 	if st != nil {
 		authSt = st
+		jobSt = st
 		telemetrySt = st
 	}
 	if cfg.GoogleOAuthEnabled() {
 		googleVer = authn.NewGoogleVerifier(cfg.GoogleOAuthClientIDs)
+	}
+	// Postgres es el backend compartido del rate limiting en el MVP. En pruebas
+	// unitarias sin store se usa un contador en memoria con la misma semántica.
+	var counter ratelimit.Counter = ratelimit.NewMemoryCounter(cfg.JWTSecret)
+	if st != nil {
+		counter = ratelimit.NewPostgresCounter(st.Pool(), cfg.JWTSecret)
 	}
 	return &Server{
 		cfg:                    cfg,
 		log:                    log,
 		store:                  st,
 		authStore:              authSt,
+		jobStore:               jobSt,
 		telemetryStore:         telemetrySt,
 		googleVerifier:         googleVer,
 		mailer:                 mailer.NewFromConfig(cfg.Mail),
 		blob:                   bl,
 		queue:                  q,
 		ai:                     ai,
-		authRateLimit:          httpx.RateLimit(5, 10),
-		oauthRateLimit:         httpx.RateLimit(5, 10),
-		passwordResetRateLimit: httpx.RateLimit(3, 5),
-		telemetryRateLimit:     httpx.RateLimit(10, 20),
+		piiGateway:             piigateway.New(nil),
+		authRateLimit:          httpx.SharedRateLimit(counter, "auth-ip", authIPLimit, authIPWindow, cfg.TrustedProxies),
+		oauthRateLimit:         httpx.SharedRateLimit(counter, "oauth-ip", oauthIPLimit, oauthIPWindow, cfg.TrustedProxies),
+		passwordResetRateLimit: httpx.SharedRateLimit(counter, "reset-ip", resetIPLimit, resetIPWindow, cfg.TrustedProxies),
+		telemetryRateLimit:     httpx.SharedRateLimit(counter, "telemetry-ip", telemetryIPLimit, telemetryIPWindow, cfg.TrustedProxies),
+		loginAccountIP:         ratelimit.NewLimiter(counter, "login-account-ip", loginAccountIPLimit, loginAccountIPWindow),
+		loginAccount:           ratelimit.NewLimiter(counter, "login-account", loginAccountLimit, loginAccountWindow),
+		resetRequestAttempts:   ratelimit.NewLimiter(counter, "reset-request-account", resetRequestAccountLimit, resetRequestAccountWindow),
+		resetConfirmAttempts:   ratelimit.NewLimiter(counter, "reset-confirm-account", resetConfirmAccountLimit, resetConfirmAccountWindow),
 	}
 }
 
@@ -95,12 +154,14 @@ func (s *Server) serverAIActive() bool {
 func (s *Server) Router() http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
-	r.Use(middleware.RealIP)
+	// No usamos middleware.RealIP: reescribe RemoteAddr con cabeceras que el
+	// cliente puede falsificar. La IP se resuelve en httpx.ClientIPWithProxies
+	// solo si la conexión inmediata pertenece a TRUSTED_PROXIES.
 	r.Use(httpx.Recover(s.log))
 	r.Use(httpx.SecurityHeaders)
-	r.Use(httpx.LogWithIPSecret(s.log, s.cfg.JWTSecret))
+	r.Use(httpx.LogWithIPSecretWithProxies(s.log, s.cfg.JWTSecret, s.cfg.TrustedProxies))
 	r.Use(httpx.CORS(nil))
-	r.Use(httpx.RateLimit(20, 40))
+	r.Use(httpx.RateLimitWithProxies(20, 40, s.cfg.TrustedProxies))
 
 	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		httpx.JSON(w, http.StatusOK, map[string]string{"status": "ok"})
@@ -139,6 +200,9 @@ func (s *Server) Router() http.Handler {
 			r.Delete("/me", s.deleteAccount)
 			r.Post("/auth/change-password", s.changePassword)
 			r.Get("/capabilities", s.capabilities)
+			r.Get("/dlc/catalog", s.dlcCatalog)
+			r.Get("/dlc/{version}/files/{artifactId}", s.dlcDownloadArtifact)
+			r.Post("/ai/gateway/verify", s.piiGatewayVerify)
 			r.Group(func(r chi.Router) {
 				if s.telemetryRateLimit != nil {
 					r.Use(s.telemetryRateLimit)
@@ -146,8 +210,7 @@ func (s *Server) Router() http.Handler {
 				r.Post("/telemetry/events", s.ingestTelemetryEvents)
 				r.Post("/telemetry/errors", s.ingestTelemetryError)
 			})
-			// En MVP (SERVER_AI_ENABLED=false) las rutas clínicas permanecen apagadas.
-			// Siguiente ruta MVP pendiente: #53 (OAuth Google).
+			// En MVP (SERVER_AI_ENABLED=false) las rutas de IA de servidor permanecen apagadas.
 			if s.serverAIActive() {
 				r.Post("/deid/scan", s.deidScan)
 				r.Post("/jobs", s.createJob)
@@ -222,12 +285,14 @@ type capabilityState struct {
 }
 
 func (s *Server) capabilities(w http.ResponseWriter, r *http.Request) {
+	dlcState := capabilityState{Enabled: s.dlcAvailable(), Healthy: s.dlcAvailable()}
 	if !s.serverAIActive() {
 		disabled := capabilityState{Enabled: false, Healthy: false}
 		httpx.JSON(w, http.StatusOK, map[string]capabilityState{
 			"ocr":  disabled,
 			"asr":  disabled,
 			"deid": disabled,
+			"dlc":  dlcState,
 		})
 		return
 	}
@@ -242,6 +307,7 @@ func (s *Server) capabilities(w http.ResponseWriter, r *http.Request) {
 		"ocr":  check(s.cfg.AI.OCRURL),
 		"asr":  check(s.cfg.AI.ASRURL),
 		"deid": check(s.cfg.AI.DeIDURL),
+		"dlc":  dlcState,
 	})
 }
 

@@ -1,0 +1,7 @@
+{
+ "id": "neg-002",
+ "kind": "negative",
+ "text": "RESULTADOS DE ANÁLISIS\nLeucocitos: 7.800 /mm3 (referencia 4.000 - 11.000).\nLeucocitos 4724/mm3, plaquetas 249782/mm3.\nSin hallazgos de alarma.",
+ "spans": [],
+ "expect_no_redaction": true
+}

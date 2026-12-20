@@ -8,7 +8,7 @@ x-logging: &logging
 
 services:
   postgres:
-    image: pgvector/pgvector:pg18
+    image: pgvector/pgvector:pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782
     environment:
       POSTGRES_USER: mednexo
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD en .env}
@@ -33,9 +33,18 @@ services:
     image: ${API_IMAGE:-ghcr.io/gardic-coder/mednexo-api}:${IMAGE_TAG:-develop}
     environment:
       API_ADDR: :8080
-      SERVER_AI_ENABLED: "false"
+      SERVER_AI_ENABLED: "${SERVER_AI_ENABLED:-false}"
+      MEDNEXO_ENV: "${MEDNEXO_ENV:-production}"
+      # Cloudflare Tunnel y Caddy llegan desde la red Docker interna. Solo esas
+      # conexiones pueden aportar CF-Connecting-IP / X-Forwarded-For.
+      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-172.16.0.0/12}"
       POSTGRES_URL: postgres://mednexo:${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD en .env}@postgres:5432/mednexo?sslmode=disable
       JWT_SECRET: ${JWT_SECRET:?Configura JWT_SECRET (32+ bytes) en .env}
+      # Secretos de IA: solo obligatorios si SERVER_AI_ENABLED=true. Si faltan
+      # con la IA activa, config.Load() impide el arranque de la API.
+      MAPPING_KEY: ${MAPPING_KEY:-}
+      AI_TOKEN: ${AI_TOKEN:-}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-}
       ACCESS_TTL: ${ACCESS_TTL:-15m}
       REFRESH_TTL: ${REFRESH_TTL:-720h}
       LOG_LEVEL: ${LOG_LEVEL:-info}
@@ -54,6 +63,9 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       PASSWORD_RESET_TTL: ${PASSWORD_RESET_TTL:-30m}
+      # Token HF solo lectura para servir el paquete DLC (Offline Plus) vía API (#56).
+      HF_TOKEN: ${HF_TOKEN:-}
+      DLC_LOCAL_DIR: ${DLC_LOCAL_DIR:-}
     ports:
       # Solo loopback local en la VPS para smoke checks de deploy.sh (no expuesto a internet).
       - "127.0.0.1:8080:8080"
@@ -80,7 +92,7 @@ services:
   # En el panel de Cloudflare (Tunnels), apunta el Public Hostname
   # `mednexo-api.gardic-coder.dev` al servicio `http://api:8080`.
   cloudflared:
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
     command: ["tunnel", "--no-autoupdate", "run"]
     environment:
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Configura CLOUDFLARE_TUNNEL_TOKEN en .env}

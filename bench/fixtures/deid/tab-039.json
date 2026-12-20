@@ -1,0 +1,49 @@
+{
+ "id": "tab-039",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Pedro Torres Ramírez   C.I.: V-70.641.148\nTeléfono: 0415-606.57.30   Correo: pedro.torres.ramirez@gmail.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 20/03/2026\nAnalito | Resultado | Unidad | Referencia\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nHDL | 48 | mg/dL | > 40\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nSodio | 138 | mEq/L | 135 - 145\nPCR | 3.2 | mg/L | < 5\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 61,
+   "value": "Pedro Torres Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 70,
+   "end": 82,
+   "value": "V-70.641.148"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 93,
+   "end": 107,
+   "value": "0415-606.57.30"
+  },
+  {
+   "type": "EMAIL",
+   "start": 118,
+   "end": 148,
+   "value": "pedro.torres.ramirez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 160,
+   "end": 215,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 234,
+   "end": 244,
+   "value": "20/03/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 596,
+   "end": 626,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

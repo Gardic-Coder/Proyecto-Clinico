@@ -1,0 +1,49 @@
+{
+ "id": "tab-033",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Carla Pérez Silva   C.I.: V-63.549.918\nTeléfono: 0412-956.18.46   Correo: carla.perez.silva@gmail.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 25/02/2026\nAnalito | Resultado | Unidad | Referencia\nHematocrito | 38.2 | % | 36 - 46\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nTGO (AST) | 24 | U/L | 5 - 40\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nSodio | 138 | mEq/L | 135 - 145\nTriglicéridos | 140 | mg/dL | < 150\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 58,
+   "value": "Carla Pérez Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 67,
+   "end": 79,
+   "value": "V-63.549.918"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 90,
+   "end": 104,
+   "value": "0412-956.18.46"
+  },
+  {
+   "type": "EMAIL",
+   "start": 115,
+   "end": 142,
+   "value": "carla.perez.silva@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 154,
+   "end": 211,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 230,
+   "end": 240,
+   "value": "25/02/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 598,
+   "end": 628,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

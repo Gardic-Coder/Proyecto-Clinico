@@ -1,0 +1,43 @@
+{
+ "id": "nar-180",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Ana Torres Martínez, de 55 años, C.I. V-28.821.746, teléfono 0423-373.86.28.\nMotivo de consulta: fiebre intermitente y tos seca.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar losartán 50 mg cada 12 horas. Control en 7 días.\nMédico tratante: Dra. Carla Méndez. Estudio solicitado en HOSPITAL UNIVERSITARIO DE CARACAS.\nFecha de ingreso: 19/02/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 36,
+   "value": "Ana Torres Martínez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 55,
+   "end": 67,
+   "value": "V-28.821.746"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 78,
+   "end": 92,
+   "value": "0423-373.86.28"
+  },
+  {
+   "type": "PERSON",
+   "start": 420,
+   "end": 437,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 461,
+   "end": 494,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 514,
+   "end": 524,
+   "value": "19/02/2026"
+  }
+ ]
+}

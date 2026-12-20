@@ -51,9 +51,20 @@ resolve_flutter() {
   return 1
 }
 
+# 0. Secretos de ejemplo
+step "Secretos de ejemplo y placeholders"
+bash "$ROOT/scripts/check-secrets.sh"
+ok "sin secretos de ejemplo en el árbol versionado"
+
+# 0b. Supply chain: actions por SHA e imágenes por digest
+step "Pins de supply chain"
+bash "$ROOT/scripts/security/check-action-pins.sh"
+bash "$ROOT/scripts/security/check-image-pins.sh"
+ok "actions e imágenes fijadas por SHA/digest"
+
 # 1. Scripts shell y fixtures JSON
 step "Scripts shell y fixtures JSON"
-for script in "$ROOT"/scripts/*.sh "$ROOT"/infra/deploy/*.sh; do
+for script in "$ROOT"/scripts/*.sh "$ROOT"/scripts/security/*.sh "$ROOT"/infra/deploy/*.sh; do
   [[ -e "$script" ]] || continue
   bash -n "$script"
 done
@@ -65,6 +76,18 @@ if command -v python3 >/dev/null 2>&1; then
     python3 -m json.tool "$fixture" >/dev/null
   done
   ok "JSON válido en packages/contracts/{fixtures,schemas}/*.json"
+
+  step "Contratos JSON Schema"
+  if python3 -c "import jsonschema" >/dev/null 2>&1; then
+    python3 "$ROOT/packages/contracts/validate_schemas.py"
+    ok "schemas y fixtures de contratos válidos"
+  else
+    skip "jsonschema no instalado (pip install -r packages/contracts/requirements.txt)"
+  fi
+
+  step "RAG: lock, clave pública y documentación"
+  python3 "$ROOT/scripts/rag/check.py"
+  ok "lock, clave, enlaces y binarios del RAG válidos"
 else
   skip "validación JSON (python3 no encontrado)"
 fi
@@ -76,7 +99,28 @@ if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; 
   docker compose --project-directory "$ROOT" -f "$COMPOSE_FILE" --profile all config --quiet
   POSTGRES_PASSWORD=check_dummy_pass_1234 JWT_SECRET=check_dummy_secret_32_bytes_min CLOUDFLARE_TUNNEL_TOKEN=check_dummy_token \
     docker compose --project-directory "$ROOT/infra/deploy" -f "$ROOT/infra/deploy/compose.prod.yaml" config --quiet
-  ok "compose.yaml y compose.prod.yaml válidos"
+  docker compose --project-directory "$ROOT" -f "$COMPOSE_FILE" --profile all config --format json \
+    | python3 -c '
+import json, sys
+cfg = json.load(sys.stdin)
+services = cfg["services"]
+for name in ("ai-ocr", "ai-asr"):
+    assert not services[name].get("ports"), f"{name} no debe publicar puertos"
+    assert set(services[name].get("networks", {})) == {"ai"}, f"{name} debe vivir solo en la red ai"
+for name in ("api", "worker"):
+    assert "ai" in services[name].get("networks", {}), f"{name} debe unirse a la red ai"
+assert cfg["networks"]["ai"].get("internal") is True, "la red ai debe ser interna"
+'
+  docker compose --project-directory "$ROOT" -f "$COMPOSE_FILE" -f "$ROOT/infra/compose/compose.bench.yaml" \
+    --profile all config --format json | python3 -c '
+import json, sys
+cfg = json.load(sys.stdin)
+for name, port in (("ai-ocr", "8001"), ("ai-asr", "8002")):
+    ports = cfg["services"][name].get("ports") or []
+    assert len(ports) == 1, f"{name} debe publicar un único puerto en benchmarks"
+    assert ports[0].get("host_ip") == "127.0.0.1" and ports[0].get("published") == port, f"{name} debe escuchar solo en loopback"
+'
+  ok "compose.yaml, compose.prod.yaml y red de IA válidos"
 else
   skip "docker compose no disponible en este entorno"
 fi

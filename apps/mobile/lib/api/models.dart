@@ -208,17 +208,98 @@ class ServerCapabilities {
     required this.ocr,
     required this.asr,
     required this.deid,
+    this.dlc = const ModuleState(enabled: false, healthy: false),
   });
 
   final ModuleState ocr;
   final ModuleState asr;
   final ModuleState deid;
+  final ModuleState dlc;
 
   factory ServerCapabilities.fromJson(Map<String, dynamic> json) =>
       ServerCapabilities(
         ocr: ModuleState.fromJson(json['ocr'] as Map<String, dynamic>?),
         asr: ModuleState.fromJson(json['asr'] as Map<String, dynamic>?),
         deid: ModuleState.fromJson(json['deid'] as Map<String, dynamic>?),
+        dlc: ModuleState.fromJson(json['dlc'] as Map<String, dynamic>?),
+      );
+}
+
+/// Artefacto individual descargable del paquete DLC offline (`GET /v1/dlc/catalog`).
+class DlcArtifact {
+  const DlcArtifact({
+    required this.id,
+    required this.filename,
+    required this.sha256,
+    required this.bytes,
+    required this.downloadPath,
+    required this.contentType,
+    this.uncompressedBytes = 0,
+  });
+
+  final String id;
+  final String filename;
+  final String sha256;
+  final int bytes;
+  final int uncompressedBytes;
+  final String downloadPath;
+  final String contentType;
+
+  factory DlcArtifact.fromJson(Map<String, dynamic> json) => DlcArtifact(
+        id: json['id'] as String? ?? '',
+        filename: json['filename'] as String? ?? '',
+        sha256: json['sha256'] as String? ?? '',
+        bytes: (json['bytes'] as num?)?.toInt() ?? 0,
+        uncompressedBytes: (json['uncompressed_bytes'] as num?)?.toInt() ?? 0,
+        downloadPath: json['download_path'] as String? ?? '',
+        contentType:
+            json['content_type'] as String? ?? 'application/octet-stream',
+      );
+}
+
+/// Catálogo del paquete Offline Plus (`GET /v1/dlc/catalog`, #56/#57).
+class DlcBundle {
+  const DlcBundle({
+    required this.bundleId,
+    required this.version,
+    required this.minApp,
+    required this.platforms,
+    required this.available,
+    required this.publicKeyEd25519Pem,
+    required this.totalBytes,
+    required this.artifacts,
+  });
+
+  final String bundleId;
+  final String version;
+  final String minApp;
+  final List<String> platforms;
+  final bool available;
+  final String publicKeyEd25519Pem;
+  final int totalBytes;
+  final List<DlcArtifact> artifacts;
+
+  DlcArtifact? artifactById(String id) {
+    for (final a in artifacts) {
+      if (a.id == id) return a;
+    }
+    return null;
+  }
+
+  factory DlcBundle.fromJson(Map<String, dynamic> json) => DlcBundle(
+        bundleId: json['bundle_id'] as String? ?? '',
+        version: json['version'] as String? ?? '',
+        minApp: json['min_app'] as String? ?? '',
+        platforms: (json['platforms'] as List<dynamic>? ?? const [])
+            .map((e) => e.toString())
+            .toList(growable: false),
+        available: json['available'] as bool? ?? false,
+        publicKeyEd25519Pem: json['public_key_ed25519_pem'] as String? ?? '',
+        totalBytes: (json['total_bytes'] as num?)?.toInt() ?? 0,
+        artifacts: (json['artifacts'] as List<dynamic>? ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(DlcArtifact.fromJson)
+            .toList(growable: false),
       );
 }
 

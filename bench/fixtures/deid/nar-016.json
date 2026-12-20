@@ -1,0 +1,55 @@
+{
+ "id": "nar-016",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Rosa Ochoa Ramírez, C.I. V-16.892.838, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Rosa Ochoa Ramírez, teléfono 0420-321.79.88.\nCorreo para resultados: rosa.ochoa.ramirez@gmail.com\nDirección registrada: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFirma: Dr. José Antonio Fernández, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 37,
+   "value": "Rosa Ochoa Ramírez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 44,
+   "end": 56,
+   "value": "V-16.892.838"
+  },
+  {
+   "type": "PERSON",
+   "start": 292,
+   "end": 310,
+   "value": "Rosa Ochoa Ramírez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 321,
+   "end": 335,
+   "value": "0420-321.79.88"
+  },
+  {
+   "type": "EMAIL",
+   "start": 361,
+   "end": 389,
+   "value": "rosa.ochoa.ramirez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 412,
+   "end": 469,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "PERSON",
+   "start": 477,
+   "end": 503,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 505,
+   "end": 535,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

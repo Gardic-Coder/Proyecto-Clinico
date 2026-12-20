@@ -1,0 +1,49 @@
+{
+ "id": "dic-041",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Alberto Hernández Ochoa.\nPaciente: Luis Pérez Salazar.\nSu cédula es nueve uno ocho nueve uno seis uno cero.\nTeléfono cero cuatro uno cinco dos dos seis dos dos cero cuatro.\nCorreo alberto.hernandez.ochoa@correo.com.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 02/10/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 61,
+   "value": "Alberto Hernández Ochoa"
+  },
+  {
+   "type": "PERSON",
+   "start": 73,
+   "end": 91,
+   "value": "Luis Pérez Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 106,
+   "end": 144,
+   "value": "nueve uno ocho nueve uno seis uno cero"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 155,
+   "end": 209,
+   "value": "cero cuatro uno cinco dos dos seis dos dos cero cuatro"
+  },
+  {
+   "type": "EMAIL",
+   "start": 218,
+   "end": 252,
+   "value": "alberto.hernandez.ochoa@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 264,
+   "end": 323,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 331,
+   "end": 341,
+   "value": "02/10/2024"
+  }
+ ]
+}

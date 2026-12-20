@@ -1,0 +1,49 @@
+{
+ "id": "dic-079",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es María Fernández Méndez.\nPaciente: Ricardo Mendoza Mendoza.\nSu cédula es siete cuatro dos dos cinco cero dos nueve.\nTeléfono cero cuatro uno cinco ocho tres seis dos cero cuatro nueve.\nCorreo maria.fernandez.mendez@gmail.com.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 04/06/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 60,
+   "value": "María Fernández Méndez"
+  },
+  {
+   "type": "PERSON",
+   "start": 72,
+   "end": 95,
+   "value": "Ricardo Mendoza Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 110,
+   "end": 151,
+   "value": "siete cuatro dos dos cinco cero dos nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 162,
+   "end": 220,
+   "value": "cero cuatro uno cinco ocho tres seis dos cero cuatro nueve"
+  },
+  {
+   "type": "EMAIL",
+   "start": 229,
+   "end": 261,
+   "value": "maria.fernandez.mendez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 273,
+   "end": 330,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 338,
+   "end": 348,
+   "value": "04/06/2023"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "nar-272",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Jorge González Salazar, 27 años, quien presenta cefalea de tres días de evolución.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0416-679.68.53 / jorge.gonzalez.salazar@gmail.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 21/05/2024. Evaluado por Dra. Carla Méndez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 62,
+   "value": "Jorge González Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 249,
+   "end": 293,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 314,
+   "end": 328,
+   "value": "0416-679.68.53"
+  },
+  {
+   "type": "EMAIL",
+   "start": 331,
+   "end": 363,
+   "value": "jorge.gonzalez.salazar@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 375,
+   "end": 432,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 447,
+   "end": 457,
+   "value": "21/05/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 472,
+   "end": 489,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

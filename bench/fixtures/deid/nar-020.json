@@ -1,0 +1,49 @@
+{
+ "id": "nar-020",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Beatriz Méndez González, 31 años, quien presenta mareos y palpitaciones.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en HOSPITAL UNIVERSITARIO DE CARACAS.\nDatos de contacto: 0420-178.59.75 / beatriz.mendez.gonzalez@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 15/07/2023. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 63,
+   "value": "Beatriz Méndez González"
+  },
+  {
+   "type": "ORG",
+   "start": 246,
+   "end": 279,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 300,
+   "end": 314,
+   "value": "0420-178.59.75"
+  },
+  {
+   "type": "EMAIL",
+   "start": 317,
+   "end": 352,
+   "value": "beatriz.mendez.gonzalez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 364,
+   "end": 421,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 436,
+   "end": 446,
+   "value": "15/07/2023"
+  },
+  {
+   "type": "PERSON",
+   "start": 461,
+   "end": 479,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

@@ -1,10 +1,20 @@
 name: CI
 
+# Modo ahorro de emergencia de minutos de GitHub Actions:
+# - Sin ejecución automática en `push` ni en cada commit de PR (ahorra runs en drafts y Dependabot).
+# - Para verificar un PR antes de mergear, añadir la etiqueta `run-ci` (checks esenciales)
+#   o `run-ci-full` (incluye escaneos de seguridad Docker/supply-chain y compilación APK R8).
+# - También se puede ejecutar manualmente con `workflow_dispatch`.
 on:
   pull_request:
     branches: [develop, master]
-  push:
-    branches: [develop]
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Incluir jobs pesados (seguridad Docker/supply-chain y APK R8)"
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -18,18 +28,39 @@ jobs:
   # Decide qué jobs hace falta correr según las rutas tocadas.
   changes:
     name: Detectar cambios
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.label.name == 'run-ci' ||
+      github.event.label.name == 'run-ci-full'
     runs-on: ubuntu-latest
     outputs:
+      run_full: ${{ steps.mode.outputs.run_full }}
       api: ${{ steps.filter.outputs.api }}
       ai: ${{ steps.filter.outputs.ai }}
       mobile: ${{ steps.filter.outputs.mobile }}
       mobile_android: ${{ steps.filter.outputs.mobile_android }}
       infra: ${{ steps.filter.outputs.infra }}
+      rag: ${{ steps.filter.outputs.rag }}
     steps:
-      - uses: actions/checkout@v7
+      - name: Determinar perfil de ejecución (esencial vs completo)
+        id: mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          LABEL_NAME: ${{ github.event.label.name }}
+          INPUT_FULL: ${{ inputs.full }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "run_full=${INPUT_FULL:-false}" >> "$GITHUB_OUTPUT"
+          elif [ "$LABEL_NAME" = "run-ci-full" ]; then
+            echo "run_full=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_full=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
-      - uses: dorny/paths-filter@v4
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           filters: |
@@ -63,6 +94,13 @@ jobs:
               - 'Makefile'
               - '.env.example'
               - '.github/workflows/ci.yml'
+            rag:
+              - 'docs/rag/**'
+              - 'configs/rag/**'
+              - 'infra/rag/**'
+              - 'scripts/rag/**'
+              - 'AGENTS.md'
+              - 'Makefile'
 
   api:
     name: API Go
@@ -73,16 +111,73 @@ jobs:
     defaults:
       run:
         working-directory: apps/api
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782
+        env:
+          POSTGRES_USER: mednexo
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: mednexo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mednexo -d mednexo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      TEST_POSTGRES_URL: postgres://mednexo:test_password@localhost:5432/mednexo?sslmode=disable
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: apps/api/go.mod
           cache-dependency-path: apps/api/go.sum
+      - name: go mod verify
+        run: go mod verify
+      - name: go mod tidy (sin cambios)
+        run: go mod tidy -diff
       - name: go vet
         run: go vet ./...
       - name: go test
         run: go test -race ./...
+      - name: fuzz uploads
+        run: go test ./internal/uploads -run=^$ -fuzz=FuzzDetect -fuzztime=10s
+
+  api-security:
+    name: Seguridad API Go
+    needs: changes
+    if: needs.changes.outputs.api == 'true' && needs.changes.outputs.run_full == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/api/go.mod
+          cache-dependency-path: apps/api/go.sum
+      - name: Instalar herramientas de seguridad
+        run: bash scripts/security/install-tools.sh go,fs
+      - name: govulncheck + gosec
+        run: bash scripts/security/scan-go.sh
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Construir imagen API para escaneo
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: infra/docker/api.Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: mednexo-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Escanear imagen API
+        run: bash scripts/security/scan-image.sh mednexo-api:ci
 
   ai:
     name: Servicio IA
@@ -94,22 +189,44 @@ jobs:
       run:
         working-directory: services/ai
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: services/ai/requirements*.txt
-      - name: Instalar dependencias
+          cache-dependency-path: services/ai/requirements*
+      - name: Instalar dependencias (lock con hashes)
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
-      - name: Descargar modelo spaCy del DeID
-        run: python -m spacy download es_core_news_md
+          python -m pip install --require-hashes --no-deps -r requirements-dev.lock
+          python -m pip check
+      - name: Instalar modelo spaCy del DeID (verificado)
+        run: python -m app.tools.install_spacy
+      - name: Validar manifiesto de modelos
+        run: python -m app.core.models check
       - name: ruff
         run: ruff check app tests
       - name: pytest
         run: python -m pytest -q
+
+  ai-security:
+    name: Seguridad IA
+    needs: changes
+    if: needs.changes.outputs.ai == 'true' && needs.changes.outputs.run_full == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Instalar herramientas de seguridad
+        run: bash scripts/security/install-tools.sh python
+      - name: pip-audit + bandit
+        run: bash scripts/security/scan-python.sh
 
   mobile:
     name: App Flutter
@@ -121,8 +238,10 @@ jobs:
       run:
         working-directory: apps/mobile
     steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: "3.44.6"
           channel: stable
@@ -133,31 +252,65 @@ jobs:
       - name: flutter test
         run: flutter test
 
+  # Corpus PII (#214): regenera los fixtures, comprueba que son deterministas y
+  # ejecuta el test de fugas/recall. Falla si aparece una fuga o baja la
+  # cobertura, aunque el resto de tests de Flutter pase.
+  pii-corpus:
+    name: Corpus PII
+    needs: changes
+    if: needs.changes.outputs.ai == 'true' || needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Regenerar corpus (determinista)
+        run: |
+          python3 bench/gen_phi.py
+          git diff --exit-code -- bench/fixtures/deid bench/fixtures/deid_negative
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: "3.44.6"
+          channel: stable
+          cache: true
+      - name: Dependencias Flutter
+        run: flutter pub get
+        working-directory: apps/mobile
+      - name: Fugas y recall del filtro PII
+        run: flutter test test/ai/pii_corpus_test.dart
+        working-directory: apps/mobile
+      - name: Compilar PWA sin dependencias nativas
+        run: flutter build web --release
+        working-directory: apps/mobile
+
   # Guardarraíl: los builds debug de develop no ejecutan R8, así que una regla
   # ProGuard faltante solo se descubría al fusionar a master (#111). Este job
   # compila el mismo APK release cuando cambian Android o las dependencias.
   mobile-release:
     name: APK release (R8)
     needs: changes
-    if: needs.changes.outputs.mobile_android == 'true'
+    if: needs.changes.outputs.mobile_android == 'true' && needs.changes.outputs.run_full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
       run:
         working-directory: apps/mobile
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: "3.44.6"
           channel: stable
           cache: true
       - name: Cache de Gradle
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.gradle/caches
@@ -166,8 +319,90 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-
       - run: flutter pub get
+      # El release real exige el keystore oficial (#125). Para el smoke test de
+      # R8 generamos un keystore efímero: nunca se publica este APK.
+      - name: Generar keystore efímero para el smoke test
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/ci-release.jks" \
+            -storepass ci-only-store-pass -keypass ci-only-store-pass \
+            -alias ci-release -keyalg RSA -keysize 2048 -validity 1 \
+            -dname "CN=CI Release, OU=MedNexo, O=MedNexo, C=VE"
       - name: flutter build apk --release (smoke test de R8)
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/ci-release.jks
+          KEYSTORE_PASSWORD: ci-only-store-pass
+          KEY_ALIAS: ci-release
+          KEY_PASSWORD: ci-only-store-pass
         run: flutter build apk --release --target-platform android-arm64 --split-per-abi
+      - name: Verificar APK release sin tráfico claro
+        run: |
+          bash ../../scripts/check-apk-cleartext.sh \
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+      - name: Verificar firma del APK de smoke test
+        run: |
+          bash ../../scripts/check-apk-signature.sh \
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+
+  rag:
+    name: RAG docs y lock
+    needs: changes
+    if: needs.changes.outputs.rag == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verificar lock, clave pública, docs y binarios
+        run: python3 scripts/rag/check.py
+
+  secrets:
+    name: Secretos de ejemplo
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Escanear secretos de ejemplo y placeholders
+        run: bash scripts/check-secrets.sh
+
+  security:
+    name: Seguridad de supply chain
+    needs: changes
+    if: needs.changes.outputs.run_full == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Instalar herramientas de seguridad
+        run: bash scripts/security/install-tools.sh secrets,fs,python
+      - name: Verificar pins de actions e imágenes
+        run: |
+          bash scripts/security/check-action-pins.sh
+          bash scripts/security/check-image-pins.sh
+      - name: gitleaks
+        run: bash scripts/security/scan-secrets.sh
+      - name: trivy fs
+        run: bash scripts/security/scan-fs.sh
+      - name: Validar manifiesto de modelos
+        run: cd services/ai && python -m app.core.models check
+      - name: Self-test de pip-audit
+        run: bash scripts/security/selftest.sh all
+      - name: shellcheck
+        run: |
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck scripts/*.sh scripts/security/*.sh infra/deploy/*.sh
+          else
+            echo "shellcheck no disponible; se omite"
+          fi
 
   infra:
     name: Infra y Scripts
@@ -176,7 +411,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Validar compose (dev MVP, perfil all y producción VPS)
         run: |
           docker compose --project-directory . -f infra/compose/compose.yaml config --quiet
@@ -194,13 +431,22 @@ jobs:
             [ -e "$f" ] || continue
             python3 -m json.tool "$f" >/dev/null
           done
+          python3 -m venv .venv-contracts
+          . .venv-contracts/bin/activate
+          pip install -r packages/contracts/requirements.txt
+          python packages/contracts/validate_schemas.py
 
   # Único check requerido por la protección de ramas. Siempre corre para que
   # un job omitido por filtro de rutas no deje el PR esperando para siempre.
   required:
     name: ci/required
-    needs: [changes, api, ai, mobile, infra]
-    if: always()
+    needs: [changes, api, ai, mobile, pii-corpus, mobile-release, infra, rag, secrets, security, api-security, ai-security]
+    if: >-
+      always() && (
+        github.event_name == 'workflow_dispatch' ||
+        github.event.label.name == 'run-ci' ||
+        github.event.label.name == 'run-ci-full'
+      )
     runs-on: ubuntu-latest
     steps:
       - name: Comprobar resultado de los jobs
@@ -209,14 +455,21 @@ jobs:
           echo "api=${{ needs.api.result }}"
           echo "ai=${{ needs.ai.result }}"
           echo "mobile=${{ needs.mobile.result }}"
+          echo "pii-corpus=${{ needs.pii-corpus.result }}"
+          echo "mobile-release=${{ needs.mobile-release.result }}"
           echo "infra=${{ needs.infra.result }}"
+          echo "rag=${{ needs.rag.result }}"
+          echo "secrets=${{ needs.secrets.result }}"
+          echo "security=${{ needs.security.result }}"
+          echo "api-security=${{ needs.api-security.result }}"
+          echo "ai-security=${{ needs.ai-security.result }}"
 
           if [ "${{ needs.changes.result }}" != "success" ]; then
             echo "::error::La detección de cambios falló."
             exit 1
           fi
 
-          for result in "${{ needs.api.result }}" "${{ needs.ai.result }}" "${{ needs.mobile.result }}" "${{ needs.infra.result }}"; do
+          for result in "${{ needs.api.result }}" "${{ needs.ai.result }}" "${{ needs.mobile.result }}" "${{ needs.pii-corpus.result }}" "${{ needs.mobile-release.result }}" "${{ needs.infra.result }}" "${{ needs.rag.result }}" "${{ needs.secrets.result }}" "${{ needs.security.result }}" "${{ needs.api-security.result }}" "${{ needs.ai-security.result }}"; do
             if [ "$result" = "failure" ] || [ "$result" = "cancelled" ]; then
               echo "::error::Un job requerido falló o fue cancelado."
               exit 1

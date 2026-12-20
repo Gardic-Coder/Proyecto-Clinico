@@ -1,11 +1,15 @@
-# syntax=docker/dockerfile:1
-FROM python:3.13-slim
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    OMP_NUM_THREADS=2 \
-    MALLOC_ARENA_MAX=2
+    OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1 \
+    NUMEXPR_NUM_THREADS=1 \
+    MALLOC_ARENA_MAX=2 \
+    TMPDIR=/tmp
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng \
@@ -13,14 +17,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY services/ai/requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt \
- && python -m spacy download es_core_news_md
+COPY services/ai/requirements.lock ./
+RUN pip install --no-cache-dir --require-hashes --no-deps -r requirements.lock
 
+COPY services/ai/models.lock.json ./
 COPY services/ai/app ./app
 
+# Modelo spaCy del DeID: descarga fija + SHA-256 del manifiesto.
+RUN python -m app.tools.install_spacy
+
 # Pre-descarga los modelos ONNX de RapidOCR (PP-OCR Latin) para arranque offline.
-RUN python -c "from app.adapters.ocr_rapid import _get_engine; print(_get_engine()[1])"
+# La librería verifica el SHA-256 de cada archivo; además lo comprobamos contra
+# nuestro manifiesto para detectar cambios de versión.
+RUN python -c "from app.adapters.ocr_rapid import _get_engine; print(_get_engine()[1])" \
+ && python -m app.core.models check \
+ && python -m app.core.models rapidocr
 
 RUN useradd -m -u 10001 ai && chown -R ai:ai /app
 USER ai

@@ -2,25 +2,25 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../design_system/design_system.dart';
-import '../../storage/repositories/drift_note_draft_store.dart';
+import '../../patients/models/patient.dart';
+import '../../platform/storage/clinical_storage.dart';
 import '../../storage/uuid_v7.dart';
 import '../../templates/models/field_definition.dart';
 import '../../templates/models/field_type.dart';
 import '../../templates/models/note_models.dart';
 import '../../templates/models/template_models.dart';
+import '../capture/capture_to_template_flow.dart';
+import '../capture/page_train/page_train_models.dart';
+import '../notebook/notebook_controller.dart';
+import '../notebook/notebook_preview_screen.dart';
 import 'note_editor_validator.dart';
 import 'note_field_widgets.dart';
 
 /// Estado visual del autoguardado en la copia temporal cifrada.
-enum _AutosaveState {
-  idle,
-  dirty,
-  saving,
-  saved,
-  error,
-}
+enum _AutosaveState { idle, dirty, saving, saved, error }
 
 /// Pantalla de creación y edición de una nota clínica cifrada local (#16, #20).
 ///
@@ -32,14 +32,27 @@ class NoteEditorScreen extends StatefulWidget {
     super.key,
     this.noteId,
     this.templateId,
+    this.patientId,
     this.resumeAutosaveDraft = false,
     this.autosaveDebounce = const Duration(milliseconds: 1500),
+    this.initialText,
+    this.initialTitle,
+    this.initialTextSource,
+    this.onCapturePhotos,
   });
 
   final String? noteId;
   final String? templateId;
+  final String? patientId;
   final bool resumeAutosaveDraft;
   final Duration autosaveDebounce;
+
+  /// Texto importado que se coloca en el primer campo multilínea/texto.
+  final String? initialText;
+  final String? initialTitle;
+  final NoteValueSource? initialTextSource;
+  final Future<PageTrainResult?> Function(BuildContext context)?
+      onCapturePhotos;
 
   bool get isEditing => noteId != null && noteId!.isNotEmpty;
 
@@ -53,6 +66,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
   final _titleController = TextEditingController();
   final Map<String, TextEditingController> _fieldControllers = {};
   final Map<String, Object?> _fieldValues = {};
+  final Map<String, NoteValueSource> _initialSources = {};
 
   Timer? _autosaveTimer;
   bool _loading = true;
@@ -71,6 +85,16 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
   Note? _existingNote;
   TemplateVersion? _templateVersion;
   NoteStatus _status = NoteStatus.draft;
+  String _patientId = kPlaceholderPatientId;
+  String? _encounterId;
+
+  bool get _isEditingExisting => _existingNote != null || widget.isEditing;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   bool get _isEditingExisting => _existingNote != null || widget.isEditing;
 
@@ -123,7 +147,6 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     final storage = StorageScope.maybeOf(context);
     final noteRepo = storage?.noteRepository;
     final draftStore = storage?.noteDraftStore;
-    final templateStore = storage?.templateStore;
     final templateRegistry = storage?.templateRegistry;
 
     if (noteRepo == null || templateRegistry == null) {
@@ -153,7 +176,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
             draftToRestore.sourceNoteId!.isNotEmpty) {
           existing = await noteRepo.getNoteById(draftToRestore.sourceNoteId!);
         }
-        version = await templateStore?.getTemplateVersion(
+        version =
+            await storage?.getTemplateVersion(
               draftToRestore.templateId,
               draftToRestore.templateVersion,
             ) ??
@@ -168,7 +192,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
           });
           return;
         }
-        version = await templateStore?.getTemplateVersion(
+        version =
+            await storage?.getTemplateVersion(
               existing.templateId,
               existing.templateVersion,
             ) ??
@@ -179,8 +204,9 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
           selectedTemplate = templateRegistry.byId(widget.templateId!);
         }
         final allTemplates = templateRegistry.all();
-        selectedTemplate ??=
-            allTemplates.isNotEmpty ? allTemplates.first : null;
+        selectedTemplate ??= allTemplates.isNotEmpty
+            ? allTemplates.first
+            : null;
         version = selectedTemplate?.activeVersion;
       }
 
@@ -195,9 +221,16 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
 
       _existingNote = existing;
       _templateVersion = version;
+      _patientId =
+          draftToRestore?.patientId ??
+          existing?.patientId ??
+          widget.patientId ??
+          kPlaceholderPatientId;
+      _encounterId = draftToRestore?.encounterId ?? existing?.encounterId;
       _resumedFromDraft = draftToRestore != null;
       _status = draftToRestore?.status ?? existing?.status ?? NoteStatus.draft;
-      _titleController.text = draftToRestore?.title ??
+      _titleController.text =
+          draftToRestore?.title ??
           existing?.title ??
           '${version.title} — ${formatClinicalTimestamp(DateTime.now(), includeTime: false)}';
 
@@ -221,6 +254,43 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
           _fieldControllers[field.key] = TextEditingController(
             text: initialVal == null ? '' : initialVal.toString(),
           );
+        }
+      }
+
+      // Documento importado (.docx/.pdf): se coloca en el primer campo de texto
+      // libre para que el médico lo revise y asigne al resto de la plantilla.
+      final importedText = widget.initialText?.trim();
+      if (draftToRestore == null && existing == null && importedText != null && importedText.isNotEmpty) {
+        FieldDefinition? target;
+        for (final field in version.orderedFields) {
+          if (field.type == FieldType.multiline) {
+            target = field;
+            break;
+          }
+        }
+        if (target == null) {
+          for (final field in version.orderedFields) {
+            if (field.type == FieldType.text) {
+              target = field;
+              break;
+            }
+          }
+        }
+        if (target == null) {
+          if (!mounted) return;
+          setState(() {
+            _error = 'La plantilla no tiene un campo de texto libre donde '
+                'colocar el documento importado.';
+            _loading = false;
+          });
+          return;
+        }
+        _fieldValues[target.key] = importedText;
+        _fieldControllers[target.key]?.text = importedText;
+        _initialSources[target.key] =
+            widget.initialTextSource ?? NoteValueSource.manual;
+        if (widget.initialTitle?.trim().isNotEmpty == true) {
+          _titleController.text = widget.initialTitle!.trim();
         }
       }
 
@@ -248,9 +318,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
   }
 
   Map<String, String> _collectRawTexts() => {
-        for (final entry in _fieldControllers.entries)
-          entry.key: entry.value.text,
-      };
+    for (final entry in _fieldControllers.entries) entry.key: entry.value.text,
+  };
 
   List<NoteFieldValue> _buildFieldValues(TemplateVersion version) {
     final values = <NoteFieldValue>[];
@@ -261,7 +330,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
       if (raw == null || isEmptyString || isEmptyList) {
         continue;
       }
-      final existingSource = _existingNote?.valueByKey(field.key)?.source ??
+      final existingSource = _initialSources[field.key] ??
+          _existingNote?.valueByKey(field.key)?.source ??
           NoteValueSource.manual;
       values.add(
         NoteFieldValue(
@@ -306,9 +376,11 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
       final now = DateTime.now().toUtc();
       final draft = NoteAutosaveDraft(
         sourceNoteId: _existingNote?.id,
+        patientId: _patientId,
+        encounterId: _encounterId,
         templateId: version.templateId,
         templateVersion: version.version,
-        contractVersion: version.contractVersion,
+        contractVersion: kNoteContractVersion,
         title: _titleController.text.trim(),
         status: _status,
         values: _buildFieldValues(version),
@@ -370,9 +442,11 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
       final now = DateTime.now().toUtc();
       final note = Note(
         id: _existingNote?.id ?? UuidV7.generate(),
+        patientId: _patientId,
+        encounterId: _encounterId,
         templateId: version.templateId,
         templateVersion: version.version,
-        contractVersion: version.contractVersion,
+        contractVersion: kNoteContractVersion,
         title: _titleController.text.trim(),
         status: _status,
         values: _buildFieldValues(version),
@@ -409,6 +483,126 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     Navigator.of(context).pop<String>(null);
   }
 
+  Future<void> _capturePhotosIntoNote() async {
+    final version = _templateVersion;
+    if (version == null || _saving) return;
+
+    final trainResult = widget.onCapturePhotos != null
+        ? await widget.onCapturePhotos!(context)
+        : await Navigator.of(context).pushNamed<PageTrainResult>(
+            AppRoutes.pageTrain,
+          );
+    if (trainResult == null || !mounted) return;
+
+    const coordinator = CaptureToTemplateCoordinator();
+    final noteId = _existingNote?.id ?? UuidV7.generate();
+    final ingestion = await coordinator.runFromPageTrainResult(
+      result: trainResult,
+      template: version,
+      noteId: noteId,
+      patient: ActivePatientScope.maybeOf(context)?.patient,
+    );
+    if (!mounted) return;
+    if (!ingestion.isDone || ingestion.fragments.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              ingestion.errorMessage ??
+                  'No se pudo extraer texto de las fotos capturadas.',
+            ),
+          ),
+        );
+      return;
+    }
+
+    final now = DateTime.now().toUtc();
+    final currentNote = Note(
+      id: noteId,
+      patientId: _patientId,
+      encounterId: _encounterId,
+      templateId: version.templateId,
+      templateVersion: version.version,
+      contractVersion: kNoteContractVersion,
+      title: _titleController.text.trim(),
+      status: _status,
+      values: _buildFieldValues(version),
+      createdAt: _existingNote?.createdAt ?? now,
+      updatedAt: now,
+    );
+
+    final previewCtrl = NotebookController(
+      note: currentNote,
+      template: version,
+      fragments: const [],
+    );
+    try {
+      await previewCtrl.ingestFragments(
+        ingestion.fragments,
+        precomputedMap: ingestion.fieldMap,
+        piiMapping: ingestion.egress?.mapping,
+        usedServer: ingestion.telemetry.usedServer,
+      );
+      if (!mounted) return;
+
+      final reviewFields = <String>{
+        ...previewCtrl.needsReview,
+        for (final f in previewCtrl.fragments)
+          if (f.fieldKey != null && previewCtrl.fragmentNeedsReview(f))
+            f.fieldKey!,
+      };
+      final provenance = <String, String>{
+        for (final f in previewCtrl.fragments)
+          f.id: previewCtrl.provenanceLabelFor(f),
+      };
+
+      final previewResult =
+          await Navigator.of(context).push<NotebookPreviewResult>(
+        MaterialPageRoute(
+          builder: (_) => NotebookPreviewScreen(
+            template: version,
+            initialTitle: _titleController.text.trim().isEmpty
+                ? '${version.title} (OCR)'
+                : _titleController.text.trim(),
+            initialNote: previewCtrl.note,
+            fragments: previewCtrl.fragments,
+            reviewFieldKeys: reviewFields,
+            provenanceByFragmentId: provenance,
+          ),
+        ),
+      );
+      if (!mounted || previewResult == null) return;
+
+      if (previewResult.fieldOverrides.isNotEmpty) {
+        previewCtrl.applyFieldOverrides(previewResult.fieldOverrides);
+      }
+
+      setState(() {
+        if (previewResult.title.isNotEmpty &&
+            _titleController.text.trim().isEmpty) {
+          _titleController.text = previewResult.title;
+        }
+        for (final fieldValue in previewCtrl.note.values) {
+          _fieldValues[fieldValue.fieldKey] = fieldValue.value;
+          _initialSources[fieldValue.fieldKey] = fieldValue.source;
+          final textCtrl = _fieldControllers[fieldValue.fieldKey];
+          if (textCtrl != null && fieldValue.value != null) {
+            textCtrl.text = '${fieldValue.value}';
+          }
+        }
+        _markDirtyAndScheduleAutosave();
+      });
+
+      if (previewResult.saved && previewResult.status != null) {
+        setState(() => _status = previewResult.status!);
+        await _save();
+      }
+    } finally {
+      previewCtrl.dispose();
+    }
+  }
+
   Future<void> _handleExitAttempt() async {
     if (_saving) return;
     if (!_hasUncommittedChanges) {
@@ -425,9 +619,9 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
           content: Text(
             _isEditingExisting
                 ? 'La nota original sigue intacta. Puedes guardar los cambios, '
-                    'conservar la copia temporal para seguir luego o descartarlos.'
+                      'conservar la copia temporal para seguir luego o descartarlos.'
                 : 'Puedes guardar esta nota ahora, conservar la copia temporal '
-                    'para continuar luego o descartarla.',
+                      'para continuar luego o descartarla.',
           ),
           actions: [
             TextButton(
@@ -467,7 +661,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
         await _save();
       case _ExitChoice.keepTempCopy:
         _autosaveTimer?.cancel();
-        if (_hasPendingAutosaveWrite || _autosaveState != _AutosaveState.saved) {
+        if (_hasPendingAutosaveWrite ||
+            _autosaveState != _AutosaveState.saved) {
           await _performAutoSave();
         }
         _hasUncommittedChanges = false;
@@ -492,6 +687,31 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
           title: Text(_isEditingExisting ? 'Editar nota' : 'Nueva nota'),
           actions: [
             if (!_loading && _templateVersion != null)
+              IconButton(
+                key: const ValueKey('editor_capture_photos_button'),
+                tooltip: 'Llenar desde fotos (OCR)',
+                icon: const Icon(Icons.document_scanner_outlined),
+                onPressed: _saving ? null : _capturePhotosIntoNote,
+              ),
+            IconButton(
+              key: const ValueKey('native_dictation_hint'),
+              tooltip: 'Dictado por voz',
+              icon: const Icon(Icons.keyboard_voice_outlined),
+              onPressed: () {
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Usa el micrófono del teclado del sistema o del '
+                        'navegador para dictar. No descarga modelos ni exige '
+                        'activar el ASR local.',
+                      ),
+                    ),
+                  );
+              },
+            ),
+            if (!_loading && _templateVersion != null)
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.xs),
                 child: TextButton.icon(
@@ -515,9 +735,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
 
   Widget _buildBody(BuildContext context) {
     if (_loading) {
-      return const AppLoadingState(
-        message: 'Cargando plantilla clínica...',
-      );
+      return const AppLoadingState(message: 'Cargando plantilla clínica...');
     }
 
     if (_error != null && _templateVersion == null) {
@@ -540,9 +758,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: AppSpacing.contentMaxWidth,
-        ),
+        constraints: const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
         child: Form(
           key: _formKey,
           child: ListView(
@@ -568,10 +784,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                 const SizedBox(height: AppSpacing.sm),
               ],
               if (_error != null) ...[
-                AppInlineBanner(
-                  message: _error!,
-                  tone: AppBannerTone.error,
-                ),
+                AppInlineBanner(message: _error!, tone: AppBannerTone.error),
                 const SizedBox(height: AppSpacing.sm),
               ],
               AppSectionCard(
@@ -583,6 +796,9 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
                       key: const ValueKey('note_title_field'),
                       controller: _titleController,
                       textCapitalization: TextCapitalization.sentences,
+                      keyboardType: TextInputType.multiline,
+                      enableSuggestions: true,
+                      autocorrect: true,
                       decoration: InputDecoration(
                         labelText: 'Título de la nota *',
                         helperText: '${version.title} · v${version.version}',
@@ -670,37 +886,37 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
 
     final (icon, label, fg, bg) = switch (_autosaveState) {
       _AutosaveState.idle => (
-          Icons.check_circle_outline,
-          'Sin cambios',
-          scheme.onSurfaceVariant,
-          semantic.surfaceSubtle,
-        ),
+        Icons.check_circle_outline,
+        'Sin cambios',
+        scheme.onSurfaceVariant,
+        semantic.surfaceSubtle,
+      ),
       _AutosaveState.dirty => (
-          Icons.edit_outlined,
-          'Cambios sin guardar',
-          semantic.onWarningContainer,
-          semantic.warningContainer,
-        ),
+        Icons.edit_outlined,
+        'Cambios sin guardar',
+        semantic.onWarningContainer,
+        semantic.warningContainer,
+      ),
       _AutosaveState.saving => (
-          Icons.sync,
-          'Autoguardando...',
-          semantic.onInfoContainer,
-          semantic.infoContainer,
-        ),
+        Icons.sync,
+        'Autoguardando...',
+        semantic.onInfoContainer,
+        semantic.infoContainer,
+      ),
       _AutosaveState.saved => (
-          Icons.cloud_done_outlined,
-          _lastAutosavedAt != null
-              ? 'Copia temporal · ${_formatTimeOnly(_lastAutosavedAt!)}'
-              : 'Copia temporal guardada',
-          semantic.onSuccessContainer,
-          semantic.successContainer,
-        ),
+        Icons.cloud_done_outlined,
+        _lastAutosavedAt != null
+            ? 'Copia temporal · ${_formatTimeOnly(_lastAutosavedAt!)}'
+            : 'Copia temporal guardada',
+        semantic.onSuccessContainer,
+        semantic.successContainer,
+      ),
       _AutosaveState.error => (
-          Icons.error_outline,
-          'Error al autoguardar',
-          scheme.onErrorContainer,
-          scheme.errorContainer,
-        ),
+        Icons.error_outline,
+        'Error al autoguardar',
+        scheme.onErrorContainer,
+        scheme.errorContainer,
+      ),
     };
 
     return Wrap(

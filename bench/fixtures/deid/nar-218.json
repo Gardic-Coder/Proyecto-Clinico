@@ -1,0 +1,49 @@
+{
+ "id": "nar-218",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Miguel Mendoza Silva, 61 años, quien presenta mareos y palpitaciones.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica metformina 850 mg cada 12 horas. Solicito laboratorio en CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.\nDatos de contacto: 0413-600.61.13 / miguel.mendoza.silva@example.org\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nPróxima cita: 27/08/2026. Evaluado por Dra. Ana Rojas.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 60,
+   "value": "Miguel Mendoza Silva"
+  },
+  {
+   "type": "ORG",
+   "start": 246,
+   "end": 290,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 311,
+   "end": 325,
+   "value": "0413-600.61.13"
+  },
+  {
+   "type": "EMAIL",
+   "start": 328,
+   "end": 360,
+   "value": "miguel.mendoza.silva@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 372,
+   "end": 425,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 440,
+   "end": 450,
+   "value": "27/08/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 465,
+   "end": 479,
+   "value": "Dra. Ana Rojas"
+  }
+ ]
+}

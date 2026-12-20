@@ -1,0 +1,49 @@
+{
+ "id": "tab-000",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Rosa Ochoa Vargas   C.I.: V-20.542.54\nTeléfono: 0419-975.52.67   Correo: rosa.ochoa.vargas@outlook.es\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 11/09/2025\nAnalito | Resultado | Unidad | Referencia\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nLDL | 110 | mg/dL | < 130\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nPCR | 3.2 | mg/L | < 5\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nTGO (AST) | 24 | U/L | 5 - 40\nCloro | 101 | mEq/L | 98 - 107\nValidado por LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 58,
+   "value": "Rosa Ochoa Vargas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 67,
+   "end": 78,
+   "value": "V-20.542.54"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 89,
+   "end": 103,
+   "value": "0419-975.52.67"
+  },
+  {
+   "type": "EMAIL",
+   "start": 114,
+   "end": 142,
+   "value": "rosa.ochoa.vargas@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 154,
+   "end": 211,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 230,
+   "end": 240,
+   "value": "11/09/2025"
+  },
+  {
+   "type": "ORG",
+   "start": 556,
+   "end": 586,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

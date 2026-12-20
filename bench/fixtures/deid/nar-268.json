@@ -1,0 +1,55 @@
+{
+ "id": "nar-268",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Lucía Fernández Pérez, C.I. E-81.788.169, evoluciona favorablemente. Refiere mejoría de mareos y palpitaciones.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Lucía Fernández Pérez, teléfono 0419-841.66.29.\nCorreo para resultados: lucia.fernandez.perez@correo.com\nDirección registrada: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFirma: Dra. Carla Méndez, HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 40,
+   "value": "Lucía Fernández Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 47,
+   "end": 59,
+   "value": "E-81.788.169"
+  },
+  {
+   "type": "PERSON",
+   "start": 289,
+   "end": 310,
+   "value": "Lucía Fernández Pérez"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 321,
+   "end": 335,
+   "value": "0419-841.66.29"
+  },
+  {
+   "type": "EMAIL",
+   "start": 361,
+   "end": 393,
+   "value": "lucia.fernandez.perez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 416,
+   "end": 469,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "PERSON",
+   "start": 477,
+   "end": 494,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "ORG",
+   "start": 496,
+   "end": 529,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

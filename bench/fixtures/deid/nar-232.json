@@ -1,0 +1,55 @@
+{
+ "id": "nar-232",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Lucía Rodríguez Hernández, C.I. E-29.861.689, evoluciona favorablemente. Refiere mejoría de dolor abdominal en fosa ilíaca derecha.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta omeprazol a 20 mg en ayunas. Se solicita control de laboratorio.\nFamiliar de contacto: Lucía Rodríguez Hernández, teléfono 0420-884.94.19.\nCorreo para resultados: lucia.rodriguez.hernandez@outlook.es\nDirección registrada: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFirma: Dra. Ana Rojas, LABORATORIO CLÍNICO SANTA ROSA.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 44,
+   "value": "Lucía Rodríguez Hernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 51,
+   "end": 63,
+   "value": "E-29.861.689"
+  },
+  {
+   "type": "PERSON",
+   "start": 302,
+   "end": 327,
+   "value": "Lucía Rodríguez Hernández"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 338,
+   "end": 352,
+   "value": "0420-884.94.19"
+  },
+  {
+   "type": "EMAIL",
+   "start": 378,
+   "end": 414,
+   "value": "lucia.rodriguez.hernandez@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 437,
+   "end": 496,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 504,
+   "end": 518,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 520,
+   "end": 550,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  }
+ ]
+}

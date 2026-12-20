@@ -1,17 +1,49 @@
 package config
 
-import "testing"
+import (
+	"net"
+	"strings"
+	"testing"
+)
+
+const (
+	testJWTSecret   = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+	testMappingKey  = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+	testAIToken     = "0123456789abcdef0123456789abcdef"
+	testMinIOSecret = "0123456789abcdef"
+	testPostgresURL = "postgres://mednexo:test_password@localhost:5432/mednexo?sslmode=disable"
+)
+
+// setBaseEnv deja el entorno en un estado determinista para cada test. Los
+// tests no deben depender de variables del host.
+func setBaseEnv(t *testing.T) {
+	t.Helper()
+	t.Setenv("MEDNEXO_ENV", "dev")
+	t.Setenv("JWT_SECRET", testJWTSecret)
+	t.Setenv("POSTGRES_URL", testPostgresURL)
+	t.Setenv("SERVER_AI_ENABLED", "false")
+	t.Setenv("MAPPING_KEY", "")
+	t.Setenv("AI_TOKEN", "")
+	t.Setenv("MINIO_SECRET_KEY", "")
+	t.Setenv("AI_OCR_URL", "")
+	t.Setenv("AI_ASR_URL", "")
+	t.Setenv("AI_DEID_URL", "")
+	t.Setenv("DEMO_MODE", "false")
+	t.Setenv("DEMO_ALLOWED_EMAILS", "")
+	t.Setenv("DEMO_ALLOWED_DOMAINS", "")
+	t.Setenv("GOOGLE_OAUTH_CLIENT_IDS", "")
+	t.Setenv("TRUSTED_PROXIES", "")
+}
 
 func TestLoadDefaultsToMVPWithoutServerAI(t *testing.T) {
-	t.Setenv("JWT_SECRET", "test-secret-with-at-least-16-bytes")
-	t.Setenv("SERVER_AI_ENABLED", "")
-	t.Setenv("AI_OCR_URL", "http://ai-ocr:8000")
-	t.Setenv("AI_ASR_URL", "http://ai-asr:8000")
-	t.Setenv("AI_DEID_URL", "http://ai-ocr:8000")
+	setBaseEnv(t)
 
 	cfg, err := Load()
 	if err != nil {
 		t.Fatalf("Load() devolvió error inesperado: %v", err)
+	}
+	if cfg.Environment != EnvDev {
+		t.Fatalf("Environment inesperado: %q", cfg.Environment)
 	}
 	if cfg.ServerAIEnabled {
 		t.Fatal("ServerAIEnabled debe ser false por defecto en MVP")
@@ -25,12 +57,13 @@ func TestLoadDefaultsToMVPWithoutServerAI(t *testing.T) {
 }
 
 func TestLoadWithServerAIEnabled(t *testing.T) {
-	t.Setenv("JWT_SECRET", "test-secret-with-at-least-16-bytes")
+	setBaseEnv(t)
 	t.Setenv("SERVER_AI_ENABLED", "true")
 	t.Setenv("AI_OCR_URL", "http://ai-ocr:8000")
 	t.Setenv("AI_ASR_URL", "disabled")
 	t.Setenv("AI_DEID_URL", "")
-	t.Setenv("MAPPING_KEY", "")
+	t.Setenv("AI_TOKEN", testAIToken)
+	t.Setenv("MINIO_SECRET_KEY", testMinIOSecret)
 
 	cfg, err := Load()
 	if err != nil {
@@ -51,17 +84,185 @@ func TestLoadWithServerAIEnabled(t *testing.T) {
 	if cfg.RedisAddr == "" || cfg.MinIO.Endpoint == "" || len(cfg.MappingKey) != 32 {
 		t.Fatalf("dependencias de IA en servidor incompletas: redis=%q minio=%q mapping=%d", cfg.RedisAddr, cfg.MinIO.Endpoint, len(cfg.MappingKey))
 	}
+	if cfg.AI.Token != testAIToken {
+		t.Fatalf("AI.Token inesperado: %q", cfg.AI.Token)
+	}
+	if cfg.MinIO.SecretKey != testMinIOSecret {
+		t.Fatalf("MinIO.SecretKey inesperado")
+	}
+}
+
+func TestLoadFailsWithDefaults(t *testing.T) {
+	// Sin MEDNEXO_ENV se asume production; sin JWT_SECRET el arranque debe fallar.
+	t.Setenv("MEDNEXO_ENV", "")
+	t.Setenv("JWT_SECRET", "")
+	t.Setenv("POSTGRES_URL", "")
+	t.Setenv("SERVER_AI_ENABLED", "false")
+
+	if _, err := Load(); err == nil {
+		t.Fatal("un arranque con valores por defecto debe fallar")
+	}
 }
 
 func TestLoadRequiresStrongJWTSecret(t *testing.T) {
-	t.Setenv("JWT_SECRET", "corto")
+	cases := []struct {
+		name   string
+		secret string
+	}{
+		{"vacío", ""},
+		{"corto", "corto"},
+		{"31 bytes", strings.Repeat("a", 31)},
+		{"32 bytes repetidos", strings.Repeat("a", 32)},
+		{"valor de ejemplo", "dev-only-change-me-please-32-bytes-min"},
+		{"placeholder", "REEMPLAZAR_CON_HEX_ALEATORIO_64_CHARS"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			setBaseEnv(t)
+			t.Setenv("JWT_SECRET", tc.secret)
+			if _, err := Load(); err == nil {
+				t.Fatalf("se esperaba error con JWT_SECRET %q", tc.secret)
+			}
+		})
+	}
+}
+
+func TestLoadRejectsInvalidMappingKey(t *testing.T) {
+	setBaseEnv(t)
+	t.Setenv("SERVER_AI_ENABLED", "true")
+	t.Setenv("AI_TOKEN", testAIToken)
+	t.Setenv("MINIO_SECRET_KEY", testMinIOSecret)
+	t.Setenv("MAPPING_KEY", "no-es-hex")
 	if _, err := Load(); err == nil {
-		t.Fatal("se esperaba error con JWT_SECRET < 16 caracteres")
+		t.Fatal("se esperaba error con MAPPING_KEY inválida")
+	}
+}
+
+func TestLoadIgnoresAISecretsWhenAIDisabled(t *testing.T) {
+	setBaseEnv(t)
+	t.Setenv("MAPPING_KEY", "no-es-hex")
+	t.Setenv("AI_TOKEN", "dev-internal-token")
+	t.Setenv("MINIO_SECRET_KEY", "mednexo_dev_secret")
+
+	if _, err := Load(); err != nil {
+		t.Fatalf("con la IA dormida no deben exigirse secretos de IA: %v", err)
+	}
+}
+
+func TestLoadRejectsInvalidEnvironment(t *testing.T) {
+	setBaseEnv(t)
+	t.Setenv("MEDNEXO_ENV", "qa")
+	if _, err := Load(); err == nil {
+		t.Fatal("se esperaba error con MEDNEXO_ENV inválido")
+	}
+}
+
+func TestLoadProdDoesNotRequireAISecretsWhenAIDisabled(t *testing.T) {
+	setBaseEnv(t)
+	t.Setenv("MEDNEXO_ENV", "production")
+	t.Setenv("SERVER_AI_ENABLED", "false")
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Load() no debe exigir secretos de IA con la IA dormida: %v", err)
+	}
+	if len(cfg.MappingKey) != 0 {
+		t.Fatalf("MappingKey debe quedar vacío con la IA dormida, got %d bytes", len(cfg.MappingKey))
+	}
+}
+
+func TestLoadProdRequiresMappingKeyWhenAIEnabled(t *testing.T) {
+	setBaseEnv(t)
+	t.Setenv("MEDNEXO_ENV", "production")
+	t.Setenv("SERVER_AI_ENABLED", "true")
+	t.Setenv("AI_TOKEN", testAIToken)
+	t.Setenv("MINIO_SECRET_KEY", testMinIOSecret)
+
+	_, err := Load()
+	if err == nil || !strings.Contains(err.Error(), "MAPPING_KEY") {
+		t.Fatalf("se esperaba error por MAPPING_KEY ausente, got %v", err)
+	}
+}
+
+func TestLoadProdRequiresAITokenWhenAIEnabled(t *testing.T) {
+	setBaseEnv(t)
+	t.Setenv("MEDNEXO_ENV", "production")
+	t.Setenv("SERVER_AI_ENABLED", "true")
+	t.Setenv("MAPPING_KEY", testMappingKey)
+	t.Setenv("MINIO_SECRET_KEY", testMinIOSecret)
+
+	_, err := Load()
+	if err == nil || !strings.Contains(err.Error(), "AI_TOKEN") {
+		t.Fatalf("se esperaba error por AI_TOKEN ausente, got %v", err)
+	}
+}
+
+func TestLoadProdRequiresMinIOSecretWhenAIEnabled(t *testing.T) {
+	setBaseEnv(t)
+	t.Setenv("MEDNEXO_ENV", "production")
+	t.Setenv("SERVER_AI_ENABLED", "true")
+	t.Setenv("MAPPING_KEY", testMappingKey)
+	t.Setenv("AI_TOKEN", testAIToken)
+
+	_, err := Load()
+	if err == nil || !strings.Contains(err.Error(), "MINIO_SECRET_KEY") {
+		t.Fatalf("se esperaba error por MINIO_SECRET_KEY ausente, got %v", err)
+	}
+}
+
+func TestLoadProdAcceptsStrongAISecrets(t *testing.T) {
+	setBaseEnv(t)
+	t.Setenv("MEDNEXO_ENV", "production")
+	t.Setenv("SERVER_AI_ENABLED", "true")
+	t.Setenv("MAPPING_KEY", testMappingKey)
+	t.Setenv("AI_TOKEN", testAIToken)
+	t.Setenv("MINIO_SECRET_KEY", testMinIOSecret)
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Load() con secretos fuertes devolvió error: %v", err)
+	}
+	if len(cfg.MappingKey) != 32 {
+		t.Fatalf("MappingKey inesperado: %d bytes", len(cfg.MappingKey))
+	}
+	if cfg.AI.Token != testAIToken || cfg.MinIO.SecretKey != testMinIOSecret {
+		t.Fatal("AI_TOKEN o MINIO_SECRET_KEY no se cargaron correctamente")
+	}
+}
+
+func TestLoadProdRequiresExplicitPostgresURL(t *testing.T) {
+	setBaseEnv(t)
+	t.Setenv("MEDNEXO_ENV", "production")
+	t.Setenv("POSTGRES_URL", "")
+
+	if _, err := Load(); err == nil {
+		t.Fatal("se esperaba error con POSTGRES_URL ausente en producción")
+	}
+}
+
+func TestLoadProdRejectsExamplePostgresURL(t *testing.T) {
+	setBaseEnv(t)
+	t.Setenv("MEDNEXO_ENV", "production")
+	t.Setenv("POSTGRES_URL", "postgres://mednexo:mednexo_dev@localhost:5432/mednexo?sslmode=disable")
+
+	if _, err := Load(); err == nil {
+		t.Fatal("se esperaba error con credenciales de ejemplo en POSTGRES_URL")
+	}
+}
+
+func TestLoadRejectsShortMinIOSecret(t *testing.T) {
+	setBaseEnv(t)
+	t.Setenv("SERVER_AI_ENABLED", "true")
+	t.Setenv("AI_TOKEN", testAIToken)
+	t.Setenv("MINIO_SECRET_KEY", "corto")
+
+	if _, err := Load(); err == nil {
+		t.Fatal("se esperaba error con MINIO_SECRET_KEY corta")
 	}
 }
 
 func TestLoadDemoModeFailFastWhenAllowlistEmpty(t *testing.T) {
-	t.Setenv("JWT_SECRET", "test-secret-with-at-least-16-bytes")
+	setBaseEnv(t)
 	t.Setenv("DEMO_MODE", "true")
 	t.Setenv("DEMO_ALLOWED_EMAILS", " , ")
 	t.Setenv("DEMO_ALLOWED_DOMAINS", "")
@@ -71,8 +272,42 @@ func TestLoadDemoModeFailFastWhenAllowlistEmpty(t *testing.T) {
 	}
 }
 
+func TestLoadTrustedProxies(t *testing.T) {
+	setBaseEnv(t)
+	t.Setenv("TRUSTED_PROXIES", "172.18.0.0/16, 10.1.2.3, ::1")
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Load() devolvió error inesperado: %v", err)
+	}
+	if len(cfg.TrustedProxies) != 3 {
+		t.Fatalf("se esperaban 3 redes de confianza, got %d", len(cfg.TrustedProxies))
+	}
+	if !cfg.TrustedProxies[0].Contains(net.ParseIP("172.18.4.5")) {
+		t.Error("172.18.0.0/16 debía contener 172.18.4.5")
+	}
+	if !cfg.TrustedProxies[1].Contains(net.ParseIP("10.1.2.3")) {
+		t.Error("la IP suelta debía convertirse en /32")
+	}
+	if !cfg.TrustedProxies[2].Contains(net.ParseIP("::1")) {
+		t.Error("la IPv6 suelta debía convertirse en /128")
+	}
+}
+
+func TestLoadRejectsInvalidTrustedProxies(t *testing.T) {
+	for _, value := range []string{"no-es-ip", "10.0.0.0/33", "10.0.0.0/8, 999.1.1.1"} {
+		t.Run(value, func(t *testing.T) {
+			setBaseEnv(t)
+			t.Setenv("TRUSTED_PROXIES", value)
+			if _, err := Load(); err == nil {
+				t.Fatalf("se esperaba error con TRUSTED_PROXIES=%q", value)
+			}
+		})
+	}
+}
+
 func TestLoadOAuthAndDemoAllowlist(t *testing.T) {
-	t.Setenv("JWT_SECRET", "test-secret-with-at-least-16-bytes")
+	setBaseEnv(t)
 	t.Setenv("GOOGLE_OAUTH_CLIENT_IDS", "web-id.apps.googleusercontent.com, android-id.apps.googleusercontent.com, web-id.apps.googleusercontent.com")
 	t.Setenv("DEMO_MODE", "true")
 	t.Setenv("DEMO_ALLOWED_EMAILS", " Invitado@Ejemplo.com , otro@clinica.org ")

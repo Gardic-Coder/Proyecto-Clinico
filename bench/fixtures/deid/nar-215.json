@@ -1,0 +1,49 @@
+{
+ "id": "nar-215",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Camila Rojas Mendoza, 25 años, quien presenta cefalea de tres días de evolución.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica omeprazol 20 mg en ayunas. Solicito laboratorio en LABORATORIO CLÍNICO SANTA ROSA.\nDatos de contacto: 0422-521.39.23 / camila.rojas.mendoza@outlook.es\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nPróxima cita: 03/09/2026. Evaluado por Dr. Luis Salazar.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 60,
+   "value": "Camila Rojas Mendoza"
+  },
+  {
+   "type": "ORG",
+   "start": 251,
+   "end": 281,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 302,
+   "end": 316,
+   "value": "0422-521.39.23"
+  },
+  {
+   "type": "EMAIL",
+   "start": 319,
+   "end": 350,
+   "value": "camila.rojas.mendoza@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 362,
+   "end": 417,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 432,
+   "end": 442,
+   "value": "03/09/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 457,
+   "end": 473,
+   "value": "Dr. Luis Salazar"
+  }
+ ]
+}

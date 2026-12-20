@@ -1,0 +1,43 @@
+{
+ "id": "nar-045",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Miguel Fernández Rodríguez, de 21 años, C.I. E-87.818.00, teléfono 0420-356.64.82.\nMotivo de consulta: dolor abdominal en fosa ilíaca derecha.\nAntecedentes personales: diabetes mellitus tipo 2. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: diabetes mellitus tipo 2 descompensada.\nPlan: iniciar omeprazol 20 mg en ayunas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en LABORATORIO CENTRAL DE CARACAS.\nFecha de ingreso: 06/03/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 43,
+   "value": "Miguel Fernández Rodríguez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 62,
+   "end": 73,
+   "value": "E-87.818.00"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 84,
+   "end": 98,
+   "value": "0420-356.64.82"
+  },
+  {
+   "type": "PERSON",
+   "start": 437,
+   "end": 463,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 487,
+   "end": 517,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "FECHA",
+   "start": 537,
+   "end": 547,
+   "value": "06/03/2023"
+  }
+ ]
+}

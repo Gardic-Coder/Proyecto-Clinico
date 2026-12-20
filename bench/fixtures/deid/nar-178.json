@@ -1,0 +1,55 @@
+{
+ "id": "nar-178",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Jorge Ramos González, C.I. E-86.070.12, evoluciona favorablemente. Refiere mejoría de disnea de esfuerzo progresiva.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta omeprazol a 20 mg en ayunas. Se solicita control de laboratorio.\nFamiliar de contacto: Jorge Ramos González, teléfono 0415-803.88.29.\nCorreo para resultados: jorge.ramos.gonzalez@example.org\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dra. Ana Rojas, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 39,
+   "value": "Jorge Ramos González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 46,
+   "end": 57,
+   "value": "E-86.070.12"
+  },
+  {
+   "type": "PERSON",
+   "start": 287,
+   "end": 307,
+   "value": "Jorge Ramos González"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 318,
+   "end": 332,
+   "value": "0415-803.88.29"
+  },
+  {
+   "type": "EMAIL",
+   "start": 358,
+   "end": 390,
+   "value": "jorge.ramos.gonzalez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 413,
+   "end": 468,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 476,
+   "end": 490,
+   "value": "Dra. Ana Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 492,
+   "end": 522,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

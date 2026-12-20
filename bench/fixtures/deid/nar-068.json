@@ -1,0 +1,49 @@
+{
+ "id": "nar-068",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Luis Salazar Blanco, 26 años, quien presenta mareos y palpitaciones.\nAntecedente de asma bronquial. Niega alergias medicamentosas.\nSe indica omeprazol 20 mg en ayunas. Solicito laboratorio en LABORATORIO CLÍNICO SANTA ROSA.\nDatos de contacto: 0424-602.24.39 / luis.salazar.blanco@gmail.com\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 09/09/2025. Evaluado por Dr. Juan Rodríguez.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 59,
+   "value": "Luis Salazar Blanco"
+  },
+  {
+   "type": "ORG",
+   "start": 232,
+   "end": 262,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 283,
+   "end": 297,
+   "value": "0424-602.24.39"
+  },
+  {
+   "type": "EMAIL",
+   "start": 300,
+   "end": 329,
+   "value": "luis.salazar.blanco@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 341,
+   "end": 398,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 413,
+   "end": 423,
+   "value": "09/09/2025"
+  },
+  {
+   "type": "PERSON",
+   "start": 438,
+   "end": 456,
+   "value": "Dr. Juan Rodríguez"
+  }
+ ]
+}

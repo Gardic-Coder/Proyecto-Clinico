@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/state/app_scope.dart';
 import '../../design_system/design_system.dart';
-import '../../storage/storage_usage_service.dart';
+import '../../platform/storage/clinical_storage.dart';
 
 /// Pantalla de uso de almacenamiento local, limpieza de caché y borrado
 /// seguro (*crypto-shredding*) de los datos clínicos del dispositivo.
@@ -12,7 +12,7 @@ class StorageSettingsScreen extends StatefulWidget {
     this.usageService,
   });
 
-  final StorageUsageService? usageService;
+  final StorageUsage? usageService;
 
   @override
   State<StorageSettingsScreen> createState() => _StorageSettingsScreenState();
@@ -24,11 +24,8 @@ class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
   bool _busyAction = false;
   String? _error;
 
-  StorageUsageService _resolveService(BuildContext context) {
-    return widget.usageService ??
-        StorageUsageService(
-          storageController: StorageScope.maybeOf(context),
-        );
+  StorageUsage? _resolveService(BuildContext context) {
+    return widget.usageService ?? StorageUsageScope.maybeOf(context);
   }
 
   @override
@@ -40,12 +37,20 @@ class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
   }
 
   Future<void> _refresh() async {
+    final service = _resolveService(context);
+    if (service == null) {
+      setState(() {
+        _error = 'El almacenamiento local no está disponible en esta plataforma.';
+        _loading = false;
+      });
+      return;
+    }
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final snapshot = await _resolveService(context).inspect();
+      final snapshot = await service.inspect();
       if (!mounted) return;
       setState(() {
         _snapshot = snapshot;
@@ -61,9 +66,11 @@ class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
   }
 
   Future<void> _clearCache() async {
+    final service = _resolveService(context);
+    if (service == null) return;
     setState(() => _busyAction = true);
     try {
-      final freed = await _resolveService(context).clearTemporaryCache();
+      final freed = await service.clearTemporaryCache();
       await _refresh();
       if (!mounted) return;
       final label = freed > 0

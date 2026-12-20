@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-06",
+  "hf_repo": "Gardic/mednexo-rag",
+  "repo_type": "dataset",
+  "revision": "b7e4a28cac4c7b7e498720b77882ba5918e3d397",
+  "latest": "0.1.0",
+  "public_key": "infra/rag/keys/rag_signing_public.pem",
+  "versions": {
+    "0.1.0": {
+      "release_dir": "v0.1.0/05_release/v0.1.0",
+      "manifest": "v0.1.0/05_release/v0.1.0/manifest.json",
+      "sha256sums": "v0.1.0/05_release/v0.1.0/SHA256SUMS",
+      "min_app": "0.2.0",
+      "platforms": ["android", "ios"],
+      "pwa_uses_server": true,
+      "models": {
+        "server": {
+          "id": "BAAI/bge-m3",
+          "dimensions": 1024,
+          "normalization": "l2"
+        },
+        "mobile": {
+          "id": "intfloat/multilingual-e5-small",
+          "dimensions": 384,
+          "normalization": "l2",
+          "quantization": "int8",
+          "passage_prefix": "passage: ",
+          "query_prefix": "query: "
+        }
+      },
+      "counts": {
+        "chunks_server": 21373,
+        "chunks_mobile": 5849,
+        "cie10_rows": 14503
+      },
+      "profiles": {
+        "release": [
+          "v0.1.0/05_release/release_index.json",
+          "v0.1.0/05_release/v0.1.0/SHA256SUMS",
+          "v0.1.0/05_release/v0.1.0/manifest.json",
+          "v0.1.0/05_release/v0.1.0/rag_ligero.db",
+          "v0.1.0/05_release/v0.1.0/rag_ligero_v0.1.0.tar.gz"
+        ],
+        "server": [
+          "v0.1.0/04_vectors/embed_report.json",
+          "v0.1.0/04_vectors/server/rag_servidor_pgvector.jsonl.gz",
+          "v0.1.0/04_vectors/server/schema_pgvector.sql",
+          "v0.1.0/05_release/release_index.json",
+          "v0.1.0/05_release/v0.1.0/SHA256SUMS",
+          "v0.1.0/05_release/v0.1.0/manifest.json",
+          "v0.1.0/05_release/v0.1.0/rag_ligero.db",
+          "v0.1.0/05_release/v0.1.0/rag_ligero_v0.1.0.tar.gz"
+        ],
+        "mobile": [
+          "v0.1.0/04_vectors/embed_report.json",
+          "v0.1.0/04_vectors/mobile/chunk_ids.json",
+          "v0.1.0/04_vectors/mobile/cie10_codes.json",
+          "v0.1.0/04_vectors/mobile/embeddings_chunks.npy",
+          "v0.1.0/04_vectors/mobile/embeddings_cie10.npy",
+          "v0.1.0/05_release/release_index.json",
+          "v0.1.0/05_release/v0.1.0/SHA256SUMS",
+          "v0.1.0/05_release/v0.1.0/manifest.json",
+          "v0.1.0/05_release/v0.1.0/rag_ligero.db",
+          "v0.1.0/05_release/v0.1.0/rag_ligero_v0.1.0.tar.gz"
+        ]
+      },
+      "files": {
+        "v0.1.0/04_vectors/embed_report.json": {
+          "sha256": "8ce7475836a3f1babf02181f760a535ec61ba8f12342b18cd058dd06013a0e53",
+          "bytes": 1084
+        },
+        "v0.1.0/04_vectors/mobile/chunk_ids.json": {
+          "sha256": "5bb20c95f83ec3908de1418198ab914a122d8f36dd5db5ee5375f641fe9aae73",
+          "bytes": 116981
+        },
+        "v0.1.0/04_vectors/mobile/cie10_codes.json": {
+          "sha256": "3a7f9a24759d317fb6ee2d5e63af5277671e6b2df09cf7d1eaddf027b4b31d46",
+          "bytes": 114850
+        },
+        "v0.1.0/04_vectors/mobile/embeddings_chunks.npy": {
+          "sha256": "85a0b08a4cc999578720b8815b1ea9ccfcc2b41193c46cb438d06b90b04a0852",
+          "bytes": 8984192
+        },
+        "v0.1.0/04_vectors/mobile/embeddings_cie10.npy": {
+          "sha256": "52bf420657d5d88d18b37644987d18ef38da056f7e528f7c7f5a3c27228ea8ae",
+          "bytes": 22276736
+        },
+        "v0.1.0/04_vectors/server/rag_servidor_pgvector.jsonl.gz": {
+          "sha256": "2b477bf2a495779b74a09b68740eec1d61e489535d8021ed3b4591a4008e670a",
+          "bytes": 129753215
+        },
+        "v0.1.0/04_vectors/server/schema_pgvector.sql": {
+          "sha256": "984bb3df615012883b57e23ad693b71d63238ba187ff14122b71f4cae2bd08b1",
+          "bytes": 1108
+        },
+        "v0.1.0/05_release/release_index.json": {
+          "sha256": "4769316d24f281b10589364c16859de0721ad683ec143a2802e7cea6d3f4f169",
+          "bytes": 41
+        },
+        "v0.1.0/05_release/v0.1.0/SHA256SUMS": {
+          "sha256": "ddff0c2fbe281f3de4956a60d1fea379834dcde2d93712160ee5e698874f9b2d",
+          "bytes": 251
+        },
+        "v0.1.0/05_release/v0.1.0/manifest.json": {
+          "sha256": "108918f883a66f901ff6b8521e2d7185d600231ff153a589717b22cc7d35ba39",
+          "bytes": 1124
+        },
+        "v0.1.0/05_release/v0.1.0/rag_ligero.db": {
+          "sha256": "d197a3138b78e230a6ab5468844bd13aa002e3b9067019f02ece7a27f10ac218",
+          "bytes": 75423744
+        },
+        "v0.1.0/05_release/v0.1.0/rag_ligero_v0.1.0.tar.gz": {
+          "sha256": "0bf331a0441ca68a92af57af42d4698e0b282774849ddc365dfbaeb305df632e",
+          "bytes": 38118054
+        }
+      }
+    }
+  }
+}

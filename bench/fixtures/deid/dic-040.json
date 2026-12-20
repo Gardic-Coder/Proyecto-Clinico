@@ -1,0 +1,49 @@
+{
+ "id": "dic-040",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Alberto Salazar Salazar.\nPaciente: María Ramírez González.\nSu cédula es nueve cero cinco tres siete dos siete nueve.\nTeléfono cero cuatro dos cero dos nueve cuatro seis cinco nueve tres.\nCorreo alberto.salazar.salazar@outlook.es.\nDirección Av. Libertador, Edificio Centro Plaza, piso 12, oficina B.\nFecha 04/11/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 61,
+   "value": "Alberto Salazar Salazar"
+  },
+  {
+   "type": "PERSON",
+   "start": 73,
+   "end": 95,
+   "value": "María Ramírez González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 110,
+   "end": 153,
+   "value": "nueve cero cinco tres siete dos siete nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 164,
+   "end": 223,
+   "value": "cero cuatro dos cero dos nueve cuatro seis cinco nueve tres"
+  },
+  {
+   "type": "EMAIL",
+   "start": 232,
+   "end": 266,
+   "value": "alberto.salazar.salazar@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 278,
+   "end": 335,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 343,
+   "end": 353,
+   "value": "04/11/2025"
+  }
+ ]
+}

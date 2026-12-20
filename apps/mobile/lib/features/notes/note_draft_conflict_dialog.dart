@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../storage/local_storage_controller.dart';
+import '../../platform/storage/clinical_storage.dart';
 import '../../storage/uuid_v7.dart';
 import '../../templates/models/note_models.dart';
 import 'note_field_widgets.dart';
@@ -29,7 +29,7 @@ enum PendingDraftResolution {
 ///   continuar la edición pendiente, guardarla como borrador o descartarla.
 Future<PendingDraftResolution> resolvePendingDraftConflict(
   BuildContext context, {
-  required LocalStorageController storage,
+  required ClinicalStorage storage,
   String? targetNoteId,
 }) async {
   final draftStore = storage.noteDraftStore;
@@ -110,6 +110,8 @@ Future<PendingDraftResolution> resolvePendingDraftConflict(
           : 'Borrador — ${formatClinicalTimestamp(now, includeTime: false)}';
       final noteToSave = Note(
         id: existing?.id ?? UuidV7.generate(),
+        patientId: pending.patientId,
+        encounterId: pending.encounterId,
         templateId: pending.templateId,
         templateVersion: pending.templateVersion,
         contractVersion: pending.contractVersion,

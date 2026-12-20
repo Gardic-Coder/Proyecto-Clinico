@@ -126,6 +126,18 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, http.StatusUnauthorized, "invalid_credentials", "credenciales inválidas")
 		return
 	}
+	ip := httpx.ClientIPWithProxies(r, s.cfg.TrustedProxies)
+	accountIPKey := email + "|" + ip
+	if retryAfter, ok := s.loginAccountIP.Allow(r.Context(), accountIPKey); !ok {
+		httpx.SetRetryAfter(w, retryAfter)
+		httpx.Error(w, r, http.StatusTooManyRequests, "rate_limited", "demasiados intentos; inténtalo más tarde")
+		return
+	}
+	if retryAfter, ok := s.loginAccount.Allow(r.Context(), email); !ok {
+		httpx.SetRetryAfter(w, retryAfter)
+		httpx.Error(w, r, http.StatusTooManyRequests, "rate_limited", "demasiados intentos; inténtalo más tarde")
+		return
+	}
 
 	user, err := s.authStore.UserByEmail(r.Context(), email)
 	if err != nil {
@@ -134,6 +146,8 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		// Mismo mensaje para usuario inexistente y contraseña incorrecta.
+		s.loginAccountIP.Fail(r.Context(), accountIPKey)
+		s.loginAccount.Fail(r.Context(), email)
 		s.audit(r.Context(), "", "user.login_failed", "user", r, map[string]any{"reason": "invalid_credentials"})
 		httpx.Error(w, r, http.StatusUnauthorized, "invalid_credentials", "credenciales inválidas")
 		return
@@ -145,6 +159,8 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	}
 	if !user.HasPassword || user.PasswordHash == "" {
 		// Cuenta OAuth-only (#53): no revelar el método de autenticación en login por contraseña.
+		s.loginAccountIP.Fail(r.Context(), accountIPKey)
+		s.loginAccount.Fail(r.Context(), email)
 		s.audit(r.Context(), user.ID, "user.login_failed", "user", r, map[string]any{"reason": "invalid_credentials"})
 		httpx.Error(w, r, http.StatusUnauthorized, "invalid_credentials", "credenciales inválidas")
 		return
@@ -152,10 +168,14 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 
 	ok, err := authn.Verify(user.PasswordHash, in.Password)
 	if err != nil || !ok {
+		s.loginAccountIP.Fail(r.Context(), accountIPKey)
+		s.loginAccount.Fail(r.Context(), email)
 		s.audit(r.Context(), user.ID, "user.login_failed", "user", r, map[string]any{"reason": "invalid_credentials"})
 		httpx.Error(w, r, http.StatusUnauthorized, "invalid_credentials", "credenciales inválidas")
 		return
 	}
+	s.loginAccountIP.Reset(r.Context(), accountIPKey)
+	s.loginAccount.Reset(r.Context(), email)
 
 	tokens, err := s.issueTokens(r.Context(), user.ID)
 	if err != nil {
@@ -280,7 +300,7 @@ func (s *Server) audit(ctx context.Context, actorID, action, resource string, r 
 	if s.authStore == nil {
 		return
 	}
-	s.authStore.Audit(ctx, actorID, action, resource, hashAuditIP(s.cfg.JWTSecret, httpx.ClientIP(r)), detail)
+	s.authStore.Audit(ctx, actorID, action, resource, hashAuditIP(s.cfg.JWTSecret, httpx.ClientIPWithProxies(r, s.cfg.TrustedProxies)), detail)
 }
 
 func hashAuditIP(secret []byte, ip string) string {

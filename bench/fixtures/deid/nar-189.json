@@ -1,0 +1,43 @@
+{
+ "id": "nar-189",
+ "kind": "narrative",
+ "text": "INGRESO\nPaciente Ana Hernández Méndez, de 28 años, C.I. V-74.906.468, teléfono 0419-967.20.48.\nMotivo de consulta: disnea de esfuerzo progresiva.\nAntecedentes personales: hipertensión arterial. Alergia a penicilina.\nExamen físico: TA 130/85 mmHg, FC 88 lpm, T 37.2 °C, SatO2 97%.\nImpresión diagnóstica: hipertensión arterial descompensada.\nPlan: iniciar ibuprofeno 400 mg cada 8 horas. Control en 7 días.\nMédico tratante: Dr. José Antonio Fernández. Estudio solicitado en LABORATORIO CLÍNICO SANTA ROSA.\nFecha de ingreso: 21/02/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 37,
+   "value": "Ana Hernández Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 56,
+   "end": 68,
+   "value": "V-74.906.468"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 79,
+   "end": 93,
+   "value": "0419-967.20.48"
+  },
+  {
+   "type": "PERSON",
+   "start": 422,
+   "end": 448,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 472,
+   "end": 502,
+   "value": "LABORATORIO CLÍNICO SANTA ROSA"
+  },
+  {
+   "type": "FECHA",
+   "start": 522,
+   "end": 532,
+   "value": "21/02/2023"
+  }
+ ]
+}

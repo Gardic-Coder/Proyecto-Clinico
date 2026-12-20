@@ -1,0 +1,49 @@
+{
+ "id": "dic-008",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Lucía Pérez Méndez.\nPaciente: Elena Ochoa Ramos.\nSu cédula es cuatro dos dos tres cinco seis cuatro cuatro.\nTeléfono cero cuatro dos tres siete tres cero uno cero cero dos.\nCorreo lucia.perez.mendez@gmail.com.\nDirección Calle Real de Sabana Grande, Quinta Ana María, piso 2.\nFecha 09/09/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 56,
+   "value": "Lucía Pérez Méndez"
+  },
+  {
+   "type": "PERSON",
+   "start": 68,
+   "end": 85,
+   "value": "Elena Ochoa Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 100,
+   "end": 144,
+   "value": "cuatro dos dos tres cinco seis cuatro cuatro"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 155,
+   "end": 209,
+   "value": "cero cuatro dos tres siete tres cero uno cero cero dos"
+  },
+  {
+   "type": "EMAIL",
+   "start": 218,
+   "end": 246,
+   "value": "lucia.perez.mendez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 258,
+   "end": 311,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 319,
+   "end": 329,
+   "value": "09/09/2024"
+  }
+ ]
+}

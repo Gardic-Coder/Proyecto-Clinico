@@ -1,0 +1,49 @@
+{
+ "id": "nar-254",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Rosa González Rojas, 33 años, quien presenta fiebre intermitente y tos seca.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en LABORATORIO CENTRAL DE CARACAS.\nDatos de contacto: 0419-126.74.21 / rosa.gonzalez.rojas@outlook.es\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nPróxima cita: 12/11/2024. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 59,
+   "value": "Rosa González Rojas"
+  },
+  {
+   "type": "ORG",
+   "start": 243,
+   "end": 273,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 294,
+   "end": 308,
+   "value": "0419-126.74.21"
+  },
+  {
+   "type": "EMAIL",
+   "start": 311,
+   "end": 341,
+   "value": "rosa.gonzalez.rojas@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 353,
+   "end": 412,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 427,
+   "end": 437,
+   "value": "12/11/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 452,
+   "end": 478,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

@@ -32,6 +32,20 @@ class NavigationState extends ChangeNotifier {
     selectTab(AppTab.values[index]);
   }
 
+  /// Índice efectivo dentro de un subconjunto de pestañas visibles.
+  /// Si la pestaña activa no está visible (p. ej. Calculadoras ocultas),
+  /// devuelve `0` (`AppTab.notes`).
+  int visibleIndexFor(List<AppTab> visibleTabs) {
+    final idx = visibleTabs.indexOf(_currentTab);
+    return idx >= 0 ? idx : 0;
+  }
+
+  /// Selecciona una pestaña a partir de su índice dentro de [visibleTabs].
+  void selectVisibleIndex(int index, List<AppTab> visibleTabs) {
+    if (index < 0 || index >= visibleTabs.length) return;
+    selectTab(visibleTabs[index]);
+  }
+
   void reset() {
     selectTab(AppTab.notes);
   }

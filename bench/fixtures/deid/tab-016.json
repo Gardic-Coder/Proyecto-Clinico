@@ -1,0 +1,49 @@
+{
+ "id": "tab-016",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Fernando Castillo Fernández   C.I.: E-89.917.710\nTeléfono: 0412-533.88.96   Correo: fernando.castillo.fernandez@example.org\nDirección: Calle Real de Sabana Grande, Quinta Ana María, piso 2\nFecha de emisión: 17/04/2025\nAnalito | Resultado | Unidad | Referencia\nHbA1c | 5.6 | % | 4.0 - 5.7\nColesterol total | 185 | mg/dL | < 200\nUrea | 32 | mg/dL | 15 - 45\nSodio | 138 | mEq/L | 135 - 145\nTGO (AST) | 24 | U/L | 5 - 40\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nHematocrito | 38.2 | % | 36 - 46\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 68,
+   "value": "Fernando Castillo Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 77,
+   "end": 89,
+   "value": "E-89.917.710"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 100,
+   "end": 114,
+   "value": "0412-533.88.96"
+  },
+  {
+   "type": "EMAIL",
+   "start": 125,
+   "end": 164,
+   "value": "fernando.castillo.fernandez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 176,
+   "end": 229,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 248,
+   "end": 258,
+   "value": "17/04/2025"
+  },
+  {
+   "type": "ORG",
+   "start": 591,
+   "end": 621,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

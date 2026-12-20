@@ -147,25 +147,52 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Recuperar contraseña')),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppSpacing.authMaxWidth,
+      body: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 200,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      scheme.primaryContainer.withValues(
+                        alpha: isDark ? 0.16 : 0.36,
+                      ),
+                      scheme.primaryContainer.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
               ),
-              child: switch (_step) {
-                _RecoveryStep.request => _buildRequestStep(theme, scheme),
-                _RecoveryStep.confirm => _buildConfirmStep(theme, scheme),
-                _RecoveryStep.done => _buildDoneStep(theme, scheme),
-              },
             ),
           ),
-        ),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSpacing.authMaxWidth,
+                  ),
+                  child: switch (_step) {
+                    _RecoveryStep.request => _buildRequestStep(theme, scheme),
+                    _RecoveryStep.confirm => _buildConfirmStep(theme, scheme),
+                    _RecoveryStep.done => _buildDoneStep(theme, scheme),
+                  },
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -176,14 +203,24 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: AppIconBadge(
+            icon: Icons.lock_reset_outlined,
+            size: 48,
+            iconSize: 24,
+            useGradient: true,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
         Text(
           'Restablece el acceso a tu cuenta',
           style: theme.textTheme.headlineSmall,
         ),
         const SizedBox(height: AppSpacing.xxs),
         Text(
-          'Ingresa tu correo registrado para recibir un código temporal de '
-          'verificación y definir una nueva contraseña.',
+          'Ingresa tu correo registrado para recibir un token temporal de '
+          'recuperación y definir una nueva contraseña.',
           style: theme.textTheme.bodyMedium?.copyWith(
             color: scheme.onSurfaceVariant,
           ),
@@ -194,7 +231,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
             tone: AppBannerTone.info,
             title: 'Disponible próximamente',
             message:
-                'El envío automático de códigos por correo se activará en la '
+                'El envío automático de tokens por correo se activará en la '
                 'próxima actualización del servidor. Tus notas clínicas '
                 'permanecen cifradas de forma segura en este dispositivo.',
           ),
@@ -241,7 +278,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
                         )
                       : Text(
                           enabled
-                              ? 'Enviar código de recuperación'
+                              ? 'Enviar token de recuperación'
                               : 'Recuperación próximamente',
                         ),
                 ),
@@ -264,7 +301,7 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Ingresa tu código y nueva contraseña',
+          'Ingresa tu token y nueva contraseña',
           style: theme.textTheme.headlineSmall,
         ),
         const SizedBox(height: AppSpacing.md),
@@ -286,8 +323,8 @@ class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
                   controller: _token,
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
-                    labelText: 'Código de verificación',
-                    prefixIcon: Icon(Icons.pin_outlined),
+                    labelText: 'Token de recuperación',
+                    prefixIcon: Icon(Icons.vpn_key_outlined),
                   ),
                   validator: AuthValidators.validateResetToken,
                 ),

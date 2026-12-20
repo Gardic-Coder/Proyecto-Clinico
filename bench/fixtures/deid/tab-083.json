@@ -1,0 +1,49 @@
+{
+ "id": "tab-083",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Fernando Ramírez Ochoa   C.I.: E-98.815.32\nTeléfono: 0426-795.40.29   Correo: fernando.ramirez.ochoa@correo.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 02/06/2024\nAnalito | Resultado | Unidad | Referencia\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nSodio | 138 | mEq/L | 135 - 145\nHematocrito | 38.2 | % | 36 - 46\nColesterol total | 185 | mg/dL | < 200\nPCR | 3.2 | mg/L | < 5\nHbA1c | 5.6 | % | 4.0 - 5.7\nTGO (AST) | 24 | U/L | 5 - 40\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 63,
+   "value": "Fernando Ramírez Ochoa"
+  },
+  {
+   "type": "CEDULA",
+   "start": 72,
+   "end": 83,
+   "value": "E-98.815.32"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 94,
+   "end": 108,
+   "value": "0426-795.40.29"
+  },
+  {
+   "type": "EMAIL",
+   "start": 119,
+   "end": 152,
+   "value": "fernando.ramirez.ochoa@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 164,
+   "end": 219,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 238,
+   "end": 248,
+   "value": "02/06/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 573,
+   "end": 606,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

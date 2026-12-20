@@ -1,0 +1,49 @@
+{
+ "id": "tab-001",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Miguel Ramos Méndez   C.I.: E-88.510.945\nTeléfono: 0426-281.48.74   Correo: miguel.ramos.mendez@correo.com\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFecha de emisión: 01/08/2026\nAnalito | Resultado | Unidad | Referencia\nUrea | 32 | mg/dL | 15 - 45\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nPCR | 3.2 | mg/L | < 5\nTGO (AST) | 24 | U/L | 5 - 40\nCloro | 101 | mEq/L | 98 - 107\nColesterol total | 185 | mg/dL | < 200\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nValidado por CENTRO MÉDICO LOS CHAGUARAMOS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 60,
+   "value": "Miguel Ramos Méndez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 69,
+   "end": 81,
+   "value": "E-88.510.945"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 92,
+   "end": 106,
+   "value": "0426-281.48.74"
+  },
+  {
+   "type": "EMAIL",
+   "start": 117,
+   "end": 147,
+   "value": "miguel.ramos.mendez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 159,
+   "end": 218,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 237,
+   "end": 247,
+   "value": "01/08/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 577,
+   "end": 606,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  }
+ ]
+}

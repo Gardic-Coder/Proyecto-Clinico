@@ -1,0 +1,55 @@
+{
+ "id": "nar-031",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Daniela Fernández Rojas, C.I. V-10.970.513, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta omeprazol a 20 mg en ayunas. Se solicita control de laboratorio.\nFamiliar de contacto: Daniela Fernández Rojas, teléfono 0417-322.85.40.\nCorreo para resultados: daniela.fernandez.rojas@example.org\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dr. Luis Salazar, LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 42,
+   "value": "Daniela Fernández Rojas"
+  },
+  {
+   "type": "CEDULA",
+   "start": 49,
+   "end": 61,
+   "value": "V-10.970.513"
+  },
+  {
+   "type": "PERSON",
+   "start": 292,
+   "end": 315,
+   "value": "Daniela Fernández Rojas"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 326,
+   "end": 340,
+   "value": "0417-322.85.40"
+  },
+  {
+   "type": "EMAIL",
+   "start": 366,
+   "end": 401,
+   "value": "daniela.fernandez.rojas@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 424,
+   "end": 479,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 487,
+   "end": 503,
+   "value": "Dr. Luis Salazar"
+  },
+  {
+   "type": "ORG",
+   "start": 505,
+   "end": 535,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

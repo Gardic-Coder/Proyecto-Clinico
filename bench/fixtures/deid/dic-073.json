@@ -1,0 +1,49 @@
+{
+ "id": "dic-073",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Beatriz Ramírez Ochoa.\nPaciente: José Vargas Mendoza.\nSu cédula es nueve uno siete siete siete seis tres nueve.\nTeléfono cero cuatro uno siete nueve cinco siete dos seis ocho cero.\nCorreo beatriz.ramirez.ochoa@correo.com.\nDirección Calle Real de Sabana Grande, Quinta Ana María, piso 2.\nFecha 23/11/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 59,
+   "value": "Beatriz Ramírez Ochoa"
+  },
+  {
+   "type": "PERSON",
+   "start": 71,
+   "end": 90,
+   "value": "José Vargas Mendoza"
+  },
+  {
+   "type": "CEDULA",
+   "start": 105,
+   "end": 148,
+   "value": "nueve uno siete siete siete seis tres nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 159,
+   "end": 217,
+   "value": "cero cuatro uno siete nueve cinco siete dos seis ocho cero"
+  },
+  {
+   "type": "EMAIL",
+   "start": 226,
+   "end": 258,
+   "value": "beatriz.ramirez.ochoa@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 270,
+   "end": 323,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 331,
+   "end": 341,
+   "value": "23/11/2026"
+  }
+ ]
+}

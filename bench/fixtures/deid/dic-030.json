@@ -1,0 +1,49 @@
+{
+ "id": "dic-030",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Ana Ochoa Silva.\nPaciente: María Rodríguez González.\nSu cédula es seis ocho seis nueve seis uno seis nueve.\nTeléfono cero cuatro uno dos seis cuatro tres dos ocho cinco uno.\nCorreo ana.ochoa.silva@example.org.\nDirección Calle Real de Sabana Grande, Quinta Ana María, piso 2.\nFecha 21/02/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 53,
+   "value": "Ana Ochoa Silva"
+  },
+  {
+   "type": "PERSON",
+   "start": 65,
+   "end": 89,
+   "value": "María Rodríguez González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 104,
+   "end": 144,
+   "value": "seis ocho seis nueve seis uno seis nueve"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 155,
+   "end": 210,
+   "value": "cero cuatro uno dos seis cuatro tres dos ocho cinco uno"
+  },
+  {
+   "type": "EMAIL",
+   "start": 219,
+   "end": 246,
+   "value": "ana.ochoa.silva@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 258,
+   "end": 311,
+   "value": "Calle Real de Sabana Grande, Quinta Ana María, piso 2"
+  },
+  {
+   "type": "FECHA",
+   "start": 319,
+   "end": 329,
+   "value": "21/02/2024"
+  }
+ ]
+}

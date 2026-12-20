@@ -152,13 +152,14 @@ class TemplateValidator {
   List<TemplateIssue> validateVersion(TemplateVersion version) {
     final issues = <TemplateIssue>[];
 
-    if (version.contractVersion != kTemplateContractVersion) {
+    if (version.contractVersion != kTemplateContractVersionV1 &&
+        version.contractVersion != kTemplateContractVersion) {
       issues.add(
         TemplateIssue(
           path: 'contract_version',
           code: 'unsupported_contract_version',
           message:
-              'contract_version=${version.contractVersion} no soportado; se esperaba $kTemplateContractVersion.',
+              'contract_version=${version.contractVersion} no soportado; se esperaba $kTemplateContractVersionV1 o $kTemplateContractVersion.',
         ),
       );
     }
@@ -335,7 +336,244 @@ class TemplateValidator {
       _validateDefaultValue(field, path: path, issues: issues);
     }
 
+    if (version.contractVersion >= kTemplateContractVersion) {
+      _validateAnchors(
+        version,
+        fieldKeys: fieldKeys,
+        sectionKeys: sectionKeys,
+        issues: issues,
+      );
+      _validateLayout(
+        version,
+        fieldKeys: fieldKeys,
+        sectionKeys: sectionKeys,
+        issues: issues,
+      );
+      _validateSourceFields(version, issues: issues);
+    }
+
     return issues;
+  }
+
+  void _validateAnchors(
+    TemplateVersion version, {
+    required Set<String> fieldKeys,
+    required Set<String> sectionKeys,
+    required List<TemplateIssue> issues,
+  }) {
+    if (version.anchors.length > 500) {
+      issues.add(
+        const TemplateIssue(
+          path: 'anchors',
+          code: 'too_many_anchors',
+          message: 'Una plantilla no puede tener más de 500 anclas.',
+        ),
+      );
+    }
+
+    final seenIds = <String>{};
+    for (var i = 0; i < version.anchors.length; i++) {
+      final anchor = version.anchors[i];
+      final path = 'anchors[$i]';
+
+      if (anchor.id.trim().isEmpty) {
+        issues.add(
+          TemplateIssue(
+            path: '$path.id',
+            code: 'empty_anchor_id',
+            message: 'El id del ancla es obligatorio.',
+          ),
+        );
+      } else if (!seenIds.add(anchor.id)) {
+        issues.add(
+          TemplateIssue(
+            path: '$path.id',
+            code: 'duplicate_anchor_id',
+            message: 'El id de ancla "${anchor.id}" está duplicado.',
+          ),
+        );
+      }
+
+      if (!anchor.hasExactlyOneTarget) {
+        issues.add(
+          TemplateIssue(
+            path: path,
+            code: 'anchor_target_required',
+            message:
+                'El ancla debe declarar exactamente uno de field_key o section_key.',
+          ),
+        );
+      }
+      if (anchor.hasFieldTarget && !fieldKeys.contains(anchor.fieldKey)) {
+        issues.add(
+          TemplateIssue(
+            path: '$path.field_key',
+            code: 'unknown_anchor_field',
+            message:
+                'field_key "${anchor.fieldKey}" no existe en la plantilla.',
+          ),
+        );
+      }
+      if (anchor.hasSectionTarget &&
+          !sectionKeys.contains(anchor.sectionKey)) {
+        issues.add(
+          TemplateIssue(
+            path: '$path.section_key',
+            code: 'unknown_anchor_section',
+            message:
+                'section_key "${anchor.sectionKey}" no existe en la plantilla.',
+          ),
+        );
+      }
+
+      if (!anchor.bbox.isValid) {
+        issues.add(
+          TemplateIssue(
+            path: '$path.bbox',
+            code: 'invalid_bbox',
+            message:
+                'bbox debe estar normalizado 0..1, con w/h > 0 y sin salir de la página.',
+          ),
+        );
+      }
+      if (anchor.page < 1) {
+        issues.add(
+          TemplateIssue(
+            path: '$path.page',
+            code: 'invalid_page',
+            message: 'page debe ser >= 1.',
+          ),
+        );
+      }
+      if (anchor.order < 0) {
+        issues.add(
+          TemplateIssue(
+            path: '$path.order',
+            code: 'invalid_order',
+            message: 'order del ancla debe ser >= 0.',
+          ),
+        );
+      }
+      final example = anchor.exampleText;
+      if (example != null && example.length > 4000) {
+        issues.add(
+          TemplateIssue(
+            path: '$path.example_text',
+            code: 'example_text_too_long',
+            message: 'example_text no puede superar 4.000 caracteres.',
+          ),
+        );
+      }
+      final vectorRef = anchor.vectorRef;
+      if (vectorRef != null && vectorRef.length > 256) {
+        issues.add(
+          TemplateIssue(
+            path: '$path.vector_ref',
+            code: 'vector_ref_too_long',
+            message: 'vector_ref no puede superar 256 caracteres.',
+          ),
+        );
+      }
+    }
+  }
+
+  void _validateLayout(
+    TemplateVersion version, {
+    required Set<String> fieldKeys,
+    required Set<String> sectionKeys,
+    required List<TemplateIssue> issues,
+  }) {
+    final layout = version.layout;
+    if (layout.page.marginsMm < 0 || layout.page.marginsMm > 50) {
+      issues.add(
+        const TemplateIssue(
+          path: 'layout.page.margins_mm',
+          code: 'invalid_margins',
+          message: 'margins_mm debe estar entre 0 y 50.',
+        ),
+      );
+    }
+
+    for (final key in layout.fieldColors.keys) {
+      if (!fieldKeys.contains(key)) {
+        issues.add(
+          TemplateIssue(
+            path: 'layout.field_colors[$key]',
+            code: 'unknown_color_field',
+            message: 'field_colors referencia un campo inexistente: "$key".',
+          ),
+        );
+      }
+    }
+
+    if (layout.sectionOrder.isNotEmpty) {
+      final seen = <String>{};
+      for (var i = 0; i < layout.sectionOrder.length; i++) {
+        final key = layout.sectionOrder[i];
+        if (!seen.add(key)) {
+          issues.add(
+            TemplateIssue(
+              path: 'layout.section_order[$i]',
+              code: 'duplicate_section_order',
+              message: 'section_order contiene la sección duplicada "$key".',
+            ),
+          );
+        }
+        if (!sectionKeys.contains(key)) {
+          issues.add(
+            TemplateIssue(
+              path: 'layout.section_order[$i]',
+              code: 'unknown_section_order',
+              message: 'section_order referencia una sección inexistente: "$key".',
+            ),
+          );
+        }
+      }
+      for (final key in sectionKeys) {
+        if (!seen.contains(key)) {
+          issues.add(
+            TemplateIssue(
+              path: 'layout.section_order',
+              code: 'missing_section_order',
+              message: 'section_order no incluye la sección "$key".',
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  void _validateSourceFields(
+    TemplateVersion version,
+    {required List<TemplateIssue> issues}) {
+    final ref = version.sourceImageRef;
+    if (ref != null && ref.isNotEmpty) {
+      final valid = RegExp(r'^[A-Za-z0-9:_-]{1,256}$').hasMatch(ref) &&
+          !ref.contains('/') &&
+          !ref.contains('\\') &&
+          !ref.toLowerCase().startsWith('http') &&
+          !ref.toLowerCase().startsWith('file:');
+      if (!valid) {
+        issues.add(
+          const TemplateIssue(
+            path: 'source_image_ref',
+            code: 'invalid_source_image_ref',
+            message:
+                'source_image_ref debe ser una referencia local opaca, nunca una URL o ruta.',
+          ),
+        );
+      }
+    }
+    final text = version.sourceText;
+    if (text != null && text.length > 20000) {
+      issues.add(
+        const TemplateIssue(
+          path: 'source_text',
+          code: 'source_text_too_long',
+          message: 'source_text no puede superar 20.000 caracteres.',
+        ),
+      );
+    }
   }
 
   void validateVersionOrThrow(TemplateVersion version) {
@@ -529,6 +767,15 @@ class NoteValidator {
           path: 'id',
           code: 'empty_id',
           message: 'El id de la nota es obligatorio.',
+        ),
+      );
+    }
+    if (note.patientId.trim().isEmpty) {
+      issues.add(
+        const TemplateIssue(
+          path: 'patient_id',
+          code: 'empty_patient_id',
+          message: 'La nota debe pertenecer a un paciente.',
         ),
       );
     }

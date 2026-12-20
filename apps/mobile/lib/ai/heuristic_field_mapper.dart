@@ -1002,13 +1002,29 @@ class HeuristicFieldMapper {
     final normUnit = field.unit == null ? null : normalize(field.unit!);
     for (final m in _numberRe.allMatches(segment)) {
       final rawToken = m.group(1)!;
-      final parsed = _parsePreservingDigits(field, rawToken);
+      var parsed = _parsePreservingDigits(field, rawToken);
       if (parsed == null) continue;
-      if (!_inRange(field, parsed.toDouble())) continue;
-
       final after = segment.substring(m.end, math.min(segment.length, m.end + 16));
+      final normAfter = normalize(after);
+      if (!_inRange(field, parsed.toDouble())) {
+        // Conversión segura de /mm3 a x10^3/uL (p. ej. 12800 /mm3 -> 12.8, 245000 /mm3 -> 245)
+        if (normUnit != null &&
+            normUnit.contains('10') &&
+            parsed >= 1000 &&
+            (normAfter.contains('mm3') || normAfter.contains('ul'))) {
+          final scaled = parsed / 1000;
+          if (_inRange(field, scaled)) {
+            parsed = scaled == scaled.roundToDouble() ? scaled.round() : scaled;
+          } else {
+            continue;
+          }
+        } else {
+          continue;
+        }
+      }
+
       final unitMatched =
-          normUnit != null && normUnit.isNotEmpty && normalize(after).contains(normUnit);
+          normUnit != null && normUnit.isNotEmpty && normAfter.contains(normUnit);
 
       return _NumberHit(
         value: parsed,
@@ -1031,9 +1047,12 @@ class HeuristicFieldMapper {
     if (RegExp(r'^\d{1,3}(?:\.\d{3})+$').hasMatch(trimmed)) {
       final asThousands = int.tryParse(trimmed.replaceAll('.', ''));
       final asDecimal = double.tryParse(trimmed);
+      final preferThousands = _countContext(field);
       if (asThousands != null &&
           _inRange(field, asThousands.toDouble()) &&
-          (asDecimal == null || !_inRange(field, asDecimal))) {
+          (preferThousands ||
+              asDecimal == null ||
+              !_inRange(field, asDecimal))) {
         return asThousands;
       }
     }
@@ -1043,6 +1062,21 @@ class HeuristicFieldMapper {
       return double.tryParse(normalized);
     }
     return int.tryParse(normalized);
+  }
+
+  /// Campos de conteo (leucocitos, plaquetas, células) usan el punto como
+  /// separador de miles en reportes latinos.
+  static bool _countContext(TemplateFieldSpec field) {
+    final key = normalize('${field.key} ${field.label}');
+    final unit = normalize(field.unit ?? '');
+    return RegExp(
+      r'(leucocitos|plaquetas|eritrocitos|globulos|celulas|conteo|recuento)',
+    ).hasMatch(key) ||
+        unit.contains('/mm3') ||
+        unit.contains('/ul') ||
+        unit.contains('/µl') ||
+        unit.contains('x10') ||
+        unit.contains('cel');
   }
 
   static bool _inRange(TemplateFieldSpec field, double value) {
@@ -1211,7 +1245,33 @@ class HeuristicFieldMapper {
         }
       }
     }
-    return best;
+    if (best != null) return best;
+
+    // Fallback por coincidencia de todas las palabras clave de candidatos compuestos
+    // (p. ej. "evolución favorable" coincide con "evolución clínica favorable").
+    for (final opt in field.options) {
+      final candidates = <String>[opt.label, ...opt.synonyms];
+      for (final cand in candidates) {
+        final tokens = normalize(cand)
+            .split(RegExp(r'\s+'))
+            .where((t) => t.length >= 4)
+            .toList();
+        if (tokens.length < 2) continue;
+        final allPresent = tokens.every(
+          (t) => RegExp('(?<![a-z0-9])${RegExp.escape(t)}(?![a-z0-9])')
+              .hasMatch(normText),
+        );
+        if (allPresent && !_isNegated(normText, 0)) {
+          return _SelectHit(
+            value: opt.value,
+            localStart: 0,
+            localEnd: text.length,
+            rawToken: text.trim(),
+          );
+        }
+      }
+    }
+    return null;
   }
 
   static _MultiselectHit? _extractMultiselect(

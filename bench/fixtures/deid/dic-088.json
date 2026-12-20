@@ -1,0 +1,49 @@
+{
+ "id": "dic-088",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Gabriela Martínez Méndez.\nPaciente: Gabriela Torres Blanco.\nSu cédula es uno uno dos cinco cero tres cuatro cuatro.\nTeléfono cero cuatro uno cinco nueve tres dos seis cero cinco cero.\nCorreo gabriela.martinez.mendez@example.org.\nDirección Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14.\nFecha 03/08/2023.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 62,
+   "value": "Gabriela Martínez Méndez"
+  },
+  {
+   "type": "PERSON",
+   "start": 74,
+   "end": 96,
+   "value": "Gabriela Torres Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 111,
+   "end": 152,
+   "value": "uno uno dos cinco cero tres cuatro cuatro"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 163,
+   "end": 220,
+   "value": "cero cuatro uno cinco nueve tres dos seis cero cinco cero"
+  },
+  {
+   "type": "EMAIL",
+   "start": 229,
+   "end": 265,
+   "value": "gabriela.martinez.mendez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 277,
+   "end": 332,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 340,
+   "end": 350,
+   "value": "03/08/2023"
+  }
+ ]
+}

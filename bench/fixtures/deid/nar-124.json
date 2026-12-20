@@ -1,0 +1,55 @@
+{
+ "id": "nar-124",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Carla Rojas Salazar, C.I. E-61.951.55, evoluciona favorablemente. Refiere mejoría de fiebre intermitente y tos seca.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta acetaminofén a 500 mg cada 8 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Carla Rojas Salazar, teléfono 0420-753.84.40.\nCorreo para resultados: carla.rojas.salazar@correo.com\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dr. José Antonio Fernández, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 38,
+   "value": "Carla Rojas Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 45,
+   "end": 56,
+   "value": "E-61.951.55"
+  },
+  {
+   "type": "PERSON",
+   "start": 294,
+   "end": 313,
+   "value": "Carla Rojas Salazar"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 324,
+   "end": 338,
+   "value": "0420-753.84.40"
+  },
+  {
+   "type": "EMAIL",
+   "start": 364,
+   "end": 394,
+   "value": "carla.rojas.salazar@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 417,
+   "end": 472,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 480,
+   "end": 506,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "ORG",
+   "start": 508,
+   "end": 552,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

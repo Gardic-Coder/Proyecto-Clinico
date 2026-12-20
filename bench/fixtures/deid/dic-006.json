@@ -1,0 +1,49 @@
+{
+ "id": "dic-006",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Pedro Castillo Silva.\nPaciente: Jorge Vargas Castillo.\nSu cédula es tres seis uno nueve ocho cero siete tres.\nTeléfono cero cuatro uno seis ocho cero nueve ocho dos siete seis.\nCorreo pedro.castillo.silva@outlook.es.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 28/10/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 58,
+   "value": "Pedro Castillo Silva"
+  },
+  {
+   "type": "PERSON",
+   "start": 70,
+   "end": 91,
+   "value": "Jorge Vargas Castillo"
+  },
+  {
+   "type": "CEDULA",
+   "start": 106,
+   "end": 146,
+   "value": "tres seis uno nueve ocho cero siete tres"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 157,
+   "end": 213,
+   "value": "cero cuatro uno seis ocho cero nueve ocho dos siete seis"
+  },
+  {
+   "type": "EMAIL",
+   "start": 222,
+   "end": 253,
+   "value": "pedro.castillo.silva@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 265,
+   "end": 318,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 326,
+   "end": 336,
+   "value": "28/10/2026"
+  }
+ ]
+}

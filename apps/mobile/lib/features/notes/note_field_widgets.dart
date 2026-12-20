@@ -107,6 +107,9 @@ class NoteStatusBadge extends StatelessWidget {
     final fg = isFinalized
         ? semantic.onSuccessContainer
         : theme.colorScheme.onSurfaceVariant;
+    final dotColor = isFinalized
+        ? semantic.success
+        : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -122,12 +125,26 @@ class NoteStatusBadge extends StatelessWidget {
               : semantic.borderSubtle,
         ),
       ),
-      child: Text(
-        isFinalized ? 'Finalizada' : 'Borrador',
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: fg,
-          fontWeight: FontWeight.w600,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(
+              color: dotColor,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            isFinalized ? 'Finalizada' : 'Borrador',
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: fg,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -204,6 +221,8 @@ class NoteFieldInput extends StatelessWidget {
       FieldType.text => TextFormField(
           key: ValueKey('field_${field.key}'),
           controller: textController,
+          enableSuggestions: true,
+          autocorrect: true,
           decoration: InputDecoration(
             labelText: _labelText,
             hintText: field.placeholder,
@@ -226,6 +245,8 @@ class NoteFieldInput extends StatelessWidget {
           minLines: 3,
           maxLines: 6,
           keyboardType: TextInputType.multiline,
+          enableSuggestions: true,
+          autocorrect: true,
           decoration: InputDecoration(
             labelText: _labelText,
             hintText: field.placeholder,

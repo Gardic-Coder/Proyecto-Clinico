@@ -1,0 +1,25 @@
+{
+ "id": "dictado",
+ "kind": "dictation",
+ "text": "Buenos días, soy Ana Lucía Pérez, mi cédula es V-9.876.543 y mi teléfono es cero cuatro uno cuatro, cinco cinco cinco, dos dos, uno uno. Vengo por dolor de cabeza desde hace tres días.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 17,
+   "end": 32,
+   "value": "Ana Lucía Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 47,
+   "end": 58,
+   "value": "V-9.876.543"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 76,
+   "end": 135,
+   "value": "cero cuatro uno cuatro, cinco cinco cinco, dos dos, uno uno"
+  }
+ ]
+}

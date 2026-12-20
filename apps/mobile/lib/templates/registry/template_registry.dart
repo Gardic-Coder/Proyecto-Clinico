@@ -48,7 +48,7 @@ class TemplateRegistry {
       final nextSeeds = <String, Template>{};
       final seedSlugs = <String>{};
       for (final tpl in loadedSeeds) {
-        final seed = tpl.copyWith(origin: TemplateOrigin.seed);
+        final seed = tpl.copyWith(origin: TemplateOrigin.seed).migratedToV2();
         _validator.validateTemplateOrThrow(seed);
         if (nextSeeds.containsKey(seed.id)) {
           throw TemplateRegistryException(
@@ -72,7 +72,7 @@ class TemplateRegistry {
     final loadedUser = await _userStore.loadUserTemplates();
     final nextUser = <String, Template>{};
     for (final tpl in loadedUser) {
-      final userTpl = tpl.copyWith(origin: TemplateOrigin.user);
+      final userTpl = tpl.copyWith(origin: TemplateOrigin.user).migratedToV2();
       _validator.validateTemplateOrThrow(userTpl);
       if (_seeds.containsKey(userTpl.id)) {
         throw TemplateRegistryException(
@@ -90,7 +90,7 @@ class TemplateRegistry {
 
   /// Registra una plantilla semilla en memoria tras validarla.
   void registerSeed(Template template) {
-    final seed = template.copyWith(origin: TemplateOrigin.seed);
+    final seed = template.copyWith(origin: TemplateOrigin.seed).migratedToV2();
     _validator.validateTemplateOrThrow(seed);
     if (_user.containsKey(seed.id)) {
       throw TemplateRegistryException(
@@ -106,7 +106,17 @@ class TemplateRegistry {
     Template template, {
     bool allowOverwriteUser = true,
   }) async {
-    final userTpl = template.copyWith(origin: TemplateOrigin.user);
+    final existingUser = _user[template.id];
+    final baseRevision = existingUser != null &&
+            existingUser.revision > template.revision
+        ? existingUser.revision
+        : template.revision;
+    final userTpl = template
+        .copyWith(
+          origin: TemplateOrigin.user,
+          revision: baseRevision + 1,
+        )
+        .migratedToV2();
     _validator.validateTemplateOrThrow(userTpl);
 
     if (_seeds.containsKey(userTpl.id)) {
@@ -153,7 +163,7 @@ class TemplateRegistry {
 
     final outcome = _versioning.applyEdit(
       template: existing,
-      editedDraft: editedDraft,
+      editedDraft: editedDraft.migratedToV2(),
       hasAssociatedNotes: hasAssociatedNotes,
       newVersionId: newVersionId,
       now: now,
@@ -210,6 +220,10 @@ class TemplateRegistry {
           description: clonedVersion.description,
           sections: clonedVersion.sections,
           fields: clonedVersion.fields,
+          anchors: clonedVersion.anchors,
+          layout: clonedVersion.layout,
+          sourceImageRef: clonedVersion.sourceImageRef,
+          sourceText: clonedVersion.sourceText,
           createdAt: ts,
         ),
       ],
@@ -233,7 +247,11 @@ class TemplateRegistry {
       );
     }
     final ts = (now ?? DateTime.now()).toUtc();
-    final archived = existing.copyWith(archivedAt: ts, updatedAt: ts);
+    final archived = existing.copyWith(
+      archivedAt: ts,
+      updatedAt: ts,
+      revision: existing.revision + 1,
+    );
     await _userStore.saveUserTemplate(archived);
     _user[id] = archived;
     return archived;

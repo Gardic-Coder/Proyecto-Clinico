@@ -12,7 +12,7 @@ import 'package:mednexo/app/router/app_router.dart';
 import 'package:mednexo/app/router/app_routes.dart';
 import 'package:mednexo/app/state/navigation_state.dart';
 import 'package:mednexo/app/state/session.dart';
-import 'package:mednexo/storage/secure_key_value_store.dart';
+import 'package:mednexo/platform/secure/keystore_secure_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Session _fakeSession({User? user, bool restoring = false}) {
@@ -88,7 +88,7 @@ void main() {
   });
 
   testWidgets(
-      'usuario autenticado ve el shell de 4 tabs MVP y oculta IA por defecto',
+      'usuario autenticado ve el shell de 3 tabs (sin Calculadoras) y oculta IA por defecto',
       (tester) async {
     final session = _fakeSession(
       user: const User(id: 'u1', email: 'medico@mednexo.local'),
@@ -111,7 +111,8 @@ void main() {
     );
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationDestination), findsNWidgets(4));
+    expect(find.byType(NavigationDestination), findsNWidgets(3));
+    expect(find.text('Calculadoras'), findsNothing);
     expect(find.text('Notas clínicas locales'), findsOneWidget);
     expect(find.text('Funciones de IA'), findsNothing);
 
@@ -128,27 +129,25 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(NavigationBar),
-        matching: find.text('Calculadoras'),
-      ),
-    );
-    await tester.pump();
-    expect(navigation.currentTab, AppTab.calculators);
-    expect(
-      find.byKey(const ValueKey('calculators-search-field')),
-      findsOneWidget,
-    );
-
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
         matching: find.text('Ajustes'),
       ),
     );
     await tester.pump();
     expect(navigation.currentTab, AppTab.settings);
+    await tester.scrollUntilVisible(
+      find.text('medico@mednexo.local'),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('medico@mednexo.local'), findsOneWidget);
     expect(find.text('Configuración de IA'), findsNothing);
 
+    await tester.scrollUntilVisible(
+      find.text('Cerrar sesión'),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Cerrar sesión'));
     await tester.pumpAndSettle();
     expect(session.isAuthenticated, isFalse);
@@ -203,6 +202,12 @@ void main() {
       ),
     );
     await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text('Configuración de IA'),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Configuración de IA'));
     await tester.pumpAndSettle();
     expect(find.text('Módulos del servidor'), findsOneWidget);

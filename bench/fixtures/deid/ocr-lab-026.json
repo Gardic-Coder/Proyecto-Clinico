@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-026",
+ "kind": "ocr_text",
+ "text": "LABORATORIO CENTRAL DE CARACAS\nRIF: J-22607734-5\n\nPaciente: Jorge Rojas Silva\nC.I.: E-25.788.91\nFecha: 11/02/2026\nTeléfono: 0420-744.60.57\nEmail: jorge.rojas.silva@outlook.es\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nMédico solicitante: Dr. José Antonio Fernández\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nCreatinina    1.1    mg/dL    0.6 - 1.2\nHematocrito    38.2    %    36 - 46\nCloro    101    mEq/L    98 - 107\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nPotasio    4.2    mEq/L    3.5 - 5.1\nGlicemia en ayunas    92    mg/dL    70 - 100\nColesterol total    185    mg/dL    < 200\nTSH    2.4    mUI/L    0.4 - 4.0\nTriglicéridos    140    mg/dL    < 150\nPCR    3.2    mg/L    < 5\nHemoglobina    12.5    g/dL    12.0 - 16.0\nHDL    48    mg/dL    > 40\nPlaquetas    245.000    /mm3    150.000 - 450.000\nHbA1c    5.6    %    4.0 - 5.7\nLeucocitos    7.800    /mm3    4.000 - 11.000\n\nObservaciones: muestra procesada el 11/02/2026\n\n____________________________\nDr. José Antonio Fernández\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 30,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 36,
+   "end": 48,
+   "value": "J-22607734-5"
+  },
+  {
+   "type": "PERSON",
+   "start": 60,
+   "end": 77,
+   "value": "Jorge Rojas Silva"
+  },
+  {
+   "type": "CEDULA",
+   "start": 84,
+   "end": 95,
+   "value": "E-25.788.91"
+  },
+  {
+   "type": "FECHA",
+   "start": 103,
+   "end": 113,
+   "value": "11/02/2026"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 124,
+   "end": 138,
+   "value": "0420-744.60.57"
+  },
+  {
+   "type": "EMAIL",
+   "start": 146,
+   "end": 174,
+   "value": "jorge.rojas.silva@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 186,
+   "end": 241,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 262,
+   "end": 288,
+   "value": "Dr. José Antonio Fernández"
+  },
+  {
+   "type": "FECHA",
+   "start": 986,
+   "end": 996,
+   "value": "11/02/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 1027,
+   "end": 1053,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

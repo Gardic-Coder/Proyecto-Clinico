@@ -1,0 +1,49 @@
+{
+ "id": "nar-182",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Valentina Hernández Ochoa, 76 años, quien presenta dolor abdominal en fosa ilíaca derecha.\nAntecedente de hipertensión arterial. Niega alergias medicamentosas.\nSe indica ibuprofeno 400 mg cada 8 horas. Solicito laboratorio en CENTRO MÉDICO LOS CHAGUARAMOS.\nDatos de contacto: 0418-505.67.13 / valentina.hernandez.ochoa@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nPróxima cita: 26/10/2026. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 65,
+   "value": "Valentina Hernández Ochoa"
+  },
+  {
+   "type": "ORG",
+   "start": 266,
+   "end": 295,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 316,
+   "end": 330,
+   "value": "0418-505.67.13"
+  },
+  {
+   "type": "EMAIL",
+   "start": 333,
+   "end": 370,
+   "value": "valentina.hernandez.ochoa@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 382,
+   "end": 439,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 454,
+   "end": 464,
+   "value": "26/10/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 479,
+   "end": 505,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

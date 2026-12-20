@@ -1,0 +1,49 @@
+{
+ "id": "dic-064",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Gabriela Ramos Vargas.\nPaciente: José Blanco Pérez.\nSu cédula es nueve seis cinco nueve cinco ocho cero ocho.\nTeléfono cero cuatro dos cuatro dos ocho uno uno tres cuatro tres.\nCorreo gabriela.ramos.vargas@correo.com.\nDirección Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B.\nFecha 25/11/2024.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 59,
+   "value": "Gabriela Ramos Vargas"
+  },
+  {
+   "type": "PERSON",
+   "start": 71,
+   "end": 88,
+   "value": "José Blanco Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 103,
+   "end": 146,
+   "value": "nueve seis cinco nueve cinco ocho cero ocho"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 157,
+   "end": 213,
+   "value": "cero cuatro dos cuatro dos ocho uno uno tres cuatro tres"
+  },
+  {
+   "type": "EMAIL",
+   "start": 222,
+   "end": 254,
+   "value": "gabriela.ramos.vargas@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 266,
+   "end": 319,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 327,
+   "end": 337,
+   "value": "25/11/2024"
+  }
+ ]
+}

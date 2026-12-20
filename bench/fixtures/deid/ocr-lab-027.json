@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-027",
+ "kind": "ocr_text",
+ "text": "HOSPITAL UNIVERSITARIO DE CARACAS\nRIF: J-16851290-5\n\nPaciente: Camila Pérez González\nC.I.: V-19.541.85\nFecha: 05/01/2024\nTeléfono: 0418-697.48.85\nEmail: camila.perez.gonzalez@gmail.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nMédico solicitante: Dra. Carla Méndez\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nTGO (AST)    24    U/L    5 - 40\nPlaquetas    245.000    /mm3    150.000 - 450.000\nLeucocitos    7.800    /mm3    4.000 - 11.000\nGlicemia en ayunas    92    mg/dL    70 - 100\nPotasio    4.2    mEq/L    3.5 - 5.1\nUrea    32    mg/dL    15 - 45\nHDL    48    mg/dL    > 40\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nHemoglobina    12.5    g/dL    12.0 - 16.0\nLDL    110    mg/dL    < 130\nTGP (ALT)    28    U/L    5 - 41\nCreatinina    1.1    mg/dL    0.6 - 1.2\nSodio    138    mEq/L    135 - 145\nTriglicéridos    140    mg/dL    < 150\n\nObservaciones: muestra procesada el 05/01/2024\n\n____________________________\nDra. Carla Méndez\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 33,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  },
+  {
+   "type": "ID",
+   "start": 39,
+   "end": 51,
+   "value": "J-16851290-5"
+  },
+  {
+   "type": "PERSON",
+   "start": 63,
+   "end": 84,
+   "value": "Camila Pérez González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 91,
+   "end": 102,
+   "value": "V-19.541.85"
+  },
+  {
+   "type": "FECHA",
+   "start": 110,
+   "end": 120,
+   "value": "05/01/2024"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 131,
+   "end": 145,
+   "value": "0418-697.48.85"
+  },
+  {
+   "type": "EMAIL",
+   "start": 153,
+   "end": 184,
+   "value": "camila.perez.gonzalez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 196,
+   "end": 251,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 272,
+   "end": 289,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "FECHA",
+   "start": 946,
+   "end": 956,
+   "value": "05/01/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 987,
+   "end": 1004,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

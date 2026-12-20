@@ -1,0 +1,49 @@
+{
+ "id": "dic-068",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Rosa Rojas Rodríguez.\nPaciente: Pedro Vargas Blanco.\nSu cédula es ocho cero siete dos cuatro uno nueve ocho.\nTeléfono cero cuatro uno seis cero seis cinco seis siete seis dos.\nCorreo rosa.rojas.rodriguez@example.org.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 07/02/2025.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 58,
+   "value": "Rosa Rojas Rodríguez"
+  },
+  {
+   "type": "PERSON",
+   "start": 70,
+   "end": 89,
+   "value": "Pedro Vargas Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 104,
+   "end": 145,
+   "value": "ocho cero siete dos cuatro uno nueve ocho"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 156,
+   "end": 212,
+   "value": "cero cuatro uno seis cero seis cinco seis siete seis dos"
+  },
+  {
+   "type": "EMAIL",
+   "start": 221,
+   "end": 253,
+   "value": "rosa.rojas.rodriguez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 265,
+   "end": 324,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 332,
+   "end": 342,
+   "value": "07/02/2025"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "id": "tab-065",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: María Rodríguez Fernández   C.I.: V-25.291.816\nTeléfono: 0416-355.70.60   Correo: maria.rodriguez.fernandez@example.org\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 07/04/2026\nAnalito | Resultado | Unidad | Referencia\nUrea | 32 | mg/dL | 15 - 45\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nSodio | 138 | mEq/L | 135 - 145\nHbA1c | 5.6 | % | 4.0 - 5.7\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nLDL | 110 | mg/dL | < 130\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 66,
+   "value": "María Rodríguez Fernández"
+  },
+  {
+   "type": "CEDULA",
+   "start": 75,
+   "end": 87,
+   "value": "V-25.291.816"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 98,
+   "end": 112,
+   "value": "0416-355.70.60"
+  },
+  {
+   "type": "EMAIL",
+   "start": 123,
+   "end": 160,
+   "value": "maria.rodriguez.fernandez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 172,
+   "end": 227,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 246,
+   "end": 256,
+   "value": "07/04/2026"
+  },
+  {
+   "type": "ORG",
+   "start": 574,
+   "end": 604,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

@@ -13,7 +13,7 @@ import 'package:mednexo/app/state/session.dart';
 import 'package:mednexo/design_system/design_system.dart';
 import 'package:mednexo/privacy/privacy_settings.dart';
 import 'package:mednexo/storage/local_storage_controller.dart';
-import 'package:mednexo/storage/secure_key_value_store.dart';
+import 'package:mednexo/platform/secure/keystore_secure_store.dart';
 import 'package:mednexo/templates/models/template_models.dart';
 import 'package:mednexo/templates/registry/asset_template_source.dart';
 import 'package:shared_preferences/shared_preferences.dart';

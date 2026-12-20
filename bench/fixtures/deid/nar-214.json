@@ -1,0 +1,55 @@
+{
+ "id": "nar-214",
+ "kind": "narrative",
+ "text": "EVOLUCIÓN\nPaciente Carla Méndez González, C.I. E-24.332.014, evoluciona favorablemente. Refiere mejoría de dolor abdominal en fosa ilíaca derecha.\nSignos vitales estables, afebril, tolerando vía oral.\nSe ajusta metformina a 850 mg cada 12 horas. Se solicita control de laboratorio.\nFamiliar de contacto: Carla Méndez González, teléfono 0420-911.63.19.\nCorreo para resultados: carla.mendez.gonzalez@example.org\nDirección registrada: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFirma: Dr. Juan Rodríguez, CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 19,
+   "end": 40,
+   "value": "Carla Méndez González"
+  },
+  {
+   "type": "CEDULA",
+   "start": 47,
+   "end": 59,
+   "value": "E-24.332.014"
+  },
+  {
+   "type": "PERSON",
+   "start": 304,
+   "end": 325,
+   "value": "Carla Méndez González"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 336,
+   "end": 350,
+   "value": "0420-911.63.19"
+  },
+  {
+   "type": "EMAIL",
+   "start": 376,
+   "end": 409,
+   "value": "carla.mendez.gonzalez@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 432,
+   "end": 487,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "PERSON",
+   "start": 495,
+   "end": 513,
+   "value": "Dr. Juan Rodríguez"
+  },
+  {
+   "type": "ORG",
+   "start": 515,
+   "end": 559,
+   "value": "CLÍNICA METROPOLITANA, UNIDAD DE LABORATORIO"
+  }
+ ]
+}

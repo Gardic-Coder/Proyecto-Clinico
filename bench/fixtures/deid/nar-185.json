@@ -1,0 +1,49 @@
+{
+ "id": "nar-185",
+ "kind": "narrative",
+ "text": "CONSULTA AMBULATORIA\nSe recibe paciente Valentina Méndez Hernández, 50 años, quien presenta cefalea de tres días de evolución.\nAntecedente de hipotiroidismo. Niega alergias medicamentosas.\nSe indica losartán 50 mg cada 12 horas. Solicito laboratorio en LABORATORIO CENTRAL DE CARACAS.\nDatos de contacto: 0425-136.30.58 / valentina.mendez.hernandez@gmail.com\nDirección: Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B\nPróxima cita: 19/12/2026. Evaluado por Dr. José Antonio Fernández.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 40,
+   "end": 66,
+   "value": "Valentina Méndez Hernández"
+  },
+  {
+   "type": "ORG",
+   "start": 253,
+   "end": 283,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 304,
+   "end": 318,
+   "value": "0425-136.30.58"
+  },
+  {
+   "type": "EMAIL",
+   "start": 321,
+   "end": 357,
+   "value": "valentina.mendez.hernandez@gmail.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 369,
+   "end": 422,
+   "value": "Urb. La Trinidad, Calle 4, Res. Villa Clara, apto 5-B"
+  },
+  {
+   "type": "FECHA",
+   "start": 437,
+   "end": 447,
+   "value": "19/12/2026"
+  },
+  {
+   "type": "PERSON",
+   "start": 462,
+   "end": 488,
+   "value": "Dr. José Antonio Fernández"
+  }
+ ]
+}

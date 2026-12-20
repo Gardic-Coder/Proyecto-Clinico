@@ -1,0 +1,49 @@
+{
+ "id": "tab-002",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Andrés Rodríguez Ramos   C.I.: E-21.045.895\nTeléfono: 0420-253.70.36   Correo: andres.rodriguez.ramos@correo.com\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nFecha de emisión: 05/07/2025\nAnalito | Resultado | Unidad | Referencia\nLDL | 110 | mg/dL | < 130\nTGO (AST) | 24 | U/L | 5 - 40\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nBilirrubina total | 0.8 | mg/dL | 0.2 - 1.2\nPCR | 3.2 | mg/L | < 5\nLeucocitos | 7.800 | /mm3 | 4.000 - 11.000\nPotasio | 4.2 | mEq/L | 3.5 - 5.1\nCreatinina | 1.1 | mg/dL | 0.6 - 1.2\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 63,
+   "value": "Andrés Rodríguez Ramos"
+  },
+  {
+   "type": "CEDULA",
+   "start": 72,
+   "end": 84,
+   "value": "E-21.045.895"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 95,
+   "end": 109,
+   "value": "0420-253.70.36"
+  },
+  {
+   "type": "EMAIL",
+   "start": 120,
+   "end": 153,
+   "value": "andres.rodriguez.ramos@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 165,
+   "end": 224,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 243,
+   "end": 253,
+   "value": "05/07/2025"
+  },
+  {
+   "type": "ORG",
+   "start": 589,
+   "end": 619,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

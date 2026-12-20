@@ -15,7 +15,7 @@ import 'package:mednexo/app/state/session.dart';
 import 'package:mednexo/design_system/design_system.dart';
 import 'package:mednexo/features/auth/password_recovery_screen.dart';
 import 'package:mednexo/storage/local_storage_controller.dart';
-import 'package:mednexo/storage/secure_key_value_store.dart';
+import 'package:mednexo/platform/secure/keystore_secure_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _SpyLocalStorageController extends LocalStorageController {
@@ -390,14 +390,14 @@ void main() {
         find.widgetWithText(TextFormField, 'Correo registrado'),
         'medico@mednexo.local',
       );
-      await tester.tap(find.text('Enviar código de recuperación'));
+      await tester.tap(find.text('Enviar token de recuperación'));
       await tester.pumpAndSettle();
 
       expect(requested, {'email': 'medico@mednexo.local'});
       expect(find.text('Revisa tu correo para continuar.'), findsOneWidget);
 
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Código de verificación'),
+        find.widgetWithText(TextFormField, 'Token de recuperación'),
         '123456',
       );
       await tester.enterText(
@@ -446,7 +446,7 @@ void main() {
                 jsonEncode({
                   'accepted': true,
                   'expires_in_seconds': 1800,
-                  'message': 'Código enviado.',
+                  'message': 'Token enviado.',
                 }),
                 202,
               );
@@ -468,17 +468,17 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Disponible próximamente'), findsNothing);
-      expect(find.text('Enviar código de recuperación'), findsOneWidget);
+      expect(find.text('Enviar token de recuperación'), findsOneWidget);
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Correo registrado'),
         'medico@mednexo.local',
       );
-      await tester.tap(find.text('Enviar código de recuperación'));
+      await tester.tap(find.text('Enviar token de recuperación'));
       await tester.pumpAndSettle();
 
       expect(requested, isTrue);
-      expect(find.text('Código enviado.'), findsOneWidget);
+      expect(find.text('Token enviado.'), findsOneWidget);
     });
 
     testWidgets(

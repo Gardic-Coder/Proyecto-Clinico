@@ -1,0 +1,73 @@
+{
+ "id": "ocr-lab-020",
+ "kind": "ocr_text",
+ "text": "CENTRO MÉDICO LOS CHAGUARAMOS\nRIF: J-22141954-9\n\nPaciente: José Mendoza Blanco\nC.I.: V-76.727.204\nFecha: 13/03/2024\nTeléfono: 0421-341.51.50\nEmail: jose.mendoza.blanco@example.org\nDirección: Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3\nMédico solicitante: Dra. Carla Méndez\n\nRESULTADOS DE LABORATORIO\nExamen        Resultado        Unidad        Referencia\nLeucocitos    7.800    /mm3    4.000 - 11.000\nHematocrito    38.2    %    36 - 46\nTGP (ALT)    28    U/L    5 - 41\nColesterol total    185    mg/dL    < 200\nCreatinina    1.1    mg/dL    0.6 - 1.2\nUrea    32    mg/dL    15 - 45\nHbA1c    5.6    %    4.0 - 5.7\nTriglicéridos    140    mg/dL    < 150\nGlicemia en ayunas    92    mg/dL    70 - 100\nCloro    101    mEq/L    98 - 107\nHDL    48    mg/dL    > 40\nPlaquetas    245.000    /mm3    150.000 - 450.000\nBilirrubina total    0.8    mg/dL    0.2 - 1.2\nPotasio    4.2    mEq/L    3.5 - 5.1\nTGO (AST)    24    U/L    5 - 40\nTSH    2.4    mUI/L    0.4 - 4.0\nSodio    138    mEq/L    135 - 145\nHemoglobina    12.5    g/dL    12.0 - 16.0\n\nObservaciones: muestra procesada el 13/03/2024\n\n____________________________\nDra. Carla Méndez\nMédico responsable",
+ "spans": [
+  {
+   "type": "ORG",
+   "start": 0,
+   "end": 29,
+   "value": "CENTRO MÉDICO LOS CHAGUARAMOS"
+  },
+  {
+   "type": "ID",
+   "start": 35,
+   "end": 47,
+   "value": "J-22141954-9"
+  },
+  {
+   "type": "PERSON",
+   "start": 59,
+   "end": 78,
+   "value": "José Mendoza Blanco"
+  },
+  {
+   "type": "CEDULA",
+   "start": 85,
+   "end": 97,
+   "value": "V-76.727.204"
+  },
+  {
+   "type": "FECHA",
+   "start": 105,
+   "end": 115,
+   "value": "13/03/2024"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 126,
+   "end": 140,
+   "value": "0421-341.51.50"
+  },
+  {
+   "type": "EMAIL",
+   "start": 148,
+   "end": 179,
+   "value": "jose.mendoza.blanco@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 191,
+   "end": 250,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "PERSON",
+   "start": 271,
+   "end": 288,
+   "value": "Dra. Carla Méndez"
+  },
+  {
+   "type": "FECHA",
+   "start": 1092,
+   "end": 1102,
+   "value": "13/03/2024"
+  },
+  {
+   "type": "PERSON",
+   "start": 1133,
+   "end": 1150,
+   "value": "Dra. Carla Méndez"
+  }
+ ]
+}

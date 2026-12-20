@@ -1,0 +1,49 @@
+{
+ "id": "dic-039",
+ "kind": "dictation",
+ "text": "TRANSCRIPCIÓN DE DICTADO\nMi nombre es Pedro Salazar Blanco.\nPaciente: Camila Hernández Salazar.\nSu cédula es ocho cinco cuatro siete cuatro uno uno siete.\nTeléfono cero cuatro dos dos cinco dos nueve ocho nueve tres cero.\nCorreo pedro.salazar.blanco@outlook.es.\nDirección Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3.\nFecha 14/07/2026.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 38,
+   "end": 58,
+   "value": "Pedro Salazar Blanco"
+  },
+  {
+   "type": "PERSON",
+   "start": 70,
+   "end": 94,
+   "value": "Camila Hernández Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 109,
+   "end": 153,
+   "value": "ocho cinco cuatro siete cuatro uno uno siete"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 164,
+   "end": 220,
+   "value": "cero cuatro dos dos cinco dos nueve ocho nueve tres cero"
+  },
+  {
+   "type": "EMAIL",
+   "start": 229,
+   "end": 260,
+   "value": "pedro.salazar.blanco@outlook.es"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 272,
+   "end": 331,
+   "value": "Urb. Los Chaguaramos, Av. Principal, Res. Los Pinos, piso 3"
+  },
+  {
+   "type": "FECHA",
+   "start": 339,
+   "end": 349,
+   "value": "14/07/2026"
+  }
+ ]
+}

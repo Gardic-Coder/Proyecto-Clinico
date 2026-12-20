@@ -1,0 +1,49 @@
+{
+ "id": "tab-013",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Alberto Salazar Salazar   C.I.: E-70.884.011\nTeléfono: 0424-448.83.99   Correo: alberto.salazar.salazar@example.org\nDirección: Av. Libertador, Edificio Centro Plaza, piso 12, oficina B\nFecha de emisión: 12/02/2025\nAnalito | Resultado | Unidad | Referencia\nPCR | 3.2 | mg/L | < 5\nTGO (AST) | 24 | U/L | 5 - 40\nCloro | 101 | mEq/L | 98 - 107\nLDL | 110 | mg/dL | < 130\nGlicemia en ayunas | 92 | mg/dL | 70 - 100\nTGP (ALT) | 28 | U/L | 5 - 41\nHDL | 48 | mg/dL | > 40\nTSH | 2.4 | mUI/L | 0.4 - 4.0\nValidado por LABORATORIO CENTRAL DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 64,
+   "value": "Alberto Salazar Salazar"
+  },
+  {
+   "type": "CEDULA",
+   "start": 73,
+   "end": 85,
+   "value": "E-70.884.011"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 96,
+   "end": 110,
+   "value": "0424-448.83.99"
+  },
+  {
+   "type": "EMAIL",
+   "start": 121,
+   "end": 156,
+   "value": "alberto.salazar.salazar@example.org"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 168,
+   "end": 225,
+   "value": "Av. Libertador, Edificio Centro Plaza, piso 12, oficina B"
+  },
+  {
+   "type": "FECHA",
+   "start": 244,
+   "end": 254,
+   "value": "12/02/2025"
+  },
+  {
+   "type": "ORG",
+   "start": 547,
+   "end": 577,
+   "value": "LABORATORIO CENTRAL DE CARACAS"
+  }
+ ]
+}

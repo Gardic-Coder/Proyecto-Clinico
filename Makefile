@@ -1,9 +1,14 @@
 SHELL := /bin/bash
 COMPOSE := docker compose --project-directory . -f infra/compose/compose.yaml
 GO ?= $(shell command -v go1.27.4 2>/dev/null || ([ -x "$(HOME)/sdk/go1.27.4/bin/go" ] && echo "$(HOME)/sdk/go1.27.4/bin/go") || echo go)
+RAG_PY := scripts/rag/.venv/bin/python
+RAG_VERSION ?= 0.1.0
+RAG_PROFILE ?= release
+EMBEDDINGS ?= all
 
-.PHONY: help dev seed check up up-core up-ai up-ocr up-asr down ps logs build models test test-go test-ai test-flutter e2e \
-        bench-deid bench-deid-hard bench-ocr bench-audio bench-dataset fmt lint clean apk-arm64 deploy-bundle
+.PHONY: help dev seed check contracts-check security security-pins locks models-check models-embeddings up up-core up-ai up-ocr up-asr down ps logs build models test test-go test-ai test-flutter e2e \
+        rag-venv rag-fetch rag-verify rag-check \
+        bench-deid bench-deid-hard bench-pii bench-ocr bench-audio bench-dataset fmt lint clean apk-arm64 deploy-bundle
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -16,6 +21,23 @@ seed: ## Siembra usuarios de desarrollo (idempotente) y verifica smoke check MVP
 
 check: ## Corre los checks base de CI en local (Go, compose, scripts, JSON y opcionales)
 	bash scripts/check.sh
+
+contracts-check: ## Valida JSON Schemas y fixtures de packages/contracts
+	python3 packages/contracts/validate_schemas.py
+
+security: ## Ejecuta todos los escaneos de supply chain en local
+	bash scripts/security/scan.sh
+
+security-pins: ## Verifica pins de actions/imágenes y manifiesto de modelos
+	bash scripts/security/check-action-pins.sh
+	bash scripts/security/check-image-pins.sh
+	cd services/ai && python -m app.core.models check
+
+locks: ## Regenera requirements*.lock con hashes (requiere Docker)
+	bash scripts/security/compile-locks.sh
+
+models-check: ## Verifica los checksums de los modelos descargados
+	cd services/ai && python -m app.core.models check
 
 up: ## Levanta el stack MVP (solo API + Postgres, sin IA de servidor ni PII clínica)
 	SERVER_AI_ENABLED=false $(COMPOSE) up -d --build
@@ -46,6 +68,26 @@ build: ## Construye las imágenes del stack MVP
 models: ## Descarga modelos de IA al volumen infra/models
 	$(COMPOSE) --profile tools run --rm models
 
+models-embeddings: ## Descarga embeddings (EMBEDDINGS=mobile|server|all) al volumen infra/models
+	$(COMPOSE) --profile tools run --rm models --embeddings $(EMBEDDINGS)
+
+rag-venv: scripts/rag/.venv/.installed ## Crea el entorno aislado del fetcher RAG
+
+scripts/rag/.venv/.installed: scripts/rag/requirements.txt
+	python3 -m venv scripts/rag/.venv
+	$(RAG_PY) -m pip install --upgrade pip
+	$(RAG_PY) -m pip install -r scripts/rag/requirements.txt
+	@touch $@
+
+rag-fetch: scripts/rag/.venv/.installed ## Descarga artefactos RAG de HF (RAG_PROFILE=release|server|mobile)
+	$(RAG_PY) scripts/rag/fetch.py --version $(RAG_VERSION) --profile $(RAG_PROFILE)
+
+rag-verify: scripts/rag/.venv/.installed ## Verifica hashes y firma Ed25519 de los artefactos RAG
+	$(RAG_PY) scripts/rag/fetch.py --version $(RAG_VERSION) --profile $(RAG_PROFILE) --verify-only
+
+rag-check: ## Verifica offline lock, clave pública, enlaces y que no haya binarios versionados
+	python3 scripts/rag/check.py
+
 test: test-go test-ai ## Tests de backend y IA
 
 test-go:
@@ -72,6 +114,13 @@ bench-deid: ## Mide anonimización (recall, fugas) en el corpus sintético
 bench-deid-hard: ## Mide anonimización en la suite adversarial held-out
 	python bench/run_deid.py --dir bench/fixtures/deid_hard --out bench/results/hard
 
+bench-pii: ## Valida el corpus PII (500+) y falla ante fugas o baja cobertura (#214)
+	python bench/gen_phi.py
+	cd apps/mobile && flutter test test/ai/pii_corpus_test.dart
+
+bench-mlkit-entity: ## Calcula el techo de recall de ML Kit Entity Extraction (#209)
+	python bench/mlkit_entity_coverage.py
+
 bench-ocr: ## Mide OCR (CER, campos, latencia)
 	python bench/run_ocr.py
 
@@ -89,9 +138,9 @@ lint:
 clean:
 	$(COMPOSE) --profile all down -v
 
-apk-arm64: ## Compila APK release solo para android-arm64 (API_URL o API_BASE_URL opcional; default: beta cerrada)
+apk-arm64: ## Compila APK release solo para android-arm64 (requiere KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS y KEY_PASSWORD)
 	JAVA_HOME=/home/gardic/Android/jdk-17 ANDROID_HOME=/home/gardic/Android/Sdk \
-	  bash -c 'cd apps/mobile && /home/gardic/development/flutter/bin/flutter build apk --release --target-platform android-arm64 --split-per-abi --dart-define=API_BASE_URL=$${API_URL:-$${API_BASE_URL:-https://mednexo-api.gardic-coder.dev}} --dart-define=GOOGLE_SERVER_CLIENT_ID=$${GOOGLE_SERVER_CLIENT_ID:-}'
+	  bash -c 'cd apps/mobile && /home/gardic/development/flutter/bin/flutter build apk --release --target-platform android-arm64 --split-per-abi --dart-define=API_BASE_URL=https://mednexo-api.gardic-coder.dev --dart-define=GOOGLE_SERVER_CLIENT_ID=$${GOOGLE_SERVER_CLIENT_ID:-}'
 
 deploy-bundle: ## Empaqueta infra/deploy/ en mednexo-vps-deploy.tar.gz listo para copiar por SCP a la VPS
 	tar -czf mednexo-vps-deploy.tar.gz -C infra deploy

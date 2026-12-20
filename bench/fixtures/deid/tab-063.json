@@ -1,0 +1,49 @@
+{
+ "id": "tab-063",
+ "kind": "table",
+ "text": "REPORTE DE LABORATORIO CLÍNICO\nPaciente: Rosa Castillo Pérez   C.I.: V-98.458.01\nTeléfono: 0426-110.65.79   Correo: rosa.castillo.perez@correo.com\nDirección: Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14\nFecha de emisión: 23/11/2024\nAnalito | Resultado | Unidad | Referencia\nSodio | 138 | mEq/L | 135 - 145\nTGO (AST) | 24 | U/L | 5 - 40\nUrea | 32 | mg/dL | 15 - 45\nHemoglobina | 12.5 | g/dL | 12.0 - 16.0\nTriglicéridos | 140 | mg/dL | < 150\nLDL | 110 | mg/dL | < 130\nHematocrito | 38.2 | % | 36 - 46\nPlaquetas | 245.000 | /mm3 | 150.000 - 450.000\nValidado por HOSPITAL UNIVERSITARIO DE CARACAS.",
+ "spans": [
+  {
+   "type": "PERSON",
+   "start": 41,
+   "end": 60,
+   "value": "Rosa Castillo Pérez"
+  },
+  {
+   "type": "CEDULA",
+   "start": 69,
+   "end": 80,
+   "value": "V-98.458.01"
+  },
+  {
+   "type": "TELEFONO",
+   "start": 91,
+   "end": 105,
+   "value": "0426-110.65.79"
+  },
+  {
+   "type": "EMAIL",
+   "start": 116,
+   "end": 146,
+   "value": "rosa.castillo.perez@correo.com"
+  },
+  {
+   "type": "DIRECCION",
+   "start": 158,
+   "end": 213,
+   "value": "Sector El Paraíso, Av. Sucre, C.C. Los Cedros, local 14"
+  },
+  {
+   "type": "FECHA",
+   "start": 232,
+   "end": 242,
+   "value": "23/11/2024"
+  },
+  {
+   "type": "ORG",
+   "start": 570,
+   "end": 603,
+   "value": "HOSPITAL UNIVERSITARIO DE CARACAS"
+  }
+ ]
+}

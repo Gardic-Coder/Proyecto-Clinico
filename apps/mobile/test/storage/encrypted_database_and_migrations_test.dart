@@ -33,6 +33,7 @@ Future<void> _seedSampleClinicalData(MedNexoDatabase db) async {
   const verId = '01950f3a-0000-7000-8000-000000000101';
   const noteId = '01950f3a-0000-7000-8000-000000001001';
   const ts = '2026-01-10T14:00:00.000Z';
+  final isV3 = db.schemaVersion >= 3;
 
   await db.customStatement(
     '''
@@ -71,23 +72,44 @@ Future<void> _seedSampleClinicalData(MedNexoDatabase db) async {
       ts,
     ],
   );
-  await db.customStatement(
-    '''
-    INSERT INTO notes
-      (id, template_id, template_version, contract_version, title, status, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    ''',
-    [
-      noteId,
-      tplId,
-      1,
-      1,
-      'Cama 101 Hipertension Severa',
-      'finalized',
-      ts,
-      ts,
-    ],
-  );
+  if (isV3) {
+    await db.customStatement(
+      '''
+      INSERT INTO notes
+        (id, patient_id, template_id, template_version, contract_version, title, status, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ''',
+      [
+        noteId,
+        '01950f3a-0000-7000-8000-0000000000ff',
+        tplId,
+        1,
+        2,
+        'Cama 101 Hipertension Severa',
+        'finalized',
+        ts,
+        ts,
+      ],
+    );
+  } else {
+    await db.customStatement(
+      '''
+      INSERT INTO notes
+        (id, template_id, template_version, contract_version, title, status, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      ''',
+      [
+        noteId,
+        tplId,
+        1,
+        1,
+        'Cama 101 Hipertension Severa',
+        'finalized',
+        ts,
+        ts,
+      ],
+    );
+  }
   await db.customStatement(
     '''
     INSERT INTO note_field_values
@@ -267,14 +289,15 @@ void main() {
         () => db.customStatement(
           '''
           INSERT INTO notes
-            (id, template_id, template_version, contract_version, title, status, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            (id, patient_id, template_id, template_version, contract_version, title, status, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
           ''',
           [
             UuidV7.generate(),
+            '01950f3a-0000-7000-8000-0000000000ff',
             '01950f3a-0000-7000-8000-999999999999',
             1,
-            1,
+            2,
             'Nota huérfana',
             'draft',
             '2026-01-10T14:00:00Z',
@@ -418,6 +441,52 @@ void main() {
       expect(countRow.read<int>('c'), 1);
     } finally {
       await recovered.close();
+    }
+  });
+
+  test('migra v3 -> v4 y backfillea fragmentos desde note_field_values',
+      () async {
+    final dbFile = File(p.join(tempDir.path, 'v3_to_v4.db'));
+    final v3 = await MedNexoDatabase.openFile(
+      dbFile,
+      dekHex: _dekA,
+      schemaVersion: 3,
+    );
+    await _seedSampleClinicalData(v3);
+    await v3.checkpointWal();
+    await v3.close();
+
+    final v4 = await MedNexoDatabase.openFile(dbFile, dekHex: _dekA);
+    try {
+      final settings = await v4.inspectCipherSettings();
+      expect(settings['user_version'], '4');
+
+      final rows = await v4.customSelect(
+        'SELECT * FROM note_fragments WHERE note_id = ?',
+        variables: const [
+          Variable<String>('01950f3a-0000-7000-8000-000000001001'),
+        ],
+      ).get();
+      expect(rows, hasLength(1));
+      final row = rows.single;
+      expect(row.read<String>('field_key'), 'motivo_consulta');
+      expect(row.read<String>('source'), 'manual');
+      expect(
+        row.read<String>('text'),
+        'Cefalea occipital refractaria 180mmHg',
+      );
+      expect(row.read<int>('order_index'), 0);
+      expect(row.read<int>('revision'), 0);
+
+      final columns = await v4
+          .customSelect('PRAGMA table_info(note_autosave_draft);')
+          .get();
+      expect(
+        columns.map((r) => r.read<String>('name')),
+        contains('fragments_json'),
+      );
+    } finally {
+      await v4.close();
     }
   });
 }
