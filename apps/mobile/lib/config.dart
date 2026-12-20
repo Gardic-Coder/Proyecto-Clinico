@@ -55,6 +55,21 @@ class AppConfig {
     defaultValue: false,
   );
 
+  /// Habilita la pestaña de Calculadoras clínicas en el shell principal.
+  /// Oculta temporalmente en la beta enfocada en notas médicas.
+  static const bool enableCalculators = bool.fromEnvironment(
+    'ENABLE_CALCULATORS',
+    defaultValue: false,
+  );
+
+  /// URL pública del manifiesto OTA para actualizaciones de APK en Android
+  /// (alojado en GitHub Releases del repositorio público de distribución).
+  static const String otaManifestUrl = String.fromEnvironment(
+    'OTA_MANIFEST_URL',
+    defaultValue:
+        'https://github.com/Gardic-Coder/mednexo-releases/releases/latest/download/latest.json',
+  );
+
   /// Cada cuánto se consulta el estado de un trabajo en curso.
   static const Duration pollInterval = Duration(milliseconds: 900);
 

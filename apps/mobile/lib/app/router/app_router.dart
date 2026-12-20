@@ -25,6 +25,7 @@ import '../../features/settings/privacy_settings_screen.dart';
 import '../../features/settings/storage_settings_screen.dart';
 import '../../features/storage/storage_recovery_screen.dart';
 import '../../features/templates/template_editor_screen.dart';
+import '../../features/templates/template_format_classifier_screen.dart';
 import '../../features/templates/template_preview_screen.dart';
 import '../../platform/storage/clinical_storage.dart';
 import '../shell/app_shell.dart';
@@ -161,6 +162,22 @@ class AppRouter {
         return MaterialPageRoute<TemplateEditorResult>(
           settings: settings,
           builder: (_) => TemplateEditorScreen(templateId: tplArgs.templateId),
+        );
+
+      case AppRoutes.templateFormatClassifier:
+        final args = settings.arguments;
+        if (args is! TemplateFormatClassifierRouteArgs) {
+          return MaterialPageRoute<bool>(
+            settings: settings,
+            builder: (_) => const _RouteErrorScreen(
+              message: 'Falta el identificador de la plantilla a editar.',
+            ),
+          );
+        }
+        return MaterialPageRoute<bool>(
+          settings: settings,
+          builder: (_) =>
+              TemplateFormatClassifierScreen(templateId: args.templateId),
         );
 
       case AppRoutes.templatePreview:

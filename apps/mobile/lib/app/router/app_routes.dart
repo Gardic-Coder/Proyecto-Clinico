@@ -22,6 +22,7 @@ class AppRoutes {
   static const String smartNotepad = '/notes/smart-notepad';
   static const String patientTimeline = '/patients/timeline';
   static const String templateEditor = '/templates/editor';
+  static const String templateFormatClassifier = '/templates/format-classifier';
   static const String templatePreview = '/templates/preview';
   static const String calculatorDetail = '/calculators/detail';
   static const String capture = '/capture';
@@ -118,6 +119,13 @@ class TemplateEditorRouteArgs {
   /// `null` indica creación de nueva plantilla; si se provee, edita una
   /// plantilla de usuario existente.
   final String? templateId;
+}
+
+/// Argumentos requeridos para la ruta [AppRoutes.templateFormatClassifier].
+class TemplateFormatClassifierRouteArgs {
+  const TemplateFormatClassifierRouteArgs({required this.templateId});
+
+  final String templateId;
 }
 
 /// Argumentos requeridos para la ruta [AppRoutes.templatePreview].

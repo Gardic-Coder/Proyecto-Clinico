@@ -184,23 +184,18 @@ void main() {
       expect(find.byKey(const ValueKey('new_note_fab')), findsNothing);
       expect(find.byKey(const ValueKey('notes_sort_button')), findsOneWidget);
 
-      // 1. Crear nota desde el CTA central -> abre selector de plantilla (#104).
+      // 1. Crear nota desde el CTA central -> abre directamente la libreta inteligente.
       await tester.tap(find.text('Nueva nota'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Elige una plantilla'), findsOneWidget);
-      // Marcar plantilla como predeterminada y seleccionarla.
-      await tester.tap(find.byTooltip('Marcar como predeterminada'));
-      await tester.pumpAndSettle();
-      expect(find.text('Predeterminada'), findsOneWidget);
-
-      await tester.tap(find.text('Nota SOAP'));
       await tester.pump();
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
       await tester.pumpAndSettle();
 
+      expect(
+        find.byKey(const ValueKey('smart_notepad_template_chip')),
+        findsOneWidget,
+      );
       expect(find.byKey(const ValueKey('smart_notepad_editor')), findsOneWidget);
       await tester.enterText(
         find.byKey(const ValueKey('smart_notepad_title_field')),

@@ -156,6 +156,11 @@ var (
 			"trigger": enumProp("user_settings", "recovery_screen"),
 		},
 
+		// Personalización y pruebas beta
+		"app_icon_selected": {
+			"icon_id": enumProp("option_a", "option_b", "option_c"),
+		},
+
 		// IA on-device (Ola 3)
 		"ai_asr_run": {
 			"engine":          aiEngineSpec,

@@ -274,13 +274,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final effectiveAuthSlot = widget.externalAuthSlot ??
         (_googleEnabled
-            ? OutlinedButton.icon(
+            ? _GoogleSignInButton(
                 onPressed: _busy ? null : _submitGoogle,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                ),
-                icon: const Icon(Icons.account_circle_outlined),
-                label: const Text('Continuar con Google'),
               )
             : null);
 
@@ -502,4 +497,107 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+}
+
+/// Botón de inicio de sesión con Google siguiendo las guías oficiales de marca:
+/// superficie blanca con borde sutil en modo claro (superficie oscura limpia en
+/// modo oscuro) y el logotipo multicolor "G" de Google dibujado vectorialmente.
+class _GoogleSignInButton extends StatelessWidget {
+  const _GoogleSignInButton({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF131314) : Colors.white;
+    final fgColor = isDark ? const Color(0xFFE3E3E3) : const Color(0xFF1F1F1F);
+    final borderColor =
+        isDark ? const Color(0xFF8E918F) : const Color(0xFFDADCE0);
+
+    return OutlinedButton(
+      key: const ValueKey('google_sign_in_button'),
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(48),
+        backgroundColor: bgColor,
+        foregroundColor: fgColor,
+        side: BorderSide(color: borderColor, width: 1),
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppRadius.inputAll,
+        ),
+        elevation: isDark ? 0 : 0.5,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(
+            width: 20,
+            height: 20,
+            child: CustomPaint(painter: _GoogleGLogoPainter()),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            'Continuar con Google',
+            style: TextStyle(
+              color: fgColor,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.1,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GoogleGLogoPainter extends CustomPainter {
+  const _GoogleGLogoPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width * 0.42;
+    final stroke = size.width * 0.18;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.butt;
+
+    // Rojo (superior)
+    paint.color = const Color(0xFFEA4335);
+    canvas.drawArc(rect, -2.55, 1.85, false, paint);
+
+    // Amarillo (izquierda)
+    paint.color = const Color(0xFFFBBC05);
+    canvas.drawArc(rect, 2.55, 1.18, false, paint);
+
+    // Verde (inferior)
+    paint.color = const Color(0xFF34A853);
+    canvas.drawArc(rect, 0.72, 1.83, false, paint);
+
+    // Azul (derecha + barra horizontal)
+    paint.color = const Color(0xFF4285F4);
+    canvas.drawArc(rect, -0.05, 0.80, false, paint);
+
+    final barPaint = Paint()
+      ..color = const Color(0xFF4285F4)
+      ..style = PaintingStyle.fill;
+    canvas.drawRect(
+      Rect.fromLTWH(
+        center.dx,
+        center.dy - stroke / 2,
+        radius + stroke / 2,
+        stroke,
+      ),
+      barPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
