@@ -523,13 +523,14 @@ class OfflineRagEngine {
     final dim = LocalEmbeddingService.embeddingDim;
 
     for (final cand in candidates) {
-      // Consultar FTS5 para comprobar si hay raíz léxica real en CIE-10.
+      // Consultar FTS5 para exigir raíz léxica real en CIE-10 (evita falsos
+      // positivos semánticos como "totalmente" -> "Prolapso completo").
       final ftsMatched = <String>{};
       final ftsQuery = _buildFtsQuery(cand.queryTerm);
       if (ftsQuery.isNotEmpty) {
         try {
           final ftsRows = _db!.select(
-            'SELECT code FROM cie10_fts WHERE cie10_fts MATCH ? ORDER BY bm25(cie10_fts) LIMIT 20',
+            'SELECT code FROM cie10_fts WHERE cie10_fts MATCH ? ORDER BY bm25(cie10_fts) LIMIT 25',
             [ftsQuery],
           );
           for (final row in ftsRows) {
@@ -537,24 +538,34 @@ class OfflineRagEngine {
           }
         } catch (_) {}
       }
+      if (ftsMatched.isEmpty) continue;
 
       final qVec = await _embedder.embedQuery(cand.queryTerm);
+      final allowTrauma = _traumaKeywordRe.hasMatch(cand.queryTerm);
       final scored = <Cie10Suggestion>[];
       for (var i = 0; i < _cie10Meta.length; i++) {
         final meta = _cie10Meta[i];
+        if (!ftsMatched.contains(meta.code)) continue;
         final rawCos =
             LocalEmbeddingService.dotMatrixRow(qVec, matrix, i * dim, dim);
-        final isFts = ftsMatched.contains(meta.code);
-        // Exigir coincidencia léxica + umbral alto (0.85) o similitud muy alta (0.875)
-        // para evitar subrayar palabras genéricas o frases no diagnósticas.
-        final passes = isFts ? rawCos >= 0.85 : rawCos >= 0.875;
-        if (!passes) continue;
+        var score = rawCos + cie10FtsBoost;
+        if (meta.code.isNotEmpty) {
+          final ch = meta.code[0].toUpperCase();
+          if (ch == 'V' || ch == 'W' || ch == 'X' || ch == 'Y') {
+            score -= 0.08;
+          } else if ((ch == 'S' || ch == 'T') && !allowTrauma) {
+            score -= 0.06;
+          } else if (ch == 'Z') {
+            score -= 0.06;
+          }
+        }
+        if (score < 0.875) continue;
         scored.add(
           Cie10Suggestion(
             code: meta.code,
             description: meta.description,
-            score: isFts ? rawCos + cie10FtsBoost : rawCos,
-            matchedFts: isFts,
+            score: score.clamp(0.0, 1.0),
+            matchedFts: true,
           ),
         );
       }
@@ -571,6 +582,12 @@ class OfflineRagEngine {
     return results;
   }
 
+  static final RegExp _traumaKeywordRe = RegExp(
+    r'\b(?:herida|fractura|trauma|traumatismo|contusi[oó]n|luxaci[oó]n|'
+    r'esguince|quemadura|laceraci[oó]n|golpe|ca[ií]da|accidente|lesi[oó]n)\b',
+    caseSensitive: false,
+  );
+
   static final RegExp _nonDiagnosticLineRe = RegExp(
     r'^(?:apellidos|nombres|edad|c\.?i\.?|fecha\s+de|lugar\s+de|direcci[oó]n|'
     r'ocupaci[oó]n|grado\s+de|religi[oó]n|estado\s+civil|signos\s+vitales|'
@@ -580,10 +597,38 @@ class OfflineRagEngine {
     caseSensitive: false,
   );
 
+  static final RegExp _nonDiagnosticTermRe = RegExp(
+    r'(?:\b(?:rx|radiograf[ií]a|ecograf[ií]a|eco|tac|tomograf[ií]a|rmn|'
+    r'resonancia|ecg|ekg|electrocardiograma|paracl[ií]nicos?|laboratorios?|'
+    r'hematolog[ií]a|uroan[aá]lisis|glicemia|creatinina|perfil|gasometr[ií]a|'
+    r'hemocultivo|urocultivo|ruidos\s+card[ií]acos?|ruidos\s+hidroa[eé]reos?|'
+    r'murmullo\s+vesicular|espacio\s+intercostal|l[ií]nea\s+media|'
+    r'pan[ií]culo\s+adiposo|signos\s+men[ií]ngeos?|car[aá]cter\s+normal|'
+    r'intensidad\s+normal|buena\s+entrada|sin\s+agregados?)\b)',
+    caseSensitive: false,
+  );
+
+  static final RegExp _genericAdverbOrStopwordRe = RegExp(
+    r'^(?:[a-záéíóúüñ]+mente|normal(?:es)?|general(?:es)?|actual(?:es)?|'
+    r'previo|previa|estable|conservado|conservada|presente|presentes|'
+    r'ausente|ausentes|positivo|negativo|bueno|buena|regular|moderado|leve|'
+    r'severo|agudo|cr[oó]nico|bilateral|unilateral|derecho|izquierdo|'
+    r'superior|inferior|anterior|posterior|interno|externo|completo|completa|'
+    r'parcial|total|ambos|todas|todos|ninguno|ninguna)$',
+    caseSensitive: false,
+  );
+
   static final RegExp _negationTermRe = RegExp(
-    r'^(?:niega|sin\b|no\s+(?:refiere|presenta|se\s+palpan?|se\s+auscultan?|hay)|'
-    r'afebril|normoc[eé]falo|sim[eé]tric[oa]s?|conservad[oa]s?|permeables?|'
-    r'presentes?|r[ií]tmic[oa]s?|blando|deprimible|vigil|consciente|orientad[oa])\b',
+    r'^(?:no\b|niega\b|negativ[oa]\b|sin\b|ausencia\s+de\b|descarta\b|'
+    r'libre\s+de\b|afebril\b|normoc[eé]falo\b|sim[eé]tric[oa]s?\b|'
+    r'conservad[oa]s?\b|permeables?\b|presentes?\b|r[ií]tmic[oa]s?\b|'
+    r'blando\b|deprimible\b|vigil\b|consciente\b|orientad[oa]\b)',
+    caseSensitive: false,
+  );
+
+  static final RegExp _clauseNegationIntroRe = RegExp(
+    r'\b(?:niega|sin|no\s+refiere|no\s+presenta|no\s+se\s+auscultan?|'
+    r'no\s+se\s+palpan?|ausencia\s+de)\b',
     caseSensitive: false,
   );
 
@@ -620,17 +665,20 @@ class OfflineRagEngine {
       if (trimmedLine.length >= 4 &&
           !_nonDiagnosticLineRe.hasMatch(trimmedLine) &&
           !_medicationVerbRe.hasMatch(trimmedLine)) {
-        // Dividir por comas, puntos, punto y coma y " y " para aislar términos.
+        // Dividir por comas, puntos, punto y coma y " y " para aislar términos,
+        // propagando negaciones tipo "niega cefalea, vértigos, alopecia" hasta el punto.
         final sepRe = RegExp(r'[,.;]+|\s+y\s+', caseSensitive: false);
         var cur = 0;
-        final pieces = <({int start, int end})>[];
+        final pieces = <({int start, int end, String sepAfter})>[];
         for (final m in sepRe.allMatches(line)) {
-          pieces.add((start: cur, end: m.start));
+          pieces.add((start: cur, end: m.start, sepAfter: m.group(0)!));
           cur = m.end;
         }
-        pieces.add((start: cur, end: line.length));
+        pieces.add((start: cur, end: line.length, sepAfter: '.'));
 
+        var negatedClause = false;
         for (final p in pieces) {
+          final resetsAfter = p.sepAfter.contains('.') || p.sepAfter.contains(';');
           var s = p.start;
           var e = p.end;
           while (s < e && line[s].trim().isEmpty) {
@@ -639,9 +687,20 @@ class OfflineRagEngine {
           while (e > s && line[e - 1].trim().isEmpty) {
             e--;
           }
-          if (e - s < 4) continue;
+          if (e - s < 4) {
+            if (resetsAfter) negatedClause = false;
+            continue;
+          }
 
           var segment = line.substring(s, e);
+          if (_clauseNegationIntroRe.hasMatch(segment)) {
+            negatedClause = true;
+          }
+          if (negatedClause) {
+            if (resetsAfter) negatedClause = false;
+            continue;
+          }
+
           // Recortar frases introductorias ("Acude por ", "Cuadro compatible con ")
           // para que el subrayado azul caiga SOLO sobre el término clínico.
           final filler = _leadingFillerRe.firstMatch(segment);
@@ -651,9 +710,17 @@ class OfflineRagEngine {
             s = e - segment.length;
           }
 
-          if (_negationTermRe.hasMatch(segment)) continue;
+          if (_negationTermRe.hasMatch(segment) ||
+              _nonDiagnosticTermRe.hasMatch(segment) ||
+              _genericAdverbOrStopwordRe.hasMatch(segment.trim())) {
+            if (resetsAfter) negatedClause = false;
+            continue;
+          }
           final words = segment.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
-          if (words.isEmpty || words.length > 6) continue;
+          if (words.isEmpty || words.length > 6) {
+            if (resetsAfter) negatedClause = false;
+            continue;
+          }
 
           final norm = HeuristicFieldMapper.normalize(segment);
           final expanded = _colloquialExpansions[norm] ?? segment;
@@ -668,6 +735,7 @@ class OfflineRagEngine {
               queryTerm: expanded,
             ));
           }
+          if (resetsAfter) negatedClause = false;
         }
       }
 

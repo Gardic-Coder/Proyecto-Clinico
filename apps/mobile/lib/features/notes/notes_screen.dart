@@ -355,10 +355,9 @@ class _NotesScreenState extends State<NotesScreen> {
     if (!storageReady) {
       return AppEmptyState(
         icon: Icons.description_outlined,
-        badgeText: 'Cifrado en este dispositivo',
         title: 'Notas clínicas locales',
-        description: 'Tus notas viven cifradas en este dispositivo y están '
-            'disponibles incluso sin conexión.',
+        description: 'Tus notas están disponibles en este dispositivo '
+            'incluso sin conexión.',
         actionLabel: widget.enableAiCapture ? 'Funciones de IA' : null,
         actionIcon: widget.enableAiCapture ? Icons.auto_awesome_outlined : null,
         onAction: widget.enableAiCapture ? () => _showAiOptions(context) : null,
@@ -664,10 +663,9 @@ class _NotesScreenState extends State<NotesScreen> {
 
       return AppEmptyState(
         icon: Icons.description_outlined,
-        badgeText: 'Cifrado en este dispositivo',
         title: 'Notas clínicas locales',
-        description: 'Tus notas viven cifradas en este dispositivo y están '
-            'disponibles incluso sin conexión.',
+        description: 'Tus notas están disponibles en este dispositivo '
+            'incluso sin conexión.',
         actionLabel: widget.enableAiCapture ? 'Funciones de IA' : 'Nueva nota',
         actionIcon: widget.enableAiCapture
             ? Icons.auto_awesome_outlined

@@ -16,6 +16,7 @@ import '../capture/page_train/page_train_models.dart';
 import '../import/document_import_models.dart';
 import '../import/document_import_sheet.dart';
 import '../import/document_importer_factory.dart';
+import 'clinical_text_normalizer.dart';
 import 'notepad_document_preview_screen.dart';
 import 'smart_notepad_controller.dart';
 
@@ -271,7 +272,9 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
       return;
     }
 
-    controller.appendOrInsertText(buffer.toString());
+    controller.appendOrInsertText(
+      ClinicalTextNormalizer.normalize(buffer.toString()),
+    );
     await _runAnalyze(ragEngine: RagEngineScope.maybeOf(context));
   }
 
@@ -326,8 +329,25 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
     }
     if (!mounted) return;
 
-    controller.appendOrInsertText(extracted);
+    controller.appendOrInsertText(
+      ClinicalTextNormalizer.normalize(extracted),
+    );
     await _runAnalyze(ragEngine: RagEngineScope.maybeOf(context));
+  }
+
+  Future<void> _normalizeNotepadText() async {
+    final controller = _controller;
+    if (controller == null || controller.text.trim().isEmpty) return;
+    final normalized = ClinicalTextNormalizer.normalize(controller.text);
+    if (normalized == controller.text) {
+      _showSnack('El texto ya tiene formato normalizado.');
+      return;
+    }
+    controller.text = normalized;
+    await _runAnalyze(ragEngine: RagEngineScope.maybeOf(context), quiet: true);
+    if (mounted) {
+      _showSnack('Mayúsculas y formato normalizados.');
+    }
   }
 
   Template? _detectTemplateForText(String text) {
@@ -826,18 +846,14 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: TextField(
-          key: const ValueKey('smart_notepad_title_field'),
-          controller: _titleController,
-          decoration: const InputDecoration(
-            hintText: 'Título de la nota',
-            border: InputBorder.none,
-          ),
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        title: const Text('Libreta'),
         actions: [
+          IconButton(
+            key: const ValueKey('smart_notepad_normalize_case'),
+            tooltip: 'Normalizar mayúsculas y formato',
+            onPressed: _normalizeNotepadText,
+            icon: const Icon(Icons.text_fields_rounded),
+          ),
           IconButton(
             key: const ValueKey('smart_notepad_toggle_highlights'),
             tooltip: controller.showHighlights
@@ -1094,7 +1110,7 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
                   ),
                 ),
 
-              // --- Hoja en blanco continua (Bloc de notas) ---
+              // --- Hoja en blanco continua (Título en línea completa + Bloc de notas) ---
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -1112,26 +1128,66 @@ class _SmartNotepadScreenState extends State<SmartNotepadScreen> {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: scheme.outlineVariant),
                     ),
-                    child: TextField(
-                      key: const ValueKey('smart_notepad_editor'),
-                      controller: controller,
-                      focusNode: _editorFocus,
-                      maxLines: null,
-                      expands: true,
-                      textAlignVertical: TextAlignVertical.top,
-                      onChanged: _onTextTyped,
-                      onTap: _handleEditorTap,
-                      style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
-                      decoration: const InputDecoration(
-                        hintText:
-                            'Escribe aquí la nota clínica libremente con tu '
-                            'teclado, o toca "Importar" para cargar fotos o '
-                            'documentos (PDF/DOCX)...\n\n'
-                            'Selecciona cualquier frase y toca un resaltador '
-                            'arriba para asignarla o corregirla.',
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.fromLTRB(16, 16, 16, 84),
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextField(
+                          key: const ValueKey('smart_notepad_title_field'),
+                          controller: _titleController,
+                          maxLines: 1,
+                          textCapitalization: TextCapitalization.sentences,
+                          textInputAction: TextInputAction.next,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          decoration: const InputDecoration(
+                            hintText: 'Título de la nota...',
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            contentPadding: EdgeInsets.fromLTRB(16, 14, 16, 10),
+                          ),
+                        ),
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: scheme.outlineVariant,
+                        ),
+                        Expanded(
+                          child: TextField(
+                            key: const ValueKey('smart_notepad_editor'),
+                            controller: controller,
+                            focusNode: _editorFocus,
+                            maxLines: null,
+                            expands: true,
+                            textAlignVertical: TextAlignVertical.top,
+                            onChanged: _onTextTyped,
+                            onTap: _handleEditorTap,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              height: 1.55,
+                            ),
+                            decoration: const InputDecoration(
+                              hintText:
+                                  'Escribe aquí la nota clínica libremente con '
+                                  'tu teclado, o toca "Importar" para cargar '
+                                  'fotos o documentos (PDF/DOCX)...\n\n'
+                                  'Selecciona cualquier frase y toca un '
+                                  'resaltador arriba para asignarla o corregirla.',
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              filled: false,
+                              contentPadding: EdgeInsets.fromLTRB(
+                                16,
+                                14,
+                                16,
+                                84,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

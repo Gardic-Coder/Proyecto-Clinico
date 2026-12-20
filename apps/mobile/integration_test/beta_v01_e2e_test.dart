@@ -62,7 +62,6 @@ void main() {
         // 3. Verificar shell de 3 pestañas (Calculadoras oculta).
         expect(find.byType(NavigationDestination), findsNWidgets(3));
         expect(find.text('Calculadoras'), findsNothing);
-        expect(find.text('Cifrado local'), findsOneWidget);
 
         // 4. Verificar que NO existan los 3 chips redundantes en Notas.
         expect(find.byKey(const ValueKey('capture_photos_to_note_button')), findsNothing);
