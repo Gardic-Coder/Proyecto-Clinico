@@ -37,7 +37,9 @@ class AppReleaseManifest {
     final buildNumber = (json['buildNumber'] as num?)?.toInt() ?? 0;
     final apkUrl = (json['apkUrl'] as String?)?.trim() ?? '';
     final sha256 = (json['sha256'] as String?)?.trim().toLowerCase() ?? '';
-    final releaseNotes = (json['releaseNotes'] as String?)?.trim() ?? '';
+    final releaseNotes = ((json['releaseNotes'] as String?) ?? '')
+        .replaceAll(r'\n', '\n')
+        .trim();
     final publishedAt = (json['publishedAt'] as String?)?.trim();
 
     if (versionName.isEmpty ||

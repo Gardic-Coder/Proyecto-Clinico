@@ -55,7 +55,7 @@ def main() -> None:
         "buildNumber": args.build,
         "apkUrl": apk_url,
         "sha256": digest,
-        "releaseNotes": args.notes.strip(),
+        "releaseNotes": args.notes.replace("\\n", "\n").strip(),
         "publishedAt": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
     }
 

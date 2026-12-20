@@ -147,7 +147,7 @@ class AppUpdateService {
       );
     }
 
-    final decoded = jsonDecode(response.body);
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) {
       throw const FormatException('Formato de manifiesto OTA inválido.');
     }

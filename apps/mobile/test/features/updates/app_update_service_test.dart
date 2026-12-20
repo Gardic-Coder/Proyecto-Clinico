@@ -137,6 +137,45 @@ void main() {
     expect(result.latest, isNull);
   });
 
+  test('checkForUpdate decodifica UTF-8 correctamente aunque GitHub envíe application/octet-stream', () async {
+    final apkBytes = utf8.encode('fake-apk-utf8-test');
+    final hash = await _sha256Hex(apkBytes);
+    final bridge = _FakeBridge(
+      installed: const InstalledAppVersion(versionName: '0.2.1', buildNumber: 2004),
+      cacheDir: tempDir,
+    );
+    final rawUtf8Bytes = utf8.encode(
+      jsonEncode({
+        'versionName': '0.2.2',
+        'buildNumber': 2005,
+        'apkUrl':
+            'https://github.com/Gardic-Coder/mednexo-releases/releases/download/v0.2.2/mednexo.apk',
+        'sha256': hash,
+        'releaseNotes': '• Botón oficial de sesión\\n• Opción A y telemetría',
+      }),
+    );
+    final client = MockClient((_) async {
+      return http.Response.bytes(
+        rawUtf8Bytes,
+        200,
+        headers: {'content-type': 'application/octet-stream'},
+      );
+    });
+    final service = AppUpdateService(
+      bridge: bridge,
+      httpClient: client,
+      manifestUrl:
+          'https://github.com/Gardic-Coder/mednexo-releases/releases/latest/download/latest.json',
+    );
+
+    final result = await service.checkForUpdate();
+    expect(result.hasUpdate, isTrue);
+    expect(
+      result.latest?.releaseNotes,
+      '• Botón oficial de sesión\n• Opción A y telemetría',
+    );
+  });
+
   test('downloadAndVerifyApk valida SHA-256 y rechaza archivos alterados', () async {
     final apkBytes = utf8.encode('signed-mednexo-apk-content');
     final validHash = await _sha256Hex(apkBytes);
