@@ -542,10 +542,15 @@ class OfflineRagEngine {
 
       final qVec = await _embedder.embedQuery(cand.queryTerm);
       final allowTrauma = _traumaKeywordRe.hasMatch(cand.queryTerm);
+      final allowObstetric = _obstetricKeywordRe.hasMatch(cand.queryTerm);
+      final queryTokens = _meaningfulTokens(cand.queryTerm);
+      final minCoverage = queryTokens.length <= 1 ? 0.45 : 0.34;
       final scored = <Cie10Suggestion>[];
       for (var i = 0; i < _cie10Meta.length; i++) {
         final meta = _cie10Meta[i];
         if (!ftsMatched.contains(meta.code)) continue;
+        final coverage = _cie10LexicalCoverage(queryTokens, meta.description);
+        if (coverage < minCoverage) continue;
         final rawCos =
             LocalEmbeddingService.dotMatrixRow(qVec, matrix, i * dim, dim);
         var score = rawCos + cie10FtsBoost;
@@ -555,6 +560,8 @@ class OfflineRagEngine {
             score -= 0.08;
           } else if ((ch == 'S' || ch == 'T') && !allowTrauma) {
             score -= 0.06;
+          } else if ((ch == 'O' || ch == 'P') && !allowObstetric) {
+            score -= 0.08;
           } else if (ch == 'Z') {
             score -= 0.06;
           }
@@ -588,11 +595,54 @@ class OfflineRagEngine {
     caseSensitive: false,
   );
 
+  static final RegExp _obstetricKeywordRe = RegExp(
+    r'\b(?:embarazo|gestaci[oó]n|gestante|parto|puerperio|feto|fetal|'
+    r'reci[eé]n\s+nacido|neonato|neonatal|prenatal|obst[eé]tric[oa]|ces[aá]rea)\b',
+    caseSensitive: false,
+  );
+
+  static const Set<String> _coverageStopwords = {
+    'de', 'del', 'la', 'las', 'el', 'los', 'un', 'una', 'en', 'con', 'por',
+    'para', 'sin', 'no', 'ni', 'y', 'o', 'e', 'a', 'al', 'se', 'su', 'sus',
+    'otro', 'otros', 'otra', 'otras', 'especificado', 'especificada',
+    'especificados', 'especificadas', 'tipo', 'sitio',
+  };
+
+  static Set<String> _meaningfulTokens(String text) {
+    final norm = HeuristicFieldMapper.normalize(text);
+    return norm
+        .split(RegExp(r'\s+'))
+        .where((w) => w.length >= 3 && !_coverageStopwords.contains(w))
+        .toSet();
+  }
+
+  /// Fracción de palabras de contenido de [description] cubiertas por
+  /// [queryTokens] (evita que una sola palabra demográfica como "masculinos"
+  /// coincida con "Trastorno no especificado de los órganos genitales masculinos").
+  static double _cie10LexicalCoverage(
+    Set<String> queryTokens,
+    String description,
+  ) {
+    if (queryTokens.isEmpty) return 0.0;
+    final descTokens = _meaningfulTokens(description);
+    if (descTokens.isEmpty) return 0.0;
+    var hits = 0;
+    for (final qt in queryTokens) {
+      final matched = descTokens.any(
+        (dt) => dt == qt || (qt.length >= 5 && dt.startsWith(qt.substring(0, 5))),
+      );
+      if (matched) hits++;
+    }
+    return hits / descTokens.length;
+  }
+
   static final RegExp _nonDiagnosticLineRe = RegExp(
     r'^(?:apellidos|nombres|edad|c\.?i\.?|fecha\s+de|lugar\s+de|direcci[oó]n|'
     r'ocupaci[oó]n|grado\s+de|religi[oó]n|estado\s+civil|signos\s+vitales|'
     r'ta\b|pa\b|fc\b|fr\b|sato2|plan\s+de\s+trabajo|terap[eé]utico|educacional|'
     r'paracl[ií]nicos|laboratorios|rx\s+de|alimentaci[oó]n|sue[ñn]o|sexualidad|'
+    r'padre|madre|herman[oa]s?|hij[oa]s?|abuel[oa]s?|antecedentes\s+familiares|'
+    r'examen\s+f[ií]sico|general\s*:|'
     r'piel|cabeza|ojos?|o[ií]dos?|nariz|orofaringe|cuello|abdomen|mamas|osteoarticular)\b',
     caseSensitive: false,
   );
@@ -604,7 +654,9 @@ class OfflineRagEngine {
     r'hemocultivo|urocultivo|ruidos\s+card[ií]acos?|ruidos\s+hidroa[eé]reos?|'
     r'murmullo\s+vesicular|espacio\s+intercostal|l[ií]nea\s+media|'
     r'pan[ií]culo\s+adiposo|signos\s+men[ií]ngeos?|car[aá]cter\s+normal|'
-    r'intensidad\s+normal|buena\s+entrada|sin\s+agregados?)\b)',
+    r'intensidad\s+normal|buena\s+entrada|sin\s+agregados?|'
+    r'facie\s+sim[eé]trica|constituci[oó]n\s+\w+|dec[uú]bito\s+\w+|'
+    r'llenado\s+capilar|ox[ií]geno\s+libre|padre|madre|herman[oa]s?|hij[oa]s?)\b)',
     caseSensitive: false,
   );
 
@@ -614,7 +666,8 @@ class OfflineRagEngine {
     r'ausente|ausentes|positivo|negativo|bueno|buena|regular|moderado|leve|'
     r'severo|agudo|cr[oó]nico|bilateral|unilateral|derecho|izquierdo|'
     r'superior|inferior|anterior|posterior|interno|externo|completo|completa|'
-    r'parcial|total|ambos|todas|todos|ninguno|ninguna)$',
+    r'parcial|total|ambos|todas|todos|ninguno|ninguna|'
+    r'masculin[oa]s?|femenin[oa]s?|hombre|mujer|fallecid[oa]s?|viv[oa]s?|san[oa]s?)$',
     caseSensitive: false,
   );
 
