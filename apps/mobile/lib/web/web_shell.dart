@@ -200,6 +200,10 @@ class _WebShellBody extends StatelessWidget {
                           ),
                           _CapabilityChip(
                             icon: Icons.storage_outlined,
+                            label: 'Sin SQLCipher',
+                          ),
+                          _CapabilityChip(
+                            icon: Icons.enhanced_encryption_outlined,
                             label: 'Caché cifrada',
                           ),
                         ],

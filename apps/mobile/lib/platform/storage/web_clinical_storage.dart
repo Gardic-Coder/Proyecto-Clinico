@@ -123,7 +123,7 @@ class WebStorageUsage implements StorageUsage {
         activeNotesCount: 0,
         customTemplatesCount: 0,
         customCalculatorsCount: 0,
-        isDatabaseEncrypted: true,
+        isDatabaseEncrypted: false,
         hasDatabaseFile: false,
         measuredAt: DateTime.now(),
       );
