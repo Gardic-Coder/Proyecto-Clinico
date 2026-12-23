@@ -20,3 +20,5 @@ export 'zk_key_store.dart';
 export 'zk_master_key.dart';
 export 'zk_nonce_tracker.dart';
 export 'zk_random.dart';
+export 'zk_recovery_and_rotation.dart';
+export 'zk_recovery_phrase.dart';
