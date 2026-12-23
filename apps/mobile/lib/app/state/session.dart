@@ -185,10 +185,10 @@ class Session extends ChangeNotifier {
     await api.logout();
     await _safeGoogleSignOut();
     await _clearStored();
-    await _runLogoutCleanup();
     _user = null;
     _error = null;
     notifyListeners();
+    await _runLogoutCleanup();
   }
 
   Future<void> refreshProfile() async {
@@ -230,10 +230,10 @@ class Session extends ChangeNotifier {
       await api.deleteAccount(password: password, confirm: confirm);
       await _safeGoogleSignOut();
       await _clearStored();
-      await _runLogoutCleanup();
       _user = null;
       _email = null;
       notifyListeners();
+      await _runLogoutCleanup();
     } on ApiException catch (e) {
       _error = e.message;
       notifyListeners();
