@@ -1,3 +1,4 @@
+import 'media/platform_media.dart';
 import 'secure/secure_store.dart';
 import 'storage/clinical_storage.dart';
 import 'storage/database_factory.dart';
@@ -18,6 +19,7 @@ class PlatformBackend {
     FileStore? fileStore,
     this.databaseFactory,
     TempFileCleaner? tempFileCleaner,
+    this.media,
     required this.isWeb,
   })  : fileStore = fileStore ?? InMemoryFileStore(),
         tempFileCleaner = tempFileCleaner ?? NoopTempFileCleaner();
@@ -45,6 +47,9 @@ class PlatformBackend {
 
   /// Gestor de limpieza de archivos temporales y buffers efímeros (#32).
   final TempFileCleaner tempFileCleaner;
+
+  /// Adaptadores de grabación, archivos, cámara, compartir y notificaciones (#267).
+  final PlatformMediaBundle? media;
 
   /// `true` en Flutter Web. Solo el bootstrap y las fábricas lo consultan.
   final bool isWeb;

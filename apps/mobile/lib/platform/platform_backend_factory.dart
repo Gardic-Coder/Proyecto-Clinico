@@ -1,6 +1,7 @@
 /// Fábrica del backend de plataforma que consume la aplicación.
 library;
 
+import 'media/media_factory.dart';
 import 'platform_backend.dart';
 import 'platform_info.dart';
 import 'secure/secure_store_factory.dart';
@@ -23,6 +24,7 @@ PlatformBackend createPlatformBackend() {
     fileStore: createFileStore(),
     databaseFactory: databaseFactory,
     tempFileCleaner: createTempFileCleaner(),
+    media: createPlatformMediaBundle(),
     isWeb: isWebPlatform,
   );
 }

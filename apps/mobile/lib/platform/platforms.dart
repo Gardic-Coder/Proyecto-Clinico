@@ -4,6 +4,8 @@
 /// arrastrar Drift, `dart:io`, plugins nativos ni `sqlite3`.
 library;
 
+export 'media/media_factory.dart';
+export 'media/platform_media.dart';
 export 'platform_backend.dart';
 export 'platform_backend_factory.dart';
 export 'platform_capabilities.dart';
