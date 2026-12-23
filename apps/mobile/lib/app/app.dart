@@ -128,7 +128,7 @@ class _MedNexoAppState extends State<MedNexoApp> {
     }
     unawaited(_tempFileCleaner.cleanOnStartup());
     _aiSettings = widget.aiSettings ?? (AiSettings()..load());
-    _navigation = widget.navigation ?? NavigationState();
+    _navigation = widget.navigation ?? (NavigationState()..load());
     _themeController = widget.themeController ?? (ThemeController()..load());
     _privacySettings = widget.privacySettings ?? (PrivacySettings()..load());
     _dlcManager =

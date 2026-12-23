@@ -12,9 +12,10 @@ import '../state/navigation_state.dart';
 
 /// Contenedor principal de la aplicación autenticada.
 ///
-/// Muestra Notas, Plantillas y Ajustes; Calculadoras permanece oculta mientras
-/// [enableCalculators] sea `false`.
-class AppShell extends StatelessWidget {
+/// Preserva el estado de cada tab con `IndexedStack` + `PageStorage`,
+/// intercepta el botón Atrás con `PopScope` para evitar salidas accidentales
+/// y garantiza una única acción primaria por pantalla (#156).
+class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     this.enableAiCapture = AppConfig.enableAiCapture,
@@ -25,6 +26,13 @@ class AppShell extends StatelessWidget {
   final bool enableCalculators;
 
   @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  final PageStorageBucket _bucket = PageStorageBucket();
+
+  @override
   Widget build(BuildContext context) {
     final navigation = NavigationScope.of(context);
     final theme = Theme.of(context);
@@ -33,7 +41,7 @@ class AppShell extends StatelessWidget {
     final visibleTabs = <AppTab>[
       AppTab.notes,
       AppTab.templates,
-      if (enableCalculators) AppTab.calculators,
+      if (widget.enableCalculators) AppTab.calculators,
       AppTab.settings,
     ];
     final activeIndex = navigation.visibleIndexFor(visibleTabs);
@@ -46,12 +54,17 @@ class AppShell extends StatelessWidget {
       AppTab.settings => Icons.settings_rounded,
     };
 
-    Widget screenFor(AppTab tab) => switch (tab) {
-      AppTab.notes => NotesScreen(enableAiCapture: enableAiCapture),
-      AppTab.templates => const TemplatesScreen(),
-      AppTab.calculators => const CalculatorsScreen(),
-      AppTab.settings => SettingsScreen(enableAiCapture: enableAiCapture),
-    };
+    Widget screenFor(AppTab tab) => KeyedSubtree(
+          key: PageStorageKey<String>('mednexo_tab_${tab.storageKey}'),
+          child: switch (tab) {
+            AppTab.notes =>
+              NotesScreen(enableAiCapture: widget.enableAiCapture),
+            AppTab.templates => const TemplatesScreen(),
+            AppTab.calculators => const CalculatorsScreen(),
+            AppTab.settings =>
+              SettingsScreen(enableAiCapture: widget.enableAiCapture),
+          },
+        );
 
     NavigationDestination destinationFor(AppTab tab) => switch (tab) {
       AppTab.notes => const NavigationDestination(
@@ -76,46 +89,63 @@ class AppShell extends StatelessWidget {
         ),
     };
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppIconBadge(
-              icon: tabIcon,
-              size: 32,
-              iconSize: 18,
-              borderRadius: AppRadius.smAll,
-              useGradient: true,
+    // Solo permitimos que el sistema cierre/salga si estamos en la raíz del
+    // tab principal (Notas) sin historial previo pendiente.
+    final canPopShell = activeTab == AppTab.notes &&
+        navigation.tabHistory.isEmpty &&
+        !(navigation.navigatorKeyFor(activeTab).currentState?.canPop() ??
+            false);
+
+    return PopScope(
+      canPop: canPopShell,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        navigation.handleBack(visibleTabs: visibleTabs);
+      },
+      child: PageStorage(
+        bucket: _bucket,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppIconBadge(
+                  icon: tabIcon,
+                  size: 32,
+                  iconSize: 18,
+                  borderRadius: AppRadius.smAll,
+                  useGradient: true,
+                ),
+                const SizedBox(width: AppSpacing.xs + 2),
+                Text(activeTab.label),
+              ],
             ),
-            const SizedBox(width: AppSpacing.xs + 2),
-            Text(activeTab.label),
-          ],
-        ),
-        actions: [
-          IconButton(
-            key: const ValueKey('app_shell_global_search_button'),
-            tooltip: 'Búsqueda global',
-            icon: const Icon(Icons.search),
-            onPressed: () =>
-                Navigator.of(context).pushNamed(AppRoutes.globalSearch),
+            actions: [
+              IconButton(
+                key: const ValueKey('app_shell_global_search_button'),
+                tooltip: 'Búsqueda global',
+                icon: const Icon(Icons.search),
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.globalSearch),
+              ),
+            ],
           ),
-        ],
-      ),
-      body: IndexedStack(
-        index: activeIndex,
-        children: [for (final tab in visibleTabs) screenFor(tab)],
-      ),
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: semantic.borderSubtle)),
-          boxShadow: AppElevation.navBar(theme.brightness),
-        ),
-        child: NavigationBar(
-          selectedIndex: activeIndex,
-          onDestinationSelected: (idx) =>
-              navigation.selectVisibleIndex(idx, visibleTabs),
-          destinations: [for (final tab in visibleTabs) destinationFor(tab)],
+          body: IndexedStack(
+            index: activeIndex,
+            children: [for (final tab in visibleTabs) screenFor(tab)],
+          ),
+          bottomNavigationBar: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: semantic.borderSubtle)),
+              boxShadow: AppElevation.navBar(theme.brightness),
+            ),
+            child: NavigationBar(
+              selectedIndex: activeIndex,
+              onDestinationSelected: (idx) =>
+                  navigation.selectVisibleIndex(idx, visibleTabs),
+              destinations: [for (final tab in visibleTabs) destinationFor(tab)],
+            ),
+          ),
         ),
       ),
     );

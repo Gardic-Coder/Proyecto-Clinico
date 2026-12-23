@@ -33,9 +33,27 @@ import '../../platform/storage/clinical_storage.dart';
 import '../../widgets/device_hardening_guard.dart';
 import '../shell/app_shell.dart';
 import '../state/app_scope.dart';
+import '../state/navigation_state.dart';
 import 'app_routes.dart';
 
+/// Resultado de parsear un deep link o URL del navegador en un destino tipado.
+class ParsedDeepLink {
+  const ParsedDeepLink({
+    required this.routeName,
+    this.arguments,
+    this.tab,
+  });
+
+  final String routeName;
+  final Object? arguments;
+  final AppTab? tab;
+}
+
 /// Enrutador explícito de la aplicación basado en `Navigator` y rutas nombradas.
+///
+/// Soporta rutas nombradas con argumentos tipados y deep links URL-safe
+/// (`/notes/<id>`, `/notes/<id>/notebook`, `/patients/<id>`, `/templates/<id>`,
+/// `/templates/<id>/boxes`, `/settings/ai-pro`, `/search`, `/tab/<key>`).
 class AppRouter {
   const AppRouter({
     this.enableAiCapture = AppConfig.enableAiCapture,
@@ -45,7 +63,101 @@ class AppRouter {
   final bool enableAiCapture;
   final bool enableFirstRunOnboarding;
 
-  Route<dynamic> onGenerateRoute(RouteSettings settings) {
+  /// Parsea una URI o path de deep link en un [ParsedDeepLink] tipado.
+  /// Devuelve `null` si el path no corresponde a ningún patrón conocido.
+  static ParsedDeepLink? parseDeepLink(String? rawLocation) {
+    if (rawLocation == null || rawLocation.trim().isEmpty) return null;
+    final uri = Uri.tryParse(rawLocation.trim());
+    if (uri == null) return null;
+    final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+    if (segments.isEmpty) {
+      return const ParsedDeepLink(routeName: AppRoutes.root);
+    }
+
+    switch (segments.first) {
+      case 'search':
+        return const ParsedDeepLink(routeName: AppRoutes.globalSearch);
+      case 'tab':
+        if (segments.length == 2) {
+          final tab = AppTab.fromStorageKey(segments[1]);
+          if (tab != null) {
+            return ParsedDeepLink(routeName: AppRoutes.shell, tab: tab);
+          }
+        }
+        return null;
+      case 'notes':
+        if (segments.length == 2 &&
+            segments[1] != 'detail' &&
+            segments[1] != 'editor' &&
+            segments[1] != 'notebook' &&
+            segments[1] != 'smart-notepad') {
+          return ParsedDeepLink(
+            routeName: AppRoutes.noteDetail,
+            arguments: NoteDetailRouteArgs(noteId: segments[1]),
+          );
+        }
+        if (segments.length == 3) {
+          final noteId = segments[1];
+          if (segments[2] == 'edit') {
+            return ParsedDeepLink(
+              routeName: AppRoutes.noteEditor,
+              arguments: NoteEditorRouteArgs(noteId: noteId),
+            );
+          }
+          if (segments[2] == 'notebook') {
+            return ParsedDeepLink(
+              routeName: AppRoutes.notebook,
+              arguments: NotebookRouteArgs(noteId: noteId),
+            );
+          }
+        }
+        return null;
+      case 'patients':
+        if (segments.length == 2 && segments[1] != 'timeline') {
+          return ParsedDeepLink(
+            routeName: AppRoutes.patientTimeline,
+            arguments: PatientTimelineRouteArgs(patientId: segments[1]),
+          );
+        }
+        return null;
+      case 'templates':
+        if (segments.length == 2 &&
+            segments[1] != 'editor' &&
+            segments[1] != 'preview' &&
+            segments[1] != 'format-classifier') {
+          return ParsedDeepLink(
+            routeName: AppRoutes.templatePreview,
+            arguments: TemplatePreviewRouteArgs(templateId: segments[1]),
+          );
+        }
+        if (segments.length == 3) {
+          final tplId = segments[1];
+          if (segments[2] == 'edit') {
+            return ParsedDeepLink(
+              routeName: AppRoutes.templateEditor,
+              arguments: TemplateEditorRouteArgs(templateId: tplId),
+            );
+          }
+          if (segments[2] == 'boxes' || segments[2] == 'classifier') {
+            return ParsedDeepLink(
+              routeName: AppRoutes.templateFormatClassifier,
+              arguments: TemplateFormatClassifierRouteArgs(templateId: tplId),
+            );
+          }
+        }
+        return null;
+      case 'settings':
+        if (segments.length == 2 && segments[1] == 'dlc') {
+          return const ParsedDeepLink(routeName: AppRoutes.aiProDlc);
+        }
+        return null;
+      default:
+        return null;
+    }
+  }
+
+  Route<dynamic> onGenerateRoute(RouteSettings incomingSettings) {
+    final settings = _resolveDeepLinkIfNeeded(incomingSettings);
     switch (settings.name) {
       case AppRoutes.root:
       case null:
@@ -343,6 +455,18 @@ class AppRouter {
           ),
         );
     }
+  }
+
+  RouteSettings _resolveDeepLinkIfNeeded(RouteSettings settings) {
+    final name = settings.name;
+    if (name == null || settings.arguments != null) return settings;
+    final parsed = parseDeepLink(name);
+    if (parsed == null) return settings;
+    if (parsed.routeName == name && parsed.arguments == null) return settings;
+    return RouteSettings(
+      name: parsed.routeName,
+      arguments: parsed.arguments ?? settings.arguments,
+    );
   }
 }
 
