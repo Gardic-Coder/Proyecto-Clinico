@@ -169,6 +169,16 @@ Jobs de CI:
 
 Los tres están en `ci/required`, junto con `mobile-release`.
 
+### Suite de regresión de seguridad y Threat Model (SEC-18 / #139)
+
+El modelo de amenazas STRIDE completo por componente (Android/iOS, PWA/Web, API Go, Media/RAG/LLM, Nube ZK, KDF, Sync y CI) se mantiene en [`docs/threat-model.md`](threat-model.md).
+
+La suite de regresión de cliente en `apps/mobile/test/security/security_regression_suite_test.dart` se ejecuta dentro del job `mobile` (`ci/required`) y valida automáticamente:
+- Fuzzing adversario del filtro PII / DeID con fixtures sintéticos (cero PHI real).
+- Rechazo de blob swapping, manipulación de AAD, downgrade/DoS de KDF e IDOR entre dos usuarios en ZK + Sync.
+- Reglas PWA: ausencia de PHI en `CacheStorage`/IndexedDB, prohibición de `localStorage` y cabeceras anti-XSS/clickjacking (`CSP`, `X-Frame-Options`, `HSTS`, `CORP`, `no-store`).
+- Hardening TLS (`ServerUrl`, pinning SPKI `#151`) y SEC-17 (`FLAG_SECURE` + degradación segura anti-root `#138`).
+
 ## 8. Procedencia de la imagen GHCR
 
 `publish-api` hace:

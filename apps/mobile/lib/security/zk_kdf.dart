@@ -90,9 +90,9 @@ class ZkKdfParameters {
       throw ZkFormatException('salt_length inválido: $saltLength.');
     }
     if (algorithm == ZkKdfAlgorithm.argon2id) {
-      if (iterations < 2) {
+      if (iterations < 2 || iterations > 20) {
         throw ZkFormatException(
-          'Argon2id requiere al menos 2 iteraciones.',
+          'Argon2id requiere entre 2 y 20 iteraciones (recibido: $iterations).',
         );
       }
       if (parallelism < 1 || parallelism > 16) {
@@ -108,10 +108,15 @@ class ZkKdfParameters {
           'Argon2id por debajo del mínimo de seguridad: $memoryKiB KiB.',
         );
       }
-    } else {
-      if (iterations < 600000) {
+      if (memoryKiB > 512 * 1024) {
         throw ZkFormatException(
-          'PBKDF2-HMAC-SHA256 requiere ≥600000 iteraciones.',
+          'Argon2id excede el límite anti-DoS (512 MiB): $memoryKiB KiB.',
+        );
+      }
+    } else {
+      if (iterations < 600000 || iterations > 5000000) {
+        throw ZkFormatException(
+          'PBKDF2-HMAC-SHA256 requiere entre 600000 y 5000000 iteraciones.',
         );
       }
     }
