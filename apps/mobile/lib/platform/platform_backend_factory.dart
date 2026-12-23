@@ -12,13 +12,16 @@ import 'storage/storage_factory.dart';
 /// resto del árbol recibe las interfaces ya resueltas.
 PlatformBackend createPlatformBackend() {
   final keyValueStore = createSecretKeyValueStore();
-  final storage = createClinicalStorage();
+  final databaseFactory = createDatabaseFactory();
+  final storage = databaseFactory.openClinicalStorage();
   return PlatformBackend(
     name: isWebPlatform ? 'web' : 'native',
     clinicalStorage: storage,
     secretStore: createSecureStore(keyValueStore: keyValueStore),
     secretKeyValueStore: keyValueStore,
     storageUsage: createStorageUsage(storage),
+    fileStore: createFileStore(),
+    databaseFactory: databaseFactory,
     tempFileCleaner: createTempFileCleaner(),
     isWeb: isWebPlatform,
   );

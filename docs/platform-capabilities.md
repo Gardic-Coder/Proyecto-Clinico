@@ -45,8 +45,11 @@ Implementado en esta rama:
   `LocalStorageController`.
 - Token de sesión y DEK se resuelven con `createSecretKeyValueStore()`; en web
   no se persiste nada en `localStorage` (la sesión web segura llega en #256).
-- Tests: `test/platform/storage_abstraction_test.dart` cubre selección
-  nativo/web, fallback sin repositorios y round-trip de `SecureStore`.
+- `lib/platform/storage/file_store.dart` y `lib/platform/storage/database_factory.dart` completan los contratos de **#266 (`PlatformStorage`, `FileStore`, `SecureStore`, `DatabaseFactory`)**:
+  - Nativo: `NativeFileStore` (`dart:io` + `path_provider`) y `NativeDatabaseFactory` (`LocalStorageController` + SQLCipher v4).
+  - Web: `WebFileStore` (memoria efímera sin `dart:io`) y `WebDatabaseFactory` (`WebClinicalStorage`, nunca abre SQLite ni importa Drift).
+- `lib/storage/storage.dart` usa exportación condicional (`dart.library.js_interop`) para nunca arrastrar implementaciones nativas al grafo web.
+- Tests: `test/platform/storage_abstraction_test.dart` y `test/platform/platform_storage_files_test.dart` cubren selección nativo/web, aislamiento de imports, `FileStore`, `DatabaseFactory`, fallback y round-trip de `SecureStore`.
 
 ## 3. Inventario de acoplamiento
 

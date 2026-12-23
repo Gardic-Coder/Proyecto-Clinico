@@ -1,5 +1,7 @@
-import 'storage/clinical_storage.dart';
 import 'secure/secure_store.dart';
+import 'storage/clinical_storage.dart';
+import 'storage/database_factory.dart';
+import 'storage/file_store.dart';
 
 /// Punto único de selección de implementaciones dependientes de plataforma.
 ///
@@ -13,15 +15,18 @@ class PlatformBackend {
     required this.secretStore,
     required this.secretKeyValueStore,
     required this.storageUsage,
+    FileStore? fileStore,
+    this.databaseFactory,
     TempFileCleaner? tempFileCleaner,
     required this.isWeb,
-  }) : tempFileCleaner = tempFileCleaner ?? NoopTempFileCleaner();
+  })  : fileStore = fileStore ?? InMemoryFileStore(),
+        tempFileCleaner = tempFileCleaner ?? NoopTempFileCleaner();
 
   /// Identificador legible (`native` o `web`) para telemetría sin PII.
   final String name;
 
   /// Almacenamiento clínico cifrado.
-  final ClinicalStorage clinicalStorage;
+  final PlatformStorage clinicalStorage;
 
   /// Almacén de secretos (DEK/MK) con clave no extraíble.
   final SecureStore secretStore;
@@ -31,6 +36,12 @@ class PlatformBackend {
 
   /// Medición y limpieza del almacenamiento local.
   final StorageUsage storageUsage;
+
+  /// Almacén binario por plataforma sin exponer `dart:io` (#266).
+  final FileStore fileStore;
+
+  /// Fábrica de BD cifrada por plataforma (#266).
+  final DatabaseFactory? databaseFactory;
 
   /// Gestor de limpieza de archivos temporales y buffers efímeros (#32).
   final TempFileCleaner tempFileCleaner;

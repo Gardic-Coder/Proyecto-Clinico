@@ -11,4 +11,6 @@ export 'platform_info.dart';
 export 'secure/secure_store.dart';
 export 'secure/secure_store_factory.dart';
 export 'storage/clinical_storage.dart';
+export 'storage/database_factory.dart';
+export 'storage/file_store.dart';
 export 'storage/storage_factory.dart';
