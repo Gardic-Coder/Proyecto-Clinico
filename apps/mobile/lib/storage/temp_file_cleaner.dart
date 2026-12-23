@@ -34,11 +34,11 @@ class NativeTempFileCleaner implements TempFileCleaner {
 
   static Future<Directory> _defaultSystemTemp() async => Directory.systemTemp;
 
-  static const List<String> _ownedSystemTempPrefixes = <String>[
+  static const List<String> _ownedSystemTempFilePrefixes = <String>[
     'mednexo_ocr_',
-    'mednexo-',
-    'mednexo_',
-    'page_train_',
+    'mednexo-filtered-',
+    'mednexo-import-',
+    'mednexo-dec-',
   ];
 
   final Future<Directory> Function() _cacheDirectoryProvider;
@@ -185,16 +185,18 @@ class NativeTempFileCleaner implements TempFileCleaner {
     }
   }
 
-  /// Borra únicamente entradas con prefijo de MedNexo dentro de `systemTemp`
-  /// para nunca interferir con archivos temporales de otros procesos o del SO.
+  /// Borra únicamente archivos temporales con prefijo específico de MedNexo
+  /// dentro de `systemTemp` para nunca interferir con directorios o archivos
+  /// de otros procesos o del SO.
   Future<void> _cleanOwnedSystemTempEntries(
     Directory sysTemp,
     _CleanupStats stats,
   ) async {
     try {
       await for (final entity in sysTemp.list(followLinks: false)) {
+        if (entity is! File) continue;
         final name = p.basename(entity.path);
-        final isOwned = _ownedSystemTempPrefixes.any(name.startsWith);
+        final isOwned = _ownedSystemTempFilePrefixes.any(name.startsWith);
         if (!isOwned) continue;
         await _deleteEntity(entity, stats);
       }

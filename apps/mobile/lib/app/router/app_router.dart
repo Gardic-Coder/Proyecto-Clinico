@@ -18,6 +18,7 @@ import '../../features/notes/note_detail_screen.dart';
 import '../../features/notes/note_editor_screen.dart';
 import '../../features/notebook/notebook_screen.dart';
 import '../../features/notebook/smart_notepad_screen.dart';
+import '../../features/onboarding/privacy_onboarding_screen.dart';
 import '../../features/patients/patient_timeline_screen.dart';
 import '../../features/settings/ai_pro_dlc_screen.dart';
 import '../../features/settings/ai_settings_screen.dart';
@@ -35,9 +36,13 @@ import 'app_routes.dart';
 
 /// Enrutador explícito de la aplicación basado en `Navigator` y rutas nombradas.
 class AppRouter {
-  const AppRouter({this.enableAiCapture = AppConfig.enableAiCapture});
+  const AppRouter({
+    this.enableAiCapture = AppConfig.enableAiCapture,
+    this.enableFirstRunOnboarding = false,
+  });
 
   final bool enableAiCapture;
+  final bool enableFirstRunOnboarding;
 
   Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -45,7 +50,10 @@ class AppRouter {
       case null:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => RootGate(enableAiCapture: enableAiCapture),
+          builder: (_) => RootGate(
+            enableAiCapture: enableAiCapture,
+            enableFirstRunOnboarding: enableFirstRunOnboarding,
+          ),
         );
 
       case AppRoutes.login:
@@ -288,6 +296,12 @@ class AppRouter {
           builder: (_) => const PrivacySettingsScreen(),
         );
 
+      case AppRoutes.privacyOnboarding:
+        return MaterialPageRoute<bool>(
+          settings: settings,
+          builder: (_) => const PrivacyOnboardingScreen(),
+        );
+
       case AppRoutes.storageSettings:
         return MaterialPageRoute<void>(
           settings: settings,
@@ -328,14 +342,17 @@ class RootGate extends StatelessWidget {
   const RootGate({
     super.key,
     this.enableAiCapture = AppConfig.enableAiCapture,
+    this.enableFirstRunOnboarding = false,
   });
 
   final bool enableAiCapture;
+  final bool enableFirstRunOnboarding;
 
   @override
   Widget build(BuildContext context) {
     final session = SessionScope.of(context);
     final storage = StorageScope.maybeOf(context);
+    final privacy = PrivacySettingsScope.maybeOf(context);
 
     if (storage != null && storage.hasDecryptionError) {
       return StorageRecoveryScreen(storage: storage);
@@ -349,9 +366,16 @@ class RootGate extends StatelessWidget {
         ),
       );
     }
-    return session.isAuthenticated
-        ? AppShell(enableAiCapture: enableAiCapture)
-        : const LoginScreen();
+    if (!session.isAuthenticated) {
+      return const LoginScreen();
+    }
+    if (enableFirstRunOnboarding &&
+        privacy != null &&
+        privacy.isLoaded &&
+        !privacy.onboardingCompleted) {
+      return const PrivacyOnboardingScreen();
+    }
+    return AppShell(enableAiCapture: enableAiCapture);
   }
 }
 

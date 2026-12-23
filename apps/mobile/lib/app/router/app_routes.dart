@@ -31,6 +31,7 @@ class AppRoutes {
   static const String aiSettings = '/settings/ai';
   static const String aiProDlc = '/settings/ai-pro';
   static const String privacySettings = '/settings/privacy';
+  static const String privacyOnboarding = '/onboarding/privacy';
   static const String storageSettings = '/settings/storage';
   static const String account = '/settings/account';
   static const String changePassword = '/settings/account/change-password';

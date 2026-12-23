@@ -38,6 +38,7 @@ class MedNexoApp extends StatefulWidget {
     this.appUpdateController,
     this.autoInitializeStorage = true,
     this.enableAiCapture = AppConfig.enableAiCapture,
+    this.enableFirstRunOnboarding = false,
   });
 
   /// Backend de plataforma resuelto por el bootstrap (nativo o web).
@@ -57,6 +58,7 @@ class MedNexoApp extends StatefulWidget {
   final AppUpdateController? appUpdateController;
   final bool autoInitializeStorage;
   final bool enableAiCapture;
+  final bool enableFirstRunOnboarding;
 
   @override
   State<MedNexoApp> createState() => _MedNexoAppState();
@@ -153,7 +155,10 @@ class _MedNexoAppState extends State<MedNexoApp> {
     }
     _storageUsage = widget.storageUsage ?? widget.backend?.storageUsage;
 
-    _router = AppRouter(enableAiCapture: widget.enableAiCapture);
+    _router = AppRouter(
+      enableAiCapture: widget.enableAiCapture,
+      enableFirstRunOnboarding: widget.enableFirstRunOnboarding,
+    );
   }
 
   @override

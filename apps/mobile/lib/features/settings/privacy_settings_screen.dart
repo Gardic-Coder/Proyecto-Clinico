@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
 import '../../design_system/design_system.dart';
 import '../../security/device_hardening.dart';
@@ -201,6 +202,41 @@ class PrivacySettingsScreen extends StatelessWidget {
               if (privacy != null) ...[
                 const SizedBox(height: AppSpacing.sectionGap),
                 const AppSectionHeader(
+                  title: 'IA de servidor y media transitoria (opt-in)',
+                  subtitle:
+                      'Desactivado por defecto y revocable en cualquier momento. El texto pasa por seudonimización local antes de enviarse a TEE/ZDR.',
+                ),
+                AppSectionCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SwitchListTile(
+                        key: const ValueKey('privacy_server_ai_text_switch'),
+                        value: privacy.serverAiTextConsent,
+                        onChanged: privacy.setServerAiTextConsent,
+                        title: const Text('IA de servidor (texto seudonimizado)'),
+                        subtitle: const Text(
+                          'Plan Plus: procesa texto con tokens PII reemplazados '
+                          'en cliente, sin enviar ni persistir el mapping.',
+                        ),
+                      ),
+                      const Divider(),
+                      SwitchListTile(
+                        key: const ValueKey('privacy_server_ai_media_switch'),
+                        value: privacy.serverAiMediaConsent,
+                        onChanged: privacy.setServerAiMediaConsent,
+                        title: const Text('Media transitoria (audio/imagen OCR/ASR)'),
+                        subtitle: const Text(
+                          'Solo cuando se requiere OCR/ASR en servidor (p. ej. PWA). '
+                          'TTL corto (≤ 15 min) y borrado tras procesar.',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sectionGap),
+                const AppSectionHeader(
                   title: 'Telemetría opcional (sin datos clínicos)',
                   subtitle:
                       'Activada durante la beta para medir preferencias de UI; puedes desactivarla cuando quieras. Nunca incluye textos ni datos de pacientes.',
@@ -233,6 +269,39 @@ class PrivacySettingsScreen extends StatelessWidget {
                   ),
                 ),
               ],
+              const SizedBox(height: AppSpacing.sectionGap),
+              const AppSectionHeader(title: 'Guía local-first y gestión de datos'),
+              AppSectionCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ListTile(
+                      key: const ValueKey('privacy_open_onboarding_tile'),
+                      leading: const Icon(Icons.school_outlined),
+                      title: const Text('Ver guía de privacidad y planes (3 pasos)'),
+                      subtitle: const Text(
+                        'Light, Plus, Offline Plus, nube ZK y frase de recuperación.',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context)
+                          .pushNamed(AppRoutes.privacyOnboarding),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      key: const ValueKey('privacy_open_storage_tile'),
+                      leading: const Icon(Icons.storage_outlined),
+                      title: const Text('Gestionar almacenamiento y backup .mnx'),
+                      subtitle: const Text(
+                        'Exportar/restaurar backup cifrado o borrar datos locales.',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context)
+                          .pushNamed(AppRoutes.storageSettings),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: AppSpacing.sectionGap),
               const AppSectionHeader(title: 'Política pública'),
               AppSectionCard(
