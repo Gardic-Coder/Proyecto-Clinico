@@ -9,6 +9,7 @@
 ///   Template y TemplateAnchor.
 library;
 
+export 'device_hardening.dart';
 export 'zk_aad.dart';
 export 'zk_clinical_entities.dart';
 export 'zk_entity_cipher.dart';

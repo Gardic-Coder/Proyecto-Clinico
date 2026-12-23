@@ -8,6 +8,7 @@ import '../../features/updates/app_update_controller.dart';
 import '../../patients/state/active_patient_controller.dart';
 import '../../platform/storage/clinical_storage.dart';
 import '../../privacy/privacy_settings.dart';
+import '../../security/device_hardening.dart';
 import 'navigation_state.dart';
 import 'privacy_settings_scope.dart';
 import 'session.dart';
@@ -30,6 +31,7 @@ class AppScope extends StatelessWidget {
     this.storage,
     this.storageUsage,
     this.tempFileCleaner,
+    this.deviceHardening,
     this.activePatient,
     this.dlcManager,
     this.ragEngine,
@@ -45,6 +47,7 @@ class AppScope extends StatelessWidget {
   final ClinicalStorage? storage;
   final StorageUsage? storageUsage;
   final TempFileCleaner? tempFileCleaner;
+  final DeviceHardeningController? deviceHardening;
   final ActivePatientController? activePatient;
   final DlcManager? dlcManager;
   final OfflineRagEngine? ragEngine;
@@ -75,6 +78,13 @@ class AppScope extends StatelessWidget {
     if (tempFileCleaner != null) {
       content = TempFileCleanerScope(
         cleaner: tempFileCleaner!,
+        child: content,
+      );
+    }
+
+    if (deviceHardening != null) {
+      content = DeviceHardeningScope(
+        controller: deviceHardening!,
         child: content,
       );
     }
@@ -230,6 +240,21 @@ class TempFileCleanerScope extends InheritedWidget {
   @override
   bool updateShouldNotify(TempFileCleanerScope oldWidget) =>
       cleaner != oldWidget.cleaner;
+}
+
+class DeviceHardeningScope
+    extends InheritedNotifier<DeviceHardeningController> {
+  const DeviceHardeningScope({
+    super.key,
+    required DeviceHardeningController controller,
+    required super.child,
+  }) : super(notifier: controller);
+
+  static DeviceHardeningController? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<DeviceHardeningScope>()
+        ?.notifier;
+  }
 }
 
 class ActivePatientScope extends InheritedNotifier<ActivePatientController> {

@@ -28,6 +28,7 @@ import '../../features/templates/template_editor_screen.dart';
 import '../../features/templates/template_format_classifier_screen.dart';
 import '../../features/templates/template_preview_screen.dart';
 import '../../platform/storage/clinical_storage.dart';
+import '../../widgets/device_hardening_guard.dart';
 import '../shell/app_shell.dart';
 import '../state/app_scope.dart';
 import 'app_routes.dart';
@@ -85,7 +86,9 @@ class AppRouter {
         }
         return MaterialPageRoute<NoteDetailResult>(
           settings: settings,
-          builder: (_) => NoteDetailScreen(noteId: args.noteId),
+          builder: (_) => ClinicalScreenSecureGuard(
+            child: NoteDetailScreen(noteId: args.noteId),
+          ),
         );
 
       case AppRoutes.noteEditor:
@@ -94,14 +97,16 @@ class AppRouter {
             args is NoteEditorRouteArgs ? args : const NoteEditorRouteArgs();
         return MaterialPageRoute<String>(
           settings: settings,
-          builder: (_) => NoteEditorScreen(
-            noteId: editorArgs.noteId,
-            templateId: editorArgs.templateId,
-            patientId: editorArgs.patientId,
-            resumeAutosaveDraft: editorArgs.resumeAutosaveDraft,
-            initialText: editorArgs.initialText,
-            initialTitle: editorArgs.initialTitle,
-            initialTextSource: editorArgs.initialTextSource,
+          builder: (_) => ClinicalScreenSecureGuard(
+            child: NoteEditorScreen(
+              noteId: editorArgs.noteId,
+              templateId: editorArgs.templateId,
+              patientId: editorArgs.patientId,
+              resumeAutosaveDraft: editorArgs.resumeAutosaveDraft,
+              initialText: editorArgs.initialText,
+              initialTitle: editorArgs.initialTitle,
+              initialTextSource: editorArgs.initialTextSource,
+            ),
           ),
         );
 
@@ -111,15 +116,17 @@ class AppRouter {
             args is NotebookRouteArgs ? args : const NotebookRouteArgs();
         return MaterialPageRoute<bool>(
           settings: settings,
-          builder: (_) => NotebookScreen(
-            noteId: notebookArgs.noteId,
-            templateId: notebookArgs.templateId,
-            patientId: notebookArgs.patientId,
-            initialTitle: notebookArgs.initialTitle,
-            initialFragments: notebookArgs.initialFragments,
-            initialFieldMap: notebookArgs.initialFieldMap,
-            initialPiiMapping: notebookArgs.initialPiiMapping,
-            initialUsedServer: notebookArgs.initialUsedServer,
+          builder: (_) => ClinicalScreenSecureGuard(
+            child: NotebookScreen(
+              noteId: notebookArgs.noteId,
+              templateId: notebookArgs.templateId,
+              patientId: notebookArgs.patientId,
+              initialTitle: notebookArgs.initialTitle,
+              initialFragments: notebookArgs.initialFragments,
+              initialFieldMap: notebookArgs.initialFieldMap,
+              initialPiiMapping: notebookArgs.initialPiiMapping,
+              initialUsedServer: notebookArgs.initialUsedServer,
+            ),
           ),
         );
 
@@ -130,12 +137,14 @@ class AppRouter {
             : const SmartNotepadRouteArgs();
         return MaterialPageRoute<bool>(
           settings: settings,
-          builder: (_) => SmartNotepadScreen(
-            noteId: padArgs.noteId,
-            templateId: padArgs.templateId,
-            patientId: padArgs.patientId,
-            initialTitle: padArgs.initialTitle,
-            initialText: padArgs.initialText,
+          builder: (_) => ClinicalScreenSecureGuard(
+            child: SmartNotepadScreen(
+              noteId: padArgs.noteId,
+              templateId: padArgs.templateId,
+              patientId: padArgs.patientId,
+              initialTitle: padArgs.initialTitle,
+              initialText: padArgs.initialText,
+            ),
           ),
         );
 
@@ -151,7 +160,9 @@ class AppRouter {
         }
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => PatientTimelineScreen(patientId: args.patientId),
+          builder: (_) => ClinicalScreenSecureGuard(
+            child: PatientTimelineScreen(patientId: args.patientId),
+          ),
         );
 
       case AppRoutes.templateEditor:
