@@ -1,3 +1,4 @@
+import 'ai/capability_registry.dart';
 import 'media/platform_media.dart';
 import 'secure/secure_store.dart';
 import 'storage/clinical_storage.dart';
@@ -20,6 +21,7 @@ class PlatformBackend {
     this.databaseFactory,
     TempFileCleaner? tempFileCleaner,
     this.media,
+    this.capabilityRegistry,
     required this.isWeb,
   })  : fileStore = fileStore ?? InMemoryFileStore(),
         tempFileCleaner = tempFileCleaner ?? NoopTempFileCleaner();
@@ -50,6 +52,9 @@ class PlatformBackend {
 
   /// Adaptadores de grabación, archivos, cámara, compartir y notificaciones (#267).
   final PlatformMediaBundle? media;
+
+  /// Registro de capacidades y backends de IA resuelto por plataforma (#268).
+  final CapabilityRegistry? capabilityRegistry;
 
   /// `true` en Flutter Web. Solo el bootstrap y las fábricas lo consultan.
   final bool isWeb;

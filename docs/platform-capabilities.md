@@ -88,7 +88,7 @@ La fuente de verdad en código es `PlatformCapabilities` (`lib/platform/platform
 | **#248a** | Web target, bootstrap condicional, shell mínimo, matriz, test | `flutter build web --release` compila y shell web carga. **Mergeado.** |
 | **#248b** | `PlatformStorage`, `ClinicalStorage`, `FileStore`, `SecureStore`, `DatabaseFactory`, `StorageUsage`; storage nativo detrás de interfaces; web sin Drift | **Completado (#266).** UI compartida compila en web sin Drift/`dart:io`; backend IndexedDB/OPFS queda en #250. |
 | **#248c** | `Recorder`, `PlatformFilePicker`, `Camera`, `NotificationService`, `ShareService`; implementaciones nativo/web (`MediaRecorder` MP4/WebM, `<input file>`, sin background en PWA) | **Completado (#267).** Captura/archivos aislados detrás de `PlatformMediaBundle` con selección condicional (`dart.library.js_interop`). |
-| **#248d** | `OcrBackend`, `AsrBackend`, `FieldMapBackend`, `RagBackend`; `CapabilityRegistry`; selección por plataforma | Web usa server/heurístico; nativo usa local/DLC. Seguimiento en #268. |
+| **#248d** | `OcrBackend`, `AsrBackend`, `FieldMapBackend`, `RagBackend`; `CapabilityRegistry`; selección por plataforma y telemetría PII-free | **Completado (#268).** Web usa server/heurístico y bloquea modelos locales; nativo usa local/DLC con fallback. |
 
 ## 6. Estrategia de storage web (para #248b/#250)
 
