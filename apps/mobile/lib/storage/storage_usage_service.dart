@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import '../platform/storage/clinical_storage.dart';
 import 'local_storage_controller.dart';
 import 'mednexo_database.dart';
+import 'temp_file_cleaner.dart';
 export '../platform/storage/clinical_storage.dart'
     show StorageUsage, StorageUsageSnapshot, formatStorageBytes;
 
@@ -101,18 +102,17 @@ class StorageUsageService implements StorageUsage {
     );
   }
 
-  /// Elimina los archivos del directorio temporal de la aplicación y devuelve
-  /// los bytes liberados. Nunca toca la base de datos cifrada ni las claves.
+  /// Elimina los archivos del directorio temporal de la aplicación, los
+  /// huérfanos con prefijo MedNexo y las descargas parciales `.part`/`.tmp`,
+  /// devolviendo los bytes liberados. Nunca toca la BD cifrada ni las claves.
   @override
   Future<int> clearTemporaryCache() async {
-    final cacheDir = await _safeDir(_cacheDirectoryProvider);
-    if (cacheDir == null || !await cacheDir.exists()) return 0;
-
-    var freed = 0;
-    await for (final entity in cacheDir.list(followLinks: false)) {
-      freed += await _deleteEntityMeasuringBytes(entity);
-    }
-    return freed;
+    final cleaner = NativeTempFileCleaner(
+      cacheDirectoryProvider: _cacheDirectoryProvider,
+      documentsDirectoryProvider: _documentsDirectoryProvider,
+    );
+    final report = await cleaner.cleanOnStartup();
+    return report.bytesFreed;
   }
 
   Future<Directory?> _safeDir(Future<Directory> Function() provider) async {
@@ -137,24 +137,6 @@ class StorageUsageService implements StorageUsage {
       // Ignora entradas inaccesibles del sistema operativo.
     }
     return total;
-  }
-
-  Future<int> _deleteEntityMeasuringBytes(FileSystemEntity entity) async {
-    try {
-      if (entity is File) {
-        final len = await entity.length();
-        await entity.delete();
-        return len;
-      }
-      if (entity is Directory) {
-        final len = await _directoryBytes(entity);
-        await entity.delete(recursive: true);
-        return len;
-      }
-    } catch (_) {
-      // Ignora archivos bloqueados temporalmente por el SO.
-    }
-    return 0;
   }
 
   Future<int> _countQuery(MedNexoDatabase db, String sql) async {

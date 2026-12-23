@@ -12,4 +12,5 @@ export 'schema/schema_v2.dart';
 export '../platform/secure/keystore_secure_store.dart';
 export 'storage_exceptions.dart';
 export 'storage_usage_service.dart';
+export 'temp_file_cleaner.dart';
 export 'uuid_v7.dart';

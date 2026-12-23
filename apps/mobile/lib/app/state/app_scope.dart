@@ -29,6 +29,7 @@ class AppScope extends StatelessWidget {
     this.privacy,
     this.storage,
     this.storageUsage,
+    this.tempFileCleaner,
     this.activePatient,
     this.dlcManager,
     this.ragEngine,
@@ -43,6 +44,7 @@ class AppScope extends StatelessWidget {
   final PrivacySettings? privacy;
   final ClinicalStorage? storage;
   final StorageUsage? storageUsage;
+  final TempFileCleaner? tempFileCleaner;
   final ActivePatientController? activePatient;
   final DlcManager? dlcManager;
   final OfflineRagEngine? ragEngine;
@@ -66,6 +68,13 @@ class AppScope extends StatelessWidget {
     if (storageUsage != null) {
       content = StorageUsageScope(
         usage: storageUsage!,
+        child: content,
+      );
+    }
+
+    if (tempFileCleaner != null) {
+      content = TempFileCleanerScope(
+        cleaner: tempFileCleaner!,
         child: content,
       );
     }
@@ -201,6 +210,26 @@ class StorageUsageScope extends InheritedWidget {
   @override
   bool updateShouldNotify(StorageUsageScope oldWidget) =>
       usage != oldWidget.usage;
+}
+
+class TempFileCleanerScope extends InheritedWidget {
+  const TempFileCleanerScope({
+    super.key,
+    required this.cleaner,
+    required super.child,
+  });
+
+  final TempFileCleaner cleaner;
+
+  static TempFileCleaner? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<TempFileCleanerScope>()
+        ?.cleaner;
+  }
+
+  @override
+  bool updateShouldNotify(TempFileCleanerScope oldWidget) =>
+      cleaner != oldWidget.cleaner;
 }
 
 class ActivePatientScope extends InheritedNotifier<ActivePatientController> {

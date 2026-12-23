@@ -28,6 +28,7 @@ class MedNexoApp extends StatefulWidget {
     this.privacySettings,
     this.storage,
     this.storageUsage,
+    this.tempFileCleaner,
     this.activePatient,
     this.dlcManager,
     this.ragEngine,
@@ -45,6 +46,7 @@ class MedNexoApp extends StatefulWidget {
   final PrivacySettings? privacySettings;
   final ClinicalStorage? storage;
   final StorageUsage? storageUsage;
+  final TempFileCleaner? tempFileCleaner;
   final ActivePatientController? activePatient;
   final DlcManager? dlcManager;
   final OfflineRagEngine? ragEngine;
@@ -64,6 +66,7 @@ class _MedNexoAppState extends State<MedNexoApp> {
   late final PrivacySettings _privacySettings;
   late final ClinicalStorage? _storage;
   late final StorageUsage? _storageUsage;
+  late final TempFileCleaner _tempFileCleaner;
   late final ActivePatientController _activePatient;
   late final DlcManager _dlcManager;
   late final OfflineRagEngine _ragEngine;
@@ -96,9 +99,23 @@ class _MedNexoAppState extends State<MedNexoApp> {
     _ownsAppUpdateController = widget.appUpdateController == null;
     _activePatient = widget.activePatient ?? ActivePatientController();
 
+    _tempFileCleaner = widget.tempFileCleaner ??
+        widget.backend?.tempFileCleaner ??
+        createTempFileCleaner();
+
     _session = widget.session ??
-        (Session(secureStore: widget.backend?.secretKeyValueStore)
-          ..restore());
+        (Session(
+          secureStore: widget.backend?.secretKeyValueStore,
+          onLogoutCleanup: () async {
+            await _tempFileCleaner.cleanOnLogout();
+          },
+        )..restore());
+    if (widget.session != null && _session.onLogoutCleanup == null) {
+      _session.onLogoutCleanup = () async {
+        await _tempFileCleaner.cleanOnLogout();
+      };
+    }
+    unawaited(_tempFileCleaner.cleanOnStartup());
     _aiSettings = widget.aiSettings ?? (AiSettings()..load());
     _navigation = widget.navigation ?? NavigationState();
     _themeController = widget.themeController ?? (ThemeController()..load());
@@ -155,6 +172,7 @@ class _MedNexoAppState extends State<MedNexoApp> {
       privacy: _privacySettings,
       storage: _storage,
       storageUsage: _storageUsage,
+      tempFileCleaner: _tempFileCleaner,
       activePatient: _activePatient,
       dlcManager: _dlcManager,
       ragEngine: _ragEngine,

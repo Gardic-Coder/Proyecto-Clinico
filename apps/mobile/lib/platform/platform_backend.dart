@@ -7,14 +7,15 @@ import 'secure/secure_store.dart';
 /// dominio solo ven estas interfaces. Así ningún widget ni servicio compartido
 /// necesita consultar `kIsWeb` ni importar Drift, `dart:io` o plugins nativos.
 class PlatformBackend {
-  const PlatformBackend({
+  PlatformBackend({
     required this.name,
     required this.clinicalStorage,
     required this.secretStore,
     required this.secretKeyValueStore,
     required this.storageUsage,
+    TempFileCleaner? tempFileCleaner,
     required this.isWeb,
-  });
+  }) : tempFileCleaner = tempFileCleaner ?? NoopTempFileCleaner();
 
   /// Identificador legible (`native` o `web`) para telemetría sin PII.
   final String name;
@@ -30,6 +31,9 @@ class PlatformBackend {
 
   /// Medición y limpieza del almacenamiento local.
   final StorageUsage storageUsage;
+
+  /// Gestor de limpieza de archivos temporales y buffers efímeros (#32).
+  final TempFileCleaner tempFileCleaner;
 
   /// `true` en Flutter Web. Solo el bootstrap y las fábricas lo consultan.
   final bool isWeb;

@@ -108,3 +108,76 @@ class WebStorageUsage implements StorageUsage {
   @override
   Future<int> clearTemporaryCache() async => 0;
 }
+
+/// Implementación web de [TempFileCleaner] sin dependencias de `dart:io`.
+///
+/// Limpia los buffers efímeros en memoria (p. ej. mappings PII) y permite
+/// registrar hooks de limpieza de caché web (CacheStorage / IndexedDB / OPFS)
+/// que se ejecutan en arranque y al cerrar sesión (#32, #250).
+class WebTempFileCleaner implements TempFileCleaner {
+  WebTempFileCleaner({
+    this.onClearWebCache,
+  });
+
+  final Future<int> Function()? onClearWebCache;
+  final Set<VoidCallback> _bufferCleaners = <VoidCallback>{};
+
+  @override
+  Future<TempCleanupReport> cleanOnStartup() async {
+    final freed = await _runWebCacheHook();
+    return TempCleanupReport(
+      bytesFreed: freed,
+      completedAt: DateTime.now(),
+    );
+  }
+
+  @override
+  Future<TempCleanupReport> cleanOnLogout() async {
+    final freed = await _runWebCacheHook();
+    final cleared = clearEphemeralBuffers();
+    return TempCleanupReport(
+      bytesFreed: freed,
+      buffersCleared: cleared,
+      completedAt: DateTime.now(),
+    );
+  }
+
+  @override
+  Future<TempCleanupReport> cleanFlowArtifacts(Iterable<String> paths) async =>
+      TempCleanupReport(completedAt: DateTime.now());
+
+  @override
+  Future<bool> deleteTempFile(String path) async => false;
+
+  @override
+  void registerEphemeralBufferCleaner(VoidCallback cleaner) {
+    _bufferCleaners.add(cleaner);
+  }
+
+  @override
+  void unregisterEphemeralBufferCleaner(VoidCallback cleaner) {
+    _bufferCleaners.remove(cleaner);
+  }
+
+  @override
+  int clearEphemeralBuffers() {
+    var count = 0;
+    for (final cleaner in List<VoidCallback>.of(_bufferCleaners)) {
+      try {
+        cleaner();
+        count++;
+      } catch (_) {}
+    }
+    return count;
+  }
+
+  Future<int> _runWebCacheHook() async {
+    final hook = onClearWebCache;
+    if (hook == null) return 0;
+    try {
+      return await hook();
+    } catch (_) {
+      return 0;
+    }
+  }
+}

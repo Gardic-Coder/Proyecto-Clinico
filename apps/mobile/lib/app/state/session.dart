@@ -22,6 +22,7 @@ class Session extends ChangeNotifier {
     GoogleAuthClient? googleAuth,
     User? initialUser,
     bool restoring = true,
+    this.onLogoutCleanup,
   })  : api = client ?? ApiClient(),
         _secureStore = secureStore ?? createSecretKeyValueStore(),
         _googleAuth = googleAuth ?? GoogleSignInClient(),
@@ -34,6 +35,10 @@ class Session extends ChangeNotifier {
   final ApiClient api;
   final SecureKeyValueStore _secureStore;
   final GoogleAuthClient _googleAuth;
+
+  /// Callback opcional ejecutado en `logout()` y `deleteAccount()` para
+  /// purgar archivos temporales, caché web y buffers efímeros PII (#32).
+  Future<void> Function()? onLogoutCleanup;
 
   static const _kAccess = 'mednexo.access_token';
   static const _kRefresh = 'mednexo.refresh_token';
@@ -180,6 +185,7 @@ class Session extends ChangeNotifier {
     await api.logout();
     await _safeGoogleSignOut();
     await _clearStored();
+    await _runLogoutCleanup();
     _user = null;
     _error = null;
     notifyListeners();
@@ -224,6 +230,7 @@ class Session extends ChangeNotifier {
       await api.deleteAccount(password: password, confirm: confirm);
       await _safeGoogleSignOut();
       await _clearStored();
+      await _runLogoutCleanup();
       _user = null;
       _email = null;
       notifyListeners();
@@ -239,6 +246,16 @@ class Session extends ChangeNotifier {
       await _googleAuth.signOut();
     } catch (_) {
       // No bloquea logout ni limpieza local si Google SDK no está activo.
+    }
+  }
+
+  Future<void> _runLogoutCleanup() async {
+    final cleanup = onLogoutCleanup;
+    if (cleanup == null) return;
+    try {
+      await cleanup();
+    } catch (_) {
+      // Mejor esfuerzo: no debe bloquear el cierre de sesión.
     }
   }
 

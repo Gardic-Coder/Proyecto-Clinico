@@ -5,3 +5,5 @@ ClinicalStorage createClinicalStorage() => WebClinicalStorage();
 
 StorageUsage createStorageUsage(ClinicalStorage storage) =>
     const WebStorageUsage();
+
+TempFileCleaner createTempFileCleaner() => WebTempFileCleaner();

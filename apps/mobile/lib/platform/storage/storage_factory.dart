@@ -9,3 +9,6 @@ ClinicalStorage createClinicalStorage() => impl.createClinicalStorage();
 /// Crea el servicio de medición de almacenamiento para [storage].
 StorageUsage createStorageUsage(ClinicalStorage storage) =>
     impl.createStorageUsage(storage);
+
+/// Crea el gestor de limpieza de archivos temporales de la plataforma actual.
+TempFileCleaner createTempFileCleaner() => impl.createTempFileCleaner();

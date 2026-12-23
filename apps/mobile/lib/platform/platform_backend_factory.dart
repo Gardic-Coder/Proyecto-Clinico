@@ -19,6 +19,7 @@ PlatformBackend createPlatformBackend() {
     secretStore: createSecureStore(keyValueStore: keyValueStore),
     secretKeyValueStore: keyValueStore,
     storageUsage: createStorageUsage(storage),
+    tempFileCleaner: createTempFileCleaner(),
     isWeb: isWebPlatform,
   );
 }
