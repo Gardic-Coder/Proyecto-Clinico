@@ -1,0 +1,41 @@
+# Plantilla Caddy TLS para servir la PWA de MedNexo + proxy de API (/v1/*).
+# Garantiza HTTPS, CSP, HSTS, Permissions-Policy, Cross-Origin-Resource-Policy
+# y Cache-Control: no-store en todas las rutas clínicas (/v1/*).
+
+{$PWA_DOMAIN:app.mednexo.gardic-coder.dev} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+		Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Resource-Policy "same-origin"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	@api path /v1/* /healthz
+	handle @api {
+		header Cache-Control "no-store, no-cache, must-revalidate, private"
+		header Pragma "no-cache"
+		reverse_proxy api:8080 {
+			header_up -CF-Connecting-IP
+			header_up -X-Real-IP
+		}
+	}
+
+	@sw path /sw.js /index.html /manifest.json
+	handle @sw {
+		header Cache-Control "no-cache, must-revalidate"
+		root * /srv/mednexo-pwa
+		file_server
+	}
+
+	handle {
+		root * /srv/mednexo-pwa
+		try_files {path} /index.html
+		file_server
+	}
+}

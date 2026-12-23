@@ -3,28 +3,36 @@ import 'package:flutter/material.dart';
 import '../design_system/theme/app_theme.dart';
 import '../design_system/tokens/app_colors.dart';
 import '../design_system/tokens/app_platform_tokens.dart';
-import '../design_system/tokens/app_radius.dart';
 import '../design_system/tokens/app_spacing.dart';
-import '../design_system/widgets/app_icon_badge.dart';
+import '../design_system/widgets/app_inline_banner.dart';
+import '../design_system/widgets/app_responsive_layout.dart';
 import '../design_system/widgets/app_section_card.dart';
+import '../design_system/widgets/app_status_chip.dart';
+import '../design_system/widgets/mednexo_brand_wordmark.dart';
 import '../platform/platform_backend.dart';
 import '../platform/platform_capabilities.dart';
 
-/// Shell mínimo de la PWA.
+/// Shell de la PWA de MedNexo (#248a, #249).
 ///
-/// Esta pantalla existe para validar el target web y la selección condicional
-/// de bootstrap (#248a). Soporta tema claro/oscuro y tokens de plataforma (#154).
+/// Compila de forma 100 % independiente de `dart:io`, SQLCipher y plugins
+/// nativos. Soporta tema claro/oscuro, safe areas, historial del navegador y
+/// aviso explícito de que el contenido clínico requiere sincronización en nube
+/// cifrada ZK.
 class MedNexoWebShell extends StatelessWidget {
   const MedNexoWebShell({
     super.key,
     this.backend,
     this.themeMode = ThemeMode.system,
     this.palette = MedNexoPalette.clinicalTeal,
+    this.isOnline = true,
+    this.initialRoute,
   });
 
   final PlatformBackend? backend;
   final ThemeMode themeMode;
   final MedNexoPalette palette;
+  final bool isOnline;
+  final String? initialRoute;
 
   static const _capabilities = PlatformCapabilities.web;
 
@@ -45,10 +53,19 @@ class MedNexoWebShell extends StatelessWidget {
       theme: lightTheme,
       darkTheme: darkTheme,
       themeMode: themeMode,
-      home: _WebShellBody(
-        backend: backend,
-        capabilities: _capabilities,
-      ),
+      initialRoute: initialRoute ?? '/',
+      onGenerateRoute: (settings) {
+        final routeName = settings.name ?? '/';
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => _WebShellBody(
+            backend: backend,
+            capabilities: _capabilities,
+            isOnline: isOnline,
+            currentPath: routeName,
+          ),
+        );
+      },
     );
   }
 }
@@ -57,18 +74,20 @@ class _WebShellBody extends StatelessWidget {
   const _WebShellBody({
     required this.backend,
     required this.capabilities,
+    required this.isOnline,
+    required this.currentPath,
   });
 
   final PlatformBackend? backend;
   final PlatformCapabilities capabilities;
+  final bool isOnline;
+  final String currentPath;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final viewportWidth = MediaQuery.sizeOf(context).width;
-    final maxWidth = AppPlatformTokens.contentMaxWidth(viewportWidth);
     final physics = AppPlatformTokens.scrollPhysics(theme.platform);
 
     return Scaffold(
@@ -96,141 +115,146 @@ class _WebShellBody extends StatelessWidget {
               ),
             ),
           ),
-          SafeArea(
+          AppResponsiveLayout(
             child: Center(
               child: SingleChildScrollView(
                 physics: physics,
-                padding: AppPlatformTokens.screenHorizontalPadding(
-                  viewportWidth,
-                ).add(const EdgeInsets.symmetric(vertical: AppSpacing.xl)),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: maxWidth),
-                  child: AppSectionCard(
-                    padding: const EdgeInsets.all(AppSpacing.xl),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          children: [
-                            const AppIconBadge(
-                              icon: Icons.medical_information_outlined,
-                              size: 48,
-                              iconSize: 26,
-                              borderRadius: AppRadius.mdAll,
-                              useGradient: true,
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                child: AppSectionCard(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: MedNexoBrandWordmark(
+                              markSize: 44,
+                              showSubtitle: true,
+                              subtitle: 'Asistente clínico · PWA',
                             ),
-                            const SizedBox(width: AppSpacing.sm + 2),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'MedNexo',
-                                  style:
-                                      theme.textTheme.headlineSmall?.copyWith(
-                                    color: scheme.primary,
-                                  ),
-                                ),
-                                Text(
-                                  'Asistente clínico',
-                                  style: theme.textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        Text(
-                          'PWA en preparación',
-                          style: theme.textTheme.headlineMedium,
-                        ),
-                        const SizedBox(height: AppSpacing.xs + 2),
-                        Text(
-                          'Esta build web valida que Flutter Web compila sin '
-                          'arrastrar SQLCipher, ML Kit, sherpa_onnx ni dart:io. '
-                          'La beta para iOS y la UI compartida llegan en las '
-                          'siguientes issues de la Épica 7.',
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                            height: 1.45,
                           ),
-                        ),
-                        const SizedBox(height: AppSpacing.xl),
-                        const Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            _CapabilityChip(
-                              icon: Icons.cloud_outlined,
-                              label: 'IA en servidor',
-                            ),
-                            _CapabilityChip(
-                              icon: Icons.lock_outline,
-                              label: 'Nube cifrada ZK',
-                            ),
-                            _CapabilityChip(
-                              icon: Icons.block_outlined,
-                              label: 'Sin IA local',
-                            ),
-                            _CapabilityChip(
-                              icon: Icons.storage_outlined,
-                              label: 'Sin SQLCipher',
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.xl),
-                        AppSectionCard(
-                          elevated: false,
-                          backgroundColor: scheme.surfaceContainer,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                            vertical: AppSpacing.sm,
+                          AppStatusChip(
+                            label: isOnline ? 'Nube ZK' : 'Sin conexión',
+                            icon: isOnline
+                                ? Icons.cloud_done_outlined
+                                : Icons.cloud_off_outlined,
+                            tone: isOnline
+                                ? AppStatusTone.success
+                                : AppStatusTone.warning,
                           ),
-                          child: Column(
-                            children: [
-                              _CapabilityRow(
-                                label: 'IA local',
-                                value: capabilities.localAi,
-                              ),
-                              const Divider(),
-                              _CapabilityRow(
-                                label: 'IA de servidor',
-                                value: capabilities.serverAi,
-                              ),
-                              const Divider(),
-                              _CapabilityRow(
-                                label: 'BD local cifrada',
-                                value: capabilities.localDb,
-                              ),
-                              const Divider(),
-                              _CapabilityRow(
-                                label: 'Sync cifrada',
-                                value: capabilities.cloudSync,
-                              ),
-                              const Divider(),
-                              _CapabilityRow(
-                                label: 'DLC Offline Plus',
-                                value: capabilities.dlc,
-                              ),
-                              const Divider(),
-                              _CapabilityRow(
-                                label: 'Grabación en background',
-                                value: capabilities.backgroundRecording,
-                              ),
-                            ],
-                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      AppInlineBanner(
+                        key: const ValueKey('pwa_cloud_requirement_banner'),
+                        message: isOnline
+                            ? 'El app shell está listo. Tus notas clínicas se cifran '
+                                'de extremo a extremo en la nube ZK y nunca se '
+                                'cachean en claro en el navegador.'
+                            : 'Sin conexión: el app shell carga offline, pero el '
+                                'contenido clínico requiere conexión a la nube cifrada.',
+                        tone: isOnline
+                            ? AppBannerTone.info
+                            : AppBannerTone.warning,
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Text(
+                        'PWA en preparación',
+                        style: theme.textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: AppSpacing.xs + 2),
+                      Text(
+                        'Target web aislado sin SQLCipher, ML Kit, sherpa_onnx ni '
+                        'dart:io. Compatible con instalación en Chrome y Safari iOS.',
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          height: 1.45,
                         ),
-                        const SizedBox(height: AppSpacing.lg),
-                        Text(
-                          'Plataforma: ${backend?.name ?? 'web'}. '
-                          'Siguiente: #249 shell PWA, #251 cifrado ZK, '
-                          '#253 API de blobs y #256 sesión web.',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
+                      ),
+                      if (currentPath != '/') ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        AppStatusChip(
+                          label: 'Ruta activa: $currentPath',
+                          icon: Icons.link_outlined,
+                          tone: AppStatusTone.neutral,
                         ),
                       ],
-                    ),
+                      const SizedBox(height: AppSpacing.xl),
+                      const Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _CapabilityChip(
+                            icon: Icons.cloud_outlined,
+                            label: 'IA en servidor',
+                          ),
+                          _CapabilityChip(
+                            icon: Icons.lock_outline,
+                            label: 'Nube cifrada ZK',
+                          ),
+                          _CapabilityChip(
+                            icon: Icons.block_outlined,
+                            label: 'Sin IA local',
+                          ),
+                          _CapabilityChip(
+                            icon: Icons.storage_outlined,
+                            label: 'Caché cifrada',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      AppSectionCard(
+                        elevated: false,
+                        backgroundColor: scheme.surfaceContainer,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.sm,
+                        ),
+                        child: Column(
+                          children: [
+                            _CapabilityRow(
+                              label: 'IA local',
+                              value: capabilities.localAi,
+                            ),
+                            const Divider(),
+                            _CapabilityRow(
+                              label: 'IA de servidor',
+                              value: capabilities.serverAi,
+                            ),
+                            const Divider(),
+                            _CapabilityRow(
+                              label: 'BD local cifrada',
+                              value: capabilities.localDb,
+                            ),
+                            const Divider(),
+                            _CapabilityRow(
+                              label: 'Sync cifrada',
+                              value: capabilities.cloudSync,
+                            ),
+                            const Divider(),
+                            _CapabilityRow(
+                              label: 'DLC Offline Plus',
+                              value: capabilities.dlc,
+                            ),
+                            const Divider(),
+                            _CapabilityRow(
+                              label: 'Grabación en background',
+                              value: capabilities.backgroundRecording,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Text(
+                        'Plataforma: ${backend?.name ?? 'web'} · '
+                        'Service worker limitado al app shell (cero PHI en CacheStorage).',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
