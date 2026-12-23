@@ -45,22 +45,19 @@ class AppSectionTile extends StatelessWidget {
                 foregroundColor: destructive ? scheme.onErrorContainer : null,
               )
             : null,
-        title: Row(
+        title: Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Flexible(
-              child: Text(
-                title,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: destructive ? scheme.error : null,
-                ),
+            Text(
+              title,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: destructive ? scheme.error : null,
               ),
             ),
-            if (badge != null) ...[
-              const SizedBox(width: AppSpacing.xs),
-              badge!,
-            ],
+            ?badge,
           ],
         ),
         subtitle: subtitle != null
