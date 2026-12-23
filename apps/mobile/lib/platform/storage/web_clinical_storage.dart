@@ -14,6 +14,13 @@ import '../storage/clinical_storage.dart';
 
 /// Implementación que mantiene la UI funcional sin persistencia local.
 class WebClinicalStorage implements ClinicalStorage {
+  WebClinicalStorage({
+    this.onWipeWebCache,
+    this.onPurgeCloudBlobs,
+  });
+
+  final Future<void> Function()? onWipeWebCache;
+  final Future<void> Function()? onPurgeCloudBlobs;
   StorageStatus _status = StorageStatus.uninitialized;
 
   @override
@@ -68,6 +75,12 @@ class WebClinicalStorage implements ClinicalStorage {
 
   @override
   Future<void> wipeAllLocalData({bool reinitialize = false}) async {
+    try {
+      await onWipeWebCache?.call();
+    } catch (_) {}
+    try {
+      await onPurgeCloudBlobs?.call();
+    } catch (_) {}
     _status = StorageStatus.uninitialized;
     if (reinitialize) {
       await initialize();

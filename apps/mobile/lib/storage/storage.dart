@@ -13,4 +13,5 @@ export '../platform/secure/keystore_secure_store.dart';
 export 'storage_exceptions.dart';
 export 'storage_usage_service.dart';
 export 'temp_file_cleaner.dart';
+export 'user_data_wipe_service.dart';
 export 'uuid_v7.dart';

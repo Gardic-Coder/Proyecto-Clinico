@@ -95,16 +95,24 @@ class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
 
     final storage = StorageScope.maybeOf(context);
     if (storage == null) return;
+    final ragEngine = RagEngineScope.maybeOf(context);
+    final dlcManager = DlcScope.maybeOf(context);
+    final activePatient = ActivePatientScope.maybeOf(context);
+    final tempCleaner = TempFileCleanerScope.maybeOf(context);
 
     setState(() => _busyAction = true);
     try {
+      await ragEngine?.unload();
+      activePatient?.clear();
       await storage.wipeAllLocalData(reinitialize: true);
+      await tempCleaner?.cleanOnLogout();
+      await dlcManager?.initialize();
       await _refresh();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Datos clínicos locales eliminados y base reiniciada en limpio.',
+            'Datos clínicos, modelos, temporales y claves locales eliminados.',
           ),
         ),
       );
@@ -319,7 +327,8 @@ class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
                     ),
                   ),
                   subtitle: const Text(
-                    'Elimina notas, plantillas y destruye la clave de cifrado.',
+                    'Elimina notas, pacientes, modelos ONNX/RAG/CIE-10, '
+                    'temporales y destruye las claves de cifrado.',
                   ),
                   trailing: Icon(Icons.chevron_right, color: scheme.error),
                   onTap: _confirmAndWipeLocalData,
@@ -361,9 +370,10 @@ class _WipeConfirmationDialogState extends State<_WipeConfirmationDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
-            'Esta acción eliminará permanentemente todas las notas '
-            'clínicas, plantillas personalizadas, calculadoras de '
-            'usuario y la clave de cifrado del dispositivo. Tu cuenta '
+            'Esta acción eliminará permanentemente todas las notas clínicas, '
+            'pacientes, plantillas y calculadoras personalizadas, modelos '
+            'ONNX/RAG/CIE-10, documentos importados, archivos temporales, '
+            'licencias locales y claves de cifrado del dispositivo. Tu cuenta '
             'seguirá activa.',
           ),
           const SizedBox(height: AppSpacing.md),
