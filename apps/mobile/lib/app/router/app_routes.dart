@@ -16,6 +16,7 @@ class AppRoutes {
   static const String register = '/auth/register';
   static const String passwordRecovery = '/auth/recovery';
   static const String shell = '/shell';
+  static const String globalSearch = '/search';
   static const String noteDetail = '/notes/detail';
   static const String noteEditor = '/notes/editor';
   static const String notebook = '/notes/notebook';

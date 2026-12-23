@@ -20,6 +20,7 @@ import '../../features/notebook/notebook_screen.dart';
 import '../../features/notebook/smart_notepad_screen.dart';
 import '../../features/onboarding/privacy_onboarding_screen.dart';
 import '../../features/patients/patient_timeline_screen.dart';
+import '../../features/search/global_search_screen.dart';
 import '../../features/settings/ai_pro_dlc_screen.dart';
 import '../../features/settings/ai_settings_screen.dart';
 import '../../features/settings/privacy_settings_screen.dart';
@@ -80,6 +81,14 @@ class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => AppShell(enableAiCapture: enableAiCapture),
+        );
+
+      case AppRoutes.globalSearch:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => GlobalSearchScreen(
+            enableAiCapture: enableAiCapture,
+          ),
         );
 
       case AppRoutes.noteDetail:

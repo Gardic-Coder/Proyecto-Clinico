@@ -6,6 +6,7 @@ import '../../features/calculators/calculators_screen.dart';
 import '../../features/notes/notes_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/templates/templates_screen.dart';
+import '../router/app_routes.dart';
 import '../state/app_scope.dart';
 import '../state/navigation_state.dart';
 
@@ -91,6 +92,15 @@ class AppShell extends StatelessWidget {
             Text(activeTab.label),
           ],
         ),
+        actions: [
+          IconButton(
+            key: const ValueKey('app_shell_global_search_button'),
+            tooltip: 'Búsqueda global',
+            icon: const Icon(Icons.search),
+            onPressed: () =>
+                Navigator.of(context).pushNamed(AppRoutes.globalSearch),
+          ),
+        ],
       ),
       body: IndexedStack(
         index: activeIndex,
