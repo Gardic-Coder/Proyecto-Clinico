@@ -231,6 +231,21 @@ class SettingsScreen extends StatelessWidget {
                   ],
                   const Divider(),
                   ListTile(
+                    key: const ValueKey('settings_about_tile'),
+                    dense: true,
+                    visualDensity: VisualDensity.compact,
+                    leading: const AppIconBadge(
+                      icon: Icons.info_outline_rounded,
+                      size: 32,
+                      iconSize: 17,
+                    ),
+                    title: const Text('Acerca de MedNexo'),
+                    subtitle: const Text('Identidad, versión y licencias'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => showMedNexoAboutDialog(context),
+                  ),
+                  const Divider(),
+                  ListTile(
                     dense: true,
                     visualDensity: VisualDensity.compact,
                     leading: AppIconBadge(

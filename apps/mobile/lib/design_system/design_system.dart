@@ -19,4 +19,5 @@ export 'widgets/app_icon_badge.dart';
 export 'widgets/app_inline_banner.dart';
 export 'widgets/app_loading_state.dart';
 export 'widgets/app_section_card.dart';
+export 'widgets/mednexo_brand_wordmark.dart';
 export 'widgets/theme_appearance_picker.dart';
