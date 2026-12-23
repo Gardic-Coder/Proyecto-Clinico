@@ -19,3 +19,4 @@ export 'storage/clinical_storage.dart';
 export 'storage/database_factory.dart';
 export 'storage/file_store.dart';
 export 'storage/storage_factory.dart';
+export 'storage/web_encrypted_cache.dart';

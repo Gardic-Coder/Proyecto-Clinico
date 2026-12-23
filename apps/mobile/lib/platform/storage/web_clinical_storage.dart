@@ -11,14 +11,18 @@ import '../../calculators/registry/calculator_registry.dart';
 import '../../templates/models/template_models.dart';
 import '../../templates/registry/template_registry.dart';
 import '../storage/clinical_storage.dart';
+import 'web_encrypted_cache.dart';
 
-/// Implementación que mantiene la UI funcional sin persistencia local.
+/// Implementación web de [ClinicalStorage] respaldada por caché cifrada
+/// descartable ([EncryptedWebCacheStore]) y nube ZK como fuente de verdad (#250).
 class WebClinicalStorage implements ClinicalStorage {
   WebClinicalStorage({
+    this.encryptedCache,
     this.onWipeWebCache,
     this.onPurgeCloudBlobs,
   });
 
+  final EncryptedWebCacheStore? encryptedCache;
   final Future<void> Function()? onWipeWebCache;
   final Future<void> Function()? onPurgeCloudBlobs;
   StorageStatus _status = StorageStatus.uninitialized;
@@ -76,6 +80,9 @@ class WebClinicalStorage implements ClinicalStorage {
   @override
   Future<void> wipeAllLocalData({bool reinitialize = false}) async {
     try {
+      await encryptedCache?.clearOnLogout();
+    } catch (_) {}
+    try {
       await onWipeWebCache?.call();
     } catch (_) {}
     try {
@@ -99,27 +106,48 @@ class WebClinicalStorage implements ClinicalStorage {
   void removeListener(VoidCallback listener) {}
 }
 
-/// En web no existe todavía medición de cuota de IndexedDB/OPFS (#250).
+/// Medición de cuota y limpieza de la caché cifrada descartable en PWA (#250).
 class WebStorageUsage implements StorageUsage {
-  const WebStorageUsage();
+  const WebStorageUsage({this.encryptedCache});
+
+  final EncryptedWebCacheStore? encryptedCache;
 
   @override
   Future<StorageUsageSnapshot> inspect() async {
+    final cache = encryptedCache;
+    if (cache == null) {
+      return StorageUsageSnapshot(
+        databaseBytes: 0,
+        cacheBytes: 0,
+        modelsBytes: 0,
+        activeNotesCount: 0,
+        customTemplatesCount: 0,
+        customCalculatorsCount: 0,
+        isDatabaseEncrypted: true,
+        hasDatabaseFile: false,
+        measuredAt: DateTime.now(),
+      );
+    }
+    final quota = await cache.inspectQuota();
     return StorageUsageSnapshot(
       databaseBytes: 0,
-      cacheBytes: 0,
+      cacheBytes: quota.usedBytes,
       modelsBytes: 0,
-      activeNotesCount: 0,
+      activeNotesCount: quota.cachedBlobCount,
       customTemplatesCount: 0,
       customCalculatorsCount: 0,
-      isDatabaseEncrypted: false,
+      isDatabaseEncrypted: true,
       hasDatabaseFile: false,
       measuredAt: DateTime.now(),
     );
   }
 
   @override
-  Future<int> clearTemporaryCache() async => 0;
+  Future<int> clearTemporaryCache() async {
+    final cache = encryptedCache;
+    if (cache == null) return 0;
+    return cache.clearDiscardableCache();
+  }
 }
 
 /// Implementación web de [TempFileCleaner] sin dependencias de `dart:io`.
