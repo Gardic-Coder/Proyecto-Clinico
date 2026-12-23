@@ -10,9 +10,16 @@ class StorageSettingsScreen extends StatefulWidget {
   const StorageSettingsScreen({
     super.key,
     this.usageService,
+    this.onExportBackup,
+    this.onRestoreBackup,
   });
 
   final StorageUsage? usageService;
+
+  /// Callbacks opcionales de respaldo cifrado `.mnx` (#39), inyectados en
+  /// plataformas nativas (en PWA se utiliza sincronización ZK en la nube).
+  final Future<String?> Function(String passphrase)? onExportBackup;
+  final Future<String?> Function(String passphrase)? onRestoreBackup;
 
   @override
   State<StorageSettingsScreen> createState() => _StorageSettingsScreenState();
@@ -83,6 +90,51 @@ class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
       if (mounted) {
         setState(() => _busyAction = false);
       }
+    }
+  }
+
+  Future<void> _promptBackupPassphrase({required bool isRestore}) async {
+    final callback =
+        isRestore ? widget.onRestoreBackup : widget.onExportBackup;
+    if (callback == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'El respaldo local .mnx solo aplica en nativo; en PWA usa sincronización cifrada en la nube.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final passphrase = await showDialog<String>(
+      context: context,
+      builder: (_) => _BackupPassphraseDialog(isRestore: isRestore),
+    );
+    if (passphrase == null || passphrase.isEmpty || !mounted) return;
+
+    setState(() => _busyAction = true);
+    try {
+      final resultMessage = await callback(passphrase);
+      await _refresh();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            resultMessage ??
+                (isRestore
+                    ? 'Backup cifrado (.mnx) restaurado correctamente.'
+                    : 'Backup cifrado (.mnx) exportado correctamente.'),
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error en respaldo .mnx: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _busyAction = false);
     }
   }
 
@@ -294,6 +346,39 @@ class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.sectionGap),
+            const AppSectionHeader(title: 'Respaldo cifrado (.mnx)'),
+            AppSectionCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListTile(
+                    key: const ValueKey('storage_export_mnx_tile'),
+                    enabled: !_busyAction,
+                    leading: const Icon(Icons.file_upload_outlined),
+                    title: const Text('Exportar backup cifrado (.mnx)'),
+                    subtitle: const Text(
+                      'Cifra pacientes, notas, fragmentos y plantillas v2 con Argon2id + AES-256-GCM (sin vectores ni frase de recuperación).',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _promptBackupPassphrase(isRestore: false),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    key: const ValueKey('storage_restore_mnx_tile'),
+                    enabled: !_busyAction,
+                    leading: const Icon(Icons.restore_page_outlined),
+                    title: const Text('Restaurar backup cifrado (.mnx)'),
+                    subtitle: const Text(
+                      'Valida integridad, versión y migra backups v1 a v2.',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _promptBackupPassphrase(isRestore: true),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sectionGap),
             const AppSectionHeader(title: 'Mantenimiento'),
             AppSectionCard(
               padding: EdgeInsets.zero,
@@ -338,6 +423,81 @@ class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _BackupPassphraseDialog extends StatefulWidget {
+  const _BackupPassphraseDialog({required this.isRestore});
+
+  final bool isRestore;
+
+  @override
+  State<_BackupPassphraseDialog> createState() =>
+      _BackupPassphraseDialogState();
+}
+
+class _BackupPassphraseDialogState extends State<_BackupPassphraseDialog> {
+  final _controller = TextEditingController();
+  bool _obscure = true;
+  bool _valid = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(
+        widget.isRestore
+            ? 'Contraseña del backup .mnx'
+            : 'Proteger backup .mnx',
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            widget.isRestore
+                ? 'Introduce la contraseña con la que cifraste el archivo .mnx.'
+                : 'Elige una contraseña (mínimo 8 caracteres). La frase de recuperación nunca se incluye en el backup.',
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: _controller,
+            obscureText: _obscure,
+            autofocus: true,
+            decoration: InputDecoration(
+              labelText: 'Contraseña del backup',
+              suffixIcon: IconButton(
+                onPressed: () => setState(() => _obscure = !_obscure),
+                icon: Icon(
+                  _obscure ? Icons.visibility_off : Icons.visibility,
+                ),
+              ),
+            ),
+            onChanged: (value) {
+              final ok = value.length >= 8;
+              if (ok != _valid) setState(() => _valid = ok);
+            },
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: _valid
+              ? () => Navigator.of(context).pop(_controller.text)
+              : null,
+          child: Text(widget.isRestore ? 'Restaurar' : 'Exportar'),
+        ),
+      ],
     );
   }
 }

@@ -1,5 +1,6 @@
 export '../platform/storage/clinical_storage.dart';
 export 'dek_manager.dart';
+export 'local_backup_service.dart';
 export 'local_storage_controller.dart';
 export 'mednexo_database.dart';
 export 'migrations/database_migrations.dart';
