@@ -69,6 +69,7 @@ type Server struct {
 	jobStore               JobStore
 	telemetryStore         TelemetryStore
 	syncStore              SyncStore
+	opsStore               OpsMetricsStore
 	syncMaxBytes           int64
 	syncMaxEntities        int
 	jwtKeys                *authn.JWTKeyRing
@@ -134,6 +135,7 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		jobSt       JobStore
 		telemetrySt TelemetryStore
 		syncSt      SyncStore
+		opsSt       OpsMetricsStore
 		googleVer   authn.OAuthVerifier
 	)
 	if st != nil {
@@ -141,6 +143,7 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		jobSt = st
 		telemetrySt = st
 		syncSt = st
+		opsSt = st
 	}
 	if cfg.GoogleOAuthEnabled() {
 		googleVer = authn.NewGoogleVerifier(cfg.GoogleOAuthClientIDs)
@@ -173,6 +176,7 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		jobStore:               jobSt,
 		telemetryStore:         telemetrySt,
 		syncStore:              syncSt,
+		opsStore:               opsSt,
 		jwtKeys:                jwtKeys,
 		googleVerifier:         googleVer,
 		oauthChallenges:        NewOAuthChallengeStore(oauthChallengeTTL),
@@ -254,6 +258,7 @@ func (s *Server) Router() http.Handler {
 			r.Post("/auth/password-reset/confirm", s.confirmPasswordReset)
 		})
 		r.Post("/auth/logout", s.logout)
+		r.Get("/ops/dashboard", s.opsDashboard)
 		r.Get("/ops/ai/metrics", s.opsAIMetrics)
 		r.Post("/ops/ai/kill-switch", s.opsSetKillSwitch)
 

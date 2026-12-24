@@ -163,6 +163,17 @@ func TestCoreEncryptedEntitiesMigrationZeroKnowledge(t *testing.T) {
 	}
 }
 
+func TestCoreTelemetryWebPlatformMigration(t *testing.T) {
+	raw, err := fs.ReadFile(migrations.CoreFS(), "0008_telemetry_web_platform.sql")
+	if err != nil {
+		t.Fatalf("leer 0008_telemetry_web_platform.sql: %v", err)
+	}
+	sql := strings.ToLower(string(raw))
+	if !strings.Contains(sql, "'web'") || !strings.Contains(sql, "telemetry_events") {
+		t.Errorf("0008_telemetry_web_platform.sql debe habilitar platform='web'")
+	}
+}
+
 func TestServerAIJobErrorMigrationSanitizesLegacyRows(t *testing.T) {
 	raw, err := fs.ReadFile(migrations.ServerAIFS(), "0002_sanitize_job_errors.sql")
 	if err != nil {
