@@ -82,6 +82,7 @@ type Server struct {
 	quotas                 *quotas.Manager
 	aiOps                  *aiops.Tracker
 	ragService             *rag.Service
+	llmClient              LLMCompleter
 	aiKillSwitch           atomic.Bool
 	authRateLimit          func(http.Handler) http.Handler
 	oauthRateLimit         func(http.Handler) http.Handler
@@ -265,6 +266,7 @@ func (s *Server) Router() http.Handler {
 			r.Get("/ai/quotas", s.getAIQuotas)
 			r.Post("/ai/gateway/verify", s.piiGatewayVerify)
 			r.Post("/ai/rag/search", s.ragSearch)
+			r.Post("/ai/map-template", s.mapTemplateToSpans)
 			r.Group(func(r chi.Router) {
 				if s.syncRateLimit != nil {
 					r.Use(s.syncRateLimit)
