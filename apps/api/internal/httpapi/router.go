@@ -25,6 +25,7 @@ import (
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/mailer"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/ratelimit"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/quotas"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/rag"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
@@ -80,6 +81,7 @@ type Server struct {
 	piiGateway             *piigateway.Gateway
 	quotas                 *quotas.Manager
 	aiOps                  *aiops.Tracker
+	ragService             *rag.Service
 	aiKillSwitch           atomic.Bool
 	authRateLimit          func(http.Handler) http.Handler
 	oauthRateLimit         func(http.Handler) http.Handler
@@ -262,6 +264,7 @@ func (s *Server) Router() http.Handler {
 			r.Get("/dlc/{version}/files/{artifactId}", s.dlcDownloadArtifact)
 			r.Get("/ai/quotas", s.getAIQuotas)
 			r.Post("/ai/gateway/verify", s.piiGatewayVerify)
+			r.Post("/ai/rag/search", s.ragSearch)
 			r.Group(func(r chi.Router) {
 				if s.syncRateLimit != nil {
 					r.Use(s.syncRateLimit)
