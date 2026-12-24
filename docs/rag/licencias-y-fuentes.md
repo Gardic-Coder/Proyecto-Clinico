@@ -107,7 +107,10 @@ Para las fuentes que sí se publiquen:
 
 ## 6. Referencias
 
-- [`configs/rag/sources.yaml`](../../configs/rag/sources.yaml) — registro completo con hashes.
+- [`configs/rag/sources.yaml`](../../configs/rag/sources.yaml) — registro `v0.1.0` (evaluación interna y rollback).
+- [`configs/rag/sources.production.yaml`](../../configs/rag/sources.production.yaml) — registro comercial filtrado `v0.2.0` (`commercial_ok` únicamente, `#288`).
+- [`ATTRIBUTIONS.production.md`](./ATTRIBUTIONS.production.md) — atribuciones comerciales generadas.
+- [`docs/legal/rag-commercial-legal-review.md`](../legal/rag-commercial-legal-review.md) — checklist de revisión legal y publicación `v0.2.0`.
 - [`configs/rag/rag.yaml`](../../configs/rag/rag.yaml) — configuración del pipeline.
 - [ADR 0020](../adr/0020-rag-clinico-licencias-dlc.md) — política de licencias y DLC.
 - [ADR 0022](../adr/0022-consolidacion-rag-y-artefactos-hf.md) — consolidación y descarga.
