@@ -266,6 +266,7 @@ func (s *Server) Router() http.Handler {
 			r.Get("/ai/quotas", s.getAIQuotas)
 			r.Post("/ai/gateway/verify", s.piiGatewayVerify)
 			r.Post("/ai/rag/search", s.ragSearch)
+			r.Post("/ai/rag/query", s.ragClinicalQuery)
 			r.Post("/ai/map-template", s.mapTemplateToSpans)
 			r.Group(func(r chi.Router) {
 				if s.syncRateLimit != nil {
