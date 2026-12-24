@@ -63,6 +63,9 @@ type Server struct {
 	authStore              AuthStore
 	jobStore               JobStore
 	telemetryStore         TelemetryStore
+	syncStore              SyncStore
+	syncMaxBytes           int64
+	syncMaxEntities        int
 	jwtKeys                *authn.JWTKeyRing
 	googleVerifier         authn.OAuthVerifier
 	oauthChallenges        *OAuthChallengeStore
@@ -76,6 +79,7 @@ type Server struct {
 	oauthRateLimit         func(http.Handler) http.Handler
 	passwordResetRateLimit func(http.Handler) http.Handler
 	telemetryRateLimit     func(http.Handler) http.Handler
+	syncRateLimit          func(http.Handler) http.Handler
 	loginAccountIP         *ratelimit.Limiter
 	loginAccount           *ratelimit.Limiter
 	resetRequestAttempts   *ratelimit.Limiter
@@ -93,6 +97,8 @@ const (
 	resetIPWindow        = 15 * time.Minute
 	telemetryIPLimit     = 60
 	telemetryIPWindow    = time.Minute
+	syncIPLimit          = 120
+	syncIPWindow         = time.Minute
 	loginAccountIPLimit  = 5
 	loginAccountIPWindow = 15 * time.Minute
 	// Tope amplio por cuenta: frena un ataque distribuido sin permitir que un
@@ -113,12 +119,14 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		authSt      AuthStore
 		jobSt       JobStore
 		telemetrySt TelemetryStore
+		syncSt      SyncStore
 		googleVer   authn.OAuthVerifier
 	)
 	if st != nil {
 		authSt = st
 		jobSt = st
 		telemetrySt = st
+		syncSt = st
 	}
 	if cfg.GoogleOAuthEnabled() {
 		googleVer = authn.NewGoogleVerifier(cfg.GoogleOAuthClientIDs)
@@ -150,6 +158,7 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		authStore:              authSt,
 		jobStore:               jobSt,
 		telemetryStore:         telemetrySt,
+		syncStore:              syncSt,
 		jwtKeys:                jwtKeys,
 		googleVerifier:         googleVer,
 		oauthChallenges:        NewOAuthChallengeStore(oauthChallengeTTL),
@@ -163,6 +172,7 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		oauthRateLimit:         httpx.SharedRateLimit(counter, "oauth-ip", oauthIPLimit, oauthIPWindow, cfg.TrustedProxies),
 		passwordResetRateLimit: httpx.SharedRateLimit(counter, "reset-ip", resetIPLimit, resetIPWindow, cfg.TrustedProxies),
 		telemetryRateLimit:     httpx.SharedRateLimit(counter, "telemetry-ip", telemetryIPLimit, telemetryIPWindow, cfg.TrustedProxies),
+		syncRateLimit:          httpx.SharedRateLimit(counter, "sync-ip", syncIPLimit, syncIPWindow, cfg.TrustedProxies),
 		loginAccountIP:         ratelimit.NewLimiter(counter, "login-account-ip", loginAccountIPLimit, loginAccountIPWindow),
 		loginAccount:           ratelimit.NewLimiter(counter, "login-account", loginAccountLimit, loginAccountWindow),
 		resetRequestAttempts:   ratelimit.NewLimiter(counter, "reset-request-account", resetRequestAccountLimit, resetRequestAccountWindow),
@@ -231,6 +241,15 @@ func (s *Server) Router() http.Handler {
 			r.Get("/dlc/catalog", s.dlcCatalog)
 			r.Get("/dlc/{version}/files/{artifactId}", s.dlcDownloadArtifact)
 			r.Post("/ai/gateway/verify", s.piiGatewayVerify)
+			r.Group(func(r chi.Router) {
+				if s.syncRateLimit != nil {
+					r.Use(s.syncRateLimit)
+				}
+				r.Get("/sync/entities", s.listSyncEntities)
+				r.Put("/sync/entities/{type}/{id}", s.putSyncEntity)
+				r.Get("/sync/entities/{type}/{id}", s.getSyncEntity)
+				r.Delete("/sync/entities/{type}/{id}", s.deleteSyncEntity)
+			})
 			r.Group(func(r chi.Router) {
 				if s.telemetryRateLimit != nil {
 					r.Use(s.telemetryRateLimit)
