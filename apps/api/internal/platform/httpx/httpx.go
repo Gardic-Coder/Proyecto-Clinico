@@ -159,19 +159,40 @@ func Recover(logger *slog.Logger) func(http.Handler) http.Handler {
 	}
 }
 
+// CORS aplica una allowlist estricta de orígenes permitidos (#131 / SEC-10).
+// Nunca emite `Access-Control-Allow-Origin: *`. Permite `Access-Control-Allow-Credentials: true`
+// y cabeceras CSRF únicamente para orígenes explícitamente autorizados.
 func CORS(origins []string) func(http.Handler) http.Handler {
-	allowAll := len(origins) == 0 || origins[0] == "*"
+	allowed := make([]string, 0, len(origins))
+	for _, o := range origins {
+		trimmed := strings.TrimRight(strings.TrimSpace(o), "/")
+		if trimmed == "" || trimmed == "*" {
+			continue
+		}
+		allowed = append(allowed, trimmed)
+	}
+
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			origin := r.Header.Get("Origin")
-			if allowAll && origin != "" {
-				w.Header().Set("Access-Control-Allow-Origin", "*")
-			} else if origin != "" && contains(origins, origin) {
-				w.Header().Set("Access-Control-Allow-Origin", origin)
-				w.Header().Set("Vary", "Origin")
+			origin := strings.TrimRight(strings.TrimSpace(r.Header.Get("Origin")), "/")
+			w.Header().Add("Vary", "Origin")
+
+			if origin != "" {
+				if contains(allowed, origin) {
+					w.Header().Set("Access-Control-Allow-Origin", origin)
+					w.Header().Set("Access-Control-Allow-Credentials", "true")
+					w.Header().Set(
+						"Access-Control-Allow-Headers",
+						"Authorization, Content-Type, Idempotency-Key, X-CSRF-Token, X-API-Contract-Version, If-Match",
+					)
+					w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+					w.Header().Set("Access-Control-Max-Age", "600")
+				} else if r.Method == http.MethodOptions {
+					w.WriteHeader(http.StatusForbidden)
+					return
+				}
 			}
-			w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, Idempotency-Key")
-			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
+
 			if r.Method == http.MethodOptions {
 				w.WriteHeader(http.StatusNoContent)
 				return
@@ -250,12 +271,30 @@ func SetRetryAfter(w http.ResponseWriter, d time.Duration) {
 	w.Header().Set("Retry-After", strconv.Itoa(seconds))
 }
 
-// SecurityHeaders añade cabeceras defensivas estándar a todas las respuestas HTTP.
+// SecurityHeaders añade cabeceras defensivas estándar a todas las respuestas HTTP (#131 / SEC-10).
 func SecurityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload")
+		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
+		w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
+		if r.URL.Path == "/privacy" {
+			w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
+		} else {
+			w.Header().Set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// NoStore evita que navegadores o proxies intermedios cacheen respuestas con
+// PHI, blobs cifrados, tokens o respuestas de IA (#131 / SEC-10).
+func NoStore(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate, private")
+		w.Header().Set("Pragma", "no-cache")
 		next.ServeHTTP(w, r)
 	})
 }

@@ -2,8 +2,11 @@ package httpapi
 
 import (
 	"context"
+	"crypto/subtle"
 	"log/slog"
+	"net"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -160,7 +163,7 @@ func (s *Server) Router() http.Handler {
 	r.Use(httpx.Recover(s.log))
 	r.Use(httpx.SecurityHeaders)
 	r.Use(httpx.LogWithIPSecretWithProxies(s.log, s.cfg.JWTSecret, s.cfg.TrustedProxies))
-	r.Use(httpx.CORS(nil))
+	r.Use(httpx.CORS(s.cfg.CORSAllowedOrigins))
 	r.Use(httpx.RateLimitWithProxies(20, 40, s.cfg.TrustedProxies))
 
 	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -170,6 +173,7 @@ func (s *Server) Router() http.Handler {
 	r.Get("/privacy", s.privacy)
 
 	r.Route("/v1", func(r chi.Router) {
+		r.Use(httpx.NoStore)
 		r.Get("/auth/providers", s.authProviders)
 		r.Group(func(r chi.Router) {
 			if s.authRateLimit != nil {
@@ -222,16 +226,39 @@ func (s *Server) Router() http.Handler {
 	return r
 }
 
+func (s *Server) readyzAllowsTopology(r *http.Request) bool {
+	if s.cfg.ReadyzToken != "" {
+		provided := strings.TrimSpace(r.Header.Get("X-Readyz-Token"))
+		if len(provided) == len(s.cfg.ReadyzToken) &&
+			subtle.ConstantTimeCompare([]byte(provided), []byte(s.cfg.ReadyzToken)) == 1 {
+			return true
+		}
+	}
+	// Permite detalle únicamente en loopback local (smoke checks de deploy.sh),
+	// nunca desde tráfico externo sin X-Readyz-Token (#131 / SEC-10).
+	ip := net.ParseIP(httpx.ClientIPWithProxies(r, s.cfg.TrustedProxies))
+	return ip != nil && ip.IsLoopback()
+}
+
 func (s *Server) readyz(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	checks := map[string]string{}
 	status := http.StatusOK
 
-	if err := s.store.Pool().Ping(ctx); err != nil {
+	if s.store == nil || s.store.Pool().Ping(ctx) != nil {
 		checks["postgres"] = "down"
 		status = http.StatusServiceUnavailable
 	} else {
 		checks["postgres"] = "ok"
+	}
+
+	if !s.readyzAllowsTopology(r) {
+		state := "ok"
+		if status != http.StatusOK {
+			state = "down"
+		}
+		httpx.JSON(w, status, map[string]string{"status": state})
+		return
 	}
 
 	if !s.serverAIActive() {
@@ -245,10 +272,10 @@ func (s *Server) readyz(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := s.blob.Healthy(ctx); err != nil {
-		checks["minio"] = "down"
+		checks["s3"] = "down"
 		status = http.StatusServiceUnavailable
 	} else {
-		checks["minio"] = "ok"
+		checks["s3"] = "ok"
 	}
 	if s.cfg.AI.OCRURL == "" {
 		checks["ai_ocr"] = "disabled"

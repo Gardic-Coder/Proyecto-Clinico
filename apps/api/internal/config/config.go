@@ -115,6 +115,8 @@ type Config struct {
 	DemoMode             bool
 	DemoAllowedEmails    map[string]struct{}
 	DemoAllowedDomains   map[string]struct{}
+	CORSAllowedOrigins   []string
+	ReadyzToken          string
 }
 
 // IsDev indica si la configuración corresponde a un entorno de desarrollo.
@@ -188,6 +190,18 @@ func isWeakSecret(s string) bool {
 		}
 	}
 	return true
+}
+
+func sanitizeCORSOrigins(raw []string) []string {
+	var out []string
+	for _, origin := range raw {
+		o := strings.TrimRight(strings.TrimSpace(origin), "/")
+		if o == "" || o == "*" {
+			continue
+		}
+		out = append(out, o)
+	}
+	return out
 }
 
 func resolveEnvironment() (Environment, error) {
@@ -277,6 +291,8 @@ func Load() (Config, error) {
 		DemoMode:             envBool("DEMO_MODE", false),
 		DemoAllowedEmails:    csvSet(envCSV("DEMO_ALLOWED_EMAILS", true)),
 		DemoAllowedDomains:   domainSet(envCSV("DEMO_ALLOWED_DOMAINS", true)),
+		CORSAllowedOrigins:   sanitizeCORSOrigins(envCSV("CORS_ALLOWED_ORIGINS", false)),
+		ReadyzToken:          strings.TrimSpace(env("READYZ_TOKEN", "")),
 		AI: AI{
 			Timeout: envDuration("AI_TIMEOUT", 15*time.Minute),
 		},

@@ -137,4 +137,26 @@ func TestMVPRouterCapabilitiesReturnsAllDisabled(t *testing.T) {
 			t.Errorf("módulo %q debe estar deshabilitado en MVP, got %+v", key, state)
 		}
 	}
+	if cc := rec.Header().Get("Cache-Control"); !strings.Contains(cc, "no-store") {
+		t.Errorf("/v1/capabilities debe llevar Cache-Control: no-store, got %q", cc)
+	}
+}
+
+func TestReadyzPublicHidesInternalTopology(t *testing.T) {
+	srv, _ := newTestMVPServer(t)
+	req := httptest.NewRequest(http.MethodGet, "/readyz", nil)
+	req.RemoteAddr = "203.0.113.55:12345"
+	rec := httptest.NewRecorder()
+
+	srv.Router().ServeHTTP(rec, req)
+
+	body := rec.Body.String()
+	for _, secret := range []string{"postgres", "ram_budget_mb", "server_ai", "minio", "ai_ocr"} {
+		if strings.Contains(body, secret) {
+			t.Fatalf("/readyz público no debe exponer topología interna (%q): %s", secret, body)
+		}
+	}
+	if !strings.Contains(body, `"status":"down"`) {
+		t.Fatalf("esperado status down sin store, got %s", body)
+	}
 }
