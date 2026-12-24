@@ -2,8 +2,10 @@ package config
 
 import (
 	"crypto/sha256"
+	"crypto/tls"
 	"fmt"
 	"net"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -101,7 +103,10 @@ type Config struct {
 	DatabaseURL          string
 	ServerAIEnabled      bool
 	RedisAddr            string
+	RedisPassword        string
+	RedisTLS             bool
 	MinIO                MinIO
+	TEEEgressAllowlist   []string
 	JWTSecret            []byte
 	JWTKeyID             string
 	JWTSecretPrevious    []byte
@@ -298,7 +303,8 @@ func Load() (Config, error) {
 		DemoAllowedEmails:    csvSet(envCSV("DEMO_ALLOWED_EMAILS", true)),
 		DemoAllowedDomains:   domainSet(envCSV("DEMO_ALLOWED_DOMAINS", true)),
 		CORSAllowedOrigins:   sanitizeCORSOrigins(envCSV("CORS_ALLOWED_ORIGINS", false)),
-		ReadyzToken:          strings.TrimSpace(env("READYZ_TOKEN", "")),
+		ReadyzToken:          strings.TrimSpace(envOrFile("READYZ_TOKEN", "")),
+		TEEEgressAllowlist:   resolveTEEEgressAllowlist(),
 		AI: AI{
 			Timeout: envDuration("AI_TIMEOUT", 15*time.Minute),
 		},
@@ -330,6 +336,11 @@ func Load() (Config, error) {
 		strings.Contains(c.DatabaseURL, "CAMBIAR_") ||
 		strings.Contains(c.DatabaseURL, "REEMPLAZAR_")) {
 		return c, fmt.Errorf("POSTGRES_URL no debe usar credenciales de ejemplo fuera de dev")
+	}
+	if !environment.IsDev() {
+		if err := validatePostgresTLS(c.DatabaseURL); err != nil {
+			return c, err
+		}
 	}
 
 	secret := envOrFile("JWT_SECRET", "")
@@ -364,6 +375,16 @@ func Load() (Config, error) {
 	}
 
 	c.RedisAddr = env("REDIS_ADDR", "localhost:6379")
+	c.RedisPassword = envOrFile("REDIS_PASSWORD", "")
+	c.RedisTLS = envBool("REDIS_TLS", !environment.IsDev())
+	if !environment.IsDev() {
+		if len([]byte(c.RedisPassword)) < 16 || isWeakSecret(c.RedisPassword) {
+			return c, fmt.Errorf("REDIS_PASSWORD (>= 16 bytes de alta entropía) es obligatoria fuera de dev cuando SERVER_AI_ENABLED=true")
+		}
+		if !c.RedisTLS {
+			return c, fmt.Errorf("REDIS_TLS=true es obligatoria fuera de dev cuando SERVER_AI_ENABLED=true")
+		}
+	}
 
 	// MAPPING_KEY solo se exige con la IA activa. En dev se permite derivarla
 	// del JWT; fuera de dev nunca se deriva.
@@ -400,7 +421,10 @@ func Load() (Config, error) {
 		c.MappingPrevKeyVer = byte(prevVer)
 	}
 
-	minioSecret := envOrFile("MINIO_SECRET_KEY", "")
+	minioSecret := envOrFile("S3_SECRET_KEY", "")
+	if minioSecret == "" {
+		minioSecret = envOrFile("MINIO_SECRET_KEY", "")
+	}
 	if minioSecret == "" {
 		return c, fmt.Errorf("MINIO_SECRET_KEY es obligatoria cuando SERVER_AI_ENABLED=true")
 	}
@@ -410,12 +434,19 @@ func Load() (Config, error) {
 	if isWeakSecret(minioSecret) {
 		return c, fmt.Errorf("MINIO_SECRET_KEY usa un valor de ejemplo o de baja entropía")
 	}
+	s3UseSSL := envBool("MINIO_USE_SSL", !environment.IsDev())
+	if _, ok := os.LookupEnv("S3_USE_SSL"); ok {
+		s3UseSSL = envBool("S3_USE_SSL", !environment.IsDev())
+	}
+	if !environment.IsDev() && !s3UseSSL {
+		return c, fmt.Errorf("S3_USE_SSL=true (MINIO_USE_SSL=true) es obligatoria fuera de dev cuando SERVER_AI_ENABLED=true")
+	}
 	c.MinIO = MinIO{
-		Endpoint:  env("MINIO_ENDPOINT", "localhost:9000"),
-		AccessKey: env("MINIO_ACCESS_KEY", "mednexo"),
+		Endpoint:  env("S3_ENDPOINT", env("MINIO_ENDPOINT", "localhost:9000")),
+		AccessKey: env("S3_ACCESS_KEY", env("MINIO_ACCESS_KEY", "mednexo")),
 		SecretKey: minioSecret,
-		Bucket:    env("MINIO_BUCKET", "mednexo-uploads"),
-		UseSSL:    envBool("MINIO_USE_SSL", false),
+		Bucket:    env("S3_BUCKET", env("MINIO_BUCKET", "mednexo-uploads")),
+		UseSSL:    s3UseSSL,
 	}
 	c.AI.OCRURL = envOptionalURL("AI_OCR_URL", "http://localhost:8001")
 	c.AI.ASRURL = envOptionalURL("AI_ASR_URL", "http://localhost:8002")
@@ -589,4 +620,50 @@ func hexVal(b byte) (byte, error) {
 		return b - 'A' + 10, nil
 	}
 	return 0, fmt.Errorf("carácter hex inválido %q", b)
+}
+
+func validatePostgresTLS(rawURL string) error {
+	u, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil {
+		return fmt.Errorf("POSTGRES_URL inválida: %w", err)
+	}
+	mode := strings.ToLower(strings.TrimSpace(u.Query().Get("sslmode")))
+	switch mode {
+	case "require", "verify-ca", "verify-full":
+		return nil
+	default:
+		return fmt.Errorf("POSTGRES_URL requiere sslmode=require, verify-ca o verify-full fuera de dev (actual: %q)", mode)
+	}
+}
+
+func resolveTEEEgressAllowlist() []string {
+	hosts := envCSV("TEE_EGRESS_ALLOWLIST", true)
+	if len(hosts) == 0 {
+		return []string{"openrouter.ai", "api.openrouter.ai"}
+	}
+	return hosts
+}
+
+// ValidateTEEEgressURL garantiza que el egress hacia proveedores IA TEE utilice
+// exclusivamente HTTPS y pertenezca a la allowlist configurada (#137 / SEC-16).
+func (c Config) ValidateTEEEgressURL(rawURL string) error {
+	u, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" {
+		return fmt.Errorf("egress TEE requiere una URL https:// válida")
+	}
+	host := strings.ToLower(u.Hostname())
+	for _, allowed := range c.TEEEgressAllowlist {
+		if host == strings.ToLower(strings.TrimSpace(allowed)) {
+			return nil
+		}
+	}
+	return fmt.Errorf("host de egress TEE no autorizado: %q", host)
+}
+
+// RedisTLSConfig devuelve la configuración TLS mínima (TLS 1.2+) cuando RedisTLS está activo.
+func (c Config) RedisTLSConfig() *tls.Config {
+	if !c.RedisTLS {
+		return nil
+	}
+	return &tls.Config{MinVersion: tls.VersionTLS12}
 }

@@ -9,11 +9,13 @@ import (
 )
 
 const (
-	testJWTSecret   = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-	testMappingKey  = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
-	testAIToken     = "0123456789abcdef0123456789abcdef"
-	testMinIOSecret = "0123456789abcdef"
-	testPostgresURL = "postgres://mednexo:test_password@localhost:5432/mednexo?sslmode=disable"
+	testJWTSecret       = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+	testMappingKey      = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+	testAIToken         = "0123456789abcdef0123456789abcdef"
+	testMinIOSecret     = "0123456789abcdef"
+	testRedisPassword   = "redis-prod-secret-9876543210"
+	testPostgresURL     = "postgres://mednexo:test_password@localhost:5432/mednexo?sslmode=disable"
+	testPostgresProdURL = "postgres://mednexo:test_password@postgres:5432/mednexo?sslmode=verify-full"
 )
 
 // setBaseEnv deja el entorno en un estado determinista para cada test. Los
@@ -27,6 +29,11 @@ func setBaseEnv(t *testing.T) {
 	t.Setenv("MAPPING_KEY", "")
 	t.Setenv("AI_TOKEN", "")
 	t.Setenv("MINIO_SECRET_KEY", "")
+	t.Setenv("S3_SECRET_KEY", "")
+	t.Setenv("S3_USE_SSL", "")
+	t.Setenv("MINIO_USE_SSL", "")
+	t.Setenv("REDIS_PASSWORD", "")
+	t.Setenv("REDIS_TLS", "")
 	t.Setenv("AI_OCR_URL", "")
 	t.Setenv("AI_ASR_URL", "")
 	t.Setenv("AI_DEID_URL", "")
@@ -162,6 +169,7 @@ func TestLoadRejectsInvalidEnvironment(t *testing.T) {
 func TestLoadProdDoesNotRequireAISecretsWhenAIDisabled(t *testing.T) {
 	setBaseEnv(t)
 	t.Setenv("MEDNEXO_ENV", "production")
+	t.Setenv("POSTGRES_URL", testPostgresProdURL)
 	t.Setenv("SERVER_AI_ENABLED", "false")
 
 	cfg, err := Load()
@@ -176,7 +184,9 @@ func TestLoadProdDoesNotRequireAISecretsWhenAIDisabled(t *testing.T) {
 func TestLoadProdRequiresMappingKeyWhenAIEnabled(t *testing.T) {
 	setBaseEnv(t)
 	t.Setenv("MEDNEXO_ENV", "production")
+	t.Setenv("POSTGRES_URL", testPostgresProdURL)
 	t.Setenv("SERVER_AI_ENABLED", "true")
+	t.Setenv("REDIS_PASSWORD", testRedisPassword)
 	t.Setenv("AI_TOKEN", testAIToken)
 	t.Setenv("MINIO_SECRET_KEY", testMinIOSecret)
 
@@ -189,7 +199,9 @@ func TestLoadProdRequiresMappingKeyWhenAIEnabled(t *testing.T) {
 func TestLoadProdRequiresAITokenWhenAIEnabled(t *testing.T) {
 	setBaseEnv(t)
 	t.Setenv("MEDNEXO_ENV", "production")
+	t.Setenv("POSTGRES_URL", testPostgresProdURL)
 	t.Setenv("SERVER_AI_ENABLED", "true")
+	t.Setenv("REDIS_PASSWORD", testRedisPassword)
 	t.Setenv("MAPPING_KEY", testMappingKey)
 	t.Setenv("MINIO_SECRET_KEY", testMinIOSecret)
 
@@ -202,7 +214,9 @@ func TestLoadProdRequiresAITokenWhenAIEnabled(t *testing.T) {
 func TestLoadProdRequiresMinIOSecretWhenAIEnabled(t *testing.T) {
 	setBaseEnv(t)
 	t.Setenv("MEDNEXO_ENV", "production")
+	t.Setenv("POSTGRES_URL", testPostgresProdURL)
 	t.Setenv("SERVER_AI_ENABLED", "true")
+	t.Setenv("REDIS_PASSWORD", testRedisPassword)
 	t.Setenv("MAPPING_KEY", testMappingKey)
 	t.Setenv("AI_TOKEN", testAIToken)
 
@@ -215,7 +229,9 @@ func TestLoadProdRequiresMinIOSecretWhenAIEnabled(t *testing.T) {
 func TestLoadProdAcceptsStrongAISecrets(t *testing.T) {
 	setBaseEnv(t)
 	t.Setenv("MEDNEXO_ENV", "production")
+	t.Setenv("POSTGRES_URL", testPostgresProdURL)
 	t.Setenv("SERVER_AI_ENABLED", "true")
+	t.Setenv("REDIS_PASSWORD", testRedisPassword)
 	t.Setenv("MAPPING_KEY", testMappingKey)
 	t.Setenv("AI_TOKEN", testAIToken)
 	t.Setenv("MINIO_SECRET_KEY", testMinIOSecret)
@@ -229,6 +245,61 @@ func TestLoadProdAcceptsStrongAISecrets(t *testing.T) {
 	}
 	if cfg.AI.Token != testAIToken || cfg.MinIO.SecretKey != testMinIOSecret {
 		t.Fatal("AI_TOKEN o MINIO_SECRET_KEY no se cargaron correctamente")
+	}
+	if !cfg.RedisTLS || !cfg.MinIO.UseSSL || cfg.RedisTLSConfig() == nil {
+		t.Fatalf("TLS en Redis y S3 debía quedar activo en producción")
+	}
+}
+
+func TestLoadProdEnforcesInternalTLSAndRedisAuth(t *testing.T) {
+	// 1. Postgres sslmode=disable rechazado fuera de dev.
+	setBaseEnv(t)
+	t.Setenv("MEDNEXO_ENV", "production")
+	t.Setenv("POSTGRES_URL", "postgres://mednexo:strongpass99@postgres:5432/mednexo?sslmode=disable")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "sslmode") {
+		t.Fatalf("sslmode=disable en producción debía fallar, got %v", err)
+	}
+
+	// 2. Redis sin password rechazado en producción con IA activa.
+	setBaseEnv(t)
+	t.Setenv("MEDNEXO_ENV", "production")
+	t.Setenv("POSTGRES_URL", testPostgresProdURL)
+	t.Setenv("SERVER_AI_ENABLED", "true")
+	t.Setenv("MAPPING_KEY", testMappingKey)
+	t.Setenv("AI_TOKEN", testAIToken)
+	t.Setenv("MINIO_SECRET_KEY", testMinIOSecret)
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "REDIS_PASSWORD") {
+		t.Fatalf("REDIS_PASSWORD ausente en producción debía fallar, got %v", err)
+	}
+
+	// 3. Redis TLS=false rechazado en producción con IA activa.
+	t.Setenv("REDIS_PASSWORD", testRedisPassword)
+	t.Setenv("REDIS_TLS", "false")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "REDIS_TLS") {
+		t.Fatalf("REDIS_TLS=false en producción debía fallar, got %v", err)
+	}
+
+	// 4. S3_USE_SSL=false rechazado en producción con IA activa.
+	t.Setenv("REDIS_TLS", "true")
+	t.Setenv("S3_USE_SSL", "false")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "S3_USE_SSL") {
+		t.Fatalf("S3_USE_SSL=false en producción debía fallar, got %v", err)
+	}
+
+	// 5. Egress TEE solo permite HTTPS dentro de la allowlist.
+	t.Setenv("S3_USE_SSL", "true")
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("configuración segura falló: %v", err)
+	}
+	if err := cfg.ValidateTEEEgressURL("https://openrouter.ai/api/v1/chat/completions"); err != nil {
+		t.Fatalf("openrouter.ai HTTPS debía permitirse: %v", err)
+	}
+	if err := cfg.ValidateTEEEgressURL("http://openrouter.ai/api/v1/chat/completions"); err == nil {
+		t.Fatal("HTTP sin TLS debía rechazarse en egress TEE")
+	}
+	if err := cfg.ValidateTEEEgressURL("https://evil.example.com/v1/chat"); err == nil {
+		t.Fatal("host fuera de allowlist TEE debía rechazarse")
 	}
 }
 

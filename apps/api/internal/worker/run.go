@@ -2,6 +2,7 @@ package worker
 
 import (
 	"context"
+	"crypto/tls"
 	"log/slog"
 	"time"
 
@@ -25,15 +26,26 @@ type BlobDeleter interface {
 // Run arranca dos servidores asynq con concurrencia separada. La concurrencia es
 // lo que realmente consume RAM: ASR siempre 1.
 func Run(ctx context.Context, redisAddr string, st *store.Store, bl *blob.Store, ai *aiclient.Client, log *slog.Logger, mappingKey []byte) error {
+	return RunWithRedisOptions(ctx, redisAddr, "", nil, st, bl, ai, log, mappingKey)
+}
+
+// RunWithRedisOptions arranca el worker con autenticación (`requirepass`) y TLS
+// obligatorios fuera de desarrollo (#137 / SEC-16).
+func RunWithRedisOptions(ctx context.Context, redisAddr, redisPassword string, tlsCfg *tls.Config, st *store.Store, bl *blob.Store, ai *aiclient.Client, log *slog.Logger, mappingKey []byte) error {
 	h := NewHandler(st, bl, ai, log, mappingKey)
 	mux := asynq.NewServeMux()
 	mux.HandleFunc("job:process", h.Process)
 
-	ocrServer := asynq.NewServer(asynq.RedisClientOpt{Addr: redisAddr}, asynq.Config{
+	redisOpt := asynq.RedisClientOpt{
+		Addr:      redisAddr,
+		Password:  redisPassword,
+		TLSConfig: tlsCfg,
+	}
+	ocrServer := asynq.NewServer(redisOpt, asynq.Config{
 		Concurrency: 2,
 		Queues:      map[string]int{"ocr": 1},
 	})
-	asrServer := asynq.NewServer(asynq.RedisClientOpt{Addr: redisAddr}, asynq.Config{
+	asrServer := asynq.NewServer(redisOpt, asynq.Config{
 		Concurrency: 1,
 		Queues:      map[string]int{"asr": 1},
 	})
