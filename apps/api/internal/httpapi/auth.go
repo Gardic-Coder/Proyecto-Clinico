@@ -107,13 +107,13 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tokens, err := s.issueTokens(r.Context(), user.ID)
+	tokens, err := s.issueTokensForRequest(r, user.ID)
 	if err != nil {
 		httpx.Internal(w, r, s.log, err)
 		return
 	}
 	s.audit(r.Context(), user.ID, "user.register", "user", r, map[string]any{"method": "password"})
-	httpx.JSON(w, http.StatusCreated, map[string]any{"user": user, "tokens": tokens})
+	s.writeAuthResponse(w, r, http.StatusCreated, user, tokens)
 }
 
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
@@ -178,38 +178,69 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	s.loginAccountIP.Reset(r.Context(), accountIPKey)
 	s.loginAccount.Reset(r.Context(), email)
 
-	tokens, err := s.issueTokens(r.Context(), user.ID)
+	tokens, err := s.issueTokensForRequest(r, user.ID)
 	if err != nil {
 		httpx.Internal(w, r, s.log, err)
 		return
 	}
 	s.audit(r.Context(), user.ID, "user.login", "user", r, map[string]any{"method": "password"})
-	httpx.JSON(w, http.StatusOK, map[string]any{"user": user, "tokens": tokens})
+	s.writeAuthResponse(w, r, http.StatusOK, user, tokens)
 }
 
 func (s *Server) refresh(w http.ResponseWriter, r *http.Request) {
-	var in refreshRequest
-	if err := httpx.DecodeJSON(w, r, &in); err != nil || strings.TrimSpace(in.RefreshToken) == "" {
-		httpx.Error(w, r, http.StatusBadRequest, "invalid_body", "refresh_token requerido")
-		return
+	pwaMode := isPWAClient(r)
+	var oldRefresh string
+
+	if pwaMode {
+		if !verifyCSRFDoubleSubmit(r) {
+			s.audit(r.Context(), "", "user.csrf_rejected", "session", r, map[string]any{"endpoint": "refresh"})
+			httpx.Error(w, r, http.StatusForbidden, "csrf_invalid", "token CSRF ausente o inválido")
+			return
+		}
+		cookie, err := r.Cookie(webRefreshCookieName)
+		if err != nil || strings.TrimSpace(cookie.Value) == "" {
+			httpx.Error(w, r, http.StatusUnauthorized, "invalid_refresh", "cookie de sesión ausente")
+			return
+		}
+		oldRefresh = strings.TrimSpace(cookie.Value)
+	} else {
+		var in refreshRequest
+		if err := httpx.DecodeJSON(w, r, &in); err != nil || strings.TrimSpace(in.RefreshToken) == "" {
+			httpx.Error(w, r, http.StatusBadRequest, "invalid_body", "refresh_token requerido")
+			return
+		}
+		oldRefresh = strings.TrimSpace(in.RefreshToken)
 	}
+
 	newToken, newHash, err := newRefreshToken()
 	if err != nil {
 		httpx.Internal(w, r, s.log, err)
 		return
 	}
-	userID, err := s.authStore.RotateRefresh(r.Context(), hashToken(in.RefreshToken), newHash, time.Now().Add(s.cfg.RefreshTTL))
+	oldHash := hashToken(oldRefresh)
+	expiresAt := time.Now().Add(s.cfg.RefreshTTL)
+	userID, err := s.authStore.RotateRefresh(r.Context(), oldHash, newHash, expiresAt)
 	if errors.Is(err, store.ErrUserDisabled) {
+		if pwaMode {
+			s.clearWebSessionCookies(w)
+		}
 		s.audit(r.Context(), userID, "user.refresh_blocked", "session", r, map[string]any{"reason": "disabled"})
 		httpx.Error(w, r, http.StatusForbidden, "account_disabled", "la cuenta está deshabilitada")
 		return
 	}
 	if errors.Is(err, store.ErrTokenReuse) {
+		s.ensureSessionTracker().RevokeAll(userID)
+		if pwaMode {
+			s.clearWebSessionCookies(w)
+		}
 		s.audit(r.Context(), userID, "user.refresh_reuse_detected", "session", r, map[string]any{"sessions_revoked": true})
 		httpx.Error(w, r, http.StatusUnauthorized, "invalid_refresh", "refresh token inválido")
 		return
 	}
 	if errors.Is(err, store.ErrTokenInvalid) {
+		if pwaMode {
+			s.clearWebSessionCookies(w)
+		}
 		httpx.Error(w, r, http.StatusUnauthorized, "invalid_refresh", "refresh token inválido")
 		return
 	}
@@ -223,7 +254,26 @@ func (s *Server) refresh(w http.ResponseWriter, r *http.Request) {
 		httpx.Internal(w, r, s.log, err)
 		return
 	}
+	platform := "native"
+	if pwaMode {
+		platform = "pwa"
+	}
+	s.ensureSessionTracker().Rotate(userID, oldHash, newHash, platform, expiresAt)
 	s.audit(r.Context(), userID, "user.refresh", "session", r, nil)
+	if pwaMode {
+		if err := s.setWebSessionCookies(w, newToken); err != nil {
+			httpx.Internal(w, r, s.log, err)
+			return
+		}
+		httpx.JSON(w, http.StatusOK, webTokenResponse{
+			AccessToken:              access,
+			TokenType:                "Bearer",
+			ExpiresIn:                int(s.cfg.AccessTTL.Seconds()),
+			SessionMode:              "pwa_cookie",
+			InactivityTimeoutSeconds: s.webIdleTimeoutSeconds(),
+		})
+		return
+	}
 	httpx.JSON(w, http.StatusOK, tokenPair{
 		AccessToken:  access,
 		RefreshToken: newToken,
@@ -233,12 +283,31 @@ func (s *Server) refresh(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
-	var in refreshRequest
-	if err := httpx.DecodeJSON(w, r, &in); err != nil || strings.TrimSpace(in.RefreshToken) == "" {
-		httpx.Error(w, r, http.StatusBadRequest, "invalid_body", "refresh_token requerido")
-		return
+	pwaMode := isPWAClient(r)
+	var rawRefresh string
+	if pwaMode {
+		if !verifyCSRFDoubleSubmit(r) {
+			s.audit(r.Context(), "", "user.csrf_rejected", "session", r, map[string]any{"endpoint": "logout"})
+			httpx.Error(w, r, http.StatusForbidden, "csrf_invalid", "token CSRF ausente o inválido")
+			return
+		}
+		if cookie, err := r.Cookie(webRefreshCookieName); err == nil {
+			rawRefresh = strings.TrimSpace(cookie.Value)
+		}
+		s.clearWebSessionCookies(w)
+	} else {
+		var in refreshRequest
+		if err := httpx.DecodeJSON(w, r, &in); err != nil || strings.TrimSpace(in.RefreshToken) == "" {
+			httpx.Error(w, r, http.StatusBadRequest, "invalid_body", "refresh_token requerido")
+			return
+		}
+		rawRefresh = strings.TrimSpace(in.RefreshToken)
 	}
-	_ = s.authStore.RevokeRefresh(r.Context(), hashToken(in.RefreshToken))
+	if rawRefresh != "" {
+		h := hashToken(rawRefresh)
+		_ = s.authStore.RevokeRefresh(r.Context(), h)
+		s.ensureSessionTracker().Revoke(h)
+	}
 	s.audit(r.Context(), "", "user.logout", "session", r, nil)
 	w.WriteHeader(http.StatusNoContent)
 }
@@ -307,7 +376,19 @@ func (s *Server) parseAccessToken(raw string) (authn.Claims, error) {
 	return kr.ParseClaims(raw)
 }
 
+func (s *Server) issueTokensForRequest(r *http.Request, userID string) (tokenPair, error) {
+	platform := "native"
+	if isPWAClient(r) {
+		platform = "pwa"
+	}
+	return s.issueTokensWithPlatform(r.Context(), userID, platform)
+}
+
 func (s *Server) issueTokens(ctx context.Context, userID string) (tokenPair, error) {
+	return s.issueTokensWithPlatform(ctx, userID, "native")
+}
+
+func (s *Server) issueTokensWithPlatform(ctx context.Context, userID, platform string) (tokenPair, error) {
 	access, err := s.issueAccessToken(userID)
 	if err != nil {
 		return tokenPair{}, err
@@ -316,9 +397,11 @@ func (s *Server) issueTokens(ctx context.Context, userID string) (tokenPair, err
 	if err != nil {
 		return tokenPair{}, err
 	}
-	if err := s.authStore.CreateRefresh(ctx, userID, hash, time.Now().Add(s.cfg.RefreshTTL)); err != nil {
+	expiresAt := time.Now().Add(s.cfg.RefreshTTL)
+	if err := s.authStore.CreateRefresh(ctx, userID, hash, expiresAt); err != nil {
 		return tokenPair{}, err
 	}
+	s.ensureSessionTracker().Register(userID, hash, platform, expiresAt)
 	return tokenPair{
 		AccessToken:  access,
 		RefreshToken: raw,

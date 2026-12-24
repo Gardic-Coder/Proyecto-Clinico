@@ -66,6 +66,7 @@ type Server struct {
 	jwtKeys                *authn.JWTKeyRing
 	googleVerifier         authn.OAuthVerifier
 	oauthChallenges        *OAuthChallengeStore
+	sessions               *SessionTracker
 	mailer                 mailer.Mailer
 	blob                   *blob.Store
 	queue                  *asynq.Client
@@ -152,6 +153,7 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		jwtKeys:                jwtKeys,
 		googleVerifier:         googleVer,
 		oauthChallenges:        NewOAuthChallengeStore(oauthChallengeTTL),
+		sessions:               NewSessionTracker(),
 		mailer:                 mailer.NewFromConfig(cfg.Mail),
 		blob:                   bl,
 		queue:                  q,
@@ -219,9 +221,12 @@ func (s *Server) Router() http.Handler {
 
 		r.Group(func(r chi.Router) {
 			r.Use(s.authenticate)
+			r.Use(s.csrfMiddleware)
 			r.Get("/me", s.me)
 			r.Delete("/me", s.deleteAccount)
 			r.Post("/auth/change-password", s.changePassword)
+			r.Post("/auth/logout-all", s.logoutAll)
+			r.Get("/auth/sessions", s.listSessions)
 			r.Get("/capabilities", s.capabilities)
 			r.Get("/dlc/catalog", s.dlcCatalog)
 			r.Get("/dlc/{version}/files/{artifactId}", s.dlcDownloadArtifact)

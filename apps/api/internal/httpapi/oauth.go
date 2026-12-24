@@ -357,7 +357,7 @@ func (s *Server) oauthGoogle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tokens, err := s.issueTokens(r.Context(), user.ID)
+	tokens, err := s.issueTokensForRequest(r, user.ID)
 	if err != nil {
 		httpx.Internal(w, r, s.log, err)
 		return
@@ -367,5 +367,5 @@ func (s *Server) oauthGoogle(w http.ResponseWriter, r *http.Request) {
 		"provider": "google",
 		"created":  created,
 	})
-	httpx.JSON(w, http.StatusOK, map[string]any{"user": user, "tokens": tokens})
+	s.writeAuthResponse(w, r, http.StatusOK, user, tokens)
 }

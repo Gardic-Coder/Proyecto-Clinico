@@ -118,6 +118,8 @@ type Config struct {
 	TrustedProxies       []*net.IPNet
 	AccessTTL            time.Duration
 	RefreshTTL           time.Duration
+	WebInactivityTimeout time.Duration
+	WebCookieSameSite    string
 	MaxUploadBytes       int64
 	AI                   AI
 	DLC                  DLC
@@ -297,6 +299,8 @@ func Load() (Config, error) {
 		ServerAIEnabled:      envBool("SERVER_AI_ENABLED", false),
 		AccessTTL:            envDuration("ACCESS_TTL", 15*time.Minute),
 		RefreshTTL:           envDuration("REFRESH_TTL", 30*24*time.Hour),
+		WebInactivityTimeout: envDuration("WEB_INACTIVITY_TIMEOUT", 30*time.Minute),
+		WebCookieSameSite:    strings.ToLower(strings.TrimSpace(env("WEB_COOKIE_SAMESITE", "lax"))),
 		MaxUploadBytes:       int64(envInt("MAX_UPLOAD_MB", 50)) << 20,
 		GoogleOAuthClientIDs: envCSV("GOOGLE_OAUTH_CLIENT_IDS", false),
 		DemoMode:             envBool("DEMO_MODE", false),

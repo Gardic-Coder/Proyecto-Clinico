@@ -183,7 +183,7 @@ func CORS(origins []string) func(http.Handler) http.Handler {
 					w.Header().Set("Access-Control-Allow-Credentials", "true")
 					w.Header().Set(
 						"Access-Control-Allow-Headers",
-						"Authorization, Content-Type, Idempotency-Key, X-CSRF-Token, X-API-Contract-Version, If-Match",
+						"Authorization, Content-Type, Idempotency-Key, X-CSRF-Token, X-Client-Platform, X-API-Contract-Version, If-Match",
 					)
 					w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 					w.Header().Set("Access-Control-Max-Age", "600")
