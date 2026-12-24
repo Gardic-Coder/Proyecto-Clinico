@@ -28,12 +28,14 @@ class _FakeGoogleAuthClient implements GoogleAuthClient {
 
   final String idToken;
   Object? errorToThrow;
+  String? lastNonce;
   int requestCalls = 0;
   int signOutCalls = 0;
 
   @override
-  Future<String> requestIdToken() async {
+  Future<String> requestIdToken({String? nonce}) async {
     requestCalls++;
+    lastNonce = nonce;
     if (errorToThrow != null) {
       throw errorToThrow!;
     }
@@ -61,6 +63,16 @@ void main() {
           if (req.url.path == '/v1/auth/providers') {
             return http.Response(
               jsonEncode({'password': true, 'google': true, 'demo_mode': true}),
+              200,
+            );
+          }
+          if (req.url.path == '/v1/auth/oauth/google/challenge') {
+            return http.Response(
+              jsonEncode({
+                'state': 'srv-state-1',
+                'nonce': 'srv-nonce-1',
+                'expires_in': 300,
+              }),
               200,
             );
           }
@@ -113,7 +125,11 @@ void main() {
 
       await session.loginWithGoogle();
 
-      expect(sentBody, {'id_token': 'oidc-google-tok'});
+      expect(googleAuth.lastNonce, 'srv-nonce-1');
+      expect(sentBody?['id_token'], 'oidc-google-tok');
+      expect(sentBody?['nonce'], 'srv-nonce-1');
+      expect(sentBody?['state'], 'srv-state-1');
+      expect((sentBody?['code_verifier'] as String?)?.length, greaterThanOrEqualTo(43));
       expect(session.isAuthenticated, isTrue);
       expect(session.user?.email, 'tester@mednexo.local');
       expect(session.user?.hasPassword, isFalse);
@@ -130,6 +146,16 @@ void main() {
       final googleAuth = _FakeGoogleAuthClient();
       final api = ApiClient(
         httpClient: MockClient((req) async {
+          if (req.url.path == '/v1/auth/oauth/google/challenge') {
+            return http.Response(
+              jsonEncode({
+                'state': 'srv-state-1',
+                'nonce': 'srv-nonce-1',
+                'expires_in': 300,
+              }),
+              200,
+            );
+          }
           if (req.url.path == '/v1/auth/oauth/google') {
             return http.Response(
               jsonEncode({
@@ -267,7 +293,17 @@ void main() {
                 200,
               );
             }
-            if (req.url.path == '/v1/auth/oauth/google') {
+            if (req.url.path == '/v1/auth/oauth/google/challenge') {
+            return http.Response(
+              jsonEncode({
+                'state': 'srv-state-1',
+                'nonce': 'srv-nonce-1',
+                'expires_in': 300,
+              }),
+              200,
+            );
+          }
+          if (req.url.path == '/v1/auth/oauth/google') {
               if (mode == 'not_invited') {
                 return http.Response(
                   jsonEncode({

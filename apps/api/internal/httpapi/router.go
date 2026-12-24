@@ -65,6 +65,7 @@ type Server struct {
 	telemetryStore         TelemetryStore
 	jwtKeys                *authn.JWTKeyRing
 	googleVerifier         authn.OAuthVerifier
+	oauthChallenges        *OAuthChallengeStore
 	mailer                 mailer.Mailer
 	blob                   *blob.Store
 	queue                  *asynq.Client
@@ -150,6 +151,7 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		telemetryStore:         telemetrySt,
 		jwtKeys:                jwtKeys,
 		googleVerifier:         googleVer,
+		oauthChallenges:        NewOAuthChallengeStore(oauthChallengeTTL),
 		mailer:                 mailer.NewFromConfig(cfg.Mail),
 		blob:                   bl,
 		queue:                  q,
@@ -203,6 +205,7 @@ func (s *Server) Router() http.Handler {
 			if s.oauthRateLimit != nil {
 				r.Use(s.oauthRateLimit)
 			}
+			r.Post("/auth/oauth/google/challenge", s.oauthGoogleChallenge)
 			r.Post("/auth/oauth/google", s.oauthGoogle)
 		})
 		r.Group(func(r chi.Router) {

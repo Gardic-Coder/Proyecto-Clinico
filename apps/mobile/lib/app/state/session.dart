@@ -135,9 +135,19 @@ class Session extends ChangeNotifier {
 
   Future<void> loginWithGoogle() async {
     _error = null;
-    final idToken = await _googleAuth.requestIdToken();
+    final codeVerifier = GoogleSignInClient.generateCryptoNonce(byteLength: 36);
+    final codeChallenge = GoogleSignInClient.pkceCodeChallenge(codeVerifier);
     try {
-      final tokens = await api.loginWithGoogle(idToken);
+      final challenge = await api.requestGoogleOAuthChallenge(
+        codeChallenge: codeChallenge,
+      );
+      final idToken = await _googleAuth.requestIdToken(nonce: challenge.nonce);
+      final tokens = await api.loginWithGoogle(
+        idToken,
+        nonce: challenge.nonce,
+        state: challenge.state,
+        codeVerifier: codeVerifier,
+      );
       final user = await api.me();
       await _persist(tokens, user.email);
       _user = user;
