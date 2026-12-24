@@ -18,6 +18,7 @@ import (
 	"github.com/proyectoclinico/mednexo/apps/api/internal/aiops"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/config"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/media"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/piigateway"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/authn"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/blob"
@@ -83,6 +84,10 @@ type Server struct {
 	aiOps                  *aiops.Tracker
 	ragService             *rag.Service
 	llmClient              LLMCompleter
+	mediaJobs              *media.EphemeralStore
+	mediaTranscoder        media.AudioTranscoder
+	mediaASREngine         media.ASREngine
+	mediaOCREngine         media.OCREngine
 	aiKillSwitch           atomic.Bool
 	authRateLimit          func(http.Handler) http.Handler
 	oauthRateLimit         func(http.Handler) http.Handler
@@ -268,6 +273,9 @@ func (s *Server) Router() http.Handler {
 			r.Post("/ai/rag/search", s.ragSearch)
 			r.Post("/ai/rag/query", s.ragClinicalQuery)
 			r.Post("/ai/map-template", s.mapTemplateToSpans)
+			r.Post("/ai/media/asr", s.pwaMediaASR)
+			r.Post("/ai/media/ocr", s.pwaMediaOCR)
+			r.Get("/ai/media/jobs/{id}", s.pwaMediaFetchJob)
 			r.Group(func(r chi.Router) {
 				if s.syncRateLimit != nil {
 					r.Use(s.syncRateLimit)
