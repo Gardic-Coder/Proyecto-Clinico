@@ -47,11 +47,10 @@ fi
 
 [[ -f "$ENV_FILE" ]] || fail "No existe $ENV_FILE. Copia .env.prod.example a .env y completa los secretos."
 
-# Cargar variables de .env de forma segura para validaciones previas.
-set -a
-# shellcheck disable=SC1090
-source "$ENV_FILE"
-set +a
+# Cargar variables de .env mediante parser seguro sin ejecutar código (SEC-14 / #135).
+# shellcheck source=lib-safe-env.sh
+. "$DIR/lib-safe-env.sh"
+load_safe_env "$ENV_FILE" || fail "Error parseando $ENV_FILE de forma segura."
 
 if [[ -n "$TAG_OVERRIDE" ]]; then
   export IMAGE_TAG="$TAG_OVERRIDE"
