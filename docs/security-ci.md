@@ -62,17 +62,18 @@ ghcr.io/gardic-coder/mednexo-minio:RELEASE.2025-09-07T16-13-09Z@sha256:a1a8bd4ac
 Requiere `docker login ghcr.io` para `make up-ai`/benchmarks. No afecta al MVP
 (`make up`) ni a `compose.prod`.
 
-## 3. Lockfiles Python
+## 3. Lockfiles Python y reproducibilidad (SEC-20 / #141)
 
-- `services/ai/requirements.txt` es la fuente editable.
-- `requirements.lock` y `requirements-dev.lock` son generados; no editar a mano.
-- Se instalan con `--require-hashes --no-deps`.
+- `services/ai/requirements.txt`, `bench/requirements.txt` y `scripts/rag/requirements.txt` son las fuentes editables.
+- Sus correspondientes `requirements.lock` (y `services/ai/requirements-dev.lock`) están fijados con versiones exactas y `--hash=sha256:`; no editar a mano.
+- Se instalan siempre con `--require-hashes --no-deps`.
+- **Importante:** los directorios `.venv/` locales nunca son fuente de verdad y están ignorados por git; si se desincronizan deben eliminarse y recrearse desde `requirements.lock`.
 
-Regenerar:
+Regenerar y verificar integridad multiplataforma (incluye `distributionSha256Sum` de Gradle 9.1.0 y `apps/mobile/android/gradle/verification-metadata.xml`):
 
 ```bash
-make locks          # usa Python 3.13 en Docker
-cd services/ai && python -m pip install --require-hashes --no-deps -r requirements-dev.lock
+make locks                                        # regenera locks con Python 3.13 en Docker
+python scripts/security/check-integrity.py --selftest
 ```
 
 Dependabot actualiza `requirements.txt`; el PR debe incluir el lock regenerado.
