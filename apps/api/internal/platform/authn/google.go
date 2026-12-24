@@ -2,6 +2,10 @@ package authn
 
 import (
 	"context"
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"net/http"
 	"strings"
@@ -19,6 +23,8 @@ const (
 var (
 	ErrInvalidOAuthToken = errors.New("id_token OAuth inválido")
 	ErrEmailNotVerified  = errors.New("email de proveedor OAuth no verificado")
+	ErrInvalidNonce      = errors.New("nonce OAuth ausente o inválido")
+	ErrInvalidPKCE       = errors.New("verificador PKCE inválido")
 )
 
 // OAuthIdentity contiene los claims mínimos ya verificados de una identidad federada.
@@ -27,6 +33,42 @@ type OAuthIdentity struct {
 	Subject       string
 	Email         string
 	EmailVerified bool
+	Nonce         string
+}
+
+// VerifyNonce comprueba en tiempo constante que el claim `nonce` del ID token
+// coincide con el nonce emitido para el intento de login (en claro o como
+// SHA-256 hex, usado por clientes nativos iOS/Android, #133 / SEC-12).
+func VerifyNonce(tokenNonce, expectedNonce string) error {
+	tok := strings.TrimSpace(tokenNonce)
+	exp := strings.TrimSpace(expectedNonce)
+	if tok == "" || exp == "" {
+		return ErrInvalidNonce
+	}
+	if subtle.ConstantTimeCompare([]byte(tok), []byte(exp)) == 1 {
+		return nil
+	}
+	sum := sha256.Sum256([]byte(exp))
+	hashed := hex.EncodeToString(sum[:])
+	if subtle.ConstantTimeCompare([]byte(strings.ToLower(tok)), []byte(hashed)) == 1 {
+		return nil
+	}
+	return ErrInvalidNonce
+}
+
+// VerifyPKCE verifica RFC 7636 S256: BASE64URL(SHA256(verifier)) == challenge.
+func VerifyPKCE(codeVerifier, codeChallenge string) error {
+	verifier := strings.TrimSpace(codeVerifier)
+	challenge := strings.TrimSpace(codeChallenge)
+	if len(verifier) < 43 || len(verifier) > 128 || challenge == "" {
+		return ErrInvalidPKCE
+	}
+	sum := sha256.Sum256([]byte(verifier))
+	computed := base64.RawURLEncoding.EncodeToString(sum[:])
+	if subtle.ConstantTimeCompare([]byte(computed), []byte(challenge)) != 1 {
+		return ErrInvalidPKCE
+	}
+	return nil
 }
 
 // OAuthVerifier desacopla la verificación criptográfica del ID token para pruebas sin red.
@@ -123,6 +165,7 @@ func (g *GoogleIDTokenVerifier) Verify(ctx context.Context, rawIDToken string) (
 	var claims struct {
 		Email         string `json:"email"`
 		EmailVerified bool   `json:"email_verified"`
+		Nonce         string `json:"nonce"`
 	}
 	if err := idToken.Claims(&claims); err != nil {
 		return OAuthIdentity{}, ErrInvalidOAuthToken
@@ -141,5 +184,6 @@ func (g *GoogleIDTokenVerifier) Verify(ctx context.Context, rawIDToken string) (
 		Subject:       sub,
 		Email:         email,
 		EmailVerified: true,
+		Nonce:         strings.TrimSpace(claims.Nonce),
 	}, nil
 }

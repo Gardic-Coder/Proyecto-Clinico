@@ -2,8 +2,10 @@ package config
 
 import (
 	"crypto/sha256"
+	"crypto/tls"
 	"fmt"
 	"net"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -24,6 +26,16 @@ type AI struct {
 	DeIDURL string
 	Token   string
 	Timeout time.Duration
+}
+
+// TEE configura la puerta obligatoria de proveedores TEE + Zero Data Retention
+// (OpenRouter) para cualquier activación de IA de servidor (#142 / #227).
+type TEE struct {
+	OpenRouterAPIKey  string
+	OpenRouterBaseURL string
+	AllowedProviders  []string
+	AllowedModels     []string
+	ZDRRequired       bool
 }
 
 // DLC configura la entrega del paquete Offline Plus (RAG ligero + embeddings
@@ -100,13 +112,28 @@ type Config struct {
 	Addr                 string
 	DatabaseURL          string
 	ServerAIEnabled      bool
+	AllowServerAI        bool
+	DPIAApproved         bool
+	ServerAIKillSwitch   bool
 	RedisAddr            string
+	RedisPassword        string
+	RedisTLS             bool
 	MinIO                MinIO
+	TEE                  TEE
+	TEEEgressAllowlist   []string
 	JWTSecret            []byte
+	JWTKeyID             string
+	JWTSecretPrevious    []byte
+	JWTPreviousKeyID     string
 	MappingKey           []byte
+	MappingKeyVersion    byte
+	MappingKeyPrevious   []byte
+	MappingPrevKeyVer    byte
 	TrustedProxies       []*net.IPNet
 	AccessTTL            time.Duration
 	RefreshTTL           time.Duration
+	WebInactivityTimeout time.Duration
+	WebCookieSameSite    string
 	MaxUploadBytes       int64
 	AI                   AI
 	DLC                  DLC
@@ -115,6 +142,8 @@ type Config struct {
 	DemoMode             bool
 	DemoAllowedEmails    map[string]struct{}
 	DemoAllowedDomains   map[string]struct{}
+	CORSAllowedOrigins   []string
+	ReadyzToken          string
 }
 
 // IsDev indica si la configuración corresponde a un entorno de desarrollo.
@@ -188,6 +217,18 @@ func isWeakSecret(s string) bool {
 		}
 	}
 	return true
+}
+
+func sanitizeCORSOrigins(raw []string) []string {
+	var out []string
+	for _, origin := range raw {
+		o := strings.TrimRight(strings.TrimSpace(origin), "/")
+		if o == "" || o == "*" {
+			continue
+		}
+		out = append(out, o)
+	}
+	return out
 }
 
 func resolveEnvironment() (Environment, error) {
@@ -270,13 +311,21 @@ func Load() (Config, error) {
 		Addr:                 env("API_ADDR", ":8080"),
 		TrustedProxies:       trustedProxies,
 		ServerAIEnabled:      envBool("SERVER_AI_ENABLED", false),
+		AllowServerAI:        envBool("ALLOW_SERVER_AI", environment.IsDev()),
+		DPIAApproved:         envBool("DPIA_APPROVED", environment.IsDev()),
+		ServerAIKillSwitch:   envBool("SERVER_AI_KILL_SWITCH", false),
 		AccessTTL:            envDuration("ACCESS_TTL", 15*time.Minute),
 		RefreshTTL:           envDuration("REFRESH_TTL", 30*24*time.Hour),
+		WebInactivityTimeout: envDuration("WEB_INACTIVITY_TIMEOUT", 30*time.Minute),
+		WebCookieSameSite:    strings.ToLower(strings.TrimSpace(env("WEB_COOKIE_SAMESITE", "lax"))),
 		MaxUploadBytes:       int64(envInt("MAX_UPLOAD_MB", 50)) << 20,
 		GoogleOAuthClientIDs: envCSV("GOOGLE_OAUTH_CLIENT_IDS", false),
 		DemoMode:             envBool("DEMO_MODE", false),
 		DemoAllowedEmails:    csvSet(envCSV("DEMO_ALLOWED_EMAILS", true)),
 		DemoAllowedDomains:   domainSet(envCSV("DEMO_ALLOWED_DOMAINS", true)),
+		CORSAllowedOrigins:   sanitizeCORSOrigins(envCSV("CORS_ALLOWED_ORIGINS", false)),
+		ReadyzToken:          strings.TrimSpace(envOrFile("READYZ_TOKEN", "")),
+		TEEEgressAllowlist:   resolveTEEEgressAllowlist(),
 		AI: AI{
 			Timeout: envDuration("AI_TIMEOUT", 15*time.Minute),
 		},
@@ -297,7 +346,7 @@ func Load() (Config, error) {
 		},
 	}
 
-	c.DatabaseURL = env("POSTGRES_URL", "")
+	c.DatabaseURL = envOrFile("POSTGRES_URL", "")
 	if c.DatabaseURL == "" {
 		if !environment.IsDev() {
 			return c, fmt.Errorf("POSTGRES_URL es obligatoria cuando MEDNEXO_ENV=%s", environment)
@@ -309,8 +358,13 @@ func Load() (Config, error) {
 		strings.Contains(c.DatabaseURL, "REEMPLAZAR_")) {
 		return c, fmt.Errorf("POSTGRES_URL no debe usar credenciales de ejemplo fuera de dev")
 	}
+	if !environment.IsDev() {
+		if err := validatePostgresTLS(c.DatabaseURL); err != nil {
+			return c, err
+		}
+	}
 
-	secret := env("JWT_SECRET", "")
+	secret := envOrFile("JWT_SECRET", "")
 	if len([]byte(secret)) < minSecretBytes {
 		return c, fmt.Errorf("JWT_SECRET debe tener al menos %d bytes", minSecretBytes)
 	}
@@ -318,6 +372,20 @@ func Load() (Config, error) {
 		return c, fmt.Errorf("JWT_SECRET usa un valor de ejemplo o de baja entropía; genera uno con `openssl rand -hex 32`")
 	}
 	c.JWTSecret = []byte(secret)
+	c.JWTKeyID = strings.TrimSpace(env("JWT_KEY_ID", "v1"))
+	if c.JWTKeyID == "" {
+		c.JWTKeyID = "v1"
+	}
+	if prevSecret := envOrFile("JWT_SECRET_PREVIOUS", ""); prevSecret != "" {
+		if len([]byte(prevSecret)) < minSecretBytes || isWeakSecret(prevSecret) {
+			return c, fmt.Errorf("JWT_SECRET_PREVIOUS debe tener al menos %d bytes de alta entropía", minSecretBytes)
+		}
+		c.JWTSecretPrevious = []byte(prevSecret)
+		c.JWTPreviousKeyID = strings.TrimSpace(env("JWT_PREVIOUS_KEY_ID", "v0"))
+		if c.JWTPreviousKeyID == "" || c.JWTPreviousKeyID == c.JWTKeyID {
+			c.JWTPreviousKeyID = c.JWTKeyID + "-prev"
+		}
+	}
 
 	if c.DemoMode && len(c.DemoAllowedEmails) == 0 && len(c.DemoAllowedDomains) == 0 {
 		return c, fmt.Errorf("DEMO_MODE=true requiere al menos un correo en DEMO_ALLOWED_EMAILS o un dominio en DEMO_ALLOWED_DOMAINS")
@@ -327,11 +395,58 @@ func Load() (Config, error) {
 		return c, nil
 	}
 
+	// Puerta explícita SEC-21 (#142): fuera de dev, activar SERVER_AI_ENABLED
+	// exige ALLOW_SERVER_AI=true, DPIA_APPROVED=true y configuración TEE/ZDR.
+	if !environment.IsDev() {
+		if !c.AllowServerAI {
+			return c, fmt.Errorf("ALLOW_SERVER_AI=true es obligatorio para activar SERVER_AI_ENABLED=true en %s (SEC-21)", environment)
+		}
+		if !c.DPIAApproved {
+			return c, fmt.Errorf("DPIA_APPROVED=true es obligatorio antes de procesar tráfico clínico en servidor en %s (SEC-15/SEC-21)", environment)
+		}
+	}
+
+	c.TEE = TEE{
+		OpenRouterAPIKey:  envOrFile("OPENROUTER_API_KEY", ""),
+		OpenRouterBaseURL: strings.TrimRight(env("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"), "/"),
+		AllowedProviders:  envCSV("TEE_ALLOWED_PROVIDERS", true),
+		AllowedModels:     envCSV("TEE_ALLOWED_MODELS", false),
+		ZDRRequired:       envBool("TEE_ZDR_REQUIRED", true),
+	}
+	if !environment.IsDev() {
+		if len([]byte(c.TEE.OpenRouterAPIKey)) < 16 || isWeakSecret(c.TEE.OpenRouterAPIKey) {
+			return c, fmt.Errorf("OPENROUTER_API_KEY (>= 16 bytes) es obligatoria para activar SERVER_AI_ENABLED=true en %s", environment)
+		}
+		if !c.TEE.ZDRRequired {
+			return c, fmt.Errorf("TEE_ZDR_REQUIRED=true es obligatorio fuera de dev (SEC-21 / #227)")
+		}
+		if len(c.TEE.AllowedProviders) == 0 {
+			return c, fmt.Errorf("TEE_ALLOWED_PROVIDERS debe definir al menos un proveedor TEE autorizado fuera de dev")
+		}
+		if err := c.ValidateTEEEgressURL(c.TEE.OpenRouterBaseURL); err != nil {
+			return c, fmt.Errorf("OPENROUTER_BASE_URL inválida: %w", err)
+		}
+	}
+
 	c.RedisAddr = env("REDIS_ADDR", "localhost:6379")
+	c.RedisPassword = envOrFile("REDIS_PASSWORD", "")
+	c.RedisTLS = envBool("REDIS_TLS", !environment.IsDev())
+	if !environment.IsDev() {
+		if len([]byte(c.RedisPassword)) < 16 || isWeakSecret(c.RedisPassword) {
+			return c, fmt.Errorf("REDIS_PASSWORD (>= 16 bytes de alta entropía) es obligatoria fuera de dev cuando SERVER_AI_ENABLED=true")
+		}
+		if !c.RedisTLS {
+			return c, fmt.Errorf("REDIS_TLS=true es obligatoria fuera de dev cuando SERVER_AI_ENABLED=true")
+		}
+	}
 
 	// MAPPING_KEY solo se exige con la IA activa. En dev se permite derivarla
 	// del JWT; fuera de dev nunca se deriva.
-	if raw := env("MAPPING_KEY", ""); raw != "" {
+	c.MappingKeyVersion = byte(envInt("MAPPING_KEY_VERSION", 1))
+	if c.MappingKeyVersion == 0 {
+		c.MappingKeyVersion = 1
+	}
+	if raw := envOrFile("MAPPING_KEY", ""); raw != "" {
 		key, err := parseMappingKey(raw)
 		if err != nil {
 			return c, err
@@ -344,8 +459,26 @@ func Load() (Config, error) {
 		sum := sha256.Sum256([]byte(secret + "|mapping"))
 		c.MappingKey = sum[:]
 	}
+	if rawPrev := envOrFile("MAPPING_KEY_PREVIOUS", ""); rawPrev != "" {
+		prevKey, err := parseMappingKey(rawPrev)
+		if err != nil {
+			return c, fmt.Errorf("MAPPING_KEY_PREVIOUS inválida: %w", err)
+		}
+		c.MappingKeyPrevious = prevKey
+		prevVer := envInt("MAPPING_KEY_PREVIOUS_VERSION", int(c.MappingKeyVersion)-1)
+		if prevVer < 1 || byte(prevVer) == c.MappingKeyVersion {
+			prevVer = 1
+			if c.MappingKeyVersion == 1 {
+				prevVer = 2
+			}
+		}
+		c.MappingPrevKeyVer = byte(prevVer)
+	}
 
-	minioSecret := env("MINIO_SECRET_KEY", "")
+	minioSecret := envOrFile("S3_SECRET_KEY", "")
+	if minioSecret == "" {
+		minioSecret = envOrFile("MINIO_SECRET_KEY", "")
+	}
 	if minioSecret == "" {
 		return c, fmt.Errorf("MINIO_SECRET_KEY es obligatoria cuando SERVER_AI_ENABLED=true")
 	}
@@ -355,17 +488,24 @@ func Load() (Config, error) {
 	if isWeakSecret(minioSecret) {
 		return c, fmt.Errorf("MINIO_SECRET_KEY usa un valor de ejemplo o de baja entropía")
 	}
+	s3UseSSL := envBool("MINIO_USE_SSL", !environment.IsDev())
+	if _, ok := os.LookupEnv("S3_USE_SSL"); ok {
+		s3UseSSL = envBool("S3_USE_SSL", !environment.IsDev())
+	}
+	if !environment.IsDev() && !s3UseSSL {
+		return c, fmt.Errorf("S3_USE_SSL=true (MINIO_USE_SSL=true) es obligatoria fuera de dev cuando SERVER_AI_ENABLED=true")
+	}
 	c.MinIO = MinIO{
-		Endpoint:  env("MINIO_ENDPOINT", "localhost:9000"),
-		AccessKey: env("MINIO_ACCESS_KEY", "mednexo"),
+		Endpoint:  env("S3_ENDPOINT", env("MINIO_ENDPOINT", "localhost:9000")),
+		AccessKey: env("S3_ACCESS_KEY", env("MINIO_ACCESS_KEY", "mednexo")),
 		SecretKey: minioSecret,
-		Bucket:    env("MINIO_BUCKET", "mednexo-uploads"),
-		UseSSL:    envBool("MINIO_USE_SSL", false),
+		Bucket:    env("S3_BUCKET", env("MINIO_BUCKET", "mednexo-uploads")),
+		UseSSL:    s3UseSSL,
 	}
 	c.AI.OCRURL = envOptionalURL("AI_OCR_URL", "http://localhost:8001")
 	c.AI.ASRURL = envOptionalURL("AI_ASR_URL", "http://localhost:8002")
 	c.AI.DeIDURL = envOptionalURL("AI_DEID_URL", "")
-	aiToken := env("AI_TOKEN", "")
+	aiToken := envOrFile("AI_TOKEN", "")
 	if aiToken == "" {
 		return c, fmt.Errorf("AI_TOKEN es obligatoria cuando SERVER_AI_ENABLED=true")
 	}
@@ -407,6 +547,19 @@ func env(k, def string) string {
 		return v
 	}
 	return def
+}
+
+// envOrFile lee una variable de entorno o, si existe `<KEY>_FILE`, lee el
+// secreto desde el fichero (Docker secrets / volumen montado, #132 / #137).
+func envOrFile(k, def string) string {
+	if filePath := strings.TrimSpace(os.Getenv(k + "_FILE")); filePath != "" {
+		if raw, err := os.ReadFile(filePath); err == nil {
+			if trimmed := strings.TrimSpace(string(raw)); trimmed != "" {
+				return trimmed
+			}
+		}
+	}
+	return env(k, def)
 }
 
 func envCSV(k string, lower bool) []string {
@@ -521,4 +674,50 @@ func hexVal(b byte) (byte, error) {
 		return b - 'A' + 10, nil
 	}
 	return 0, fmt.Errorf("carácter hex inválido %q", b)
+}
+
+func validatePostgresTLS(rawURL string) error {
+	u, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil {
+		return fmt.Errorf("POSTGRES_URL inválida: %w", err)
+	}
+	mode := strings.ToLower(strings.TrimSpace(u.Query().Get("sslmode")))
+	switch mode {
+	case "require", "verify-ca", "verify-full":
+		return nil
+	default:
+		return fmt.Errorf("POSTGRES_URL requiere sslmode=require, verify-ca o verify-full fuera de dev (actual: %q)", mode)
+	}
+}
+
+func resolveTEEEgressAllowlist() []string {
+	hosts := envCSV("TEE_EGRESS_ALLOWLIST", true)
+	if len(hosts) == 0 {
+		return []string{"openrouter.ai", "api.openrouter.ai"}
+	}
+	return hosts
+}
+
+// ValidateTEEEgressURL garantiza que el egress hacia proveedores IA TEE utilice
+// exclusivamente HTTPS y pertenezca a la allowlist configurada (#137 / SEC-16).
+func (c Config) ValidateTEEEgressURL(rawURL string) error {
+	u, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" {
+		return fmt.Errorf("egress TEE requiere una URL https:// válida")
+	}
+	host := strings.ToLower(u.Hostname())
+	for _, allowed := range c.TEEEgressAllowlist {
+		if host == strings.ToLower(strings.TrimSpace(allowed)) {
+			return nil
+		}
+	}
+	return fmt.Errorf("host de egress TEE no autorizado: %q", host)
+}
+
+// RedisTLSConfig devuelve la configuración TLS mínima (TLS 1.2+) cuando RedisTLS está activo.
+func (c Config) RedisTLSConfig() *tls.Config {
+	if !c.RedisTLS {
+		return nil
+	}
+	return &tls.Config{MinVersion: tls.VersionTLS12}
 }

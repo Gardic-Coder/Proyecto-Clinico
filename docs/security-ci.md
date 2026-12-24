@@ -50,29 +50,22 @@ La imagen propia `ghcr.io/gardic-coder/mednexo-api` se despliega por tag
 `sha-<short>` (inmutable) o por digest; no se pinnea en Compose porque el tag
 lo elige el despliegue.
 
-### MinIO
+### Almacenamiento S3 compatible (SeaweedFS, #167)
 
-`minio/minio` ya no está disponible públicamente. Hasta resolver **#167**, se
-usa el espejo privado:
+El espejo temporal privado `ghcr.io/gardic-coder/mednexo-minio` fue reemplazado por **SeaweedFS** (`chrislusf/seaweedfs:3.85@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a`), público, mantenido y compatible con `minio-go/v7` (ver [ADR 0022](adr/0022-s3-seaweedfs-reemplazo-minio.md)). Ya no requiere `docker login ghcr.io` para perfiles `ocr`/`asr`/`all`/`sync`.
 
-```
-ghcr.io/gardic-coder/mednexo-minio:RELEASE.2025-09-07T16-13-09Z@sha256:a1a8bd4ac40ad7881a245bab97323e18f971e4d4cba2c2007ec1bedd21cbaba2
-```
+## 3. Lockfiles Python y reproducibilidad (SEC-20 / #141)
 
-Requiere `docker login ghcr.io` para `make up-ai`/benchmarks. No afecta al MVP
-(`make up`) ni a `compose.prod`.
+- `services/ai/requirements.txt`, `bench/requirements.txt` y `scripts/rag/requirements.txt` son las fuentes editables.
+- Sus correspondientes `requirements.lock` (y `services/ai/requirements-dev.lock`) están fijados con versiones exactas y `--hash=sha256:`; no editar a mano.
+- Se instalan siempre con `--require-hashes --no-deps`.
+- **Importante:** los directorios `.venv/` locales nunca son fuente de verdad y están ignorados por git; si se desincronizan deben eliminarse y recrearse desde `requirements.lock`.
 
-## 3. Lockfiles Python
-
-- `services/ai/requirements.txt` es la fuente editable.
-- `requirements.lock` y `requirements-dev.lock` son generados; no editar a mano.
-- Se instalan con `--require-hashes --no-deps`.
-
-Regenerar:
+Regenerar y verificar integridad multiplataforma (incluye `distributionSha256Sum` de Gradle 9.1.0 y `apps/mobile/android/gradle/verification-metadata.xml`):
 
 ```bash
-make locks          # usa Python 3.13 en Docker
-cd services/ai && python -m pip install --require-hashes --no-deps -r requirements-dev.lock
+make locks                                        # regenera locks con Python 3.13 en Docker
+python scripts/security/check-integrity.py --selftest
 ```
 
 Dependabot actualiza `requirements.txt`; el PR debe incluir el lock regenerado.
@@ -168,6 +161,16 @@ Jobs de CI:
 - `ai-security` (si cambia IA): pip-audit + bandit.
 
 Los tres están en `ci/required`, junto con `mobile-release`.
+
+### Suite de regresión de seguridad y Threat Model (SEC-18 / #139)
+
+El modelo de amenazas STRIDE completo por componente (Android/iOS, PWA/Web, API Go, Media/RAG/LLM, Nube ZK, KDF, Sync y CI) se mantiene en [`docs/threat-model.md`](threat-model.md).
+
+La suite de regresión de cliente en `apps/mobile/test/security/security_regression_suite_test.dart` se ejecuta dentro del job `mobile` (`ci/required`) y valida automáticamente:
+- Fuzzing adversario del filtro PII / DeID con fixtures sintéticos (cero PHI real).
+- Rechazo de blob swapping, manipulación de AAD, downgrade/DoS de KDF e IDOR entre dos usuarios en ZK + Sync.
+- Reglas PWA: ausencia de PHI en `CacheStorage`/IndexedDB, prohibición de `localStorage` y cabeceras anti-XSS/clickjacking (`CSP`, `X-Frame-Options`, `HSTS`, `CORP`, `no-store`).
+- Hardening TLS (`ServerUrl`, pinning SPKI `#151`) y SEC-17 (`FLAG_SECURE` + degradación segura anti-root `#138`).
 
 ## 8. Procedencia de la imagen GHCR
 

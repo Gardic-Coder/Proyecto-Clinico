@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/authn"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/cryptox"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
@@ -206,8 +207,12 @@ func generateResetToken() (string, error) {
 }
 
 func hashPasswordResetCode(secret []byte, normalizedEmail, code string) string {
-	key := sha256.Sum256(append(append([]byte(nil), secret...), "|password-reset"...))
-	mac := hmac.New(sha256.New, key[:])
+	key, err := cryptox.DeriveDomainKey(secret, cryptox.DomainResetCode, 32)
+	if err != nil {
+		sum := sha256.Sum256(append(append([]byte(nil), secret...), "|password-reset"...))
+		key = sum[:]
+	}
+	mac := hmac.New(sha256.New, key)
 	_, _ = mac.Write([]byte(strings.ToLower(strings.TrimSpace(normalizedEmail))))
 	_, _ = mac.Write([]byte("|"))
 	_, _ = mac.Write([]byte(strings.TrimSpace(code)))

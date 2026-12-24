@@ -137,4 +137,54 @@ func TestMVPRouterCapabilitiesReturnsAllDisabled(t *testing.T) {
 			t.Errorf("módulo %q debe estar deshabilitado en MVP, got %+v", key, state)
 		}
 	}
+	if cc := rec.Header().Get("Cache-Control"); !strings.Contains(cc, "no-store") {
+		t.Errorf("/v1/capabilities debe llevar Cache-Control: no-store, got %q", cc)
+	}
+}
+
+func TestReadyzPublicHidesInternalTopology(t *testing.T) {
+	srv, _ := newTestMVPServer(t)
+	req := httptest.NewRequest(http.MethodGet, "/readyz", nil)
+	req.RemoteAddr = "203.0.113.55:12345"
+	rec := httptest.NewRecorder()
+
+	srv.Router().ServeHTTP(rec, req)
+
+	body := rec.Body.String()
+	for _, secret := range []string{"postgres", "ram_budget_mb", "server_ai", "minio", "ai_ocr"} {
+		if strings.Contains(body, secret) {
+			t.Fatalf("/readyz público no debe exponer topología interna (%q): %s", secret, body)
+		}
+	}
+	if !strings.Contains(body, `"status":"down"`) {
+		t.Fatalf("esperado status down sin store, got %s", body)
+	}
+}
+
+func TestServerAIKillSwitchDegradesGracefullyToLocalMode(t *testing.T) {
+	srv, token := newTestMVPServer(t)
+	srv.cfg.ServerAIEnabled = true
+	srv.SetServerAIKillSwitch(true)
+	h := srv.Router()
+
+	req := httptest.NewRequest(http.MethodGet, "/v1/capabilities", nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("capabilities con kill switch debía responder 200, got %d", rec.Code)
+	}
+	var caps map[string]capabilityState
+	_ = json.Unmarshal(rec.Body.Bytes(), &caps)
+	if caps["ocr"].Enabled || caps["asr"].Enabled || caps["deid"].Enabled {
+		t.Fatalf("kill switch debía deshabilitar OCR/ASR/DeID, got %+v", caps)
+	}
+
+	readyReq := httptest.NewRequest(http.MethodGet, "/readyz", nil)
+	readyReq.RemoteAddr = "127.0.0.1:44321"
+	readyRec := httptest.NewRecorder()
+	h.ServeHTTP(readyRec, readyReq)
+	if !strings.Contains(readyRec.Body.String(), `"mode":"mvp"`) {
+		t.Fatalf("/readyz con kill switch debía reportar mode=mvp, got %s", readyRec.Body.String())
+	}
 }

@@ -49,7 +49,7 @@ func officialSlugProp() propSpec {
 }
 
 var (
-	allowedPlatforms = enumSet("android", "ios")
+	allowedPlatforms = enumSet("android", "ios", "web")
 
 	allowedRAMBuckets = enumSet(
 		"lt_4gb",

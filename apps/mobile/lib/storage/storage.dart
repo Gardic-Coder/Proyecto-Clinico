@@ -1,15 +1,9 @@
-export '../platform/storage/clinical_storage.dart';
-export 'dek_manager.dart';
-export 'local_storage_controller.dart';
-export 'mednexo_database.dart';
-export 'migrations/database_migrations.dart';
-export 'repositories/drift_calculator_store.dart';
-export 'repositories/drift_note_draft_store.dart';
-export 'repositories/drift_note_repository.dart';
-export 'repositories/drift_template_store.dart';
-export 'schema/schema_v1.dart';
-export 'schema/schema_v2.dart';
-export '../platform/secure/keystore_secure_store.dart';
-export 'storage_exceptions.dart';
-export 'storage_usage_service.dart';
-export 'uuid_v7.dart';
+/// Barril de almacenamiento con aislamiento web (#266 — Parte 2 de #248).
+///
+/// En Android/iOS/desktop exporta las implementaciones Drift/SQLCipher; en
+/// Flutter Web exporta únicamente los contratos neutrales de plataforma para
+/// no arrastrar `dart:io`, `sqlite3` ni `flutter_secure_storage` al grafo web.
+library;
+
+export 'storage_native.dart'
+    if (dart.library.js_interop) '../platform/storage/clinical_storage.dart';

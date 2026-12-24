@@ -67,3 +67,13 @@ Antes de publicar en Play Store hay que implementar o volver a evaluar:
 - **Revisión:** al preparar la publicación en Play Store o si se adopta un
   certificado propio con rotación controlada, esta ADR se supersede con la
   estrategia de pinning implementada.
+
+## Actualización Ola 4 (#151 / SEC-03b)
+
+Se implementó pinning por **SPKI SHA-256** (`apps/mobile/lib/security/tls_pinning.dart` y `tls_pinned_client*.dart`) para apps nativas (Android e iOS) con:
+- Exigencia estructural de al menos **2 pins activos** (primario + backup).
+- **Fail-open controlado** por expiración (`expiresAt`) y **kill switch** operativo únicamente para `mednexo-api.gardic-coder.dev`, sin desactivar jamás HTTPS ni la allowlist de hosts.
+- Preservación total del acceso local offline a SQLCipher ante cualquier error de pinning.
+- Declaración explícita de que **PWA queda fuera de alcance** (confianza TLS delegada en el navegador).
+
+Ver runbook completo de rotación e incidentes en [docs/tls-certificate-pinning.md](../tls-certificate-pinning.md).

@@ -8,6 +8,8 @@ import '../../templates/models/note_models.dart';
 import '../../templates/models/template_models.dart';
 import '../../templates/registry/template_registry.dart';
 
+export 'temp_file_cleaner.dart';
+
 /// Estado del ciclo de vida del almacenamiento clínico local cifrado.
 enum StorageStatus {
   uninitialized,

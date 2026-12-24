@@ -12,9 +12,13 @@ class StorageRecoveryScreen extends StatefulWidget {
   const StorageRecoveryScreen({
     super.key,
     required this.storage,
+    this.onRestoreBackup,
   });
 
   final ClinicalStorage storage;
+
+  /// Callback opcional para lanzar el flujo de restauración desde `.mnx` (#39).
+  final Future<void> Function(BuildContext context)? onRestoreBackup;
 
   @override
   State<StorageRecoveryScreen> createState() => _StorageRecoveryScreenState();
@@ -142,22 +146,13 @@ class _StorageRecoveryScreenState extends State<StorageRecoveryScreen> {
                       label: const Text('Reintentar apertura'),
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    const OutlinedButton(
-                      onPressed: null,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.restore_page_outlined, size: 18),
-                          SizedBox(width: AppSpacing.xs),
-                          Flexible(
-                            child: Text(
-                              'Restaurar backup .mnx (próximamente)',
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
+                    OutlinedButton.icon(
+                      key: const ValueKey('recovery_restore_mnx_button'),
+                      onPressed: (_busy || widget.onRestoreBackup == null)
+                          ? null
+                          : () => widget.onRestoreBackup!(context),
+                      icon: const Icon(Icons.restore_page_outlined, size: 18),
+                      label: const Text('Restaurar backup cifrado (.mnx)'),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     TextButton.icon(

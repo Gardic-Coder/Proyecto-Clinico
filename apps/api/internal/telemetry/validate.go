@@ -145,7 +145,7 @@ func ValidateEvent(in EventInput, now time.Time) (ValidatedEvent, error) {
 
 	platform := strings.TrimSpace(in.Platform)
 	if _, ok := allowedPlatforms[platform]; !ok {
-		return ValidatedEvent{}, newValidationError("invalid_platform", "platform debe ser android o ios")
+		return ValidatedEvent{}, newValidationError("invalid_platform", "platform debe ser android, ios o web")
 	}
 
 	osMajor := strings.TrimSpace(in.OSMajor)

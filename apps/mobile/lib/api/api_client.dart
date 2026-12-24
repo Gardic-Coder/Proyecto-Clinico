@@ -191,14 +191,60 @@ class ApiClient {
     return AuthProviders.fromJson(await _decode(response));
   }
 
-  /// Intercambia un `id_token` OIDC de Google por un par de JWT propios de
-  /// MedNexo (`POST /v1/auth/oauth/google`). El `id_token` nunca se persiste.
-  Future<Tokens> loginWithGoogle(String idToken) async {
+  /// Solicita un par `state` + `nonce` de un solo uso ligado al intento de
+  /// login OAuth para prevenir replay y login CSRF (#133 / SEC-12).
+  Future<({String state, String nonce, int expiresIn})>
+      requestGoogleOAuthChallenge({
+    String? deviceId,
+    String? codeChallenge,
+  }) async {
+    final payload = <String, dynamic>{
+      if (deviceId != null && deviceId.trim().isNotEmpty)
+        'device_id': deviceId.trim(),
+      if (codeChallenge != null && codeChallenge.trim().isNotEmpty) ...{
+        'code_challenge': codeChallenge.trim(),
+        'code_challenge_method': 'S256',
+      },
+    };
+    final response = await _run(
+      () => _http.post(
+        _uri('/v1/auth/oauth/google/challenge'),
+        headers: _headers(),
+        body: jsonEncode(payload),
+      ),
+    );
+    final data = await _decode(response);
+    return (
+      state: data['state'] as String? ?? '',
+      nonce: data['nonce'] as String? ?? '',
+      expiresIn: (data['expires_in'] as num?)?.toInt() ?? 300,
+    );
+  }
+
+  /// Intercambia un `id_token` OIDC de Google + `nonce`/`state` de un solo uso
+  /// por un par de JWT propios de MedNexo (`POST /v1/auth/oauth/google`).
+  /// El `id_token` nunca se persiste (#133).
+  Future<Tokens> loginWithGoogle(
+    String idToken, {
+    required String nonce,
+    required String state,
+    String? deviceId,
+    String? codeVerifier,
+  }) async {
+    final payload = <String, dynamic>{
+      'id_token': idToken,
+      'nonce': nonce,
+      'state': state,
+      if (deviceId != null && deviceId.trim().isNotEmpty)
+        'device_id': deviceId.trim(),
+      if (codeVerifier != null && codeVerifier.trim().isNotEmpty)
+        'code_verifier': codeVerifier.trim(),
+    };
     final response = await _run(
       () => _http.post(
         _uri('/v1/auth/oauth/google'),
         headers: _headers(),
-        body: jsonEncode({'id_token': idToken}),
+        body: jsonEncode(payload),
       ),
     );
     final tokens = _tokensFrom(await _decode(response));

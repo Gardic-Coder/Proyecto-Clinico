@@ -8,6 +8,7 @@ import '../../features/updates/app_update_controller.dart';
 import '../../patients/state/active_patient_controller.dart';
 import '../../platform/storage/clinical_storage.dart';
 import '../../privacy/privacy_settings.dart';
+import '../../security/device_hardening.dart';
 import 'navigation_state.dart';
 import 'privacy_settings_scope.dart';
 import 'session.dart';
@@ -29,6 +30,8 @@ class AppScope extends StatelessWidget {
     this.privacy,
     this.storage,
     this.storageUsage,
+    this.tempFileCleaner,
+    this.deviceHardening,
     this.activePatient,
     this.dlcManager,
     this.ragEngine,
@@ -43,6 +46,8 @@ class AppScope extends StatelessWidget {
   final PrivacySettings? privacy;
   final ClinicalStorage? storage;
   final StorageUsage? storageUsage;
+  final TempFileCleaner? tempFileCleaner;
+  final DeviceHardeningController? deviceHardening;
   final ActivePatientController? activePatient;
   final DlcManager? dlcManager;
   final OfflineRagEngine? ragEngine;
@@ -66,6 +71,20 @@ class AppScope extends StatelessWidget {
     if (storageUsage != null) {
       content = StorageUsageScope(
         usage: storageUsage!,
+        child: content,
+      );
+    }
+
+    if (tempFileCleaner != null) {
+      content = TempFileCleanerScope(
+        cleaner: tempFileCleaner!,
+        child: content,
+      );
+    }
+
+    if (deviceHardening != null) {
+      content = DeviceHardeningScope(
+        controller: deviceHardening!,
         child: content,
       );
     }
@@ -201,6 +220,41 @@ class StorageUsageScope extends InheritedWidget {
   @override
   bool updateShouldNotify(StorageUsageScope oldWidget) =>
       usage != oldWidget.usage;
+}
+
+class TempFileCleanerScope extends InheritedWidget {
+  const TempFileCleanerScope({
+    super.key,
+    required this.cleaner,
+    required super.child,
+  });
+
+  final TempFileCleaner cleaner;
+
+  static TempFileCleaner? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<TempFileCleanerScope>()
+        ?.cleaner;
+  }
+
+  @override
+  bool updateShouldNotify(TempFileCleanerScope oldWidget) =>
+      cleaner != oldWidget.cleaner;
+}
+
+class DeviceHardeningScope
+    extends InheritedNotifier<DeviceHardeningController> {
+  const DeviceHardeningScope({
+    super.key,
+    required DeviceHardeningController controller,
+    required super.child,
+  }) : super(notifier: controller);
+
+  static DeviceHardeningController? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<DeviceHardeningScope>()
+        ?.notifier;
+  }
 }
 
 class ActivePatientScope extends InheritedNotifier<ActivePatientController> {

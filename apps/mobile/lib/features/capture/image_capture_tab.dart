@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../api/models.dart';
 import '../../app/router/app_routes.dart';
 import '../../app/state/app_scope.dart';
+import '../../platform/storage/temp_file_cleaner.dart';
 import '../../storage/uuid_v7.dart';
 import 'capture_controller.dart';
 import 'capture_mode.dart';
@@ -39,6 +40,7 @@ class _ImageCaptureTabState extends State<ImageCaptureTab> {
   final _picker = ImagePicker();
   final _controller = CaptureController();
   PageTrainResult? _trainResult;
+  TempFileCleaner? _tempCleaner;
 
   @override
   void didChangeDependencies() {
@@ -46,44 +48,81 @@ class _ImageCaptureTabState extends State<ImageCaptureTab> {
     _controller.initShowOriginals(
       AiSettingsScope.of(context).showOriginalsByDefault,
     );
+    final cleaner = TempFileCleanerScope.maybeOf(context);
+    if (_tempCleaner != cleaner) {
+      _tempCleaner?.unregisterEphemeralBufferCleaner(_controller.clearResult);
+      _tempCleaner = cleaner;
+      _tempCleaner?.registerEphemeralBufferCleaner(_controller.clearResult);
+    }
   }
 
   @override
   void dispose() {
+    _tempCleaner?.unregisterEphemeralBufferCleaner(_controller.clearResult);
     _controller.dispose();
     super.dispose();
   }
 
-  Future<void> _openImageReview(File file, String filename) async {
+  Future<void> _deleteTempPaths(Iterable<String> paths) async {
+    final cleaner = _tempCleaner;
+    if (cleaner != null) {
+      await cleaner.cleanFlowArtifacts(paths);
+      return;
+    }
+    for (final path in paths) {
+      try {
+        final file = File(path);
+        if (await file.exists()) await file.delete();
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _openImageReview(
+    File file,
+    String filename, {
+    bool deleteSourceAfterFlow = false,
+  }) async {
     final api = SessionScope.of(context).api;
     final defaultOriginals = AiSettingsScope.of(context).showOriginalsByDefault;
 
     final ImageReviewResult? review;
-    if (widget.onReviewImage != null) {
-      review = await widget.onReviewImage!(context, file, filename);
-    } else {
-      review = await Navigator.of(context).push<ImageReviewResult>(
-        MaterialPageRoute(
-          builder: (_) => ImageReviewScreen(
-            sourceFile: file,
-            filename: filename,
+    try {
+      if (widget.onReviewImage != null) {
+        review = await widget.onReviewImage!(context, file, filename);
+      } else {
+        review = await Navigator.of(context).push<ImageReviewResult>(
+          MaterialPageRoute(
+            builder: (_) => ImageReviewScreen(
+              sourceFile: file,
+              filename: filename,
+            ),
           ),
-        ),
-      );
-    }
-    if (review == null || !mounted) return;
+        );
+      }
+      if (review == null || !mounted) return;
 
-    await _controller.submitRemote(
-      api: api,
-      kind: CaptureMode.image.apiKind,
-      file: review.file,
-      filename: review.filename,
-      defaultOriginals: defaultOriginals,
-      options: {
-        'engine': review.engine,
-        'preprocess': review.preprocessMode,
-      },
-    );
+      try {
+        await _controller.submitRemote(
+          api: api,
+          kind: CaptureMode.image.apiKind,
+          file: review.file,
+          filename: review.filename,
+          defaultOriginals: defaultOriginals,
+          options: {
+            'engine': review.engine,
+            'preprocess': review.preprocessMode,
+          },
+        );
+      } finally {
+        if (review.file.path != file.path) {
+          await _deleteTempPaths([review.file.path]);
+        }
+      }
+    } finally {
+      if (deleteSourceAfterFlow) {
+        await _deleteTempPaths([file.path]);
+      }
+    }
   }
 
   Future<void> _scanDocument() async {
@@ -99,7 +138,11 @@ class _ImageCaptureTabState extends State<ImageCaptureTab> {
       final result = await scanner.scanDocument();
       final images = result.images;
       if (images == null || images.isEmpty || !mounted) return;
-      await _openImageReview(File(images.first), 'escaneo.jpg');
+      await _openImageReview(
+        File(images.first),
+        'escaneo.jpg',
+        deleteSourceAfterFlow: true,
+      );
     } catch (e) {
       final msg = '$e';
       if (msg.toLowerCase().contains('cancelled') ||

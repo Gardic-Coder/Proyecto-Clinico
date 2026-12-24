@@ -1,47 +1,102 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="MedNexo — asistente clínico. PWA de beta con IA en servidor y nube cifrada.">
-  <meta name="theme-color" content="#0F766E">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="MedNexo — asistente clínico. PWA con IA en servidor y nube cifrada de extremo a extremo.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0E7C86">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1017">
 
-  <!-- iOS meta tags & icons -->
+  <!-- iOS Safari PWA meta tags & Apple Touch Icon -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MedNexo">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
 
-  <title>MedNexo — PWA</title>
+  <title>MedNexo</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #F7F9FB;
+      color: #0F172A;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      box-sizing: border-box;
+    }
+    @media (prefers-color-scheme: dark) {
+      html, body {
+        background-color: #0B1017;
+        color: #E6EDF6;
+      }
+    }
+    #mednexo-splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 9999;
+      pointer-events: none;
+    }
+    #mednexo-splash img {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+    }
+    #mednexo-splash span {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    #mednexo-offline-note {
+      display: none;
+      margin-top: 8px;
+      font-size: 13px;
+      opacity: 0.8;
+      text-align: center;
+      max-width: 280px;
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <div id="mednexo-splash" aria-label="Cargando MedNexo">
+    <img src="icons/Icon-192.png" alt="MedNexo">
+    <span>MedNexo</span>
+    <p id="mednexo-offline-note">
+      App shell disponible sin conexión. El contenido clínico requiere sincronización en la nube cifrada.
+    </p>
+  </div>
+  <script>
+    if (!navigator.onLine) {
+      var note = document.getElementById('mednexo-offline-note');
+      if (note) note.style.display = 'block';
+    }
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('mednexo-splash');
+      if (splash) splash.remove();
+    });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

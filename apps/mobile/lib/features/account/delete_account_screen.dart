@@ -75,6 +75,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     final session = SessionScope.of(context);
     final navigation = NavigationScope.of(context);
     final storage = StorageScope.maybeOf(context);
+    final ragEngine = RagEngineScope.maybeOf(context);
+    final activePatient = ActivePatientScope.maybeOf(context);
+    final tempCleaner = TempFileCleanerScope.maybeOf(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
 
     try {
@@ -83,9 +86,12 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         confirm: hasPassword ? null : _credential.text.trim(),
       );
 
-      if (_wipeLocalData && storage != null) {
+      if (_wipeLocalData) {
         try {
-          await storage.wipeAllLocalData(reinitialize: false);
+          await ragEngine?.unload();
+          activePatient?.clear();
+          await storage?.wipeAllLocalData(reinitialize: false);
+          await tempCleaner?.cleanOnLogout();
         } catch (_) {
           // La cuenta ya fue eliminada en el servidor; evita bloquear la salida.
         }

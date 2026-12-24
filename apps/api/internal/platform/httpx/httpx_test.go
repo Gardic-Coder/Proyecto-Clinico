@@ -251,16 +251,74 @@ func TestSecurityHeadersMiddleware(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	}))
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodGet, "/privacy", nil)
+	req := httptest.NewRequest(http.MethodGet, "/v1/me", nil)
 	h.ServeHTTP(rec, req)
 
-	if got := rec.Header().Get("X-Content-Type-Options"); got != "nosniff" {
-		t.Errorf("X-Content-Type-Options = %q", got)
+	want := map[string]string{
+		"X-Content-Type-Options":       "nosniff",
+		"X-Frame-Options":              "DENY",
+		"Referrer-Policy":              "no-referrer",
+		"Strict-Transport-Security":    "max-age=63072000; includeSubDomains; preload",
+		"Cross-Origin-Resource-Policy": "same-origin",
 	}
-	if got := rec.Header().Get("X-Frame-Options"); got != "DENY" {
-		t.Errorf("X-Frame-Options = %q", got)
+	for k, v := range want {
+		if got := rec.Header().Get(k); got != v {
+			t.Errorf("%s = %q, want %q", k, got, v)
+		}
 	}
-	if got := rec.Header().Get("Referrer-Policy"); got != "no-referrer" {
-		t.Errorf("Referrer-Policy = %q", got)
+	if !strings.Contains(rec.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'") {
+		t.Errorf("CSP inesperado: %q", rec.Header().Get("Content-Security-Policy"))
+	}
+	if !strings.Contains(rec.Header().Get("Permissions-Policy"), "geolocation=()") {
+		t.Errorf("Permissions-Policy inesperado: %q", rec.Header().Get("Permissions-Policy"))
+	}
+}
+
+func TestCORSStrictAllowlistAndCredentials(t *testing.T) {
+	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+	// Wildcard "*" debe ignorarse; solo el origen PWA explícito es aceptado.
+	h := CORS([]string{"*", "https://app.mednexo.gardic-coder.dev"})(next)
+
+	// 1. Preflight desde origen no permitido -> 403 y sin ACAO
+	badReq := httptest.NewRequest(http.MethodOptions, "/v1/me", nil)
+	badReq.Header.Set("Origin", "https://evil.example.com")
+	badRec := httptest.NewRecorder()
+	h.ServeHTTP(badRec, badReq)
+	if badRec.Code != http.StatusForbidden {
+		t.Fatalf("preflight origen prohibido: got %d, want 403", badRec.Code)
+	}
+	if got := badRec.Header().Get("Access-Control-Allow-Origin"); got != "" {
+		t.Fatalf("no debía emitir ACAO para origen prohibido, got %q", got)
+	}
+
+	// 2. Preflight desde origen PWA permitido -> 204 con ACAO exacto y Credentials: true
+	okReq := httptest.NewRequest(http.MethodOptions, "/v1/me", nil)
+	okReq.Header.Set("Origin", "https://app.mednexo.gardic-coder.dev")
+	okRec := httptest.NewRecorder()
+	h.ServeHTTP(okRec, okReq)
+	if okRec.Code != http.StatusNoContent {
+		t.Fatalf("preflight origen permitido: got %d, want 204", okRec.Code)
+	}
+	if got := okRec.Header().Get("Access-Control-Allow-Origin"); got != "https://app.mednexo.gardic-coder.dev" {
+		t.Fatalf("ACAO inesperado: %q", got)
+	}
+	if got := okRec.Header().Get("Access-Control-Allow-Credentials"); got != "true" {
+		t.Fatalf("ACAC esperado true, got %q", got)
+	}
+	if !strings.Contains(okRec.Header().Get("Access-Control-Allow-Headers"), "X-CSRF-Token") {
+		t.Fatalf("ACAH debe permitir X-CSRF-Token: %q", okRec.Header().Get("Access-Control-Allow-Headers"))
+	}
+}
+
+func TestNoStoreMiddleware(t *testing.T) {
+	h := NoStore(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/me", nil))
+	if !strings.Contains(rec.Header().Get("Cache-Control"), "no-store") {
+		t.Fatalf("Cache-Control esperado no-store, got %q", rec.Header().Get("Cache-Control"))
 	}
 }

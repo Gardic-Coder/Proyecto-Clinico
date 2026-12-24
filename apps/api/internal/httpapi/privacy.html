@@ -83,9 +83,10 @@
     <li><strong>Naturaleza de la seudonimización:</strong> el saneamiento heurístico reduce sustancialmente el riesgo, pero constituye <strong>seudonimización y no anonimización matemática irreversible</strong>; puede existir un riesgo residual de reidentificación mediante cuasi-identificadores clínicos raros.</li>
   </ul>
 
-  <h3>1.4 Cuenta, telemetría técnica y reportes de fallos</h3>
+  <h3>1.4 Cuenta, compras integradas, DLC, telemetría técnica y reportes de fallos</h3>
   <ul>
-    <li><strong>Cuenta del profesional:</strong> correo electrónico, hash Argon2id o identificador OAuth y tokens de sesión revocables.</li>
+    <li><strong>Cuenta del profesional y Google Sign-In:</strong> correo electrónico (incluida la dirección de correo proporcionada por tu cuenta de Google si eliges iniciar sesión con Google), hash Argon2id o identificador OAuth y tokens de sesión revocables.</li>
+    <li><strong>Compras integradas y paquetes DLC (solo Android e iOS nativo):</strong> comprobantes de compra/suscripción (Plus y Offline Plus) sin datos clínicos ni PHI, y descargas verificadas por SHA-256 de paquetes locales Offline Plus.</li>
     <li><strong>Métricas técnicas de uso (opt-in independiente):</strong> eventos de catálogo cerrado sin texto libre ni contenido clínico.</li>
     <li><strong>Reportes de errores (opt-in independiente):</strong> código interno y <em>stack trace</em> sanitizado sin texto clínico ni rutas locales.</li>
   </ul>

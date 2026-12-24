@@ -2,8 +2,12 @@ package httpapi
 
 import (
 	"context"
+	"crypto/subtle"
 	"log/slog"
+	"net"
 	"net/http"
+	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -11,14 +15,18 @@ import (
 	"github.com/hibiken/asynq"
 
 	"github.com/proyectoclinico/mednexo/apps/api/internal/aiclient"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/aiops"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/config"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/media"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/piigateway"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/authn"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/blob"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/mailer"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/ratelimit"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/quotas"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/rag"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
@@ -60,16 +68,33 @@ type Server struct {
 	authStore              AuthStore
 	jobStore               JobStore
 	telemetryStore         TelemetryStore
+	syncStore              SyncStore
+	opsStore               OpsMetricsStore
+	syncMaxBytes           int64
+	syncMaxEntities        int
+	jwtKeys                *authn.JWTKeyRing
 	googleVerifier         authn.OAuthVerifier
+	oauthChallenges        *OAuthChallengeStore
+	sessions               *SessionTracker
 	mailer                 mailer.Mailer
 	blob                   *blob.Store
 	queue                  *asynq.Client
 	ai                     *aiclient.Client
 	piiGateway             *piigateway.Gateway
+	quotas                 *quotas.Manager
+	aiOps                  *aiops.Tracker
+	ragService             *rag.Service
+	llmClient              LLMCompleter
+	mediaJobs              *media.EphemeralStore
+	mediaTranscoder        media.AudioTranscoder
+	mediaASREngine         media.ASREngine
+	mediaOCREngine         media.OCREngine
+	aiKillSwitch           atomic.Bool
 	authRateLimit          func(http.Handler) http.Handler
 	oauthRateLimit         func(http.Handler) http.Handler
 	passwordResetRateLimit func(http.Handler) http.Handler
 	telemetryRateLimit     func(http.Handler) http.Handler
+	syncRateLimit          func(http.Handler) http.Handler
 	loginAccountIP         *ratelimit.Limiter
 	loginAccount           *ratelimit.Limiter
 	resetRequestAttempts   *ratelimit.Limiter
@@ -87,6 +112,8 @@ const (
 	resetIPWindow        = 15 * time.Minute
 	telemetryIPLimit     = 60
 	telemetryIPWindow    = time.Minute
+	syncIPLimit          = 120
+	syncIPWindow         = time.Minute
 	loginAccountIPLimit  = 5
 	loginAccountIPWindow = 15 * time.Minute
 	// Tope amplio por cuenta: frena un ataque distribuido sin permitir que un
@@ -107,12 +134,16 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		authSt      AuthStore
 		jobSt       JobStore
 		telemetrySt TelemetryStore
+		syncSt      SyncStore
+		opsSt       OpsMetricsStore
 		googleVer   authn.OAuthVerifier
 	)
 	if st != nil {
 		authSt = st
 		jobSt = st
 		telemetrySt = st
+		syncSt = st
+		opsSt = st
 	}
 	if cfg.GoogleOAuthEnabled() {
 		googleVer = authn.NewGoogleVerifier(cfg.GoogleOAuthClientIDs)
@@ -123,32 +154,64 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 	if st != nil {
 		counter = ratelimit.NewPostgresCounter(st.Pool(), cfg.JWTSecret)
 	}
-	return &Server{
+	var jwtKeys *authn.JWTKeyRing
+	if len(cfg.JWTSecret) > 0 {
+		var prev map[string][]byte
+		if len(cfg.JWTSecretPrevious) > 0 {
+			pkid := cfg.JWTPreviousKeyID
+			if pkid == "" {
+				pkid = "v0"
+			}
+			prev = map[string][]byte{pkid: cfg.JWTSecretPrevious}
+		}
+		if kr, err := authn.NewJWTKeyRing(cfg.JWTKeyID, cfg.JWTSecret, prev); err == nil {
+			jwtKeys = kr
+		}
+	}
+	srv := &Server{
 		cfg:                    cfg,
 		log:                    log,
 		store:                  st,
 		authStore:              authSt,
 		jobStore:               jobSt,
 		telemetryStore:         telemetrySt,
+		syncStore:              syncSt,
+		opsStore:               opsSt,
+		jwtKeys:                jwtKeys,
 		googleVerifier:         googleVer,
+		oauthChallenges:        NewOAuthChallengeStore(oauthChallengeTTL),
+		sessions:               NewSessionTracker(),
 		mailer:                 mailer.NewFromConfig(cfg.Mail),
 		blob:                   bl,
 		queue:                  q,
 		ai:                     ai,
 		piiGateway:             piigateway.New(nil),
+		quotas:                 quotas.NewManager(0),
 		authRateLimit:          httpx.SharedRateLimit(counter, "auth-ip", authIPLimit, authIPWindow, cfg.TrustedProxies),
 		oauthRateLimit:         httpx.SharedRateLimit(counter, "oauth-ip", oauthIPLimit, oauthIPWindow, cfg.TrustedProxies),
 		passwordResetRateLimit: httpx.SharedRateLimit(counter, "reset-ip", resetIPLimit, resetIPWindow, cfg.TrustedProxies),
 		telemetryRateLimit:     httpx.SharedRateLimit(counter, "telemetry-ip", telemetryIPLimit, telemetryIPWindow, cfg.TrustedProxies),
+		syncRateLimit:          httpx.SharedRateLimit(counter, "sync-ip", syncIPLimit, syncIPWindow, cfg.TrustedProxies),
 		loginAccountIP:         ratelimit.NewLimiter(counter, "login-account-ip", loginAccountIPLimit, loginAccountIPWindow),
 		loginAccount:           ratelimit.NewLimiter(counter, "login-account", loginAccountLimit, loginAccountWindow),
 		resetRequestAttempts:   ratelimit.NewLimiter(counter, "reset-request-account", resetRequestAccountLimit, resetRequestAccountWindow),
 		resetConfirmAttempts:   ratelimit.NewLimiter(counter, "reset-confirm-account", resetConfirmAccountLimit, resetConfirmAccountWindow),
 	}
+	srv.aiKillSwitch.Store(cfg.ServerAIKillSwitch)
+	return srv
+}
+
+// SetServerAIKillSwitch activa o desactiva el kill switch remoto de IA de servidor (#142 / #232).
+func (s *Server) SetServerAIKillSwitch(active bool) {
+	s.aiKillSwitch.Store(active)
+}
+
+func (s *Server) isServerAIKilled() bool {
+	return s.aiKillSwitch.Load()
 }
 
 func (s *Server) serverAIActive() bool {
-	return s.cfg.ServerAIEnabled && s.blob != nil && s.queue != nil && s.ai != nil
+	return s.cfg.ServerAIEnabled && !s.aiKillSwitch.Load() && s.blob != nil && s.queue != nil && s.ai != nil
 }
 
 func (s *Server) Router() http.Handler {
@@ -160,7 +223,7 @@ func (s *Server) Router() http.Handler {
 	r.Use(httpx.Recover(s.log))
 	r.Use(httpx.SecurityHeaders)
 	r.Use(httpx.LogWithIPSecretWithProxies(s.log, s.cfg.JWTSecret, s.cfg.TrustedProxies))
-	r.Use(httpx.CORS(nil))
+	r.Use(httpx.CORS(s.cfg.CORSAllowedOrigins))
 	r.Use(httpx.RateLimitWithProxies(20, 40, s.cfg.TrustedProxies))
 
 	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -170,6 +233,7 @@ func (s *Server) Router() http.Handler {
 	r.Get("/privacy", s.privacy)
 
 	r.Route("/v1", func(r chi.Router) {
+		r.Use(httpx.NoStore)
 		r.Get("/auth/providers", s.authProviders)
 		r.Group(func(r chi.Router) {
 			if s.authRateLimit != nil {
@@ -183,6 +247,7 @@ func (s *Server) Router() http.Handler {
 			if s.oauthRateLimit != nil {
 				r.Use(s.oauthRateLimit)
 			}
+			r.Post("/auth/oauth/google/challenge", s.oauthGoogleChallenge)
 			r.Post("/auth/oauth/google", s.oauthGoogle)
 		})
 		r.Group(func(r chi.Router) {
@@ -193,16 +258,38 @@ func (s *Server) Router() http.Handler {
 			r.Post("/auth/password-reset/confirm", s.confirmPasswordReset)
 		})
 		r.Post("/auth/logout", s.logout)
+		r.Get("/ops/dashboard", s.opsDashboard)
+		r.Get("/ops/ai/metrics", s.opsAIMetrics)
+		r.Post("/ops/ai/kill-switch", s.opsSetKillSwitch)
 
 		r.Group(func(r chi.Router) {
 			r.Use(s.authenticate)
+			r.Use(s.csrfMiddleware)
 			r.Get("/me", s.me)
 			r.Delete("/me", s.deleteAccount)
 			r.Post("/auth/change-password", s.changePassword)
+			r.Post("/auth/logout-all", s.logoutAll)
+			r.Get("/auth/sessions", s.listSessions)
 			r.Get("/capabilities", s.capabilities)
 			r.Get("/dlc/catalog", s.dlcCatalog)
 			r.Get("/dlc/{version}/files/{artifactId}", s.dlcDownloadArtifact)
+			r.Get("/ai/quotas", s.getAIQuotas)
 			r.Post("/ai/gateway/verify", s.piiGatewayVerify)
+			r.Post("/ai/rag/search", s.ragSearch)
+			r.Post("/ai/rag/query", s.ragClinicalQuery)
+			r.Post("/ai/map-template", s.mapTemplateToSpans)
+			r.Post("/ai/media/asr", s.pwaMediaASR)
+			r.Post("/ai/media/ocr", s.pwaMediaOCR)
+			r.Get("/ai/media/jobs/{id}", s.pwaMediaFetchJob)
+			r.Group(func(r chi.Router) {
+				if s.syncRateLimit != nil {
+					r.Use(s.syncRateLimit)
+				}
+				r.Get("/sync/entities", s.listSyncEntities)
+				r.Put("/sync/entities/{type}/{id}", s.putSyncEntity)
+				r.Get("/sync/entities/{type}/{id}", s.getSyncEntity)
+				r.Delete("/sync/entities/{type}/{id}", s.deleteSyncEntity)
+			})
 			r.Group(func(r chi.Router) {
 				if s.telemetryRateLimit != nil {
 					r.Use(s.telemetryRateLimit)
@@ -222,16 +309,39 @@ func (s *Server) Router() http.Handler {
 	return r
 }
 
+func (s *Server) readyzAllowsTopology(r *http.Request) bool {
+	if s.cfg.ReadyzToken != "" {
+		provided := strings.TrimSpace(r.Header.Get("X-Readyz-Token"))
+		if len(provided) == len(s.cfg.ReadyzToken) &&
+			subtle.ConstantTimeCompare([]byte(provided), []byte(s.cfg.ReadyzToken)) == 1 {
+			return true
+		}
+	}
+	// Permite detalle únicamente en loopback local (smoke checks de deploy.sh),
+	// nunca desde tráfico externo sin X-Readyz-Token (#131 / SEC-10).
+	ip := net.ParseIP(httpx.ClientIPWithProxies(r, s.cfg.TrustedProxies))
+	return ip != nil && ip.IsLoopback()
+}
+
 func (s *Server) readyz(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	checks := map[string]string{}
 	status := http.StatusOK
 
-	if err := s.store.Pool().Ping(ctx); err != nil {
+	if s.store == nil || s.store.Pool().Ping(ctx) != nil {
 		checks["postgres"] = "down"
 		status = http.StatusServiceUnavailable
 	} else {
 		checks["postgres"] = "ok"
+	}
+
+	if !s.readyzAllowsTopology(r) {
+		state := "ok"
+		if status != http.StatusOK {
+			state = "down"
+		}
+		httpx.JSON(w, status, map[string]string{"status": state})
+		return
 	}
 
 	if !s.serverAIActive() {
@@ -245,10 +355,10 @@ func (s *Server) readyz(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := s.blob.Healthy(ctx); err != nil {
-		checks["minio"] = "down"
+		checks["s3"] = "down"
 		status = http.StatusServiceUnavailable
 	} else {
-		checks["minio"] = "ok"
+		checks["s3"] = "ok"
 	}
 	if s.cfg.AI.OCRURL == "" {
 		checks["ai_ocr"] = "disabled"

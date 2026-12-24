@@ -21,11 +21,28 @@ Incluido:
 
 Fuera de alcance:
 
-- Frase de recuperación y `wrapped_mk_recovery` (E7-06 / #252).
 - Transporte, tablas `encrypted_entities`, cuotas y resolución de conflictos
   (#253/#254).
-- Almacenamiento seguro web no extraíble (#250/#266).
+- Almacenamiento seguro web no extraíble (#250).
 - Migración de las notas locales existentes al modelo v2.
+
+### 1.1 Frase de recuperación y rotación de MK (#252)
+
+Implementado en `zk_recovery_phrase.dart` y `zk_recovery_and_rotation.dart`:
+
+- **Frase de 24 palabras:** codifica 256 bits de entropía + checksum SHA-256 de
+  8 bits (264 bits = 24 × 11 bits, diccionario de 2048 palabras).
+- **Envoltura de recuperación:** `ZkRecoveryEnvelope` guarda `wrapped_mk_recovery`
+  con AAD de dominio `context = recovery` y un blob centinela verificable; el
+  servidor jamás conoce la frase ni la MK en claro.
+- **Pérdida irreversible:** si el usuario pierde tanto su contraseña como la
+  frase de 24 palabras, los datos cifrados ZK son irrecuperables (no existe
+  recuperación por soporte).
+- **Rotación de MK (`key_version`):** `ZkKeyRing` y `ZkRecoveryAndRotationService`
+  incrementan `key_version`, mantienen acceso a blobs de versiones previas
+  durante la ventana de gracia definida y permiten recifrado perezoso o por
+  lotes (`reencryptBatch`), junto con revocación de sesiones, rate limiting y
+  auditoría PII-free.
 
 ## 2. Jerarquía de claves
 

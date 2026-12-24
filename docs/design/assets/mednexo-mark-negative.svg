@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="MedNexo isotipo negativo">
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="#0B1017"/>
+  <rect x="28" y="28" width="456" height="456" rx="108" fill="none" stroke="#263242" stroke-width="8"/>
+  <path d="M256 96 L384 148 V252 C384 334 328 394 256 420 C184 394 128 334 128 252 V148 Z" fill="#4FD1DB" fill-opacity="0.16"/>
+  <rect x="228" y="152" width="56" height="208" rx="18" fill="#4FD1DB"/>
+  <rect x="152" y="228" width="208" height="56" rx="18" fill="#4FD1DB"/>
+  <circle cx="172" cy="172" r="22" fill="#C9F3F6"/>
+  <circle cx="340" cy="340" r="22" fill="#C9F3F6"/>
+</svg>
