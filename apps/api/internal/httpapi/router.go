@@ -15,6 +15,7 @@ import (
 	"github.com/hibiken/asynq"
 
 	"github.com/proyectoclinico/mednexo/apps/api/internal/aiclient"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/aiops"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/config"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/domain"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/piigateway"
@@ -78,6 +79,7 @@ type Server struct {
 	ai                     *aiclient.Client
 	piiGateway             *piigateway.Gateway
 	quotas                 *quotas.Manager
+	aiOps                  *aiops.Tracker
 	aiKillSwitch           atomic.Bool
 	authRateLimit          func(http.Handler) http.Handler
 	oauthRateLimit         func(http.Handler) http.Handler
@@ -244,6 +246,8 @@ func (s *Server) Router() http.Handler {
 			r.Post("/auth/password-reset/confirm", s.confirmPasswordReset)
 		})
 		r.Post("/auth/logout", s.logout)
+		r.Get("/ops/ai/metrics", s.opsAIMetrics)
+		r.Post("/ops/ai/kill-switch", s.opsSetKillSwitch)
 
 		r.Group(func(r chi.Router) {
 			r.Use(s.authenticate)
