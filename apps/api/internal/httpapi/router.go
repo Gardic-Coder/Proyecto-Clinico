@@ -23,6 +23,7 @@ import (
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/mailer"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/ratelimit"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/quotas"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
 
@@ -76,6 +77,7 @@ type Server struct {
 	queue                  *asynq.Client
 	ai                     *aiclient.Client
 	piiGateway             *piigateway.Gateway
+	quotas                 *quotas.Manager
 	aiKillSwitch           atomic.Bool
 	authRateLimit          func(http.Handler) http.Handler
 	oauthRateLimit         func(http.Handler) http.Handler
@@ -170,6 +172,7 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		queue:                  q,
 		ai:                     ai,
 		piiGateway:             piigateway.New(nil),
+		quotas:                 quotas.NewManager(0),
 		authRateLimit:          httpx.SharedRateLimit(counter, "auth-ip", authIPLimit, authIPWindow, cfg.TrustedProxies),
 		oauthRateLimit:         httpx.SharedRateLimit(counter, "oauth-ip", oauthIPLimit, oauthIPWindow, cfg.TrustedProxies),
 		passwordResetRateLimit: httpx.SharedRateLimit(counter, "reset-ip", resetIPLimit, resetIPWindow, cfg.TrustedProxies),
@@ -253,6 +256,7 @@ func (s *Server) Router() http.Handler {
 			r.Get("/capabilities", s.capabilities)
 			r.Get("/dlc/catalog", s.dlcCatalog)
 			r.Get("/dlc/{version}/files/{artifactId}", s.dlcDownloadArtifact)
+			r.Get("/ai/quotas", s.getAIQuotas)
 			r.Post("/ai/gateway/verify", s.piiGatewayVerify)
 			r.Group(func(r chi.Router) {
 				if s.syncRateLimit != nil {
