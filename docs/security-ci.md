@@ -50,17 +50,9 @@ La imagen propia `ghcr.io/gardic-coder/mednexo-api` se despliega por tag
 `sha-<short>` (inmutable) o por digest; no se pinnea en Compose porque el tag
 lo elige el despliegue.
 
-### MinIO
+### Almacenamiento S3 compatible (SeaweedFS, #167)
 
-`minio/minio` ya no está disponible públicamente. Hasta resolver **#167**, se
-usa el espejo privado:
-
-```
-ghcr.io/gardic-coder/mednexo-minio:RELEASE.2025-09-07T16-13-09Z@sha256:a1a8bd4ac40ad7881a245bab97323e18f971e4d4cba2c2007ec1bedd21cbaba2
-```
-
-Requiere `docker login ghcr.io` para `make up-ai`/benchmarks. No afecta al MVP
-(`make up`) ni a `compose.prod`.
+El espejo temporal privado `ghcr.io/gardic-coder/mednexo-minio` fue reemplazado por **SeaweedFS** (`chrislusf/seaweedfs:3.85@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a`), público, mantenido y compatible con `minio-go/v7` (ver [ADR 0022](adr/0022-s3-seaweedfs-reemplazo-minio.md)). Ya no requiere `docker login ghcr.io` para perfiles `ocr`/`asr`/`all`/`sync`.
 
 ## 3. Lockfiles Python y reproducibilidad (SEC-20 / #141)
 

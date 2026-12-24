@@ -70,17 +70,20 @@ services:
     logging: *logging
     networks: [internal]
 
-  minio:
-    profiles: ["ocr", "asr", "all"]
-    image: ghcr.io/gardic-coder/mednexo-minio:RELEASE.2025-09-07T16-13-09Z@sha256:a1a8bd4ac40ad7881a245bab97323e18f971e4d4cba2c2007ec1bedd21cbaba2
-    command: server /data --console-address ":9001"
+  s3:
+    profiles: ["ocr", "asr", "all", "sync"]
+    image: chrislusf/seaweedfs:3.85@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a
+    command: ["server", "-s3", "-s3.port=8333", "-dir=/data", "-master.volumeSizeLimitMB=256"]
     environment:
-      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-mednexo}
-      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-CAMBIAR_MINIO_SECRET_KEY}
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-${MINIO_ACCESS_KEY:-mednexo}}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-${MINIO_SECRET_KEY:-CAMBIAR_MINIO_SECRET_KEY}}
     volumes:
-      - miniodata:/data
-    ports:
-      - "127.0.0.1:9001:9001"
+      - s3data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9333/cluster/status >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
     mem_limit: 192m
     memswap_limit: 192m
     cpus: 0.5
@@ -100,11 +103,11 @@ services:
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       POSTGRES_URL: postgres://mednexo:${POSTGRES_PASSWORD:-CAMBIAR_POSTGRES_PASSWORD}@postgres:5432/mednexo?sslmode=disable
       REDIS_ADDR: redis:6379
-      MINIO_ENDPOINT: minio:9000
-      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-mednexo}
-      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-CAMBIAR_MINIO_SECRET_KEY}
-      MINIO_BUCKET: ${MINIO_BUCKET:-mednexo-uploads}
-      MINIO_USE_SSL: "false"
+      MINIO_ENDPOINT: ${S3_ENDPOINT:-s3:8333}
+      MINIO_ACCESS_KEY: ${S3_ACCESS_KEY:-${MINIO_ACCESS_KEY:-mednexo}}
+      MINIO_SECRET_KEY: ${S3_SECRET_KEY:-${MINIO_SECRET_KEY:-CAMBIAR_MINIO_SECRET_KEY}}
+      MINIO_BUCKET: ${S3_BUCKET:-${MINIO_BUCKET:-mednexo-uploads}}
+      MINIO_USE_SSL: ${S3_USE_SSL:-false}
       JWT_SECRET: ${JWT_SECRET:-CAMBIAR_JWT_SECRET}
       MAPPING_KEY: ${MAPPING_KEY:-}
       ACCESS_TTL: ${ACCESS_TTL:-15m}
@@ -161,11 +164,11 @@ services:
       MEDNEXO_ENV: ${MEDNEXO_ENV:-dev}
       POSTGRES_URL: postgres://mednexo:${POSTGRES_PASSWORD:-CAMBIAR_POSTGRES_PASSWORD}@postgres:5432/mednexo?sslmode=disable
       REDIS_ADDR: redis:6379
-      MINIO_ENDPOINT: minio:9000
-      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-mednexo}
-      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-CAMBIAR_MINIO_SECRET_KEY}
-      MINIO_BUCKET: ${MINIO_BUCKET:-mednexo-uploads}
-      MINIO_USE_SSL: "false"
+      MINIO_ENDPOINT: ${S3_ENDPOINT:-s3:8333}
+      MINIO_ACCESS_KEY: ${S3_ACCESS_KEY:-${MINIO_ACCESS_KEY:-mednexo}}
+      MINIO_SECRET_KEY: ${S3_SECRET_KEY:-${MINIO_SECRET_KEY:-CAMBIAR_MINIO_SECRET_KEY}}
+      MINIO_BUCKET: ${S3_BUCKET:-${MINIO_BUCKET:-mednexo-uploads}}
+      MINIO_USE_SSL: ${S3_USE_SSL:-false}
       JWT_SECRET: ${JWT_SECRET:-CAMBIAR_JWT_SECRET}
       MAPPING_KEY: ${MAPPING_KEY:-}
       AI_OCR_URL: ${AI_OCR_URL-http://ai-ocr:8000}
@@ -190,8 +193,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      minio:
-        condition: service_started
+      s3:
+        condition: service_healthy
     mem_limit: 320m
     memswap_limit: 320m
     cpus: 1.0
@@ -294,4 +297,4 @@ networks:
 
 volumes:
   pgdata:
-  miniodata:
+  s3data:
