@@ -63,6 +63,7 @@ type Server struct {
 	authStore              AuthStore
 	jobStore               JobStore
 	telemetryStore         TelemetryStore
+	jwtKeys                *authn.JWTKeyRing
 	googleVerifier         authn.OAuthVerifier
 	mailer                 mailer.Mailer
 	blob                   *blob.Store
@@ -126,6 +127,20 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 	if st != nil {
 		counter = ratelimit.NewPostgresCounter(st.Pool(), cfg.JWTSecret)
 	}
+	var jwtKeys *authn.JWTKeyRing
+	if len(cfg.JWTSecret) > 0 {
+		var prev map[string][]byte
+		if len(cfg.JWTSecretPrevious) > 0 {
+			pkid := cfg.JWTPreviousKeyID
+			if pkid == "" {
+				pkid = "v0"
+			}
+			prev = map[string][]byte{pkid: cfg.JWTSecretPrevious}
+		}
+		if kr, err := authn.NewJWTKeyRing(cfg.JWTKeyID, cfg.JWTSecret, prev); err == nil {
+			jwtKeys = kr
+		}
+	}
 	return &Server{
 		cfg:                    cfg,
 		log:                    log,
@@ -133,6 +148,7 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		authStore:              authSt,
 		jobStore:               jobSt,
 		telemetryStore:         telemetrySt,
+		jwtKeys:                jwtKeys,
 		googleVerifier:         googleVer,
 		mailer:                 mailer.NewFromConfig(cfg.Mail),
 		blob:                   bl,

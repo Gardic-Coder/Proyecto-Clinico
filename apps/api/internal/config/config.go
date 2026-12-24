@@ -103,7 +103,13 @@ type Config struct {
 	RedisAddr            string
 	MinIO                MinIO
 	JWTSecret            []byte
+	JWTKeyID             string
+	JWTSecretPrevious    []byte
+	JWTPreviousKeyID     string
 	MappingKey           []byte
+	MappingKeyVersion    byte
+	MappingKeyPrevious   []byte
+	MappingPrevKeyVer    byte
 	TrustedProxies       []*net.IPNet
 	AccessTTL            time.Duration
 	RefreshTTL           time.Duration
@@ -313,7 +319,7 @@ func Load() (Config, error) {
 		},
 	}
 
-	c.DatabaseURL = env("POSTGRES_URL", "")
+	c.DatabaseURL = envOrFile("POSTGRES_URL", "")
 	if c.DatabaseURL == "" {
 		if !environment.IsDev() {
 			return c, fmt.Errorf("POSTGRES_URL es obligatoria cuando MEDNEXO_ENV=%s", environment)
@@ -326,7 +332,7 @@ func Load() (Config, error) {
 		return c, fmt.Errorf("POSTGRES_URL no debe usar credenciales de ejemplo fuera de dev")
 	}
 
-	secret := env("JWT_SECRET", "")
+	secret := envOrFile("JWT_SECRET", "")
 	if len([]byte(secret)) < minSecretBytes {
 		return c, fmt.Errorf("JWT_SECRET debe tener al menos %d bytes", minSecretBytes)
 	}
@@ -334,6 +340,20 @@ func Load() (Config, error) {
 		return c, fmt.Errorf("JWT_SECRET usa un valor de ejemplo o de baja entropía; genera uno con `openssl rand -hex 32`")
 	}
 	c.JWTSecret = []byte(secret)
+	c.JWTKeyID = strings.TrimSpace(env("JWT_KEY_ID", "v1"))
+	if c.JWTKeyID == "" {
+		c.JWTKeyID = "v1"
+	}
+	if prevSecret := envOrFile("JWT_SECRET_PREVIOUS", ""); prevSecret != "" {
+		if len([]byte(prevSecret)) < minSecretBytes || isWeakSecret(prevSecret) {
+			return c, fmt.Errorf("JWT_SECRET_PREVIOUS debe tener al menos %d bytes de alta entropía", minSecretBytes)
+		}
+		c.JWTSecretPrevious = []byte(prevSecret)
+		c.JWTPreviousKeyID = strings.TrimSpace(env("JWT_PREVIOUS_KEY_ID", "v0"))
+		if c.JWTPreviousKeyID == "" || c.JWTPreviousKeyID == c.JWTKeyID {
+			c.JWTPreviousKeyID = c.JWTKeyID + "-prev"
+		}
+	}
 
 	if c.DemoMode && len(c.DemoAllowedEmails) == 0 && len(c.DemoAllowedDomains) == 0 {
 		return c, fmt.Errorf("DEMO_MODE=true requiere al menos un correo en DEMO_ALLOWED_EMAILS o un dominio en DEMO_ALLOWED_DOMAINS")
@@ -347,7 +367,11 @@ func Load() (Config, error) {
 
 	// MAPPING_KEY solo se exige con la IA activa. En dev se permite derivarla
 	// del JWT; fuera de dev nunca se deriva.
-	if raw := env("MAPPING_KEY", ""); raw != "" {
+	c.MappingKeyVersion = byte(envInt("MAPPING_KEY_VERSION", 1))
+	if c.MappingKeyVersion == 0 {
+		c.MappingKeyVersion = 1
+	}
+	if raw := envOrFile("MAPPING_KEY", ""); raw != "" {
 		key, err := parseMappingKey(raw)
 		if err != nil {
 			return c, err
@@ -360,8 +384,23 @@ func Load() (Config, error) {
 		sum := sha256.Sum256([]byte(secret + "|mapping"))
 		c.MappingKey = sum[:]
 	}
+	if rawPrev := envOrFile("MAPPING_KEY_PREVIOUS", ""); rawPrev != "" {
+		prevKey, err := parseMappingKey(rawPrev)
+		if err != nil {
+			return c, fmt.Errorf("MAPPING_KEY_PREVIOUS inválida: %w", err)
+		}
+		c.MappingKeyPrevious = prevKey
+		prevVer := envInt("MAPPING_KEY_PREVIOUS_VERSION", int(c.MappingKeyVersion)-1)
+		if prevVer < 1 || byte(prevVer) == c.MappingKeyVersion {
+			prevVer = 1
+			if c.MappingKeyVersion == 1 {
+				prevVer = 2
+			}
+		}
+		c.MappingPrevKeyVer = byte(prevVer)
+	}
 
-	minioSecret := env("MINIO_SECRET_KEY", "")
+	minioSecret := envOrFile("MINIO_SECRET_KEY", "")
 	if minioSecret == "" {
 		return c, fmt.Errorf("MINIO_SECRET_KEY es obligatoria cuando SERVER_AI_ENABLED=true")
 	}
@@ -381,7 +420,7 @@ func Load() (Config, error) {
 	c.AI.OCRURL = envOptionalURL("AI_OCR_URL", "http://localhost:8001")
 	c.AI.ASRURL = envOptionalURL("AI_ASR_URL", "http://localhost:8002")
 	c.AI.DeIDURL = envOptionalURL("AI_DEID_URL", "")
-	aiToken := env("AI_TOKEN", "")
+	aiToken := envOrFile("AI_TOKEN", "")
 	if aiToken == "" {
 		return c, fmt.Errorf("AI_TOKEN es obligatoria cuando SERVER_AI_ENABLED=true")
 	}
@@ -423,6 +462,19 @@ func env(k, def string) string {
 		return v
 	}
 	return def
+}
+
+// envOrFile lee una variable de entorno o, si existe `<KEY>_FILE`, lee el
+// secreto desde el fichero (Docker secrets / volumen montado, #132 / #137).
+func envOrFile(k, def string) string {
+	if filePath := strings.TrimSpace(os.Getenv(k + "_FILE")); filePath != "" {
+		if raw, err := os.ReadFile(filePath); err == nil {
+			if trimmed := strings.TrimSpace(string(raw)); trimmed != "" {
+				return trimmed
+			}
+		}
+	}
+	return env(k, def)
 }
 
 func envCSV(k string, lower bool) []string {

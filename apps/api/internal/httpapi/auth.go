@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/authn"
+	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/cryptox"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/platform/httpx"
 	"github.com/proyectoclinico/mednexo/apps/api/internal/store"
 )
@@ -217,7 +218,7 @@ func (s *Server) refresh(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	access, err := authn.Issue(s.cfg.JWTSecret, userID, s.cfg.AccessTTL)
+	access, err := s.issueAccessToken(userID)
 	if err != nil {
 		httpx.Internal(w, r, s.log, err)
 		return
@@ -253,7 +254,7 @@ func (s *Server) authenticate(next http.Handler) http.Handler {
 			httpx.Error(w, r, http.StatusUnauthorized, "unauthorized", "falta el token")
 			return
 		}
-		claims, err := authn.ParseClaims(s.cfg.JWTSecret, strings.TrimPrefix(header, "Bearer "))
+		claims, err := s.parseAccessToken(strings.TrimPrefix(header, "Bearer "))
 		if err != nil {
 			httpx.Error(w, r, http.StatusUnauthorized, "unauthorized", "token inválido")
 			return
@@ -275,8 +276,39 @@ func (s *Server) authenticate(next http.Handler) http.Handler {
 	})
 }
 
+func (s *Server) jwtKeyRing() (*authn.JWTKeyRing, error) {
+	if s.jwtKeys != nil {
+		return s.jwtKeys, nil
+	}
+	var prev map[string][]byte
+	if len(s.cfg.JWTSecretPrevious) > 0 {
+		pkid := s.cfg.JWTPreviousKeyID
+		if pkid == "" {
+			pkid = "v0"
+		}
+		prev = map[string][]byte{pkid: s.cfg.JWTSecretPrevious}
+	}
+	return authn.NewJWTKeyRing(s.cfg.JWTKeyID, s.cfg.JWTSecret, prev)
+}
+
+func (s *Server) issueAccessToken(userID string) (string, error) {
+	kr, err := s.jwtKeyRing()
+	if err != nil {
+		return "", err
+	}
+	return kr.Issue(userID, s.cfg.AccessTTL)
+}
+
+func (s *Server) parseAccessToken(raw string) (authn.Claims, error) {
+	kr, err := s.jwtKeyRing()
+	if err != nil {
+		return authn.Claims{}, err
+	}
+	return kr.ParseClaims(raw)
+}
+
 func (s *Server) issueTokens(ctx context.Context, userID string) (tokenPair, error) {
-	access, err := authn.Issue(s.cfg.JWTSecret, userID, s.cfg.AccessTTL)
+	access, err := s.issueAccessToken(userID)
 	if err != nil {
 		return tokenPair{}, err
 	}
@@ -308,8 +340,12 @@ func hashAuditIP(secret []byte, ip string) string {
 	if ip == "" {
 		return ""
 	}
-	key := sha256.Sum256(append(append([]byte(nil), secret...), "|audit-ip"...))
-	mac := hmac.New(sha256.New, key[:])
+	key, err := cryptox.DeriveDomainKey(secret, cryptox.DomainAuditIP, 32)
+	if err != nil {
+		sum := sha256.Sum256(append(append([]byte(nil), secret...), "|audit-ip"...))
+		key = sum[:]
+	}
+	mac := hmac.New(sha256.New, key)
 	_, _ = mac.Write([]byte(ip))
 	return hex.EncodeToString(mac.Sum(nil))
 }

@@ -2,6 +2,8 @@ package config
 
 import (
 	"net"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -328,5 +330,38 @@ func TestLoadOAuthAndDemoAllowlist(t *testing.T) {
 	}
 	if cfg.IsEmailAllowed("ajeno@gmail.com") {
 		t.Error("correo fuera de allowlist debía rechazarse")
+	}
+}
+
+func TestLoadKeyRotationAndFileSecrets(t *testing.T) {
+	setBaseEnv(t)
+	dir := t.TempDir()
+	secretFile := filepath.Join(dir, "jwt_secret")
+	prevSecretFile := filepath.Join(dir, "jwt_secret_prev")
+	if err := os.WriteFile(secretFile, []byte("file-loaded-strong-jwt-secret-v2-32bytes!\n"), 0o600); err != nil {
+		t.Fatalf("write secretFile: %v", err)
+	}
+	if err := os.WriteFile(prevSecretFile, []byte("file-loaded-strong-jwt-secret-v1-32bytes!\n"), 0o600); err != nil {
+		t.Fatalf("write prevSecretFile: %v", err)
+	}
+
+	t.Setenv("JWT_SECRET", "")
+	t.Setenv("JWT_SECRET_FILE", secretFile)
+	t.Setenv("JWT_KEY_ID", "v2")
+	t.Setenv("JWT_SECRET_PREVIOUS_FILE", prevSecretFile)
+	t.Setenv("JWT_PREVIOUS_KEY_ID", "v1")
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Load() con *_FILE y rotación falló: %v", err)
+	}
+	if cfg.JWTKeyID != "v2" || cfg.JWTPreviousKeyID != "v1" {
+		t.Fatalf("KIDs inesperados: active=%q prev=%q", cfg.JWTKeyID, cfg.JWTPreviousKeyID)
+	}
+	if string(cfg.JWTSecret) != "file-loaded-strong-jwt-secret-v2-32bytes!" {
+		t.Fatalf("JWTSecret no se leyó desde *_FILE")
+	}
+	if string(cfg.JWTSecretPrevious) != "file-loaded-strong-jwt-secret-v1-32bytes!" {
+		t.Fatalf("JWTSecretPrevious no se leyó desde *_FILE")
 	}
 }

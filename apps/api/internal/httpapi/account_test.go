@@ -246,13 +246,19 @@ func TestDeleteAccountOAuthOnly(t *testing.T) {
 	staleClaims := authn.Claims{
 		Typ: "access",
 		RegisteredClaims: jwt.RegisteredClaims{
+			ID:        "jti-stale-reauth-test",
 			Subject:   oauthID,
+			Audience:  jwt.ClaimStrings{authn.DefaultAudience},
 			IssuedAt:  jwt.NewNumericDate(time.Now().Add(-20 * time.Minute)),
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(10 * time.Minute)),
-			Issuer:    "mednexo",
+			Issuer:    authn.DefaultIssuer,
 		},
 	}
-	staleToken, err := jwt.NewWithClaims(jwt.SigningMethodHS256, staleClaims).SignedString(srv.cfg.JWTSecret)
+	signingKey, err := authn.DeriveSigningKey(srv.cfg.JWTSecret)
+	if err != nil {
+		t.Fatalf("derivar clave de firma: %v", err)
+	}
+	staleToken, err := jwt.NewWithClaims(jwt.SigningMethodHS256, staleClaims).SignedString(signingKey)
 	if err != nil {
 		t.Fatalf("emitir stale token: %v", err)
 	}

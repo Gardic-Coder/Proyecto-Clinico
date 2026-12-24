@@ -88,7 +88,7 @@ func (s *Server) changePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	access, err := authn.Issue(s.cfg.JWTSecret, user.ID, s.cfg.AccessTTL)
+	access, err := s.issueAccessToken(user.ID)
 	if err != nil {
 		httpx.Internal(w, r, s.log, err)
 		return
