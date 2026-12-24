@@ -14,6 +14,7 @@ const (
 	testAIToken         = "0123456789abcdef0123456789abcdef"
 	testMinIOSecret     = "0123456789abcdef"
 	testRedisPassword   = "redis-prod-secret-9876543210"
+	testOpenRouterKey   = "sk-or-v1-prod-tee-key-9876543210abcdef"
 	testPostgresURL     = "postgres://mednexo:test_password@localhost:5432/mednexo?sslmode=disable"
 	testPostgresProdURL = "postgres://mednexo:test_password@postgres:5432/mednexo?sslmode=verify-full"
 )
@@ -34,6 +35,13 @@ func setBaseEnv(t *testing.T) {
 	t.Setenv("MINIO_USE_SSL", "")
 	t.Setenv("REDIS_PASSWORD", "")
 	t.Setenv("REDIS_TLS", "")
+	t.Setenv("ALLOW_SERVER_AI", "")
+	t.Setenv("DPIA_APPROVED", "")
+	t.Setenv("SERVER_AI_KILL_SWITCH", "")
+	t.Setenv("OPENROUTER_API_KEY", "")
+	t.Setenv("OPENROUTER_BASE_URL", "")
+	t.Setenv("TEE_ALLOWED_PROVIDERS", "")
+	t.Setenv("TEE_ZDR_REQUIRED", "")
 	t.Setenv("AI_OCR_URL", "")
 	t.Setenv("AI_ASR_URL", "")
 	t.Setenv("AI_DEID_URL", "")
@@ -181,12 +189,22 @@ func TestLoadProdDoesNotRequireAISecretsWhenAIDisabled(t *testing.T) {
 	}
 }
 
-func TestLoadProdRequiresMappingKeyWhenAIEnabled(t *testing.T) {
-	setBaseEnv(t)
+func setProdServerAIGateEnv(t *testing.T) {
+	t.Helper()
 	t.Setenv("MEDNEXO_ENV", "production")
 	t.Setenv("POSTGRES_URL", testPostgresProdURL)
 	t.Setenv("SERVER_AI_ENABLED", "true")
+	t.Setenv("ALLOW_SERVER_AI", "true")
+	t.Setenv("DPIA_APPROVED", "true")
+	t.Setenv("OPENROUTER_API_KEY", testOpenRouterKey)
+	t.Setenv("TEE_ALLOWED_PROVIDERS", "phala,tinfoil")
+	t.Setenv("TEE_ZDR_REQUIRED", "true")
 	t.Setenv("REDIS_PASSWORD", testRedisPassword)
+}
+
+func TestLoadProdRequiresMappingKeyWhenAIEnabled(t *testing.T) {
+	setBaseEnv(t)
+	setProdServerAIGateEnv(t)
 	t.Setenv("AI_TOKEN", testAIToken)
 	t.Setenv("MINIO_SECRET_KEY", testMinIOSecret)
 
@@ -198,10 +216,7 @@ func TestLoadProdRequiresMappingKeyWhenAIEnabled(t *testing.T) {
 
 func TestLoadProdRequiresAITokenWhenAIEnabled(t *testing.T) {
 	setBaseEnv(t)
-	t.Setenv("MEDNEXO_ENV", "production")
-	t.Setenv("POSTGRES_URL", testPostgresProdURL)
-	t.Setenv("SERVER_AI_ENABLED", "true")
-	t.Setenv("REDIS_PASSWORD", testRedisPassword)
+	setProdServerAIGateEnv(t)
 	t.Setenv("MAPPING_KEY", testMappingKey)
 	t.Setenv("MINIO_SECRET_KEY", testMinIOSecret)
 
@@ -213,10 +228,7 @@ func TestLoadProdRequiresAITokenWhenAIEnabled(t *testing.T) {
 
 func TestLoadProdRequiresMinIOSecretWhenAIEnabled(t *testing.T) {
 	setBaseEnv(t)
-	t.Setenv("MEDNEXO_ENV", "production")
-	t.Setenv("POSTGRES_URL", testPostgresProdURL)
-	t.Setenv("SERVER_AI_ENABLED", "true")
-	t.Setenv("REDIS_PASSWORD", testRedisPassword)
+	setProdServerAIGateEnv(t)
 	t.Setenv("MAPPING_KEY", testMappingKey)
 	t.Setenv("AI_TOKEN", testAIToken)
 
@@ -228,10 +240,7 @@ func TestLoadProdRequiresMinIOSecretWhenAIEnabled(t *testing.T) {
 
 func TestLoadProdAcceptsStrongAISecrets(t *testing.T) {
 	setBaseEnv(t)
-	t.Setenv("MEDNEXO_ENV", "production")
-	t.Setenv("POSTGRES_URL", testPostgresProdURL)
-	t.Setenv("SERVER_AI_ENABLED", "true")
-	t.Setenv("REDIS_PASSWORD", testRedisPassword)
+	setProdServerAIGateEnv(t)
 	t.Setenv("MAPPING_KEY", testMappingKey)
 	t.Setenv("AI_TOKEN", testAIToken)
 	t.Setenv("MINIO_SECRET_KEY", testMinIOSecret)
@@ -249,6 +258,50 @@ func TestLoadProdAcceptsStrongAISecrets(t *testing.T) {
 	if !cfg.RedisTLS || !cfg.MinIO.UseSSL || cfg.RedisTLSConfig() == nil {
 		t.Fatalf("TLS en Redis y S3 debía quedar activo en producción")
 	}
+	if !cfg.AllowServerAI || !cfg.DPIAApproved || !cfg.TEE.ZDRRequired || len(cfg.TEE.AllowedProviders) != 2 {
+		t.Fatalf("gate SEC-21/TEE inesperado: %+v", cfg.TEE)
+	}
+}
+
+func TestLoadProdServerAIGateEnforcesAllowDPIATee(t *testing.T) {
+	// Sin ALLOW_SERVER_AI -> falla.
+	setBaseEnv(t)
+	setProdServerAIGateEnv(t)
+	t.Setenv("MAPPING_KEY", testMappingKey)
+	t.Setenv("AI_TOKEN", testAIToken)
+	t.Setenv("MINIO_SECRET_KEY", testMinIOSecret)
+	t.Setenv("ALLOW_SERVER_AI", "false")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "ALLOW_SERVER_AI") {
+		t.Fatalf("debía exigir ALLOW_SERVER_AI=true, got %v", err)
+	}
+
+	// Sin DPIA_APPROVED -> falla.
+	t.Setenv("ALLOW_SERVER_AI", "true")
+	t.Setenv("DPIA_APPROVED", "false")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "DPIA_APPROVED") {
+		t.Fatalf("debía exigir DPIA_APPROVED=true, got %v", err)
+	}
+
+	// Sin OPENROUTER_API_KEY -> falla.
+	t.Setenv("DPIA_APPROVED", "true")
+	t.Setenv("OPENROUTER_API_KEY", "")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "OPENROUTER_API_KEY") {
+		t.Fatalf("debía exigir OPENROUTER_API_KEY, got %v", err)
+	}
+
+	// Sin TEE_ALLOWED_PROVIDERS -> falla.
+	t.Setenv("OPENROUTER_API_KEY", testOpenRouterKey)
+	t.Setenv("TEE_ALLOWED_PROVIDERS", "")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "TEE_ALLOWED_PROVIDERS") {
+		t.Fatalf("debía exigir TEE_ALLOWED_PROVIDERS, got %v", err)
+	}
+
+	// Con TEE_ZDR_REQUIRED=false -> falla.
+	t.Setenv("TEE_ALLOWED_PROVIDERS", "phala")
+	t.Setenv("TEE_ZDR_REQUIRED", "false")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "TEE_ZDR_REQUIRED") {
+		t.Fatalf("debía exigir TEE_ZDR_REQUIRED=true, got %v", err)
+	}
 }
 
 func TestLoadProdEnforcesInternalTLSAndRedisAuth(t *testing.T) {
@@ -262,9 +315,8 @@ func TestLoadProdEnforcesInternalTLSAndRedisAuth(t *testing.T) {
 
 	// 2. Redis sin password rechazado en producción con IA activa.
 	setBaseEnv(t)
-	t.Setenv("MEDNEXO_ENV", "production")
-	t.Setenv("POSTGRES_URL", testPostgresProdURL)
-	t.Setenv("SERVER_AI_ENABLED", "true")
+	setProdServerAIGateEnv(t)
+	t.Setenv("REDIS_PASSWORD", "")
 	t.Setenv("MAPPING_KEY", testMappingKey)
 	t.Setenv("AI_TOKEN", testAIToken)
 	t.Setenv("MINIO_SECRET_KEY", testMinIOSecret)

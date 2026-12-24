@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -75,6 +76,7 @@ type Server struct {
 	queue                  *asynq.Client
 	ai                     *aiclient.Client
 	piiGateway             *piigateway.Gateway
+	aiKillSwitch           atomic.Bool
 	authRateLimit          func(http.Handler) http.Handler
 	oauthRateLimit         func(http.Handler) http.Handler
 	passwordResetRateLimit func(http.Handler) http.Handler
@@ -151,7 +153,7 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 			jwtKeys = kr
 		}
 	}
-	return &Server{
+	srv := &Server{
 		cfg:                    cfg,
 		log:                    log,
 		store:                  st,
@@ -178,10 +180,21 @@ func New(cfg config.Config, log *slog.Logger, st *store.Store, bl *blob.Store, q
 		resetRequestAttempts:   ratelimit.NewLimiter(counter, "reset-request-account", resetRequestAccountLimit, resetRequestAccountWindow),
 		resetConfirmAttempts:   ratelimit.NewLimiter(counter, "reset-confirm-account", resetConfirmAccountLimit, resetConfirmAccountWindow),
 	}
+	srv.aiKillSwitch.Store(cfg.ServerAIKillSwitch)
+	return srv
+}
+
+// SetServerAIKillSwitch activa o desactiva el kill switch remoto de IA de servidor (#142 / #232).
+func (s *Server) SetServerAIKillSwitch(active bool) {
+	s.aiKillSwitch.Store(active)
+}
+
+func (s *Server) isServerAIKilled() bool {
+	return s.aiKillSwitch.Load()
 }
 
 func (s *Server) serverAIActive() bool {
-	return s.cfg.ServerAIEnabled && s.blob != nil && s.queue != nil && s.ai != nil
+	return s.cfg.ServerAIEnabled && !s.aiKillSwitch.Load() && s.blob != nil && s.queue != nil && s.ai != nil
 }
 
 func (s *Server) Router() http.Handler {

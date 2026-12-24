@@ -28,6 +28,16 @@ type AI struct {
 	Timeout time.Duration
 }
 
+// TEE configura la puerta obligatoria de proveedores TEE + Zero Data Retention
+// (OpenRouter) para cualquier activación de IA de servidor (#142 / #227).
+type TEE struct {
+	OpenRouterAPIKey  string
+	OpenRouterBaseURL string
+	AllowedProviders  []string
+	AllowedModels     []string
+	ZDRRequired       bool
+}
+
 // DLC configura la entrega del paquete Offline Plus (RAG ligero + embeddings
 // móvil) desde disco local opcional o streaming desde Hugging Face (#56).
 type DLC struct {
@@ -102,10 +112,14 @@ type Config struct {
 	Addr                 string
 	DatabaseURL          string
 	ServerAIEnabled      bool
+	AllowServerAI        bool
+	DPIAApproved         bool
+	ServerAIKillSwitch   bool
 	RedisAddr            string
 	RedisPassword        string
 	RedisTLS             bool
 	MinIO                MinIO
+	TEE                  TEE
 	TEEEgressAllowlist   []string
 	JWTSecret            []byte
 	JWTKeyID             string
@@ -297,6 +311,9 @@ func Load() (Config, error) {
 		Addr:                 env("API_ADDR", ":8080"),
 		TrustedProxies:       trustedProxies,
 		ServerAIEnabled:      envBool("SERVER_AI_ENABLED", false),
+		AllowServerAI:        envBool("ALLOW_SERVER_AI", environment.IsDev()),
+		DPIAApproved:         envBool("DPIA_APPROVED", environment.IsDev()),
+		ServerAIKillSwitch:   envBool("SERVER_AI_KILL_SWITCH", false),
 		AccessTTL:            envDuration("ACCESS_TTL", 15*time.Minute),
 		RefreshTTL:           envDuration("REFRESH_TTL", 30*24*time.Hour),
 		WebInactivityTimeout: envDuration("WEB_INACTIVITY_TIMEOUT", 30*time.Minute),
@@ -376,6 +393,39 @@ func Load() (Config, error) {
 
 	if !c.ServerAIEnabled {
 		return c, nil
+	}
+
+	// Puerta explícita SEC-21 (#142): fuera de dev, activar SERVER_AI_ENABLED
+	// exige ALLOW_SERVER_AI=true, DPIA_APPROVED=true y configuración TEE/ZDR.
+	if !environment.IsDev() {
+		if !c.AllowServerAI {
+			return c, fmt.Errorf("ALLOW_SERVER_AI=true es obligatorio para activar SERVER_AI_ENABLED=true en %s (SEC-21)", environment)
+		}
+		if !c.DPIAApproved {
+			return c, fmt.Errorf("DPIA_APPROVED=true es obligatorio antes de procesar tráfico clínico en servidor en %s (SEC-15/SEC-21)", environment)
+		}
+	}
+
+	c.TEE = TEE{
+		OpenRouterAPIKey:  envOrFile("OPENROUTER_API_KEY", ""),
+		OpenRouterBaseURL: strings.TrimRight(env("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"), "/"),
+		AllowedProviders:  envCSV("TEE_ALLOWED_PROVIDERS", true),
+		AllowedModels:     envCSV("TEE_ALLOWED_MODELS", false),
+		ZDRRequired:       envBool("TEE_ZDR_REQUIRED", true),
+	}
+	if !environment.IsDev() {
+		if len([]byte(c.TEE.OpenRouterAPIKey)) < 16 || isWeakSecret(c.TEE.OpenRouterAPIKey) {
+			return c, fmt.Errorf("OPENROUTER_API_KEY (>= 16 bytes) es obligatoria para activar SERVER_AI_ENABLED=true en %s", environment)
+		}
+		if !c.TEE.ZDRRequired {
+			return c, fmt.Errorf("TEE_ZDR_REQUIRED=true es obligatorio fuera de dev (SEC-21 / #227)")
+		}
+		if len(c.TEE.AllowedProviders) == 0 {
+			return c, fmt.Errorf("TEE_ALLOWED_PROVIDERS debe definir al menos un proveedor TEE autorizado fuera de dev")
+		}
+		if err := c.ValidateTEEEgressURL(c.TEE.OpenRouterBaseURL); err != nil {
+			return c, fmt.Errorf("OPENROUTER_BASE_URL inválida: %w", err)
+		}
 	}
 
 	c.RedisAddr = env("REDIS_ADDR", "localhost:6379")
