@@ -40,12 +40,18 @@ jobs:
         id: mode
         env:
           EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
           INPUT_FULL: ${{ inputs.full }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             echo "run_full=${INPUT_FULL:-true}" >> "$GITHUB_OUTPUT"
-          else
+          elif [ "$BASE_REF" = "master" ]; then
             echo "run_full=true" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT_NAME" = "pull_request" ] && printf '%s' "$PR_LABELS" | grep -q '"run-ci-full"'; then
+            echo "run_full=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_full=false" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

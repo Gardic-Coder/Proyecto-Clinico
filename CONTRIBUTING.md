@@ -252,7 +252,7 @@ Ahora que el repositorio es público, los workflows automáticos están activos:
 | `Infra y Scripts` | Validación Compose, shell y schemas JSON | Si cambia `infra/**` o `scripts/**` |
 | `RAG docs y lock` | `python3 scripts/rag/check.py` | Si cambian rutas de RAG |
 | `Secretos de ejemplo` | `scripts/check-secrets.sh` | Siempre |
-| `Seguridad API Go` / `Seguridad IA` / `Seguridad de supply chain` / `APK release (R8)` | Escaneos Docker/Trivy/gitleaks/govulncheck/bandit y build R8 | Automático (según filtro de rutas; en `workflow_dispatch` configurable con `full`) |
+| `Seguridad API Go` / `Seguridad IA` / `Seguridad de supply chain` / `APK release (R8)` | Escaneos Docker/Trivy/gitleaks/govulncheck/bandit y build R8 | Automático en PRs a `master`, con label `run-ci-full` o `workflow_dispatch` (`full: true`) |
 | `ci/required` | Agrega los anteriores. **Es el único check requerido para mergear.** | Siempre |
 
 Los jobs se activan por rutas: un PR que solo toca `docs/` no instala Flutter ni Python. `ci/required`
