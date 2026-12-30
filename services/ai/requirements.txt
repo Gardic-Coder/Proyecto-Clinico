@@ -13,5 +13,5 @@ huggingface-hub>=0.30,<3
 av>=14,<19
 spacy>=3.8,<4
 rapidocr>=3.10.1,<4
-onnxruntime>=1.20,<2
+onnxruntime>=1.32.0,<2
 prometheus-client>=0.27.0,<1
