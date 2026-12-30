@@ -9,25 +9,25 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  http: ^1.2.2
+  http: ^1.7.0
   image_picker: ^1.1.2
   google_mlkit_document_scanner: ^0.7.0
   google_mlkit_text_recognition: ^1.0.0
-  image: ^4.5.4
-  file_picker: ^13.0.0
+  image: ^4.15.1
+  file_picker: ^13.6.3
   record: ^7.0.0
   pdfrx: ^2.4.8
-  archive: ^4.7.1
+  archive: ^4.8.3
   ffi: ^2.2.0
-  xml: ^7.0.1
-  sherpa_onnx: ^2.0.3
-  path_provider: ^2.1.4
+  xml: ^7.4.0
+  sherpa_onnx: ^2.0.4
+  path_provider: ^2.1.7
   path: ^1.9.0
-  web: ^1.1.1
+  web: ^1.1.2
   shared_preferences: ^2.3.2
   crypto: ^3.0.8
   cryptography: ^2.9.0
-  drift: ^2.32.0
+  drift: ^2.36.0
   sqlite3: ^3.0.0
   flutter_secure_storage: ^11.2.0
   google_sign_in: ^7.1.0
