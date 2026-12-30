@@ -19,9 +19,9 @@ dependencies:
   pdfrx: ^2.4.8
   archive: ^4.8.3
   ffi: ^2.2.0
-  xml: ^7.4.0
+  xml: ^7.0.1
   sherpa_onnx: ^2.0.4
-  path_provider: ^2.1.7
+  path_provider: ^2.1.4
   path: ^1.9.0
   web: ^1.1.1
   shared_preferences: ^2.3.2
