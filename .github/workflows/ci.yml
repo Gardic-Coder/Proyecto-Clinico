@@ -1,20 +1,18 @@
 name: CI
 
-# Modo ahorro de emergencia de minutos de GitHub Actions:
-# - Sin ejecución automática en `push` ni en cada commit de PR (ahorra runs en drafts y Dependabot).
-# - Para verificar un PR antes de mergear, añadir la etiqueta `run-ci` (checks esenciales)
-#   o `run-ci-full` (incluye escaneos de seguridad Docker/supply-chain y compilación APK R8).
-# - También se puede ejecutar manualmente con `workflow_dispatch`.
+# Repositorio público: CI automático en PRs hacia `develop`/`master` y en `push` a `develop`.
+# También se puede ejecutar manualmente con `workflow_dispatch`.
 on:
   pull_request:
     branches: [develop, master]
-    types: [labeled]
+  push:
+    branches: [develop]
   workflow_dispatch:
     inputs:
       full:
         description: "Incluir jobs pesados (seguridad Docker/supply-chain y APK R8)"
         type: boolean
-        default: false
+        default: true
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -28,10 +26,6 @@ jobs:
   # Decide qué jobs hace falta correr según las rutas tocadas.
   changes:
     name: Detectar cambios
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      github.event.label.name == 'run-ci' ||
-      github.event.label.name == 'run-ci-full'
     runs-on: ubuntu-latest
     outputs:
       run_full: ${{ steps.mode.outputs.run_full }}
@@ -46,12 +40,15 @@ jobs:
         id: mode
         env:
           EVENT_NAME: ${{ github.event_name }}
-          LABEL_NAME: ${{ github.event.label.name }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
           INPUT_FULL: ${{ inputs.full }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            echo "run_full=${INPUT_FULL:-false}" >> "$GITHUB_OUTPUT"
-          elif [ "$LABEL_NAME" = "run-ci-full" ]; then
+            echo "run_full=${INPUT_FULL:-true}" >> "$GITHUB_OUTPUT"
+          elif [ "$BASE_REF" = "master" ]; then
+            echo "run_full=true" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT_NAME" = "pull_request" ] && printf '%s' "$PR_LABELS" | grep -q '"run-ci-full"'; then
             echo "run_full=true" >> "$GITHUB_OUTPUT"
           else
             echo "run_full=false" >> "$GITHUB_OUTPUT"
@@ -441,12 +438,7 @@ jobs:
   required:
     name: ci/required
     needs: [changes, api, ai, mobile, pii-corpus, mobile-release, infra, rag, secrets, security, api-security, ai-security]
-    if: >-
-      always() && (
-        github.event_name == 'workflow_dispatch' ||
-        github.event.label.name == 'run-ci' ||
-        github.event.label.name == 'run-ci-full'
-      )
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Comprobar resultado de los jobs

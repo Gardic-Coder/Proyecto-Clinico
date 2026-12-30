@@ -28,8 +28,11 @@ class _DiskSeedTemplateSource implements OfficialTemplateSource {
 }
 
 void main() {
-  testWidgets('importa conflictos como copia y exporta JSON v2',
-      (tester) async {
+  // UI import/export removida en beta v0.2.2 (9bba3f1); servicio cubierto por template_transfer_test.dart.
+  testWidgets(
+    'importa conflictos como copia y exporta JSON v2',
+    skip: true,
+    (tester) async {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(SystemChannels.platform, (_) async {
