@@ -78,6 +78,9 @@ updates:
       # pinnea meta 1.18.
       - dependency-name: "sqlite3"
         versions: [">=3.6.0"]
+      # web >=1.1.2 exige Dart SDK ^3.13.0; CI usa Flutter 3.44.6 (Dart 3.12.2).
+      - dependency-name: "web"
+        versions: [">=1.1.2"]
 
   - package-ecosystem: "docker"
     directory: "/infra/docker"
