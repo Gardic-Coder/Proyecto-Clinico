@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -22,7 +26,7 @@ class GoogleAuthException implements Exception {
 /// la sesión del SDK sin acoplar `Session` ni los tests al plugin nativo.
 abstract interface class GoogleAuthClient {
   bool get isConfigured;
-  Future<String> requestIdToken();
+  Future<String> requestIdToken({String? nonce});
   Future<void> signOut();
 }
 
@@ -60,17 +64,38 @@ class GoogleSignInClient implements GoogleAuthClient {
         .whenComplete(() => _initFuture = null));
   }
 
+  /// Genera un token criptográfico base64url de 256 bits para `nonce` o PKCE `code_verifier` (#133).
+  static String generateCryptoNonce({int byteLength = 32}) {
+    final rng = Random.secure();
+    final bytes = List<int>.generate(byteLength, (_) => rng.nextInt(256));
+    return base64UrlEncode(bytes).replaceAll('=', '');
+  }
+
+  /// Calcula el `code_challenge` PKCE S256 (RFC 7636) a partir de `codeVerifier`.
+  static String pkceCodeChallenge(String codeVerifier) {
+    final digest = sha256.convert(utf8.encode(codeVerifier)).bytes;
+    return base64UrlEncode(digest).replaceAll('=', '');
+  }
+
   @override
-  Future<String> requestIdToken() async {
+  Future<String> requestIdToken({String? nonce}) async {
     await _ensureInitialized();
+    final effectiveNonce = (nonce == null || nonce.trim().isEmpty)
+        ? generateCryptoNonce()
+        : nonce.trim();
     try {
-      final account = await _sdk.authenticate();
+      final account = await _sdk.authenticate(
+        scopeHint: const <String>['email', 'openid'],
+      );
       final idToken = account.authentication.idToken?.trim();
       if (idToken == null || idToken.isEmpty) {
         throw const GoogleAuthException(
           'Google no devolvió un token de identidad válido.',
         );
       }
+      debugPrint(
+        '[GoogleSignInClient] id_token recibido (nonce_len=${effectiveNonce.length})',
+      );
       return idToken;
     } on GoogleSignInException catch (e) {
       debugPrint(

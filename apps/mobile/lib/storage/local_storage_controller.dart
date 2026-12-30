@@ -22,6 +22,8 @@ import 'repositories/drift_patient_repository.dart';
 import 'repositories/drift_template_store.dart';
 import '../platform/secure/keystore_secure_store.dart';
 import 'storage_exceptions.dart';
+import 'temp_file_cleaner.dart';
+import 'user_data_wipe_service.dart';
 export '../platform/storage/clinical_storage.dart' show StorageStatus;
 
 /// Controlador raíz del ciclo de vida de la base de datos cifrada, los stores
@@ -29,6 +31,9 @@ export '../platform/storage/clinical_storage.dart' show StorageStatus;
 class LocalStorageController extends ChangeNotifier implements ClinicalStorage {
   LocalStorageController({
     Future<Directory> Function()? directoryProvider,
+    Future<Directory> Function()? documentsDirectoryProvider,
+    Future<Directory> Function()? cacheDirectoryProvider,
+    TempFileCleaner? tempFileCleaner,
     SecureKeyValueStore? secureStore,
     OfficialTemplateSource? officialTemplateSource,
     OfficialCalculatorSource? officialCalculatorSource,
@@ -36,6 +41,15 @@ class LocalStorageController extends ChangeNotifier implements ClinicalStorage {
     this.schemaVersion = kCurrentDbSchemaVersion,
     this.migrationPlan = DatabaseMigrationPlan.production,
   })  : _directoryProvider = directoryProvider ?? getApplicationSupportDirectory,
+        _documentsDirectoryProvider =
+            documentsDirectoryProvider ?? getApplicationDocumentsDirectory,
+        _cacheDirectoryProvider =
+            cacheDirectoryProvider ?? getTemporaryDirectory,
+        _tempFileCleaner = tempFileCleaner ??
+            NativeTempFileCleaner(
+              cacheDirectoryProvider: cacheDirectoryProvider,
+              documentsDirectoryProvider: documentsDirectoryProvider,
+            ),
         _secureStore = secureStore ?? FlutterSecureKeyValueStore(),
         _officialTemplateSource =
             officialTemplateSource ?? AssetTemplateSource(),
@@ -45,6 +59,9 @@ class LocalStorageController extends ChangeNotifier implements ClinicalStorage {
   static const String defaultDatabaseFileName = 'mednexo_clinical.db';
 
   final Future<Directory> Function() _directoryProvider;
+  final Future<Directory> Function() _documentsDirectoryProvider;
+  final Future<Directory> Function() _cacheDirectoryProvider;
+  final TempFileCleaner _tempFileCleaner;
   final SecureKeyValueStore _secureStore;
   final OfficialTemplateSource _officialTemplateSource;
   final OfficialCalculatorSource _officialCalculatorSource;
@@ -202,26 +219,41 @@ class LocalStorageController extends ChangeNotifier implements ClinicalStorage {
     }
   }
 
-  /// Ejecuta el borrado total irreversible (*crypto-shredding*, ADR 0005 §2.4.4):
-  /// 1. Cierra la BD local de forma segura.
-  /// 2. Elimina físicamente `.db`, `-wal` y `-shm`.
-  /// 3. Destruye la DEK en Android Keystore.
-  /// 4. Limpia referencias en memoria (y opcionalmente reinicializa en limpio).
+  /// Ejecuta el borrado total irreversible (*crypto-shredding*, ADR 0005 §2.4.4
+  /// y #40):
+  /// 1. Cierra la BD local de forma segura y elimina `.db`, `-wal`, `-shm` y
+  ///    backups de migración (incluyendo el slot de autoguardado).
+  /// 2. Destruye la DEK, claves ZK y licencias locales en Keystore.
+  /// 3. Elimina modelos ONNX/Whisper, RAG ligero, índice CIE-10 y documentos
+  ///    importados/exportados.
+  /// 4. Limpia archivos temporales, buffers PII en memoria y preferencias
+  ///    clínicas locales.
   @override
   Future<void> wipeAllLocalData({bool reinitialize = false}) async {
-    await close();
+    await wipeAllLocalDataWithReport(reinitialize: reinitialize);
+  }
 
-    final supportDir = await _directoryProvider();
-    final basePath = p.join(supportDir.path, databaseFileName);
-    for (final path in [basePath, '$basePath-wal', '$basePath-shm']) {
-      final file = File(path);
-      if (await file.exists()) {
-        await file.delete();
-      }
-    }
+  /// Igual que [wipeAllLocalData], devolviendo un [UserDataWipeReport] con el
+  /// detalle por fase para verificación o reintento ante fallo parcial (#40).
+  Future<UserDataWipeReport> wipeAllLocalDataWithReport({
+    bool reinitialize = false,
+    String? userId,
+    Future<void> Function()? onPurgeCloudBlobs,
+  }) async {
+    final wipeService = UserDataWipeService(
+      secureStore: _secureStore,
+      supportDirectoryProvider: _directoryProvider,
+      documentsDirectoryProvider: _documentsDirectoryProvider,
+      cacheDirectoryProvider: _cacheDirectoryProvider,
+      tempFileCleaner: _tempFileCleaner,
+      databaseFileName: databaseFileName,
+    );
 
-    final dekManager = DekManager(secureStore: _secureStore);
-    await dekManager.destroyDek();
+    final report = await wipeService.wipeAll(
+      closeDatabase: close,
+      userId: userId,
+      onPurgeCloudBlobs: onPurgeCloudBlobs,
+    );
 
     _errorMessage = null;
     _decryptionError = null;
@@ -231,6 +263,7 @@ class LocalStorageController extends ChangeNotifier implements ClinicalStorage {
     if (reinitialize) {
       await initialize();
     }
+    return report;
   }
 
   /// Realiza checkpoint WAL y cierra la conexión activa sin borrar datos.

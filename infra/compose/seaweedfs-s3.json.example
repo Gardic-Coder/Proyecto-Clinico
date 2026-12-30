@@ -1,0 +1,19 @@
+{
+  "identities": [
+    {
+      "name": "mednexo-api",
+      "credentials": [
+        {
+          "accessKey": "REEMPLAZAR_S3_ACCESS_KEY",
+          "secretKey": "REEMPLAZAR_S3_SECRET_KEY_32_CHARS"
+        }
+      ],
+      "actions": [
+        "Read",
+        "Write",
+        "List",
+        "Tagging"
+      ]
+    }
+  ]
+}

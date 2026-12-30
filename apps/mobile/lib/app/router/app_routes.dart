@@ -16,6 +16,7 @@ class AppRoutes {
   static const String register = '/auth/register';
   static const String passwordRecovery = '/auth/recovery';
   static const String shell = '/shell';
+  static const String globalSearch = '/search';
   static const String noteDetail = '/notes/detail';
   static const String noteEditor = '/notes/editor';
   static const String notebook = '/notes/notebook';
@@ -31,6 +32,7 @@ class AppRoutes {
   static const String aiSettings = '/settings/ai';
   static const String aiProDlc = '/settings/ai-pro';
   static const String privacySettings = '/settings/privacy';
+  static const String privacyOnboarding = '/onboarding/privacy';
   static const String storageSettings = '/settings/storage';
   static const String account = '/settings/account';
   static const String changePassword = '/settings/account/change-password';

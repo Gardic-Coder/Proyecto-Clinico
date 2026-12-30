@@ -52,8 +52,8 @@ func run() error {
 	}
 
 	ai := aiclient.New(cfg.AI.OCRURL, cfg.AI.ASRURL, cfg.AI.DeIDURL, cfg.AI.Token)
-	log.Info("worker iniciado", "redis", cfg.RedisAddr)
-	if err := worker.Run(ctx, cfg.RedisAddr, store.New(pool), bl, ai, log, cfg.MappingKey); err != nil {
+	log.Info("worker iniciado", "redis", cfg.RedisAddr, "redis_tls", cfg.RedisTLS)
+	if err := worker.RunWithRedisOptions(ctx, cfg.RedisAddr, cfg.RedisPassword, cfg.RedisTLSConfig(), store.New(pool), bl, ai, log, cfg.MappingKey); err != nil {
 		return fmt.Errorf("worker: %w", err)
 	}
 	return nil

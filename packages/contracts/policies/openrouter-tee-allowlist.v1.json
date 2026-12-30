@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "issue": "#226",
+  "decision": "GO_CONDITIONAL_TEE_ZDR_ONLY",
+  "enforced_flags": {
+    "allow_fallbacks": false,
+    "data_collection": "deny",
+    "zdr": true,
+    "require_parameters": true
+  },
+  "allowed_egress_hosts": [
+    "openrouter.ai",
+    "api.openrouter.ai"
+  ],
+  "allowed_providers": [
+    {
+      "id": "phala",
+      "attestation": "Intel TDX + NVIDIA H100 Confidential Computing",
+      "zero_data_retention": true,
+      "training_opt_out": true,
+      "supported_platforms": ["android", "ios", "pwa"]
+    },
+    {
+      "id": "tinfoil",
+      "attestation": "AMD SEV-SNP + NVIDIA Confidential GPU Enclave",
+      "zero_data_retention": true,
+      "training_opt_out": true,
+      "supported_platforms": ["android", "ios", "pwa"]
+    }
+  ],
+  "allowed_models": [
+    {
+      "id": "meta-llama/llama-3.3-70b-instruct",
+      "use_cases": ["rag_clinical_query", "template_span_mapping"],
+      "max_input_tokens": 8192,
+      "max_output_tokens": 1024,
+      "estimated_cost_per_1k_input_usd": 0.0004,
+      "estimated_cost_per_1k_output_usd": 0.0008,
+      "target_p95_latency_ms": 3500
+    },
+    {
+      "id": "qwen/qwen-2.5-72b-instruct",
+      "use_cases": ["template_span_mapping", "rag_clinical_query"],
+      "max_input_tokens": 8192,
+      "max_output_tokens": 1024,
+      "estimated_cost_per_1k_input_usd": 0.00035,
+      "estimated_cost_per_1k_output_usd": 0.0007,
+      "target_p95_latency_ms": 3000
+    }
+  ],
+  "fallback_policy": {
+    "on_tee_unavailable": "FAIL_CLOSED_DEGRADE_TO_LOCAL_HEURISTIC",
+    "pwa_behavior_on_nogo": "server_ai_disabled_zk_sync_only"
+  }
+}

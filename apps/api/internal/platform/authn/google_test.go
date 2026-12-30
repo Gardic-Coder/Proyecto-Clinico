@@ -4,10 +4,14 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/rsa"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -73,13 +77,14 @@ func TestGoogleIDTokenVerifierValidAndRejections(t *testing.T) {
 		func() time.Time { return now },
 	)
 
-	// Token válido con Web Client ID.
+	// Token válido con Web Client ID y nonce.
 	validTok := signTestIDToken(t, priv, map[string]any{
 		"iss":            "https://accounts.google.com",
 		"aud":            "web-client.apps.googleusercontent.com",
 		"sub":            "google-sub-12345",
 		"email":          "Medico@Hospital.org",
 		"email_verified": true,
+		"nonce":          "nonce-test-abc-123",
 		"iat":            now.Add(-30 * time.Second).Unix(),
 		"exp":            now.Add(10 * time.Minute).Unix(),
 	})
@@ -87,7 +92,7 @@ func TestGoogleIDTokenVerifierValidAndRejections(t *testing.T) {
 	if err != nil {
 		t.Fatalf("token válido falló: %v", err)
 	}
-	if id.Provider != "google" || id.Subject != "google-sub-12345" || id.Email != "medico@hospital.org" || !id.EmailVerified {
+	if id.Provider != "google" || id.Subject != "google-sub-12345" || id.Email != "medico@hospital.org" || !id.EmailVerified || id.Nonce != "nonce-test-abc-123" {
 		t.Fatalf("identidad inesperada: %+v", id)
 	}
 
@@ -174,5 +179,35 @@ func TestGoogleIDTokenVerifierValidAndRejections(t *testing.T) {
 				t.Fatalf("esperado %v, got %v", tc.wantErr, err)
 			}
 		})
+	}
+}
+
+func TestVerifyNonceAndPKCE(t *testing.T) {
+	rawNonce := "random-cryptographic-nonce-xyz"
+	if err := VerifyNonce(rawNonce, rawNonce); err != nil {
+		t.Fatalf("nonce exacto debía aceptarse: %v", err)
+	}
+	sum := sha256.Sum256([]byte(rawNonce))
+	if err := VerifyNonce(hex.EncodeToString(sum[:]), rawNonce); err != nil {
+		t.Fatalf("nonce SHA-256 hex debía aceptarse: %v", err)
+	}
+	if err := VerifyNonce("", rawNonce); !errors.Is(err, ErrInvalidNonce) {
+		t.Fatalf("token sin nonce debía fallar con ErrInvalidNonce, got %v", err)
+	}
+	if err := VerifyNonce("otro-nonce", rawNonce); !errors.Is(err, ErrInvalidNonce) {
+		t.Fatalf("nonce ajeno debía fallar con ErrInvalidNonce, got %v", err)
+	}
+
+	verifier := strings.Repeat("aB3-", 12) // 48 chars (RFC 7636: 43..128)
+	vSum := sha256.Sum256([]byte(verifier))
+	challenge := base64.RawURLEncoding.EncodeToString(vSum[:])
+	if err := VerifyPKCE(verifier, challenge); err != nil {
+		t.Fatalf("PKCE S256 válido debía aceptarse: %v", err)
+	}
+	if err := VerifyPKCE("short", challenge); !errors.Is(err, ErrInvalidPKCE) {
+		t.Fatalf("PKCE verifier corto debía rechazarse: %v", err)
+	}
+	if err := VerifyPKCE(strings.Repeat("x", 48), challenge); !errors.Is(err, ErrInvalidPKCE) {
+		t.Fatalf("PKCE verifier incorrecto debía rechazarse: %v", err)
 	}
 }

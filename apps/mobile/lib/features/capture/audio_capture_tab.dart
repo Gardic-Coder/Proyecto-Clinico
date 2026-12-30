@@ -10,6 +10,7 @@ import '../../ai/asr_policy.dart';
 import '../../ai/local_asr_service.dart';
 import '../../api/models.dart';
 import '../../platform/platform_info.dart';
+import '../../platform/storage/temp_file_cleaner.dart';
 import '../../app/state/app_scope.dart';
 import 'capture_controller.dart';
 import 'capture_mode.dart';
@@ -50,8 +51,10 @@ class _AudioCaptureTabState extends State<AudioCaptureTab> {
   bool _recording = false;
   String? _audioPath;
   String? _audioFilename;
+  bool _audioOwnedTemp = false;
   Duration _elapsed = Duration.zero;
   Timer? _ticker;
+  TempFileCleaner? _tempCleaner;
 
   @override
   void didChangeDependencies() {
@@ -59,11 +62,32 @@ class _AudioCaptureTabState extends State<AudioCaptureTab> {
     _controller.initShowOriginals(
       AiSettingsScope.of(context).showOriginalsByDefault,
     );
+    final cleaner = TempFileCleanerScope.maybeOf(context);
+    if (_tempCleaner != cleaner) {
+      _tempCleaner?.unregisterEphemeralBufferCleaner(_controller.clearResult);
+      _tempCleaner = cleaner;
+      _tempCleaner?.registerEphemeralBufferCleaner(_controller.clearResult);
+    }
+  }
+
+  Future<void> _deleteOwnedAudio(String? path, {required bool owned}) async {
+    if (!owned || path == null || path.isEmpty) return;
+    final cleaner = _tempCleaner;
+    if (cleaner != null) {
+      await cleaner.deleteTempFile(path);
+      return;
+    }
+    try {
+      final file = File(path);
+      if (await file.exists()) await file.delete();
+    } catch (_) {}
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
+    _tempCleaner?.unregisterEphemeralBufferCleaner(_controller.clearResult);
+    unawaited(_deleteOwnedAudio(_audioPath, owned: _audioOwnedTemp));
     if (_recorder != null) {
       unawaited(_recorder!.dispose());
     }
@@ -84,9 +108,11 @@ class _AudioCaptureTabState extends State<AudioCaptureTab> {
         return;
       }
       if (!mounted) return;
+      unawaited(_deleteOwnedAudio(_audioPath, owned: _audioOwnedTemp));
       setState(() {
         _audioPath = picked.path;
         _audioFilename = picked.name;
+        _audioOwnedTemp = false;
       });
       _controller.setError(null);
     } catch (e) {
@@ -106,6 +132,7 @@ class _AudioCaptureTabState extends State<AudioCaptureTab> {
         _recording = false;
         _audioPath = path;
         _audioFilename = 'consulta.wav';
+        _audioOwnedTemp = path != null;
       });
       return;
     }
@@ -144,6 +171,7 @@ class _AudioCaptureTabState extends State<AudioCaptureTab> {
   Future<void> _submitAudio() async {
     final path = _audioPath;
     if (path == null) return;
+    final ownedTemp = _audioOwnedTemp;
     final filename = _audioFilename ?? 'consulta.wav';
     final ai = AiSettingsScope.of(context);
     final api = SessionScope.of(context).api;
@@ -173,37 +201,42 @@ class _AudioCaptureTabState extends State<AudioCaptureTab> {
         ..showSnackBar(SnackBar(content: Text(reason)));
     }
 
-    switch (plan) {
-      case AsrPlan.localWhisper:
-        await _controller.submitAudioLocal(
-          path: path,
-          model: ai.localModel,
-          defaultOriginals: ai.showOriginalsByDefault,
-        );
-      case AsrPlan.server:
-        await _controller.submitRemote(
-          api: api,
-          kind: CaptureMode.audio.apiKind,
-          file: File(path),
-          filename: filename,
-          defaultOriginals: ai.showOriginalsByDefault,
-        );
-      case AsrPlan.nativeDictation:
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Usa el micrófono del teclado para dictar en la nota.',
-              ),
-            ),
+    try {
+      switch (plan) {
+        case AsrPlan.localWhisper:
+          await _controller.submitAudioLocal(
+            path: path,
+            model: ai.localModel,
+            defaultOriginals: ai.showOriginalsByDefault,
           );
-        }
-    }
-    if (mounted) {
-      setState(() {
-        _audioPath = null;
-        _audioFilename = null;
-      });
+        case AsrPlan.server:
+          await _controller.submitRemote(
+            api: api,
+            kind: CaptureMode.audio.apiKind,
+            file: File(path),
+            filename: filename,
+            defaultOriginals: ai.showOriginalsByDefault,
+          );
+        case AsrPlan.nativeDictation:
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Usa el micrófono del teclado para dictar en la nota.',
+                ),
+              ),
+            );
+          }
+      }
+    } finally {
+      await _deleteOwnedAudio(path, owned: ownedTemp);
+      if (mounted) {
+        setState(() {
+          _audioPath = null;
+          _audioFilename = null;
+          _audioOwnedTemp = false;
+        });
+      }
     }
   }
 
@@ -290,10 +323,18 @@ class _AudioCaptureTabState extends State<AudioCaptureTab> {
                   TextButton(
                     onPressed: _controller.busy
                         ? null
-                        : () => setState(() {
+                        : () {
+                            final oldPath = _audioPath;
+                            final wasOwned = _audioOwnedTemp;
+                            setState(() {
                               _audioPath = null;
                               _audioFilename = null;
-                            }),
+                              _audioOwnedTemp = false;
+                            });
+                            unawaited(
+                              _deleteOwnedAudio(oldPath, owned: wasOwned),
+                            );
+                          },
                     child: const Text('Descartar'),
                   ),
                 ],

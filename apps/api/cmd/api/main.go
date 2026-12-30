@@ -72,7 +72,11 @@ func run() error {
 			return err
 		}
 		ai = aiclient.New(cfg.AI.OCRURL, cfg.AI.ASRURL, cfg.AI.DeIDURL, cfg.AI.Token)
-		queue = asynq.NewClient(asynq.RedisClientOpt{Addr: cfg.RedisAddr})
+		queue = asynq.NewClient(asynq.RedisClientOpt{
+			Addr:      cfg.RedisAddr,
+			Password:  cfg.RedisPassword,
+			TLSConfig: cfg.RedisTLSConfig(),
+		})
 		defer queue.Close()
 	}
 

@@ -45,3 +45,26 @@ class ZkNonceReuseException extends ZkCryptoException {
 class ZkInvalidEntityException extends ZkCryptoException {
   const ZkInvalidEntityException(super.message);
 }
+
+/// La frase de recuperación no cumple formato, diccionario o checksum (#252).
+/// Mensaje intencionalmente genérico para no filtrar qué palabra falló.
+class ZkRecoveryPhraseException extends ZkCryptoException {
+  const ZkRecoveryPhraseException()
+      : super('La frase de recuperación no es válida.');
+}
+
+/// Falló el proceso de recuperación de la MK sin filtrar detalles internos.
+class ZkRecoveryFailedException extends ZkAuthenticationException {
+  const ZkRecoveryFailedException()
+      : super('No se pudo recuperar la clave maestra con la frase proporcionada.');
+}
+
+/// Se excedió el límite de intentos de recuperación en la ventana activa (#252).
+class ZkRecoveryRateLimitedException extends ZkCryptoException {
+  const ZkRecoveryRateLimitedException(this.retryAfter)
+      : super(
+          'Demasiados intentos de recuperación. Intenta nuevamente más tarde.',
+        );
+
+  final Duration retryAfter;
+}

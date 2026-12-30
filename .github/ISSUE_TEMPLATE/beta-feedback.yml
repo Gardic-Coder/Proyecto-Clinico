@@ -1,0 +1,64 @@
+name: "Feedback Beta Cerrada (sin PHI)"
+description: "Reporta precisión de mapeo, errores o sugerencias de plantillas sin incluir datos reales de pacientes."
+title: "[BETA] "
+labels: ["beta-feedback", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **IMPORTANTE — Cero PHI:** Nunca pegues nombres de pacientes, cédulas, teléfonos, fechas de nacimiento ni texto clínico real. Usa solo descripciones abstractas o ejemplos sintéticos.
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: "Plataforma y canal"
+      options:
+        - "Android APK (Closed Testing)"
+        - "PWA en Safari iOS (Añadida a pantalla de inicio)"
+        - "PWA en Chrome / Desktop"
+        - "iOS nativo (solo interno)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scenario
+    attributes:
+      label: "Flujo evaluado"
+      options:
+        - "Libreta inteligente con colores"
+        - "Tren de fotos / OCR"
+        - "Dictado / audio"
+        - "Importación de documentos (PDF/DOCX)"
+        - "Editor de recuadros"
+        - "Vista documento y exportación PDF/DOCX"
+        - "Sincronización Zero-Knowledge"
+        - "Sugerencia de nueva plantilla clínica"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: perceived_precision
+    attributes:
+      label: "Precisión percibida del mapeo (si aplica)"
+      options:
+        - "N/A"
+        - "Excelente (90–100 %, sin correcciones)"
+        - "Buena (75–89 %, ajustes mínimos)"
+        - "Regular (50–74 %, requirió edición)"
+        - "Baja (< 50 %, falló el mapeo)"
+
+  - type: textarea
+    id: details
+    attributes:
+      label: "Descripción (sin texto clínico real)"
+      description: "Qué intentaste hacer, qué ocurrió y qué esperabas. No incluyas datos de pacientes."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: phi_attestation
+    attributes:
+      label: "Declaración de privacidad"
+      options:
+        - label: "Confirmo que este reporte NO contiene nombres reales, documentos, contactos ni texto clínico real de pacientes."
+          required: true

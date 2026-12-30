@@ -1,0 +1,51 @@
+schema: 1
+profile: "production"
+target_release: "v0.2.0"
+updated_at: "2026-12-24"
+contains_phi: false
+
+# Registro estrictamente comercial (#288 / ADR 0020):
+# Excluye las 12 fuentes CC-BY-NC-SA-3.0-IGO y los 3 libros PROPRIETARY de v0.1.0.
+# v0.1.0 se conserva intacto en configs/rag/sources.yaml para evaluación interna y rollback.
+sources:
+  - doc_id: cie10_catalogo
+    filename: cie-10.csv
+    title: "Clasificación Internacional de Enfermedades (CIE-10) en español"
+    publisher: "OMS / icdcode.info"
+    url: "https://icd.who.int/browse10"
+    license: "CC-BY-3.0-IGO"
+    year: 2019
+    sha256: "c3963d12c44706be2bc629c2beb401cd249a51db45cc24a4e22198f771824765"
+    specialty: "general"
+    target: "cie10"
+    allowed_use: "commercial_ok"
+    contains_phi: false
+    attribution: "Organización Mundial de la Salud (OMS), CIE-10."
+
+  - doc_id: 03_sandoval_m_24_29_2022
+    filename: "03-sandoval-m-24-29-2022.pdf"
+    title: "Manejo clínico-terapéutico de la malaria grave"
+    publisher: "Boletín Venezolano de Infectología (Sandoval de Mora)"
+    url: "https://doi.org/10.54868/BVI.2022.33.1.3"
+    license: "CC-BY-4.0"
+    year: 2022
+    sha256: "1916e04add3484a6747fe423efea26b60999c9a9b5bd94ab4582e6ee6c9449cb"
+    specialty: "infectologia"
+    target: "movil+servidor"
+    allowed_use: "commercial_ok"
+    contains_phi: false
+    attribution: "Sandoval de Mora M. Bol Venez Infectol 2022;33(1):24-29 (CC BY 4.0)."
+
+  - doc_id: itadmin_journal_manager_dv_2_05_com5_ftn
+    filename: "itadmin,+Journal+manager,+DV-2-05-Com5-FTN.pdf"
+    title: "Comunicación clínica breve (DV-2-05)"
+    publisher: "Revista Médica Acceso Abierto"
+    url: "https://doaj.org/"
+    license: "CC-BY-4.0"
+    year: 2020
+    sha256: "9d30452c824b4412e4b0e37500f41654a09f9f52afadded124904f50faf0431d"
+    specialty: "general"
+    target: "movil+servidor"
+    allowed_use: "commercial_ok"
+    contains_phi: false
+    attribution: "Artículo de acceso abierto (CC BY 4.0)."

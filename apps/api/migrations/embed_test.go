@@ -132,6 +132,48 @@ func TestCoreRateLimitCountersMigration(t *testing.T) {
 	}
 }
 
+func TestCoreEncryptedEntitiesMigrationZeroKnowledge(t *testing.T) {
+	raw, err := fs.ReadFile(migrations.CoreFS(), "0007_encrypted_entities.sql")
+	if err != nil {
+		t.Fatalf("leer 0007_encrypted_entities.sql: %v", err)
+	}
+	sql := strings.ToLower(string(raw))
+	for _, want := range []string{
+		"create table if not exists encrypted_entities",
+		"user_id",
+		"entity_type",
+		"entity_id",
+		"version",
+		"key_version",
+		"ciphertext",
+		"iv",
+		"auth_tag",
+		"size_bytes",
+		"deleted_at",
+		"seq",
+	} {
+		if !strings.Contains(sql, want) {
+			t.Errorf("0007_encrypted_entities.sql debe contener %q", want)
+		}
+	}
+	for _, forbidden := range []string{" title ", " content ", " body ", " clinical_text ", " patient_name ", " master_key "} {
+		if strings.Contains(sql, forbidden) {
+			t.Errorf("0007_encrypted_entities.sql no debe contener columna clínica/clave %q", forbidden)
+		}
+	}
+}
+
+func TestCoreTelemetryWebPlatformMigration(t *testing.T) {
+	raw, err := fs.ReadFile(migrations.CoreFS(), "0008_telemetry_web_platform.sql")
+	if err != nil {
+		t.Fatalf("leer 0008_telemetry_web_platform.sql: %v", err)
+	}
+	sql := strings.ToLower(string(raw))
+	if !strings.Contains(sql, "'web'") || !strings.Contains(sql, "telemetry_events") {
+		t.Errorf("0008_telemetry_web_platform.sql debe habilitar platform='web'")
+	}
+}
+
 func TestServerAIJobErrorMigrationSanitizesLegacyRows(t *testing.T) {
 	raw, err := fs.ReadFile(migrations.ServerAIFS(), "0002_sanitize_job_errors.sql")
 	if err != nil {

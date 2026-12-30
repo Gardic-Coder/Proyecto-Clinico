@@ -29,6 +29,8 @@ class MainActivity : FlutterFragmentActivity() {
             .setMethodCallHandler(AppUpdaterChannel(this))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AppIconChannel.channelName)
             .setMethodCallHandler(AppIconChannel(this))
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DeviceSecurityChannel.channelName)
+            .setMethodCallHandler(DeviceSecurityChannel(this))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 if (call.method == "decodeToWav16kMono") {

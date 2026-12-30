@@ -220,6 +220,15 @@ class CaptureController extends ChangeNotifier {
     return out;
   }
 
+  /// Limpia resultado y mappings PII en memoria (#32).
+  void clearResult() {
+    _job = null;
+    _error = null;
+    _stage = null;
+    _isLocalResult = false;
+    _notify();
+  }
+
   void _notify() {
     if (!_disposed) {
       notifyListeners();
@@ -228,6 +237,9 @@ class CaptureController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _job = null;
+    _error = null;
+    _stage = null;
     _disposed = true;
     super.dispose();
   }

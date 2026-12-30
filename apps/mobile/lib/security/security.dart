@@ -9,6 +9,9 @@
 ///   Template y TemplateAnchor.
 library;
 
+export 'device_hardening.dart';
+export 'tls_pinned_client.dart';
+export 'tls_pinning.dart';
 export 'zk_aad.dart';
 export 'zk_clinical_entities.dart';
 export 'zk_entity_cipher.dart';
@@ -19,3 +22,5 @@ export 'zk_key_store.dart';
 export 'zk_master_key.dart';
 export 'zk_nonce_tracker.dart';
 export 'zk_random.dart';
+export 'zk_recovery_and_rotation.dart';
+export 'zk_recovery_phrase.dart';

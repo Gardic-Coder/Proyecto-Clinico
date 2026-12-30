@@ -1,0 +1,62 @@
+name: iOS Unsigned IPA (Sideloading interno)
+
+# Canal interno (#257): genera un .ipa sin firma en macos-latest sin usar
+# certificados ni secretos de Apple Developer. Solo ejecución manual para
+# ahorrar minutos de runners macOS.
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "URL HTTPS de la API para el build (por defecto producción)"
+        type: string
+        default: "https://mednexo-api.gardic-coder.dev"
+
+permissions:
+  contents: read
+
+jobs:
+  build-unsigned-ipa:
+    name: Build iOS .ipa sin firmar
+    runs-on: macos-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: "3.44.6"
+          channel: "stable"
+          cache: true
+
+      - name: Instalar dependencias Flutter y CocoaPods
+        run: |
+          flutter pub get
+          cd ios && pod install --repo-update
+
+      - name: Compilar iOS release sin firma (--no-codesign)
+        run: |
+          flutter build ios --release --no-codesign \
+            --dart-define=API_BASE_URL="${{ inputs.api_base_url }}"
+
+      - name: Empaquetar Payload/Runner.app en .ipa y calcular SHA-256
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/Runner.app
+          cd build/ipa
+          zip -qry mednexo-ios-unsigned.ipa Payload
+          shasum -a 256 mednexo-ios-unsigned.ipa > mednexo-ios-unsigned.ipa.sha256
+          cat mednexo-ios-unsigned.ipa.sha256
+
+      - name: Subir artefacto .ipa sin firmar y checksum
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: mednexo-ios-unsigned-ipa
+          retention-days: 14
+          path: |
+            apps/mobile/build/ipa/mednexo-ios-unsigned.ipa
+            apps/mobile/build/ipa/mednexo-ios-unsigned.ipa.sha256
