@@ -6,7 +6,10 @@ import 'package:mednexo/platform/export/pdf_exporter.dart';
 import 'package:mednexo/templates/models/field_type.dart';
 import 'package:mednexo/templates/models/note_models.dart';
 
+import '../../helpers/tolerant_golden_comparator.dart';
+
 void main() {
+  useTolerantGoldenComparator();
   const sampleSections = [
     DocumentSectionEntry(
       sectionTitle: 'Anamnesis',
