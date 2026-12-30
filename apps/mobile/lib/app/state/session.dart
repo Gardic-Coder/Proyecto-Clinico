@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -243,7 +244,7 @@ class Session extends ChangeNotifier {
       _user = null;
       _email = null;
       notifyListeners();
-      await _runLogoutCleanup();
+      unawaited(_runLogoutCleanup());
     } on ApiException catch (e) {
       _error = e.message;
       notifyListeners();

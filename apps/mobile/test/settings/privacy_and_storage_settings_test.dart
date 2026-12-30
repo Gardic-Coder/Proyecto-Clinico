@@ -71,13 +71,13 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   group('PrivacySettings', () {
-    test('inicia con opt-in desactivado por defecto (false/false)', () {
+    test('inicia con analytics beta activo y crash reports desactivado (true/false)', () {
       final settings = PrivacySettings(
         store: InMemoryPrivacyPreferencesStore(),
       );
       addTearDown(settings.dispose);
 
-      expect(settings.analyticsOptIn, isFalse);
+      expect(settings.analyticsOptIn, isTrue);
       expect(settings.crashReportsOptIn, isFalse);
       expect(settings.isLoaded, isFalse);
     });
@@ -194,7 +194,11 @@ void main() {
       );
 
       final privacyStore = InMemoryPrivacyPreferencesStore();
-      final privacySettings = PrivacySettings(store: privacyStore);
+      final privacySettings = PrivacySettings(
+        store: privacyStore,
+        initialAnalyticsOptIn: false,
+        initialOnboardingCompleted: true,
+      );
       final session = Session(
         initialUser: const User(id: 'u1', email: 'medico@mednexo.local'),
         restoring: false,
@@ -228,6 +232,9 @@ void main() {
         ),
       );
 
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(find.text('Privacidad y datos'), 200);
       await tester.tap(find.text('Privacidad y datos'));
       await tester.pumpAndSettle();
 
@@ -303,6 +310,7 @@ void main() {
       );
       final privacySettings = PrivacySettings(
         store: InMemoryPrivacyPreferencesStore(),
+        initialOnboardingCompleted: true,
       );
       addTearDown(() {
         spyStorage.dispose();
@@ -324,8 +332,10 @@ void main() {
           autoInitializeStorage: false,
         ),
       );
+      await tester.pumpAndSettle();
 
       // Verifica que Ajustes muestra el acceso a Almacenamiento local.
+      await tester.scrollUntilVisible(find.text('Almacenamiento local'), 200);
       expect(find.text('Almacenamiento local'), findsOneWidget);
 
       // Montar StorageSettingsScreen con el servicio simulado para verificar
