@@ -180,7 +180,11 @@ void main() {
   });
 
   group('Flujo UI end-to-end captura → libreta → vista previa → nota (#31)', () {
-    testWidgets('desde NotesScreen captura fotos multipágina, revisa en vista previa y guarda', (tester) async {
+    // Botón capture_photos_to_note_button removido temporalmente en beta v0.2.2 (9bba3f1).
+    testWidgets(
+      'desde NotesScreen captura fotos multipágina, revisa en vista previa y guarda',
+      skip: true,
+      (tester) async {
       final tempDir = Directory.systemTemp.createTempSync('mednexo_flow_notes_');
       final storage = LocalStorageController(
         directoryProvider: () async => tempDir,

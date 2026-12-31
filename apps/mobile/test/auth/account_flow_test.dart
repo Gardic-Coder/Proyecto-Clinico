@@ -14,6 +14,7 @@ import 'package:mednexo/app/state/navigation_state.dart';
 import 'package:mednexo/app/state/session.dart';
 import 'package:mednexo/design_system/design_system.dart';
 import 'package:mednexo/features/auth/password_recovery_screen.dart';
+import 'package:mednexo/privacy/privacy_settings.dart';
 import 'package:mednexo/storage/local_storage_controller.dart';
 import 'package:mednexo/platform/secure/keystore_secure_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -526,11 +527,16 @@ void main() {
       final themeController = ThemeController(
         store: InMemoryThemePreferencesStore(),
       );
+      final privacySettings = PrivacySettings(
+        store: InMemoryPrivacyPreferencesStore(),
+        initialOnboardingCompleted: true,
+      );
       addTearDown(() {
         session.dispose();
         aiSettings.dispose();
         navigation.dispose();
         themeController.dispose();
+        privacySettings.dispose();
         spyStorage.dispose();
       });
 
@@ -540,12 +546,15 @@ void main() {
           aiSettings: aiSettings,
           navigation: navigation,
           themeController: themeController,
+          privacySettings: privacySettings,
           storage: spyStorage,
           autoInitializeStorage: false,
         ),
       );
+      await tester.pumpAndSettle();
 
       // Abrir Cuenta desde Ajustes.
+      await tester.scrollUntilVisible(find.text('medico@mednexo.local'), 200);
       await tester.tap(find.text('medico@mednexo.local'));
       await tester.pumpAndSettle();
       expect(find.text('Acceso con correo y contraseña'), findsOneWidget);
@@ -586,7 +595,9 @@ void main() {
 
       expect(find.text('¿Eliminar cuenta permanentemente?'), findsOneWidget);
       await tester.tap(find.text('Eliminar definitivamente'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
 
       expect(accountDeleted, isTrue);
       expect(spyStorage.wipeCalled, isTrue);
@@ -622,11 +633,16 @@ void main() {
       final themeController = ThemeController(
         store: InMemoryThemePreferencesStore(),
       );
+      final privacySettings = PrivacySettings(
+        store: InMemoryPrivacyPreferencesStore(),
+        initialOnboardingCompleted: true,
+      );
       addTearDown(() {
         session.dispose();
         aiSettings.dispose();
         navigation.dispose();
         themeController.dispose();
+        privacySettings.dispose();
       });
 
       await tester.pumpWidget(
@@ -635,10 +651,13 @@ void main() {
           aiSettings: aiSettings,
           navigation: navigation,
           themeController: themeController,
+          privacySettings: privacySettings,
           autoInitializeStorage: false,
         ),
       );
+      await tester.pumpAndSettle();
 
+      await tester.scrollUntilVisible(find.text('google@mednexo.local'), 200);
       await tester.tap(find.text('google@mednexo.local'));
       await tester.pumpAndSettle();
       expect(find.text('Acceso con proveedor externo'), findsOneWidget);
@@ -657,7 +676,9 @@ void main() {
       await tester.tap(find.text('Eliminar mi cuenta'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Eliminar definitivamente'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
 
       expect(deleteBody, {'confirm': 'DELETE'});
       expect(session.isAuthenticated, isFalse);

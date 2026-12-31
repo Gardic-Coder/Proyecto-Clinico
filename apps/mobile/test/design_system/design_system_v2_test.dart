@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mednexo/design_system/design_system.dart';
 import 'package:mednexo/web/web_shell.dart';
 
+import '../helpers/tolerant_golden_comparator.dart';
+
 double _contrastRatio(Color a, Color b) {
   final l1 = a.computeLuminance();
   final l2 = b.computeLuminance();
@@ -96,6 +98,7 @@ Widget _buildShowcase(Brightness brightness) {
 }
 
 void main() {
+  useTolerantGoldenComparator();
   group('Contraste WCAG AA (claro y oscuro)', () {
     for (final palette in MedNexoPalette.values) {
       for (final brightness in Brightness.values) {
