@@ -96,14 +96,6 @@ class _NoteEditorScreenState extends State<NoteEditorScreen>
     WidgetsBinding.instance.addObserver(this);
   }
 
-  bool get _isEditingExisting => _existingNote != null || widget.isEditing;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();

@@ -15,7 +15,7 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE="$DIR/.env"
 BACKUP_DIR="${BACKUP_DIR:-$DIR/backups}"
 
-# shellcheck source=lib-safe-env.sh
+# shellcheck source=infra/deploy/lib-safe-env.sh disable=SC1091
 . "$DIR/lib-safe-env.sh"
 
 if [[ -f "$ENV_FILE" ]]; then

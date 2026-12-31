@@ -48,7 +48,7 @@ fi
 [[ -f "$ENV_FILE" ]] || fail "No existe $ENV_FILE. Copia .env.prod.example a .env y completa los secretos."
 
 # Cargar variables de .env mediante parser seguro sin ejecutar código (SEC-14 / #135).
-# shellcheck source=lib-safe-env.sh
+# shellcheck source=infra/deploy/lib-safe-env.sh disable=SC1091
 . "$DIR/lib-safe-env.sh"
 load_safe_env "$ENV_FILE" || fail "Error parseando $ENV_FILE de forma segura."
 
