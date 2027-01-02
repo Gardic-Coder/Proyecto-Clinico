@@ -164,6 +164,7 @@ func healthcheck() int {
 		host = "127.0.0.1"
 	}
 	client := &http.Client{Timeout: 3 * time.Second}
+	// #nosec G704 -- healthcheck local contra el propio puerto de escucha del servidor.
 	resp, err := client.Get("http://" + net.JoinHostPort(host, port) + "/healthz")
 	if err != nil {
 		return 1

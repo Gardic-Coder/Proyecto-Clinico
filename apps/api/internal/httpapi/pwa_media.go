@@ -35,6 +35,7 @@ func (s *Server) pwaMediaASR(w http.ResponseWriter, r *http.Request) {
 	}
 
 	r.Body = http.MaxBytesReader(w, r.Body, media.MaxAudioBytes+(1<<20))
+	// #nosec G120 -- r.Body está acotado por http.MaxBytesReader en la línea anterior.
 	if err := r.ParseMultipartForm(4 << 20); err != nil {
 		httpx.Error(w, r, http.StatusRequestEntityTooLarge, "file_too_large", "archivo de audio demasiado grande")
 		return
@@ -138,6 +139,7 @@ func (s *Server) pwaMediaOCR(w http.ResponseWriter, r *http.Request) {
 	}
 
 	r.Body = http.MaxBytesReader(w, r.Body, media.MaxImageBytes+(1<<20))
+	// #nosec G120 -- r.Body está acotado por http.MaxBytesReader en la línea anterior.
 	if err := r.ParseMultipartForm(4 << 20); err != nil {
 		httpx.Error(w, r, http.StatusRequestEntityTooLarge, "file_too_large", "imagen demasiado grande")
 		return

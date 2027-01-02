@@ -107,6 +107,7 @@ func (s *Server) dlcDownloadArtifact(w http.ResponseWriter, r *http.Request) {
 	}
 	upstreamURL := artifact.UpstreamURL(baseURL)
 
+	// #nosec G704 -- URL construida desde HFBaseURL de configuración del servidor y catálogo interno.
 	req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, upstreamURL, nil)
 	if err != nil {
 		httpx.Error(w, r, http.StatusInternalServerError, "dlc_request_failed", "no se pudo preparar la descarga del artefacto")
@@ -119,6 +120,7 @@ func (s *Server) dlcDownloadArtifact(w http.ResponseWriter, r *http.Request) {
 		req.Header.Set("Range", rangeHdr)
 	}
 
+	// #nosec G704 -- petición hacia HFBaseURL configurado en servidor (sin URL controlada por usuario).
 	resp, err := dlcHTTPClient.Do(req)
 	if err != nil {
 		s.log.Warn("dlc upstream failed", "artifact", artifact.ID, "error", err.Error())

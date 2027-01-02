@@ -132,6 +132,7 @@ func (f FFmpegTranscoder) ToWAV16kMono(ctx context.Context, ext string, input []
 		return nil, err
 	}
 
+	// #nosec G204 -- binario ffmpeg resuelto en servidor y argumentos fijos sobre directorio temporal aislado.
 	cmd := exec.CommandContext(ctx, resolved,
 		"-nostdin", "-hide_banner", "-loglevel", "error", "-y",
 		"-i", inPath,
@@ -142,6 +143,7 @@ func (f FFmpegTranscoder) ToWAV16kMono(ctx context.Context, ext string, input []
 	if err := cmd.Run(); err != nil {
 		return nil, fmt.Errorf("%w: fallo transcodificando audio", ErrCorruptOrSpoofed)
 	}
+	// #nosec G304 -- outPath es "out.wav" dentro de os.MkdirTemp privado del proceso.
 	return os.ReadFile(outPath)
 }
 
