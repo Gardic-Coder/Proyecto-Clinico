@@ -1,9 +1,16 @@
 name: Publish API Container (GHCR)
 
-# Modo manual por ahorro de minutos de GitHub Actions.
-# Ejecutar desde Actions -> "Publish API Container (GHCR)" -> Run workflow
-# seleccionando la rama destino (`develop` o `master`).
+# Repositorio público: publica automáticamente en GHCR al hacer push a `develop` o `master`
+# cuando cambian la API o los archivos Docker. También ejecutable manualmente vía `workflow_dispatch`.
 on:
+  push:
+    branches: [develop, master]
+    paths:
+      - "apps/api/**"
+      - "infra/docker/api.Dockerfile"
+      - "infra/docker/api.Dockerfile.dockerignore"
+      - ".dockerignore"
+      - ".github/workflows/publish-api.yml"
   workflow_dispatch:
     inputs:
       extra_tag:

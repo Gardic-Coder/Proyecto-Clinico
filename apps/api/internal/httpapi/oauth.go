@@ -196,6 +196,7 @@ func (s *Server) oauthGoogleChallenge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// #nosec G124 -- Secure=!s.cfg.IsDev() en prod; HttpOnly=true; SameSite=Lax.
 	http.SetCookie(w, &http.Cookie{
 		Name:     oauthStateCookieKey,
 		Value:    state,
@@ -242,6 +243,7 @@ func (s *Server) oauthGoogle(w http.ResponseWriter, r *http.Request) {
 	// Si el navegador presenta la cookie de state OAuth, debe coincidir con el
 	// state enviado en el body (defensa contra login CSRF en flujo web).
 	if cookie, err := r.Cookie(oauthStateCookieKey); err == nil && strings.TrimSpace(cookie.Value) != "" {
+		// #nosec G124 -- limpieza de cookie state OAuth con Secure=!s.cfg.IsDev() en prod; HttpOnly=true; SameSite=Lax.
 		http.SetCookie(w, &http.Cookie{
 			Name:     oauthStateCookieKey,
 			Value:    "",

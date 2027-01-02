@@ -1,20 +1,18 @@
 name: Build & Release Android APK
 
-# Modo manual por ahorro de minutos de GitHub Actions.
-# Ejecutar desde Actions -> "Build & Release Android APK" -> Run workflow
-# (en rama `master` compila release y publica GitHub Release; en `develop` compila debug).
+# Repositorio público: se ejecuta automáticamente al mergear PRs a `develop` (debug)
+# o `master` (release + GitHub Release). También disponible manualmente vía `workflow_dispatch`.
 on:
+  pull_request:
+    branches: [develop, master]
+    types: [closed]
   workflow_dispatch:
     inputs:
       bump:
         description: "Tipo de incremento de versión (solo release en master)"
         type: choice
         options: [auto, patch, minor, major, none]
-        default: patch
-
-concurrency:
-  group: build-apk-${{ github.ref }}
-  cancel-in-progress: false
+        default: auto
 
 concurrency:
   group: build-apk-${{ github.ref }}
@@ -25,6 +23,7 @@ permissions:
 
 jobs:
   build-apk:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -103,7 +102,7 @@ jobs:
           java-version: "17"
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version: "3.44.6"
           channel: stable

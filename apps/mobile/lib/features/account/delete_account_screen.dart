@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../api/api_client.dart';
@@ -79,6 +81,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     final activePatient = ActivePatientScope.maybeOf(context);
     final tempCleaner = TempFileCleanerScope.maybeOf(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
+    final navigator = Navigator.of(context);
 
     try {
       await session.deleteAccount(
@@ -89,17 +92,28 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       if (_wipeLocalData) {
         try {
           await ragEngine?.unload();
-          activePatient?.clear();
+        } catch (_) {
+          // No bloquea el borrado local si el motor RAG falla al descargarse.
+        }
+        activePatient?.clear();
+        try {
           await storage?.wipeAllLocalData(reinitialize: false);
-          await tempCleaner?.cleanOnLogout();
         } catch (_) {
           // La cuenta ya fue eliminada en el servidor; evita bloquear la salida.
+        }
+        if (tempCleaner != null) {
+          unawaited(() async {
+            try {
+              await tempCleaner.cleanOnLogout();
+            } catch (_) {
+              // Limpieza de temporales best-effort.
+            }
+          }());
         }
       }
 
       navigation.reset();
-      if (!mounted) return;
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      navigator.popUntil((route) => route.isFirst);
       messenger?.showSnackBar(
         const SnackBar(content: Text('Tu cuenta ha sido eliminada.')),
       );

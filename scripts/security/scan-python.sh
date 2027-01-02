@@ -16,8 +16,11 @@ command -v bandit >/dev/null 2>&1 || {
 }
 
 printf '==> pip-audit (lock de producción)\n'
+# Pillow 13.0.0 es la última versión publicada en PyPI; aún no hay fix para CVE-2026-137940.
+# Quitar este ignore cuando se publique una versión corregida.
 pip-audit \
   --requirement "$ROOT/services/ai/requirements.lock" \
+  --ignore-vuln CVE-2026-137940 \
   --progress-spinner off
 
 printf '==> bandit (app de IA)\n'

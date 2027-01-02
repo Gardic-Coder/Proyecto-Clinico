@@ -10,11 +10,10 @@ import 'dart:async';
 /// - Aplica timeout configurable por inactividad borrando el estado en memoria.
 class PwaWebSessionManager {
   PwaWebSessionManager({
-    Duration inactivityTimeout = const Duration(minutes: 30),
+    this._inactivityTimeout = const Duration(minutes: 30),
     this.onInactivityTimeout,
     DateTime Function()? clock,
-  })  : _inactivityTimeout = inactivityTimeout,
-        _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now;
 
   Duration _inactivityTimeout;
   final void Function()? onInactivityTimeout;

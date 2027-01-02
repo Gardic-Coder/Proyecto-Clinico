@@ -232,6 +232,7 @@ func (s *Server) setWebSessionCookies(w http.ResponseWriter, refreshToken string
 	secure := !s.cfg.IsDev()
 	sameSite := s.webSameSite()
 
+	// #nosec G124 -- Secure=!s.cfg.IsDev() en prod; HttpOnly=true; SameSite según política del servidor.
 	http.SetCookie(w, &http.Cookie{
 		Name:     webRefreshCookieName,
 		Value:    refreshToken,
@@ -241,6 +242,7 @@ func (s *Server) setWebSessionCookies(w http.ResponseWriter, refreshToken string
 		Secure:   secure,
 		SameSite: sameSite,
 	})
+	// #nosec G124 -- cookie CSRF double-submit legible por JS de forma intencional; Secure=!s.cfg.IsDev() en prod.
 	http.SetCookie(w, &http.Cookie{
 		Name:     webCSRFCookieName,
 		Value:    csrfTok,
@@ -256,6 +258,7 @@ func (s *Server) setWebSessionCookies(w http.ResponseWriter, refreshToken string
 func (s *Server) clearWebSessionCookies(w http.ResponseWriter) {
 	secure := !s.cfg.IsDev()
 	sameSite := s.webSameSite()
+	// #nosec G124 -- limpieza de cookie refresh con Secure=!s.cfg.IsDev() en prod y HttpOnly=true.
 	http.SetCookie(w, &http.Cookie{
 		Name:     webRefreshCookieName,
 		Value:    "",
@@ -265,6 +268,7 @@ func (s *Server) clearWebSessionCookies(w http.ResponseWriter) {
 		Secure:   secure,
 		SameSite: sameSite,
 	})
+	// #nosec G124 -- limpieza de cookie CSRF double-submit con Secure=!s.cfg.IsDev() en prod.
 	http.SetCookie(w, &http.Cookie{
 		Name:     webCSRFCookieName,
 		Value:    "",

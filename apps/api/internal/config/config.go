@@ -442,10 +442,11 @@ func Load() (Config, error) {
 
 	// MAPPING_KEY solo se exige con la IA activa. En dev se permite derivarla
 	// del JWT; fuera de dev nunca se deriva.
-	c.MappingKeyVersion = byte(envInt("MAPPING_KEY_VERSION", 1))
-	if c.MappingKeyVersion == 0 {
-		c.MappingKeyVersion = 1
+	mappingKeyVer := envInt("MAPPING_KEY_VERSION", 1)
+	if mappingKeyVer < 1 || mappingKeyVer > 255 {
+		mappingKeyVer = 1
 	}
+	c.MappingKeyVersion = byte(mappingKeyVer)
 	if raw := envOrFile("MAPPING_KEY", ""); raw != "" {
 		key, err := parseMappingKey(raw)
 		if err != nil {
@@ -466,7 +467,7 @@ func Load() (Config, error) {
 		}
 		c.MappingKeyPrevious = prevKey
 		prevVer := envInt("MAPPING_KEY_PREVIOUS_VERSION", int(c.MappingKeyVersion)-1)
-		if prevVer < 1 || byte(prevVer) == c.MappingKeyVersion {
+		if prevVer < 1 || prevVer > 255 || byte(prevVer) == c.MappingKeyVersion {
 			prevVer = 1
 			if c.MappingKeyVersion == 1 {
 				prevVer = 2
@@ -553,6 +554,7 @@ func env(k, def string) string {
 // secreto desde el fichero (Docker secrets / volumen montado, #132 / #137).
 func envOrFile(k, def string) string {
 	if filePath := strings.TrimSpace(os.Getenv(k + "_FILE")); filePath != "" {
+		// #nosec G304,G703 -- ruta de secreto controlada exclusivamente por variable de entorno del servidor (<KEY>_FILE).
 		if raw, err := os.ReadFile(filePath); err == nil {
 			if trimmed := strings.TrimSpace(string(raw)); trimmed != "" {
 				return trimmed

@@ -13,7 +13,7 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMPOSE_FILE="$DIR/compose.prod.yaml"
 ENV_FILE="$DIR/.env"
 
-# shellcheck source=lib-safe-env.sh
+# shellcheck source=infra/deploy/lib-safe-env.sh disable=SC1091
 . "$DIR/lib-safe-env.sh"
 
 if [[ -f "$ENV_FILE" ]]; then
@@ -58,6 +58,7 @@ SIG_FILE="${BACKUP_FILE}.sig"
 
 PLAIN_TMP="$(mktemp "${TMPDIR:-/tmp}/mednexo-restore.XXXXXX.dump")"
 TEMP_DB=""
+# shellcheck disable=SC2329
 cleanup() {
   rm -f "$PLAIN_TMP"
   if [[ -n "$TEMP_DB" ]]; then

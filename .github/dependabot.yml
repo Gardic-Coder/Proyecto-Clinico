@@ -1,5 +1,3 @@
-# PRs semanales pausados temporalmente (`open-pull-requests-limit: 0`) para ahorrar
-# minutos de GitHub Actions. Cambiar de vuelta a `5` al reactivarlos.
 version: 2
 
 updates:
@@ -8,7 +6,7 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(deps)"
     labels:
@@ -24,7 +22,7 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(deps)"
     labels:
@@ -40,7 +38,7 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(deps)"
     labels:
@@ -64,7 +62,7 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(deps)"
     labels:
@@ -80,13 +78,22 @@ updates:
       # pinnea meta 1.18.
       - dependency-name: "sqlite3"
         versions: [">=3.6.0"]
+      # web >=1.1.2 exige Dart SDK ^3.13.0; CI usa Flutter 3.44.6 (Dart 3.12.2).
+      - dependency-name: "web"
+        versions: [">=1.1.2"]
+      # path_provider >=2.1.7 exige Dart SDK ^3.13.0 / Flutter >=3.47.0.
+      - dependency-name: "path_provider"
+        versions: [">=2.1.7"]
+      # xml >=7.1.0 (y petitparser 7.4) exigen Dart SDK ^3.14.0 y meta ^1.19.0.
+      - dependency-name: "xml"
+        versions: [">=7.1.0"]
 
   - package-ecosystem: "docker"
     directory: "/infra/docker"
     schedule:
       interval: "weekly"
       day: "monday"
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(deps)"
     labels:
@@ -102,7 +109,7 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(deps)"
     labels:
@@ -118,7 +125,7 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-    open-pull-requests-limit: 0
+    open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(deps)"
     labels:
